@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <title>Writing code on a phone: what people have tried</title>
+  <meta content="text/html; charset=utf-8" http-equiv="content-type">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <meta content="nimib 0.4.3" name="generator">
+  <style>:root{--paper:#f6f5f0;--ink:#17191f;--muted:#5d616c;--line:#d9d7cf;--card:#ffffff;--sel:#1f63e0;--sel-soft:#dbe6fb;--caret:#c96f00;--caret-soft:#fbecd6;--err:#b42318;--err-soft:#fbe4e1;--ok:#2f7d43;--ok-soft:#e0f1e4;--key:#ffffff;--key-edge:#b9bcc4;--board:#d3d6dc;--phone:#22252c;--code-bg:#ffffff;--out-bg:#f0efe9;--kw:#8a1f5c;--str:#2d6e3a;--num:#9a5300;--com:#8a857b;--type:#1f5f8a;--surface:#ffffff;--shade:#ecebe5;--secondary:#7ea3ee;--secondary-soft:#dbe6fb;--primary-text:#1a4fb5;--neutral-1:#ecebe5;--font:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--round:ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;--mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;}html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:44rem;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));
+  background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font)}
+[hidden]{display:none!important}
+h1{font:800 2rem/1.15 var(--round);margin:1.2rem 0 .4rem;letter-spacing:-.015em}
+h1 .caret{display:inline-block;width:3px;height:.95em;background:var(--caret);margin-left:4px;vertical-align:-.08em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){h1 .caret{animation:none}}
+h2{font:800 1.4rem/1.25 var(--round);margin:2.6rem 0 .6rem;padding-top:.7rem;border-top:2px solid var(--ink)}
+h2::before{content:"";display:inline-block;width:.5em;height:.9em;margin-right:.45em;border-radius:2px;background:var(--sel-soft);border-left:3px solid var(--sel);vertical-align:-.1em}
+h3{font:700 1.12rem/1.3 var(--round);margin:1.8rem 0 .4rem}
+h4{margin:.2rem 0 .4rem;font:700 1rem/1.3 var(--round)}
+a{color:var(--ink);text-decoration-color:var(--sel);text-underline-offset:2px}
+code{font:13px/1.45 var(--mono);background:var(--sel-soft);padding:0 .25em;border-radius:3px}
+kbd{display:inline-block;font:600 12.5px/1.5 var(--mono);background:var(--key);color:var(--ink);border:1px solid var(--key-edge);
+  border-bottom-width:2px;border-radius:5px;padding:0 .4em;min-width:1.2em;text-align:center}
+header,footer{font-size:.85rem;color:var(--muted)}
+header a,footer a{color:var(--muted)}
+header code{background:none;font:inherit;padding:0}
+hr{border:0;border-top:1px solid var(--line)}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:4px solid var(--caret);background:var(--caret-soft)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.8rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem .35rem 0;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+td code,th code{font-size:12px}
+.tabella{overflow-x:auto}
+.tabella table{display:table;width:auto;min-width:100%}
+/* code: small, scrolling inside its box, highlighted at build time (nimib-theme) */
+body pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem;margin:.6rem 0}
+body pre > code{display:block;overflow-x:auto;font:13px/1.45 var(--mono);background:transparent;padding:0;white-space:pre}
+body pre.nb-output,body pre.out{font:12.5px/1.45 var(--mono);background:var(--out-bg);color:var(--ink);white-space:pre;overflow-x:auto}
+.hljs-keyword,.hljs-selector-tag{color:var(--kw);font-weight:600}
+.hljs-string,.hljs-template-string{color:var(--str)}
+.hljs-number,.hljs-literal{color:var(--num)}
+.hljs-comment,.hljs-meta{color:var(--com);font-style:italic}
+.hljs-type,.hljs-built_in,.hljs-title{color:var(--type)}
+/* blocks (blocks.nim) */
+.lede{font-size:1.12rem;color:var(--muted);margin:.2rem 0 1rem}
+.tldr{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sel);padding:.4rem 1rem;margin:1rem 0;border-radius:0 8px 8px 0}
+.tldr-label,.toc-label{display:block;font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:.4rem}
+.tldr ul{padding-left:1.1rem;margin:.4rem 0}
+.tldr li{margin:.3rem 0}
+.toc{margin:1rem 0;padding:.3rem 1rem;border:1px solid var(--line);background:var(--card);border-radius:8px}
+.toc ol{margin:.4rem 0;padding-left:1.3rem}
+.toc li{margin:.2rem 0}
+h2 .ch-sub{display:block;font:400 .85rem/1.4 var(--font);color:var(--muted);margin-top:.2rem}
+h2 .ch-top{display:inline-block;font:600 .78rem/1.4 var(--font);color:var(--sel);text-decoration:none;margin-top:.2rem}
+h3 .sec-top{font:600 .8rem var(--font);color:var(--sel);text-decoration:none;margin-left:.5em}
+.prompt{margin:1.4rem 0 1.6rem}
+.prompt figcaption{font-size:.78rem;color:var(--muted);margin:0 0 .35rem .2rem}
+.prompt .prompt-who{font-weight:700;color:var(--ink)}
+.prompt blockquote{margin:0;padding:.8rem 1rem;background:var(--sel);color:#fff;border:0;border-radius:18px 18px 18px 4px;font-size:1.02rem;line-height:1.55;max-width:34rem}
+.prompt blockquote p{margin:0}
+.prompt blockquote p + p{margin-top:.6rem}
+aside.note{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--muted);padding:.5rem .9rem;margin:1rem 0;font-size:.95rem;border-radius:0 8px 8px 0}
+aside.note.lesson{border-left-color:var(--sel);background:var(--sel-soft)}
+aside.note.careful{border-left-color:var(--err);background:var(--err-soft)}
+aside.note.aoc{border-left-color:var(--caret);background:var(--caret-soft)}
+aside.note .note-label{display:block;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+aside.note p{margin:.3rem 0}
+aside.note ul{margin:.3rem 0;padding-left:1.1rem}
+/* phone mock-ups */
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin:1.2rem 0}
+figure.mock{margin:0}
+.phone{background:var(--phone);border-radius:22px;padding:10px 8px 12px;max-width:21rem;margin:0 auto}
+.ph-top{color:#c9ccd3;font:600 11px/1.4 var(--font);text-align:center;padding:0 0 6px}
+.ph-code{background:var(--code-bg);border-radius:10px 10px 0 0;padding:8px 0;overflow-x:auto}
+.ln{font:12.5px/1.75 var(--mono);white-space:pre;padding:0 10px;color:var(--ink)}
+.ln.sel{background:var(--sel-soft);box-shadow:inset 3px 0 0 var(--sel)}
+.ln.dim{color:var(--com)}
+.ln.err{text-decoration:underline wavy var(--err);text-decoration-skip-ink:none;text-underline-offset:3px}
+.ln.ghost{color:var(--com);font-style:italic}
+.ln.ins{box-shadow:inset 3px 0 0 var(--caret);background:var(--caret-soft)}
+.ph-bar{background:var(--board);border-radius:0 0 10px 10px;padding:6px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.ph-bar kbd{font-size:12px;padding:2px .5em}
+figure.mock figcaption{font-size:.85rem;color:var(--muted);margin:.5rem .3rem 0;text-align:center}
+/* candidate branches */
+section.branch{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem .4rem;margin:1rem 0}
+section.branch header{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.8rem}
+section.branch .url{background:none;padding:0;color:var(--muted);font-size:12px}
+.mode{font:700 11px/1.6 var(--font);text-transform:uppercase;letter-spacing:.06em;padding:0 .5em;border-radius:20px}
+.mode.select{background:var(--sel-soft);color:var(--sel)}
+.mode.suggest{background:var(--caret-soft);color:var(--caret)}
+.mode.both{background:var(--ok-soft);color:var(--ok)}
+section.branch p{margin:.3rem 0}
+section.branch dl{margin:.4rem 0;font-size:.9rem}
+section.branch dt{font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:.35rem}
+section.branch dd{margin:0}
+</style>
+<style>
+/* the colours and fonts the review mode uses, for a page that has none of its own (a plain nimib
+   page): `:where` weighs nothing, so a page's own tokens (tabelline's, on :root) win */
+:where(html) { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec; --line: #c9c4ba; --shade: #e7e2d8;
+  --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --primary-text: #8a3550;
+  --neutral-1: #ece8df; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+/* the review mode (review.nim, nbReview): a Review button, then marks on the text, a bar at
+   the bottom, the comment's sheet at the top, export and history */
+.rv-only { display: none; }
+body.rv-on .rv-only { display: block; }
+.rv-bar[hidden], .rv-panel[hidden] { display: none; }
+.rv-enter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .8rem 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.rv-enter .rv-version { font-weight: 700; color: var(--ink); }
+.rv-toggle { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 0;
+  min-height: 44px; padding: 0 .8rem; cursor: pointer; }
+.rv-toggle[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--secondary); }
+body.rv-on { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
+mark.rv-mark { background: var(--secondary-soft); color: inherit; box-shadow: 0 2px 0 var(--secondary); cursor: pointer; }
+mark.rv-mark.rv-current { background: var(--secondary); }
+.rv-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: .3rem;
+  justify-content: center; padding: .45rem max(.5rem, env(safe-area-inset-right, 0px)) calc(.45rem + env(safe-area-inset-bottom, 0px)) max(.5rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 3px solid var(--ink); font: 400 15px/1.2 var(--font); }
+.rv-bar button, .rv-sheet button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; }
+.rv-bar button { padding: 0 .55rem; }
+.rv-bar button[data-do="delete"] { color: var(--primary-text); }
+.rv-bar button:disabled { color: var(--muted); border-color: var(--shade); cursor: default; }
+.rv-bar button[data-do="prev"], .rv-bar button[data-do="next"] { font-size: 1.4rem; padding: 0; }
+.rv-bar .rv-count { min-width: 3.2rem; text-align: center; color: var(--muted); font-size: .85rem; }
+.rv-bar .rv-add, .rv-sheet .rv-save { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.rv-bar .rv-add.rv-selected { background: var(--secondary); color: var(--ink); border-color: var(--ink); }
+dialog.rv-sheet { width: 100%; max-width: 40rem; margin: 0 auto auto; padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 3px solid var(--ink); background: var(--surface); color: var(--ink); font: 400 16px/1.45 var(--font);
+  max-height: 90vh; overflow-y: auto; }
+dialog.rv-sheet::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); }
+.rv-sheet .rv-where { margin: 0 0 .4rem; font-weight: 700; }
+.rv-sheet textarea { display: block; width: 100%; margin-top: .2rem; font: 16px/1.4 var(--font); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: .5rem; }
+.rv-export textarea { font: 16px/1.45 var(--mono); white-space: pre-wrap; }   /* 16px: a phone zooms on smaller fields */
+.rv-sheet .rv-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.rv-sheet .rv-left { margin-right: auto; }
+.rv-sheet .rv-danger { color: var(--primary-text); }
+/* the comment's sheet: at the top, small, not modal: the bar and the page stay in reach */
+.rv-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 60; max-width: 40rem; margin: 0 auto;
+  padding: .5rem max(.6rem, env(safe-area-inset-right, 0px)) .6rem max(.6rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-bottom: 3px solid var(--ink); color: var(--ink); font: 400 16px/1.45 var(--font);
+  animation: rv-down .2s ease-out; }
+.rv-panel .rv-whole { margin: 0 0 .3rem; color: var(--muted); font-size: .85rem; }
+.rv-panel .rv-note { margin: 0; }
+.rv-panel .rv-thumbs { margin-top: .45rem; }
+.rv-panel button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; cursor: pointer; }
+/* history: one line per version */
+.rv-versions { list-style: none; margin: 0 0 .8rem; padding: 0; }
+.rv-versions li { display: flex; align-items: center; gap: .5rem; min-height: 48px; border-bottom: 1px solid var(--shade); }
+.rv-versions a { color: var(--ink); }
+.rv-versions .rv-date { flex: 1; color: var(--muted); font-size: .9rem; }
+.rv-versions .rv-n { font-size: .85rem; }
+/* a screenshot, as large as the screen allows */
+dialog.rv-zoom { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; }
+dialog.rv-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.rv-zoom::backdrop { background: color-mix(in oklab, var(--ink) 88%, transparent); }
+dialog.rv-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+dialog.rv-zoom button { position: fixed; top: max(.5rem, env(safe-area-inset-top, 0px)); right: .5rem; min-width: 44px; min-height: 44px;
+  font-size: 1.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.rv-thumb img, .rv-shot img { cursor: zoom-in; }
+dialog.rv-sheet[open] { animation: rv-down .2s ease-out; }
+@keyframes rv-down { from { transform: translateY(-100%); } }
+/* the note: an editable box, so a phone offers to paste a screenshot in it */
+.rv-note { min-height: 3.2rem; max-height: 9rem; overflow-y: auto; padding: .5rem; font: 16px/1.4 var(--font);
+  background: var(--paper); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-note:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.rv-note:focus { outline: 2px solid var(--secondary); outline-offset: -1px; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-thumb { position: relative; }
+.rv-thumb img { display: block; height: 4.5rem; width: auto; border: 1px solid var(--line); }
+.rv-thumb button { position: absolute; top: 0; right: 0; min-height: 32px; min-width: 32px; padding: 0; font-size: 1.1rem; }
+/* the export: each screenshot with its own Copy */
+.rv-shotlist { display: flex; flex-direction: column; gap: .35rem; margin: 0 0 .6rem; }
+.rv-shot { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.rv-shot img { height: 2.75rem; width: auto; border: 1px solid var(--line); }
+.rv-shot span { flex: 1; overflow-wrap: anywhere; }
+/* the strip of versions of the older versions of the post Review mode (nbVersions) */
+.versioni { margin: 1rem 0 1.4rem; font-size: .92rem; }
+.versioni ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.versioni li { border: 1px solid var(--line); background: var(--surface); }
+.versioni li > a, .versioni li > .voce { display: flex; align-items: center; min-height: 44px; padding: 0 .7rem; color: var(--ink); text-decoration: none; }
+.versioni li > a:hover b { text-decoration: underline; }
+.versioni li[aria-current] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
+.versioni .titolo { font-weight: 700; margin-right: .5rem; }
+.versioni li span span, .versioni li a span { color: var(--muted); margin-left: .35rem; }
+/* moving between versions: a short slide, the bar stays where it is */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: versione-out .22s ease-in both; }
+::view-transition-new(root) { animation: versione-in .26s ease-out both; }
+@keyframes versione-out { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes versione-in { from { opacity: 0; transform: translateX(1.5rem); } }
+.rv-bar { view-transition-name: rv-bar; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+html[data-tema="quaderno"] mark.rv-mark { background: var(--highlight); box-shadow: 0 2px 0 var(--red-pen); }
+html[data-tema="quaderno"] mark.rv-mark.rv-current { background: var(--postit); box-shadow: 0 2px 0 var(--red-pen), 0 0 0 2px var(--red-pen); }
+html[data-tema="quaderno"] .rv-bar { font-family: var(--font); }
+</style>
+  
+  <style>
+.nb-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nb-small {
+  font-size: 0.8rem;
+}
+button.nb-small {
+  float: right;
+  padding: 2px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+section#source {
+  display:none
+}
+pre > code {
+  font-size: 1.2em;
+}
+.nb-output {
+  line-height: 1.15;
+}
+figure {
+  margin: 2rem 0;
+}
+figcaption {
+  text-align: center;
+}
+  
+</style>
+  
+    
+<!-- claude-artifacts:codeblocks -->
+<style>pre{overflow-x:auto}pre>code{overflow-x:auto}</style>
+<!-- /claude-artifacts:codeblocks -->
+</head>
+<body>
+<header>
+<div class="nb-box">
+ <span><a href=".">🏡</a></span>
+ <span><code>Writing code on a phone: what people have tried</code></span>
+ <span><a href="https://github.com/pietroppeter/claude-artifacts"><svg aria-hidden="true" width="1.2em" height="1.2em" style="vertical-align: middle;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59c.4.07.55-.17.55-.38c0-.19-.01-.82-.01-1.49c-2.01.37-2.53-.49-2.69-.94c-.09-.23-.48-.94-.82-1.13c-.28-.15-.68-.52-.01-.53c.63-.01 1.08.58 1.23.82c.72 1.21 1.87.87 2.33.66c.07-.52.28-.87.51-1.07c-1.78-.2-3.64-.89-3.64-3.95c0-.87.31-1.59.82-2.15c-.08-.2-.36-1.02.08-2.12c0 0 .67-.21 2.2.82c.64-.18 1.32-.27 2-.27c.68 0 1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82c.44 1.1.16 1.92.08 2.12c.51.56.82 1.27.82 2.15c0 3.07-1.87 3.75-3.65 3.95c.29.25.54.73.54 1.48c0 1.07-.01 1.93-.01 2.2c0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="#000"></path></svg></a></span>
+</div>
+<hr>
+</header>
+<main>
+<div id="review" hidden data-page="phone-code-editing" data-version="1" data-title="Writing code on a phone: what people have tried" data-source="phone-code-editing/src/index.nim" data-versions=""></div><script>
+document.addEventListener('DOMContentLoaded', function () {
+// Review mode for a nimib page: open it with the Review button, select text, comment on it, keep
+// the comments in this browser, export them as Markdown with a YAML block for a coding agent.
+// No dependencies. The page gives its settings on
+// <div id="review" data-page data-version data-title data-source data-versions>.
+// Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
+(function () {
+  var cfg = document.getElementById('review');
+  var root = document.querySelector('main');
+  if (!cfg || !root) return;
+  var page = cfg.dataset;
+
+  // part: anchor
+  // A comment points at the text it quotes, with a few words around it (as a W3C text quote
+  // selector does), and the heading it is under. Not at an element: the page is rebuilt from its
+  // source, and the text is what stays. The text of the page is its text nodes, in order.
+  var CONTEXT = 32;
+  var BLOCKS = 'p, li, h1, h2, h3, h4, pre, td, th, caption, blockquote, summary, dt, dd, div, nav';
+  function textIndex() {
+    // a line break between blocks, so the words around a quote read "page Select", not "pageSelect"
+    var nodes = [], text = '', last = null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode.closest('script, style, #review');
+        return p ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+      var block = n.parentNode.closest(BLOCKS);
+      if (nodes.length && block !== last) text += '\n';
+      last = block;
+      nodes.push({ node: n, start: text.length });
+      text += n.data;
+    }
+    return { nodes: nodes, text: text };
+  }
+  function pointToIndex(idx, container, offset) {
+    if (container.nodeType === 3) {
+      for (var i = 0; i < idx.nodes.length; i++)
+        if (idx.nodes[i].node === container) return idx.nodes[i].start + offset;
+    }
+    var at = document.createRange();
+    at.setStart(container, offset);
+    for (var j = 0; j < idx.nodes.length; j++)   // the first text node after the point
+      if (at.comparePoint(idx.nodes[j].node, 0) >= 0) return idx.nodes[j].start;
+    return idx.text.length;
+  }
+  function sectionOf(node) {
+    var found = { title: '', id: '' };
+    root.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+        found = { title: h.textContent.trim(), id: h.id || '' };
+    });
+    return found;
+  }
+  function describe(range) {
+    var idx = textIndex();
+    var s = pointToIndex(idx, range.startContainer, range.startOffset);
+    var e = pointToIndex(idx, range.endContainer, range.endOffset);
+    var quote = idx.text.slice(s, e);
+    if (!quote.trim()) return null;
+    return { quote: quote, prefix: idx.text.slice(Math.max(0, s - CONTEXT), s),
+             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer) };
+  }
+  function locate(note, idx) {
+    // every place the quote is, scored by how much of its context matches; the best wins
+    var best = null, bestScore = -1;
+    for (var at = idx.text.indexOf(note.quote); at >= 0; at = idx.text.indexOf(note.quote, at + 1)) {
+      var before = idx.text.slice(Math.max(0, at - note.prefix.length), at);
+      var after = idx.text.slice(at + note.quote.length, at + note.quote.length + note.suffix.length);
+      var score = common(before, note.prefix, true) + common(after, note.suffix, false);
+      if (score > bestScore) { best = at; bestScore = score; }
+    }
+    return best === null ? null : { start: best, end: best + note.quote.length };
+  }
+  function common(a, b, fromEnd) {
+    var n = 0;
+    while (n < a.length && n < b.length &&
+           (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])) n++;
+    return n;
+  }
+
+  // part: mark
+  // A located comment is drawn with <mark> around each piece of text it covers (a quote can
+  // cross a link or a paragraph). Marks only wrap text, so the text of the page stays the same.
+  function mark(note) {
+    if (!note.quote) return;   // a comment on the whole page has nothing to mark
+    var idx = textIndex(), at = locate(note, idx);
+    note.found = !!at;
+    if (!at) return;
+    idx.nodes.forEach(function (n) {
+      var a = Math.max(at.start, n.start) - n.start;
+      var b = Math.min(at.end, n.start + n.node.data.length) - n.start;
+      if (b <= a || !n.node.data.slice(a, b).trim()) return;
+      if (n.node.parentNode.closest('table') && !n.node.parentNode.closest('td, th, caption')) return;
+      var t = n.node;
+      if (b < t.data.length) t.splitText(b);
+      if (a > 0) t = t.splitText(a);
+      var m = document.createElement('mark');
+      m.className = 'rv-mark';
+      m.dataset.id = note.id;
+      t.parentNode.replaceChild(m, t);
+      m.appendChild(t);
+    });
+  }
+  function unmarkAll() {
+    root.querySelectorAll('mark.rv-mark').forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function drawAll() {
+    unmarkAll();
+    notes.forEach(mark);
+    var idx = textIndex();
+    function place(note) {   // the page's order: a comment on the whole page first, one not found last
+      if (!note.quote) return -1;
+      var m = root.querySelector('mark.rv-mark[data-id="' + note.id + '"]');
+      return m ? pointToIndex(idx, m.firstChild, 0) : Infinity;
+    }
+    notes.sort(function (a, b) { return place(a) - place(b); });
+  }
+
+  // part: store
+  // The comments of a page live in this browser's localStorage, one key per page and version,
+  // so a new version starts with no comments and the old ones stay with the version they are on.
+  // Whether the review mode is open is kept too, so a page opens the way it was left.
+  var PREFIX = 'nimib-review:', KEY = PREFIX + page.page + '@v' + page.version;
+  var MODE = 'nimib-review-mode:' + page.page;
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(notes.map(function (n) {
+        return { id: n.id, kind: n.kind, quote: n.quote, prefix: n.prefix, suffix: n.suffix,
+                 section: n.section, text: n.text, replacement: n.replacement, at: n.at, images: n.images };
+      })));
+      full = false;
+    } catch (e) { full = true; }   // the browser's storage is full: screenshots take the most
+  }
+  function remember(on) {
+    try { if (on) localStorage.setItem(MODE, '1'); else localStorage.removeItem(MODE); } catch (e) {}
+  }
+  var notes = read(KEY);
+  var current = -1, full = false, on = false;
+
+  // part: mode
+  // Reading is the default: no bar, no marks, nothing of the review mode but one button, Review,
+  // beside the version (in `.rv-enter`, or under the title). It opens the review mode, and closes
+  // it. Blocks that only matter while reviewing (`.rv-only`) show only then.
+  var slot = document.querySelector('.rv-enter');
+  if (!slot) {
+    slot = document.createElement('p');
+    slot.className = 'rv-enter';
+    var after = root.querySelector('.lede') || root.querySelector('h1');
+    if (after) after.insertAdjacentElement('afterend', slot); else root.prepend(slot);
+  }
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'rv-toggle';
+  slot.appendChild(toggle);
+  toggle.addEventListener('click', function () { setMode(!on); });
+  function setMode(open) {
+    on = open;
+    remember(on);
+    document.body.classList.toggle('rv-on', on);
+    toggle.textContent = on ? 'Close review' : '✎ Review';
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bar.hidden = !on;
+    if (on) drawAll(); else { leave(); unmarkAll(); pending = null; }
+    show();
+  }
+
+  // part: bar
+  // While reviewing, a bar stays at the bottom of the screen, where a thumb reaches on a phone:
+  // the previous and next comment and which one this is, delete it, a new one (*Page note* when
+  // nothing is selected, a note on the whole page; *Comment ✓* on the words selected), and
+  // export. A selection is kept as soon as it is made, because tapping a button can clear it.
+  var bar = document.createElement('div');
+  bar.className = 'rv-bar';
+  bar.hidden = true;
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'Review mode');
+  bar.innerHTML =
+    '<button type="button" data-do="prev" aria-label="Previous comment">‹</button>' +
+    '<span class="rv-count" aria-live="polite"></span>' +
+    '<button type="button" data-do="next" aria-label="Next comment">›</button>' +
+    '<button type="button" data-do="delete" aria-label="Delete this comment">Delete</button>' +
+    '<button type="button" data-do="add" class="rv-add">Page note</button>' +
+    '<button type="button" data-do="export">Export</button>';
+  document.body.appendChild(bar);
+  var pending = null;
+  document.addEventListener('selectionchange', function () {
+    if (!on) return;
+    var sel = document.getSelection();
+    if (sel.rangeCount && !sel.isCollapsed && root.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      pending = describe(sel.getRangeAt(0));
+    } else {
+      setTimeout(function () { if (document.getSelection().isCollapsed) { pending = null; show(); } }, 400);
+    }
+    show();
+  });
+  bar.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the selection
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var act = b.dataset.do;
+    if (act === 'prev' || act === 'next') step(act === 'next' ? 1 : -1);
+    if (act === 'delete' && notes[current]) remove(notes[current]);
+    if (act === 'add') add();
+    if (act === 'export') openExport();
+  });
+  root.addEventListener('click', function (e) {   // a tap on marked words opens them, anywhere else closes
+    if (!on || !document.getSelection().isCollapsed) return;
+    var m = e.target.closest('mark.rv-mark');
+    if (m) {
+      var n = notes.find(function (x) { return x.id === m.dataset.id; });
+      if (n) select(n);
+    } else if (current >= 0 && !e.target.closest('a, button')) leave();
+  });
+  function show() {
+    var c = bar.querySelector('.rv-count');
+    c.textContent = full ? 'storage full: export'
+                  : notes.length ? (current >= 0 ? (current + 1) + '/' : '') + notes.length : 'none';
+    bar.querySelector('[data-do="prev"]').disabled = !notes.length;
+    bar.querySelector('[data-do="next"]').disabled = !notes.length;
+    bar.querySelector('[data-do="delete"]').disabled = current < 0;
+    var add = bar.querySelector('.rv-add');
+    add.textContent = pending ? 'Comment ✓' : 'Page note';   // says what it will do: on the words, or on the page
+    add.classList.toggle('rv-selected', !!pending);
+    add.setAttribute('aria-label', pending ? 'Comment on the selected text' : 'Comment on the whole page');
+  }
+
+  // part: sheet
+  // The comment that ‹ and › stop on is open in a sheet at the top of the screen: there is no
+  // Edit, no Save and no Cancel. What is typed is kept as it is typed; ‹ and › keep working and
+  // take the sheet to the next comment; a tap on the page closes it. A comment left empty is
+  // dropped. The sheet is small, so the words it is about stay in view under it, marked. There
+  // are no kinds: to replace the words, the note says so ("Replace with: ..."), or "Remove". A
+  // screenshot is pasted in the note, like text: the note is an editable box, so a phone offers
+  // to paste an image there. While the sheet is open the page may not zoom.
+  var viewport = document.querySelector('meta[name="viewport"]');
+  var looseViewport = viewport ? viewport.content : '';
+  function noZoom(yes) {
+    if (viewport) viewport.content = yes ? looseViewport + ', maximum-scale=1' : looseViewport;
+  }
+  var sheet = document.createElement('div');
+  sheet.className = 'rv-panel';
+  sheet.hidden = true;
+  sheet.innerHTML =
+    '<p class="rv-whole">On the whole page</p>' +
+    '<div class="rv-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Comment"' +
+    ' data-placeholder="What should change, and why. To replace the words: Replace with: and the new text; ' +
+    'to drop them: Remove. Paste a screenshot here too."></div>' +
+    '<div class="rv-thumbs"></div>';
+  document.body.appendChild(sheet);
+  var noteBox = sheet.querySelector('.rv-note');
+  function add() {
+    var n = Object.assign({ text: '', quote: '', prefix: '', suffix: '', section: { title: '', id: '' } }, pending || {});
+    n.id = 'c' + Date.now().toString(36);
+    n.at = new Date().toISOString();
+    notes.push(n);
+    document.getSelection().removeAllRanges();
+    pending = null;
+    select(n);
+    noteBox.focus();
+  }
+  function select(n) {
+    var was = notes[current];
+    if (was && was !== n) drop(was);
+    drawAll();
+    current = notes.indexOf(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    var ms = root.querySelectorAll('mark.rv-mark[data-id="' + n.id + '"]');
+    ms.forEach(function (m) { m.classList.add('rv-current'); });
+    sheet.querySelector('.rv-whole').hidden = !!n.quote;
+    noteBox.textContent = n.text || '';
+    thumbs();
+    sheet.hidden = false;
+    noZoom(true);
+    keepInView();
+    show();
+  }
+  function step(d) {
+    if (!notes.length) return;
+    var target = notes[((current < 0 ? (d > 0 ? -1 : 0) : current) + d + notes.length) % notes.length];
+    if (target !== notes[current]) select(target);
+  }
+  function leave() {   // close the sheet; an empty comment goes
+    var n = notes[current];
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    if (n) drop(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    show();
+  }
+  function empty(n) { return !(n.text || '').trim() && !(n.images || []).length && n.replacement == null; }
+  function drop(n) { if (empty(n)) { notes = notes.filter(function (x) { return x !== n; }); save(); drawAll(); } }
+  function remove(n) {
+    notes = notes.filter(function (x) { return x !== n; });
+    save();
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    drawAll();
+    show();
+  }
+  function keepInView() {   // the marked words, just under the sheet
+    var m = root.querySelector('mark.rv-current');
+    if (!m) return;
+    var under = sheet.offsetHeight + 24;
+    window.scrollBy({ top: m.getBoundingClientRect().top - under, behavior: 'smooth' });
+  }
+  noteBox.addEventListener('input', function () {
+    var n = notes[current];
+    if (!n) return;
+    n.text = noteBox.innerText.trim();
+    save();
+    show();
+  });
+  function thumbs() {
+    var n = notes[current], shots = (n && n.images) || [];
+    var box = sheet.querySelector('.rv-thumbs');
+    box.innerHTML = '';
+    box.hidden = !shots.length;
+    shots.forEach(function (src, i) {
+      var t = document.createElement('div');
+      t.className = 'rv-thumb';
+      t.innerHTML = '<img alt="screenshot ' + (i + 1) + '"><button type="button" aria-label="Remove screenshot ' + (i + 1) + '">×</button>';
+      t.querySelector('img').src = src;
+      t.querySelector('img').addEventListener('click', function () { zoom(src); });
+      t.querySelector('button').addEventListener('click', function () {
+        shots.splice(i, 1);
+        n.images = shots.length ? shots : undefined;
+        save(); thumbs();
+      });
+      box.appendChild(t);
+    });
+  }
+  function shrink(blob, width, quality) {   // an image as a JPEG at most `width` pixels wide
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(blob);
+      img.onload = function () {
+        var k = Math.min(1, width / img.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ko;
+      img.src = url;
+    });
+  }
+  noteBox.addEventListener('paste', function (e) {   // an image goes to the screenshots, text stays plain text
+    e.preventDefault();
+    var n = notes[current];
+    var files = [].filter.call(e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); });
+    Promise.all(files.map(function (b) { return shrink(b, 900, 0.72); })).then(function (srcs) {
+      if (!srcs.length || !n) return;
+      n.images = (n.images || []).concat(srcs);
+      save(); thumbs(); keepInView(); show();
+    });
+    var text = e.clipboardData.getData('text/plain');
+    if (text) document.execCommand('insertText', false, text);
+  });
+  noteBox.addEventListener('drop', function (e) { e.preventDefault(); });   // no images inside the text
+
+  // part: zoom
+  // A tap on a screenshot, in the sheet or in the export, shows it as large as the screen allows.
+  var lens = document.createElement('dialog');
+  lens.className = 'rv-zoom';
+  lens.innerHTML = '<button type="button" aria-label="Close">×</button><img alt="screenshot">';
+  document.body.appendChild(lens);
+  lens.addEventListener('click', function () { lens.close(); });
+  function zoom(src) { lens.querySelector('img').src = src; lens.showModal(); }
+
+  // part: export
+  // The comments as one text, for a person and for an agent: a title, a YAML block that says which
+  // page, version and source they are on, then one Markdown section per comment, in page order.
+  // The text can be edited before it is copied. Copy copies the text only, short enough for a
+  // chat message; each screenshot has a Copy of its own, to paste after it. Close review ends the
+  // review here too, so a long page need not be scrolled back to its top.
+  function yaml(s) { return JSON.stringify(String(s)); }   // a JSON string is a YAML string
+  function flat(s) { return s.replace(/\s+/g, ' '); }
+  function quoted(s) { return flat(s).trim(); }
+  function fence(s) {
+    var f = '~~~';
+    while (s.indexOf(f) >= 0) f += '~';
+    return f + 'text\n' + s.trim() + '\n' + f;
+  }
+  function shotName(i, k) { return 'review-v' + page.version + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
+  function exportText() {
+    // a chat shows a pasted text as Markdown: a yaml fence is a tidy box under the title
+    var out = ['# Review of “' + page.title + '”, version ' + page.version, '',
+      '```yaml',
+      'format: nimib-review/3',
+      'title: ' + yaml(page.title),
+      'page: ' + yaml(location.origin + location.pathname),
+      'source: ' + yaml(page.source),
+      'version: ' + page.version,
+      'exported: ' + yaml(new Date().toISOString()),
+      'comments: ' + notes.length,
+      '```', ''];
+    notes.forEach(function (n, i) {
+      var where = !n.quote ? 'On the whole page'
+                : n.section && n.section.title ? 'In “' + n.section.title + '”' + (n.section.id ? ' (#' + n.section.id + ')' : '')
+                : 'At the top';
+      out.push('## ' + (i + 1) + '. ' + where, '');
+      if (n.quote) {
+        out.push('> ' + quoted(n.quote), '');
+        out.push('Around it: “…' + flat(n.prefix) + '⟦' + flat(n.quote) + '⟧' + flat(n.suffix) + '…”', '');
+        if (n.found === false) out.push('(Not found on the page any more.)', '');
+      }
+      // a comment kept from version 6 or before may still have a kind of its own
+      if (n.kind === 'cut' || (n.kind === 'replace' && !(n.replacement || '').trim())) out.push('Remove these words.', '');
+      else if (n.kind === 'replace') out.push('Replace with:', '', fence(n.replacement), '');
+      if (n.text) out.push(n.text, '');
+      if (n.images) out.push('Screenshots: ' + n.images.map(function (src, k) { return shotName(i, k); }).join(', '), '');
+    });
+    return out.join('\n');
+  }
+  var box = document.createElement('dialog');
+  box.className = 'rv-sheet rv-export';
+  box.innerHTML =
+    '<form method="dialog"><p class="rv-where">Export: edit it if you like, then copy it</p>' +
+    '<textarea rows="12" spellcheck="false"></textarea><div class="rv-shotlist"></div>' +
+    '<div class="rv-actions"><button value="history" class="rv-left">History</button>' +
+    '<button value="leave">Close review</button><button value="close">Close</button>' +
+    '<button value="copy" class="rv-save" autofocus>Copy</button></div></form>';
+  document.body.appendChild(box);
+  var area = box.querySelector('textarea');
+  function openExport() {
+    if (current >= 0) leave();
+    area.value = exportText();
+    shotList();
+    noZoom(true);
+    box.showModal();
+  }
+  box.addEventListener('close', function () { noZoom(false); });
+  function allShots() {
+    var all = [];
+    notes.forEach(function (n, i) { (n.images || []).forEach(function (src, k) { all.push({ name: shotName(i, k), src: src }); }); });
+    return all;
+  }
+  function shotList() {   // each screenshot, with its own Copy: paste it in the chat after the text
+    var list = box.querySelector('.rv-shotlist');
+    var canCopy = !!(navigator.clipboard && window.ClipboardItem);
+    list.innerHTML = '';
+    var all = allShots();
+    list.hidden = !all.length;
+    all.forEach(function (shot) {
+      var row = document.createElement('div');
+      row.className = 'rv-shot';
+      row.innerHTML = '<img alt=""><span></span><button type="button">Copy image</button>';
+      row.querySelector('img').src = shot.src;
+      row.querySelector('img').addEventListener('click', function () { zoom(shot.src); });
+      row.querySelector('span').textContent = shot.name;
+      var b = row.querySelector('button');
+      b.hidden = !canCopy;
+      b.addEventListener('click', function () {
+        copied(b, navigator.clipboard.write([new ClipboardItem({ 'image/png': png(shot.src) })]));
+      });
+      list.appendChild(row);
+    });
+  }
+  function png(src) {   // the clipboard takes PNG images everywhere, JPEG not always
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(ok, 'image/png');
+      };
+      img.onerror = ko;
+      img.src = src;
+    });
+  }
+  function copied(button, promise) {
+    var label = button.textContent;
+    return promise.then(function () {
+      button.textContent = 'Copied ✓';
+      setTimeout(function () { button.textContent = label; }, 1500);
+    }, function () { button.textContent = 'Blocked'; });
+  }
+  box.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'copy') {
+      e.preventDefault();
+      var button = e.submitter;
+      var fallback = function () { area.select(); document.execCommand('copy'); };
+      copied(button, navigator.clipboard ? navigator.clipboard.writeText(area.value).catch(fallback)
+                                         : Promise.resolve().then(fallback));
+    } else if (act === 'history') {
+      e.preventDefault();
+      box.close();
+      openHistory();
+    } else if (act === 'leave') {   // the end of a review: back to reading, from the bottom of the page too
+      setMode(false);
+    }
+  });
+
+  // part: history
+  // The versions of the page, each with the comments this browser keeps on it: open one, clear
+  // its comments, or clear every comment of the review mode in this browser. Back to Export from
+  // here. Clearing asks twice, with a second tap (confirm() is blocked inside an artifact).
+  var versions = [];
+  try { versions = JSON.parse(page.versions || '[]'); } catch (e) {}
+  var hist = document.createElement('dialog');
+  hist.className = 'rv-sheet rv-history';
+  hist.innerHTML =
+    '<form method="dialog"><p class="rv-where">History: the versions of this page</p>' +
+    '<ol class="rv-versions"></ol>' +
+    '<div class="rv-actions"><button value="wipe" class="rv-left rv-danger">Clear everything</button>' +
+    '<button value="export">Export</button><button value="close" class="rv-save" autofocus>Close</button></div></form>';
+  document.body.appendChild(hist);
+  function stored() {   // the versions of this page that have comments in this browser
+    var found = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), m = k.match(/@v(\d+)$/);
+        if (m && k.indexOf(PREFIX + page.page + '@v') === 0) found[m[1]] = read(k).length;
+      }
+    } catch (e) {}
+    return found;
+  }
+  function twice(button, label, act) {   // the first tap asks, the second does
+    if (button.dataset.sure === 'yes') { act(); return; }
+    button.dataset.sure = 'yes';
+    button.textContent = label;
+  }
+  function openHistory() {
+    var list = hist.querySelector('.rv-versions'), counts = stored();
+    var all = versions.slice();
+    if (!all.some(function (v) { return v.n == page.version; })) all.push({ n: +page.version, date: '', href: '' });
+    Object.keys(counts).forEach(function (n) {
+      if (!all.some(function (v) { return v.n == n; })) all.push({ n: +n, date: '', href: '' });
+    });
+    all.sort(function (a, b) { return b.n - a.n; });   // the newest first
+    list.innerHTML = '';
+    all.forEach(function (v) {
+      var li = document.createElement('li'), n = counts[v.n] || 0, here = v.n == page.version;
+      var name = here || !v.href ? '<b>v' + v.n + '</b>' : '<a href="' + v.href + '"><b>v' + v.n + '</b></a>';
+      li.innerHTML = name + ' <span class="rv-date"></span> <span class="rv-n"></span>' +
+        '<button type="button" class="rv-danger">Clear</button>';
+      li.querySelector('.rv-date').textContent = (v.date || '') + (here ? ' · this one' : '');
+      li.querySelector('.rv-n').textContent = n ? n + (n === 1 ? ' comment' : ' comments') : '';
+      var b = li.querySelector('button');
+      b.hidden = !n;
+      b.addEventListener('click', function () {
+        twice(b, 'Delete ' + n + '?', function () {
+          try { localStorage.removeItem(PREFIX + page.page + '@v' + v.n); } catch (e) {}
+          if (here) { notes = []; leave(); drawAll(); show(); }
+          openHistory();
+        });
+      });
+      list.appendChild(li);
+    });
+    var wipe = hist.querySelector('[value="wipe"]');
+    wipe.dataset.sure = ''; wipe.textContent = 'Clear everything';
+    if (!hist.open) hist.showModal();
+  }
+  hist.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'wipe') {
+      e.preventDefault();
+      twice(e.submitter, 'Delete every comment?', function () {
+        try {
+          Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) localStorage.removeItem(k); });
+        } catch (err) {}
+        notes = []; leave(); drawAll(); show();
+        openHistory();
+      });
+    } else if (act === 'export') {
+      e.preventDefault();
+      hist.close();
+      openExport();
+    }
+  });
+
+  var wasOn = false;
+  try { wasOn = localStorage.getItem(MODE) === '1'; } catch (e) {}
+  setMode(wasOn);
+})();
+});
+</script>
+<h1>Writing code on a phone: what people have tried<span class="caret" aria-hidden="true"></span></h1>
+<div class="lede"><p>Fifteen years of experiments with touch code editors, from Microsoft Research's TouchDevelop to
+today's structure editor papers, read with one question: what should the editor of the
+<a href="https://pietroppeter.github.io/aoc-nimony/">Nimony AoC app</a> try next? Two directions: a
+<strong>select mode</strong> apart from the typing mode, and an editor that <strong>suggests and checks</strong> as you
+type, because it knows the language.</p>
+</div>
+<figure class="prompt"><figcaption><span class="prompt-who">Pietro</span> asked Claude, 3 Dec 2026</figcaption><blockquote><p>I want to experiment with a better UI for writing code (on a phone). As a first thing I want you to research if there are others who experimented and found good ideas. I have two directions in mind: having two different modes (a select mode where it is super easy to select a row, or words and cut and paste or move things around, and a insert mode); the other direction is to have a way to suggest and check while you are writing stuff (taking advantage of the fact that you know syntax and semantic of language). For experimenting we could have have different “branches” of UI live at different URLs. But first, research and write an article on what are the things that people have done</p>
+<p>(This is for nimony AoC btw)</p>
+</blockquote></figure>
+<div class="tldr"><span class="tldr-label">The short version</span><ul>
+<li><strong>Both directions have been tried, and both have evidence behind them.</strong> The best single
+precedent is <strong>TouchDevelop</strong> (Microsoft Research, 2011–2016): it had a select-first editor for
+whole statements and a token keypad for expressions that parsed and type-checked after every tap.</li>
+<li><strong>Selection is the real problem on touch, more than typing.</strong> TouchDevelop tried five ways to
+select and kept one: <em>a tap selects the whole statement, then you slide to adjust.</em> Long-press,
+pinch-zoom and drag all lost.</li>
+<li><strong>Select-then-act beats verb-then-object on touch.</strong> Kakoune and Helix (select first, then a
+command; grow the selection by syntax node) fit a thumb better than vim's <code>d2w</code>. Porting vim as
+is fails on the basics: phones have no Escape key.</li>
+<li><strong>Pure structure editors keep losing to text.</strong> Darklang dropped its structured editor; the
+research editors that do well (tylr, Pantograph, Hazel) keep text-like typing and add structure
+<em>around</em> it. Stride's frames cut syntax fiddling for beginners; Pantograph was 1.4× slower than
+text, with fewer syntax errors.</li>
+<li><strong>Suggestions work best as whole tokens on big keys.</strong> A syntax-directed keyboard (27 people)
+gave fewer errors and fewer keystrokes per character than the stock keyboard; TouchDevelop put
+identifiers on keys so they could never be misspelled.</li>
+<li><strong>For the AoC app</strong>: Nim's indentation makes lines and indented blocks natural units to select,
+and the app already runs the Nimony parser and checker in the browser. The <a href="#branches">last chapter</a>
+proposes six UI branches; start with <strong>lines</strong> (a select mode) and <strong>strip</strong> (a token bar).</li>
+</ul>
+</div>
+<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol><li><a href="#why-hard">Why phones are hard for code</a></li><li><a href="#modes">Direction 1: modes and selection</a></li><li><a href="#structure">Structure editors: how far to go</a></li><li><a href="#suggest">Direction 2: suggest and check while typing</a></li><li><a href="#verdict">What worked, what didn't</a></li><li><a href="#aoc">Where the AoC app stands</a></li><li><a href="#branches">Candidate branches to prototype</a></li><li><a href="#sources">Sources, and what I could not read</a></li></ol></nav>
+<h2 id="why-hard">Why phones are hard for code<span class="ch-sub">three problems, in order of pain</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>The survey by <a href="https://arxiv.org/abs/1708.05805">Sukumar and Metoyer (2017)</a>, which read the
+research on programming with touchscreens up to then, names the same three barriers as everyone:
+no physical keyboard, a small screen, and (then) slow processors. For code the keyboard problem is
+mostly about <strong>symbols</strong>: <code>()[]{}:=&lt;&gt;.</code> hide on a second or third layer of a phone keyboard,
+and code is full of them. The screen problem is mostly about <strong>precision</strong>: a finger covers several
+characters, so placing a caret or dragging a selection handle is slow and error-prone.</p>
+<p>A third problem is less obvious: <strong>moving code around</strong>. On a desktop you cut a block, move the
+cursor, paste: three cheap gestures. On a phone each step is a fight with selection handles and
+the system's copy menu. The study of <a href="https://www.researchgate.net/publication/258507050_How_to_Study_Programming_on_Mobile_Touch_Devices_Interactive_Python_Code_Exercises">Python Parsons problems on touch devices</a>
+(where students drag given lines into order) found exactly the two things that hurt in Python-like
+languages: students had trouble <strong>indenting</strong> the lines, and kept going back to earlier states.</p>
+<aside class="note aoc"><span class="note-label">For the AoC app</span><p>The AoC app already fixed the first problem the usual way: a bar of symbol keys above the
+keyboard, plus <kbd>⇥</kbd> <kbd>⇤</kbd> for indentation. The other two, precision and moving
+code, are what the two directions in this page are about.</p>
+</aside>
+<h2 id="modes">Direction 1: modes and selection<span class="ch-sub">a select mode, apart from typing</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<h3 id="touchdevelop-select">TouchDevelop: tap selects a statement<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p><a href="https://mmoskal.github.io/pdf/touchdevelop-tr.pdf">TouchDevelop</a> (Tillmann, Moskal, de Halleux
+and Fähndrich, Microsoft Research, 2011) is the most thorough attempt at a phone-only programming
+environment, and its technical report explains its choices, including the ones that failed. It
+later grew into Microsoft MakeCode.</p>
+<p>Its editor is <strong>select first</strong>. The code view is read-only: the font is readable, <em>&quot;but not big
+enough for precise selection&quot;</em>. You tap anywhere on a statement and <strong>the whole statement is
+selected</strong>. If it is not the one you meant, you slide the code up or down to move the selection.
+A row of buttons then appears: edit the expression, copy, cut, paste, insert a statement above or
+below. Cut and paste only ever work on whole statements, so a program can never be broken at
+the statement level.</p>
+<p>The report lists the selection models they tried and dropped, and why:</p>
+<div id="tabella-457635b5" class="tabella tb_css_theme">
+<style>
+:where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
+  height: var(--tb-container-height, auto); padding: var(--tb-container-padding-y, 0px) var(--tb-container-padding-x, 0px); }
+:where(.tabella):not(#_) table, :where(.tabella):not(#_) thead, :where(.tabella):not(#_) tbody, :where(.tabella):not(#_) tfoot, :where(.tabella):not(#_) tr, :where(.tabella):not(#_) td, :where(.tabella):not(#_) th { border-style: none; }
+:where(.tabella):not(#_) .tb_table { display: table; border-collapse: collapse; line-height: normal;
+  margin-left: var(--tb-table-margin-left, auto); margin-right: var(--tb-table-margin-right, auto); width: var(--tb-table-width, auto);
+  color: var(--tb-table-font-color, #333333); font-family: var(--tb-table-font-names, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif); font-size: var(--tb-table-font-size, 16px);
+  background-color: var(--tb-table-background-color, #FFFFFF); table-layout: var(--tb-table-layout, auto);
+  font-weight: var(--tb-table-font-weight, normal); font-style: var(--tb-table-font-style, normal);
+  border-top: var(--tb-table-border-top-width, 2px) var(--tb-table-border-top-style, solid) var(--tb-table-border-top-color, #A8A8A8);
+  border-bottom: var(--tb-table-border-bottom-width, 2px) var(--tb-table-border-bottom-style, solid) var(--tb-table-border-bottom-color, #A8A8A8);
+  border-left: var(--tb-table-border-left-width, 2px) var(--tb-table-border-left-style, none) var(--tb-table-border-left-color, #D3D3D3);
+  border-right: var(--tb-table-border-right-width, 2px) var(--tb-table-border-right-style, none) var(--tb-table-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_caption { caption-side: top; padding: 4px 5px; color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) .tb_heading { background-color: var(--tb-heading-background-color, var(--tb-table-background-color, #FFFFFF)); text-align: var(--tb-heading-align, center); color: var(--tb-heading-color, var(--tb-table-font-color, #333333)); }
+:where(.tabella):not(#_) .tb_heading th { border-left: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3);
+  border-right: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_title { font-size: var(--tb-heading-title-font-size, 125%); font-weight: var(--tb-heading-title-font-weight, initial);
+  padding: var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_subtitle { font-size: var(--tb-heading-subtitle-font-size, 85%); font-weight: var(--tb-heading-subtitle-font-weight, normal); padding: 0 var(--tb-heading-padding-horizontal, 5px) var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_heading_last { border-bottom: var(--tb-heading-border-bottom-width, 2px) var(--tb-heading-border-bottom-style, solid) var(--tb-heading-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th { background-color: var(--tb-column-labels-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-column-labels-color, var(--tb-table-font-color, #333333));
+  font-size: var(--tb-column-labels-font-size, 100%); font-weight: var(--tb-column-labels-font-weight, normal);
+  text-transform: var(--tb-column-labels-text-transform, inherit); vertical-align: bottom;
+  padding: var(--tb-column-labels-padding, 5px) var(--tb-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+:where(.tabella):not(#_) .tb_col_headings_last th { border-bottom: var(--tb-column-labels-border-bottom-width, 2px) var(--tb-column-labels-border-bottom-style, solid) var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_heading + .tb_col_headings th, :where(.tabella):not(#_) thead > .tb_col_headings:first-child th {
+  border-top: var(--tb-column-labels-border-top-width, 2px) var(--tb-column-labels-border-top-style, none) var(--tb-column-labels-border-top-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:first-child { border-left: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:last-child { border-right: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th + th { border-left: var(--tb-column-labels-vlines-width, 1px) var(--tb-column-labels-vlines-style, none) var(--tb-column-labels-vlines-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner { display: inline-block; width: 100%; padding-bottom: 4px;
+  border-bottom: 2px solid var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner_empty { border-bottom: none; }
+:where(.tabella):not(#_) .tb_group_heading { background-color: var(--tb-row-group-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-row-group-color, inherit); font-weight: var(--tb-row-group-font-weight, initial);
+  font-size: var(--tb-row-group-font-size, 100%); text-transform: var(--tb-row-group-text-transform, inherit);
+  padding: var(--tb-row-group-padding, 8px) var(--tb-row-group-padding-horizontal, 5px); text-align: left;
+  border-top: var(--tb-row-group-border-top-width, 2px) var(--tb-row-group-border-top-style, solid) var(--tb-row-group-border-top-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-bottom: var(--tb-row-group-border-bottom-width, 2px) var(--tb-row-group-border-bottom-style, solid) var(--tb-row-group-border-bottom-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-left: var(--tb-row-group-border-left-width, 1px) var(--tb-row-group-border-left-style, none) var(--tb-row-group-border-left-color, #D3D3D3);
+  border-right: var(--tb-row-group-border-right-width, 1px) var(--tb-row-group-border-right-style, none) var(--tb-row-group-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_row { padding: var(--tb-data-row-padding, 8px) var(--tb-data-row-padding-horizontal, 5px); margin: 10px;
+  border-top: var(--tb-table-body-hlines-width, 1px) var(--tb-table-body-hlines-style, solid) var(--tb-table-body-hlines-color, #D3D3D3); vertical-align: middle; overflow-x: hidden; }
+:where(.tabella):not(#_) tbody { border-top: var(--tb-table-body-border-top-width, 2px) var(--tb-table-body-border-top-style, none) var(--tb-table-body-border-top-color, #D3D3D3);
+  border-bottom: var(--tb-table-body-border-bottom-width, 2px) var(--tb-table-body-border-bottom-style, none) var(--tb-table-body-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_stub { background-color: var(--tb-stub-background-color, transparent); color: var(--tb-stub-color, inherit); font-weight: var(--tb-stub-font-weight, initial); text-align: left;
+  font-size: var(--tb-stub-font-size, 100%); text-transform: var(--tb-stub-text-transform, inherit);
+  border-right: var(--tb-stub-border-width, 2px) var(--tb-stub-border-style, solid) var(--tb-stub-border-color, var(--tb-table-body-hlines-color, #D3D3D3)); }
+:where(.tabella):not(#_) tbody tr:first-child .tb_row { border-top: none; }
+:where(.tabella):not(#_) .tb_indent_1 { text-indent: var(--tb-stub-indent-length, 1em); } :where(.tabella):not(#_) .tb_indent_2 { text-indent: calc(2 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_3 { text-indent: calc(3 * var(--tb-stub-indent-length, 1em)); } :where(.tabella):not(#_) .tb_indent_4 { text-indent: calc(4 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_5 { text-indent: calc(5 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_stub.tb_stub_level { border-right: none; vertical-align: top; }
+:where(.tabella):not(#_) .tb_stub_row_group { font-size: var(--tb-stub-row-group-font-size, 100%); font-weight: var(--tb-stub-row-group-font-weight, initial);
+  text-transform: var(--tb-stub-row-group-text-transform, inherit); vertical-align: top;
+  border-right: var(--tb-stub-row-group-border-width, 2px) var(--tb-stub-row-group-border-style, solid) var(--tb-stub-row-group-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_no_data { color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) sup, :where(.tabella):not(#_) sub { line-height: 0; }
+:where(.tabella):not(#_) .tb_supsub { display: inline-flex; flex-direction: column; font-size: 70%; line-height: 1.05;
+  vertical-align: -0.4em; text-align: left; }
+:where(.tabella):not(#_) .tb_supsub sup, :where(.tabella):not(#_) .tb_supsub sub { font-size: inherit; vertical-align: baseline; line-height: inherit; }
+:where(.tabella):not(#_) .tb_frac { white-space: nowrap; } :where(.tabella):not(#_) .tb_frac sup, :where(.tabella):not(#_) .tb_frac sub { font-size: 70%; }
+:where(.tabella):not(#_) .tb_striped { background-color: var(--tb-row-striping-background-color, rgba(128,128,128,0.05)); }
+:where(.tabella):not(#_) .tb_summary_row { background-color: var(--tb-summary-row-background-color, transparent); color: var(--tb-summary-row-color, inherit); text-transform: var(--tb-summary-row-text-transform, inherit);
+  padding: var(--tb-summary-row-padding, 8px) var(--tb-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_summary_row { border-top: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_summary_row_top { border-bottom: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_grand_summary_row { background-color: var(--tb-grand-summary-row-background-color, transparent); color: var(--tb-grand-summary-row-color, inherit); text-transform: var(--tb-grand-summary-row-text-transform, inherit);
+  padding: var(--tb-grand-summary-row-padding, 8px) var(--tb-grand-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_grand_summary_row { border-top: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_grand_summary_row_top { border-bottom: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_left { text-align: left; } :where(.tabella):not(#_) .tb_center { text-align: center; } :where(.tabella):not(#_) .tb_right { text-align: right; font-variant-numeric: tabular-nums; }
+:where(.tabella):not(#_) td.tb_right { white-space: nowrap; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { position: sticky; left: 0; z-index: 1; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level):not(.tb_striped), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { background-color: var(--tb-stub-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-footnotes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_sourcenotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-source-notes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnote { font-size: var(--tb-footnotes-font-size, 90%); padding: var(--tb-footnotes-padding, 4px) var(--tb-footnotes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_footnotes:not(:has(+ .tb_footnotes)) .tb_footnote { border-bottom: var(--tb-footnotes-border-bottom-width, 2px) var(--tb-footnotes-border-bottom-style, none) var(--tb-footnotes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenote { font-size: var(--tb-source-notes-font-size, 90%); padding: var(--tb-source-notes-padding, 4px) var(--tb-source-notes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenotes:last-child .tb_sourcenote { border-bottom: var(--tb-source-notes-border-bottom-width, 2px) var(--tb-source-notes-border-bottom-style, none) var(--tb-source-notes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) tfoot tr:first-child td { padding-top: 8px; }
+:where(.tabella):not(#_) .tb_footnote_marks { font-size: 75%; vertical-align: 0.4em; font-weight: normal; font-style: normal; }
+:where(.tabella):not(#_) .tb_nanoplot text { font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace; stroke-width: 0.15em; paint-order: stroke; stroke-linejoin: round; cursor: default; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover rect { fill: var(--tb-guide); fill-opacity: 40%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .horizontal-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .ref-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .boxplot-line:hover text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover rect { stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover line { stroke: #FF0000; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover rect { fill: #EDEDED; fill-opacity: 60%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella):not(#_) .tb_nanoplot_static .vert-line text, :where(.tabella):not(#_) .tb_nanoplot_static .horizontal-line text, :where(.tabella):not(#_) .tb_nanoplot_static .ref-line text, :where(.tabella):not(#_) .tb_nanoplot_static .boxplot-line text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line rect { fill: #EDEDED; fill-opacity: 60%; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella.tb_css_theme) { --tb-table-font-color: var(--ink, #1C1C1C); --tb-table-font-names: var(--font, system-ui, sans-serif); --tb-table-background-color: var(--paper, #FFFFFF); --tb-table-border-top-width: 3px; --tb-table-border-top-color: var(--ink, #1C1C1C); --tb-table-border-bottom-width: 3px; --tb-table-border-bottom-color: var(--ink, #1C1C1C); --tb-heading-border-bottom-color: var(--primary, var(--ink, #1C1C1C)); --tb-column-labels-font-weight: bold; --tb-column-labels-border-bottom-color: var(--ink, #1C1C1C); --tb-row-group-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-row-group-border-color: var(--ink, #1C1C1C); --tb-table-body-hlines-color: var(--line, color-mix(in oklab, var(--ink, #1C1C1C) 14%, var(--paper, #FFFFFF))); --tb-row-striping-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-summary-row-border-width: 1px; --tb-summary-row-border-color: var(--ink, #1C1C1C); --tb-grand-summary-row-border-width: 4px; --tb-grand-summary-row-border-color: var(--ink, #1C1C1C); }
+</style>
+<table class="tb_table" aria-labelledby="tabella-457635b5-title">
+<thead>
+<tr class="tb_heading"><th colspan="2" id="tabella-457635b5-title" class="tb_title">Selection models TouchDevelop tried</th></tr>
+<tr class="tb_heading"><th colspan="2" class="tb_subtitle tb_heading_last">from the 2011 technical report, section 4.3</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="model">model</th><th class="tb_col_heading tb_left" scope="col" id="why">verdict</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">Pinch to zoom, then tap</td><td class="tb_row tb_left">&quot;continuous zooming and changing of the viewing area is confusing&quot;</td></tr>
+<tr><td class="tb_row tb_left">Drag an &quot;edit&quot; or &quot;add&quot; button onto the spot</td><td class="tb_row tb_left">precise, but slow: long finger movements for every action</td></tr>
+<tr><td class="tb_row tb_left">Long-press (500 ms) for a selection cursor, then drag</td><td class="tb_row tb_left">the hold is too long for something done all the time, and it fights with scrolling</td></tr>
+<tr><td class="tb_row tb_left">Two taps: the first zooms, the second selects</td><td class="tb_row tb_left">precise, but always one tap more</td></tr>
+<tr><td class="tb_row tb_left"><strong>Tap selects the whole statement, slide to adjust</strong> (kept)</td><td class="tb_row tb_left">one tap, no zoom, no hold; mistakes are cheap to fix</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="note lesson"><span class="note-label">Lesson</span><p>Make the <strong>unit of selection big</strong> (a statement, a line), make <strong>one tap</strong> select it, and let the
+user correct a wrong pick cheaply. Avoid long-press as the main gesture: it is slow and it
+competes with scrolling. These are the cheapest lessons to copy on this whole page.</p>
+</aside>
+<h3 id="vim-touch">Vim on a touchscreen<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p>Porting vim as it is has been tried many times, and it mostly shows the problems.
+<a href="https://github.com/kvj/vimtouch">VimTouch</a> (Android, 2012) is full vim with finger gestures added
+(tap to move the cursor, fling to scroll, pinch to zoom); it never got a touch answer for visual
+mode. <a href="https://news.lavx.hu/article/8vim-a-text-editor-inside-your-keyboard-inspired-by-8pen-and-vim">8VIM</a>
+went the other way and put vim-like modal editing <em>inside a keyboard</em>, with 8pen's circular
+gestures. Users of vim mode in Obsidian on phones <a href="https://forum.obsidian.md/t/support-vim-on-mobile-without-a-physical-keyboard-implement-extended-virtual-keyboard/60536">ask for the basics</a>:
+there is no Escape key, so you cannot leave insert mode without mapping <code>jj</code> or similar.</p>
+<p>The useful idea in the vim family for touch is not vim but its descendants
+<a href="https://kakoune.org/">Kakoune</a> and <a href="https://docs.helix-editor.com/syntax-aware-motions.html">Helix</a>:
+<strong>selection first, then the action</strong> (<code>w d</code>, not <code>d w</code>). On a phone that is the natural order:
+you see what you selected before you decide what to do with it, and the action is a button.
+Helix adds syntax-aware motions on the tree-sitter syntax tree: <kbd>Alt-o</kbd> grows the
+selection to the parent node, <kbd>Alt-i</kbd> shrinks it, <kbd>Alt-n</kbd> <kbd>Alt-p</kbd> jump
+to the next and previous sibling. Four buttons, and you can select any expression, argument list,
+statement or block without touching a selection handle.</p>
+<aside class="note lesson"><span class="note-label">Lesson</span><p>A touch select mode should be <strong>select-then-act</strong> (Kakoune/Helix), not verb-then-object (vim).
+<strong>Grow / shrink / next / previous</strong> over the syntax tree is the best known way to select
+&quot;structural&quot; things without precise dragging, and it is four buttons.</p>
+</aside>
+<h3 id="gestures">Gestures, keyboards and cursor control<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p><a href="https://dl.acm.org/doi/10.1145/2494603.2480317">RefactorPad</a> (Raab, Wolff and Echtler, EICS 2013)
+asked people to <em>invent</em> gestures for common editing and refactoring tasks on a tablet (a
+&quot;guessability study&quot;) and built an editor around the gestures they agreed on; its selection and
+editing gestures take the program's syntax into account. Participants preferred a pen over a
+finger, mostly used the same gesture with both, and <strong>rarely used multi-touch</strong>. Felix Raab's
+<a href="https://epub.uni-regensburg.de/33107/">dissertation</a> (Regensburg, 2016) carries this on with a
+code-entry keyboard and selection techniques (more on its keyboard <a href="#token-keys">below</a>).</p>
+<p>The apps people actually use on phones went for smaller fixes:</p>
+<ul>
+<li><strong>Cursor control</strong>: the spacebar-as-trackpad gesture of iOS and Gboard is the most requested
+feature in phone editor reviews; a <a href="https://apps.apple.com/app/id1507309511">review of Spck Editor</a>
+names its absence as the main gap. A <a href="https://talk.codea.io/t/the-selection-button-on-the-extra-keyboard-key-bar/11779">Codea forum thread</a>
+asks for a key-bar button that turns cursor moves into a selection: a one-key select mode.</li>
+<li><strong>A touch action bar</strong>: <a href="https://spck.io/docs/editor">Spck</a> shows a bar of actions floating
+over the selection, and its own touch cursors.</li>
+<li><strong>Symbol keyboards</strong>: <a href="https://github.com/Julow/Unexpected-Keyboard">Unexpected Keyboard</a>, made
+for programmers in Termux, puts symbols on swipes to the corners of each key.
+<a href="https://support.apple.com/guide/playgrounds-ipad/itc14b3eb0fa/ipados">Swift Playgrounds</a> does
+the same with downward swipes on letter keys.</li>
+<li><strong>Drag code in</strong>: Swift Playgrounds lets you press and hold a code example and drag it to where
+it should go, with the insertion point shown as you drag.</li>
+</ul>
+<aside class="note careful"><span class="note-label">Careful</span><p>RefactorPad and the Regensburg dissertation are on hosts this session could not reach; what is
+written about them here comes from their abstracts, the 2017 survey and search snippets, not from
+the full texts.</p>
+</aside>
+<div class="mocks">
+<figure class="mock"><div class="phone"><div class="ph-top">select mode: tap a line</div><div class="ph-code"><div class="ln ">proc part1(s: string): int =&#8203;</div><div class="ln ">  for line in s.splitLines:&#8203;</div><div class="ln sel">    if line.len == 0: continue&#8203;</div><div class="ln ">    result += parseInt(line)&#8203;</div><div class="ln ">&#8203;</div></div><div class="ph-bar"><kbd>▲</kbd><kbd>▼</kbd><kbd>⇤</kbd><kbd>⇥</kbd><kbd>⧉</kbd><kbd>✂</kbd><kbd>⎀</kbd><kbd>#</kbd></div></div><figcaption>One tap selects the line (TouchDevelop's model). The bar acts on it: move, indent, duplicate, cut, paste, comment.</figcaption></figure>
+<figure class="mock"><div class="phone"><div class="ph-top">select mode: grow by syntax</div><div class="ph-code"><div class="ln ">proc part1(s: string): int =&#8203;</div><div class="ln sel">  for line in s.splitLines:&#8203;</div><div class="ln sel">    if line.len == 0: continue&#8203;</div><div class="ln sel">    result += parseInt(line)&#8203;</div><div class="ln ">&#8203;</div></div><div class="ph-bar"><kbd>⊖</kbd><kbd>⊕</kbd><kbd>‹</kbd><kbd>›</kbd><kbd>✂</kbd><kbd>⎀</kbd><kbd>⇥</kbd><kbd>✎</kbd></div></div><figcaption>⊕ grew the selection from the line to its parent, the whole for loop (Helix's Alt-o). ‹ › jump to siblings.</figcaption></figure>
+</div>
+<h2 id="structure">Structure editors: how far to go<span class="ch-sub">from blocks to typed trees, and back to text</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>If code is a tree, why not edit the tree? Structure (or projectional) editors are as old as the
+<a href="https://en.wikipedia.org/wiki/Structure_editor">Cornell Program Synthesizer</a> (1981), and touch
+seemed to be their moment: no typing, just taps. Yair Chuchem keeps a
+<a href="https://github.com/yairchu/list-of-structural-editors">long list of them</a>. The record is mixed,
+and the way it is mixed is instructive.</p>
+<h3 id="blocks">Blocks and frames<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p><strong>Blocks</strong> are the success story for beginners, and they work on phones:
+<a href="https://en.wikipedia.org/wiki/Catrobat">Pocket Code</a> (Catrobat) is a Scratch-like block language
+made for smartphones, for children from about eight. In classrooms the evidence is subtler. In
+<a href="https://www.raspberrypi.org/blog/block-based-programming-does-it-help-students-learn/">Weintrop and Wilensky's studies</a>
+the gains from starting with blocks did not carry over to Java later (nor did blocks hurt), and a
+<strong>hybrid</strong> blocks-and-text environment did best.</p>
+<p><strong>Frames</strong> are blocks for statements with text inside. <a href="https://en.wikipedia.org/wiki/Frame-based_editor">Stride</a>
+(in Greenfoot, by Kölling's group) makes each statement a frame you insert with one key, while
+expressions are typed as text. In a 2016 study (Price, Brown, Lipovac, Barnes and Kölling, ICER) with middle school
+students, the Stride group spent significantly less time on purely syntactic edits and less time
+with code that did not compile than the group using Java text. That split, <strong>structure for
+statements, text for expressions</strong>, is the same one TouchDevelop chose, independently.</p>
+<h3 id="lisp">Trees you can tap: Lisp on an iPad<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p>Lisp's syntax is already a tree, so it gets tried first. <strong>Lisping</strong> (iPad, Scheme and Clojure)
+made the parse tree tappable: tap to select a form, then act on it. On
+<a href="https://news.ycombinator.com/item?id=14609215">Hacker News</a> one commenter found the demo awkward on
+touch, another was building a touch editor that shows nesting visually.
+<a href="https://github.com/mkremins/flense">Flense</a> did paredit-style editing (select a form, then
+slurp, barf, wrap) on a tree model. <a href="https://github.com/kneasle/sapling">Sapling</a> is a vim-like
+<em>modal</em> structure editor, a direct ancestor of the &quot;select mode&quot; idea, now paused by its author.</p>
+<h3 id="research">The research editors: keep typing, add structure<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p>The current research line, mostly from Cyrus Omar's group in Michigan, starts from the failures:
+pure structure editors are <strong>viscous</strong>. Changing <code>a + b</code> into <code>(a + b) * c</code>, or moving a closing
+bracket, takes many awkward tree operations where text takes two keystrokes.</p>
+<ul>
+<li><strong><a href="https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor">tylr</a></strong>
+(Moon, Blinn and Omar, 2022) is a tile-based editor: tokens are tiles that keep the tree, but you
+<strong>select and edit them linearly, like text</strong>. In its lab study participants used that freedom,
+and it sped up some modification tasks compared with JetBrains MPS (a classic projectional editor).</li>
+<li><strong><a href="https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations">Gradual structure editing</a></strong>
+(teen tylr, VL/HCC 2023) lets you temporarily break the structure to edit it like text, and shows
+the missing pieces as <strong>obligations</strong> that must be filled to put it back together.</li>
+<li><strong><a href="https://arxiv.org/abs/2508.16848">tall tylr</a></strong> (OOPSLA 2025) is a parser that completes any
+broken code with obligations: if you type <code>let x</code>, it shows <code>let x = ▢ in ▢</code>. In its study
+(9 people) 8 found it at least somewhat easy to use and 7 said obligations helped while
+<em>writing</em> (&quot;I always would like placeholder completions until I have a complete expression!&quot;).
+But 5 said they got in the way while <em>modifying</em> code, and half found the placeholders visually
+distracting: <em>&quot;it seemed to just break and also just jumble up the screen which is when I
+probably would've preferred a normal editor with red text&quot;</em>.</li>
+<li><strong><a href="https://arxiv.org/abs/2411.16571">Pantograph</a></strong> (Prinz, Blanchette and Lampropoulos, POPL 2025)
+introduces <strong>tree selection</strong>: you can select a node <em>with a hole in it</em> (a &quot;one-hole context&quot;,
+like the <code>append l2</code> around some argument), so wrapping and unwrapping code is a cut and a paste.
+It keeps programs well typed by propagating type changes. With 13 students over 12 tasks, it was
+about <strong>1.4× slower</strong> than a text editor with type checking, but nearly all text-editor users
+made syntax errors and only 3 Pantograph users did. Seven of 13 changed a variable's type by
+accident, through propagation.</li>
+<li><strong><a href="https://arxiv.org/abs/1805.00155">Hazel</a></strong> (Omar et al.) gives <em>every</em> editor state a meaning:
+unfinished or ill-typed code is wrapped in <strong>typed holes</strong>, so the program can be type-checked
+and even run while you are in the middle of an edit.</li>
+</ul>
+<h3 id="darklang">Darklang: a structured editor, abandoned<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p><a href="https://blog.darklang.com/an-overdue-status-update/">Darklang</a> shipped a browser-based
+structured editor for its language, and dropped it. Their own assessment: the editor was often
+broken, it was about <strong>half of their codebase</strong>, and it lived apart from how developers normally
+work. The new plan was a language server and ordinary editors. When the company changed hands
+they added that a structured editor makes less sense <a href="https://blog.darklang.com/goodbye-dark-inc-welcome-darklang-inc/">when an LLM writes the code</a>.</p>
+<aside class="note lesson"><span class="note-label">Lesson</span><p>Don't build a pure structure editor. What has evidence behind it is <strong>text plus structure</strong>:
+structure for the coarse units (statements, lines, blocks), text for expressions, and the syntax
+tree used to <em>select</em> and to <em>show what's missing</em>, not to forbid typing. And obligations or
+placeholders help when writing new code and annoy when changing old code, so show them only
+while you are writing.</p>
+</aside>
+<aside class="note careful"><span class="note-label">Careful</span><p>The Darklang posts and the VL/HCC 2023 page were behind blocked hosts; the details here come from
+search summaries of those pages. tall tylr and Pantograph were read in full (arXiv).</p>
+</aside>
+<h2 id="suggest">Direction 2: suggest and check while typing<span class="ch-sub">the editor knows the language: use it</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<h3 id="token-keys">Whole tokens on big keys<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p>TouchDevelop's expression editor is the strongest precedent here too. It did not use the phone
+keyboard at all for code: it had its own <strong>calculator-like keypad</strong> with keys <em>&quot;much bigger than
+the usual on-screen keyboard&quot;</em>. Its main page showed the identifiers most likely to be wanted
+here (recent properties, local and global variables, actions); an operator page vanished after
+one tap, because you rarely need two operators in a row, while the number page stayed. Identifiers
+were <strong>atoms</strong>: you never type them, so you can never misspell them. And <em>&quot;the expression is
+parsed and type-checked after each tap on a key&quot;</em>, which drives error messages, completion and
+help. Errors were shown in orange with the message for the token before the cursor.</p>
+<p>How fast was it? The authors' own example program took 20 taps, about <strong>35 seconds</strong> on the
+phone against <strong>25 seconds</strong> typed on a laptop: the same order of magnitude.</p>
+<p>Their reasoning for the structure/text split is worth quoting: in Eclipse or Visual Studio
+<em>&quot;users seem to be happy to close braces immediately after opening them, and only later fill them
+in, because otherwise autocompletion gets confused. On the other hand, people rarely write
+particular expressions that way.&quot;</em></p>
+<p>Others confirmed the idea with studies:</p>
+<ul>
+<li><strong>A syntax-directed keyboard</strong> for Java on tablets (Almusaly and Metoyer, VL/HCC 2015, via the
+<a href="https://arxiv.org/abs/1708.05805">2017 survey</a>): keys for frequent program constructs, chosen
+by mining Java code, instead of characters. With 27 participants it gave <strong>fewer errors</strong>,
+<strong>fewer keystrokes per character</strong>, and was rated less mentally demanding than the standard
+keyboard.</li>
+<li><strong>Raab's code-entry keyboard</strong> put code completion in a widget inside the keyboard, top right,
+with templates; participants found completion and templates convenient and time-saving. He also
+noted that most completion engines fail on misspelled code, a reason to insert whole tokens.</li>
+<li><strong>Swift Playgrounds</strong> shows a shortcut bar of suggestions <em>&quot;based on the code in your
+playground&quot;</em> above the keyboard; tap one to insert it.</li>
+<li><strong>Replit's mobile app</strong> moved to CodeMirror 6 and used its incremental parser (Lezer) for a
+<a href="https://blog.replit.com/mobile-app">&quot;smart keyboard&quot;</a> that suggests identifiers as you type,
+plus a toolbar with undo, redo, indent and toggle comment. (Today its app is mostly a front for
+its AI agent.)</li>
+</ul>
+<h3 id="holes">Holes, placeholders and live checking<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p>The research editors above all check continuously, and their lesson is about <strong>what to show</strong>
+while the code is unfinished, which on a phone is most of the time.</p>
+<ul>
+<li>Hazel's typed holes mean the checker never stops at the first error: an unfinished <code>if</code> is a
+hole, and everything around it is still checked (and can even run, with
+<a href="https://par.nsf.gov/servlets/purl/10312229">livelits</a> filling holes with small GUIs, like a
+colour picker).</li>
+<li>tylr's obligations are the syntactic half: the editor shows the <code>▢</code> pieces it expects next, and
+the study above says when that helps (writing) and when it hurts (editing).</li>
+<li>TouchDevelop's choice was modest and practical: check after every key, colour the bad tokens,
+explain the error at the cursor.</li>
+</ul>
+<div class="mocks">
+<figure class="mock"><div class="phone"><div class="ph-top">insert mode: a token strip</div><div class="ph-code"><div class="ln ">proc part1(s: string): int =&#8203;</div><div class="ln ">  for line in s.splitLines:&#8203;</div><div class="ln ins">    result += par&#8203;</div></div><div class="ph-bar"><kbd>parseInt</kbd><kbd>line</kbd><kbd>result</kbd><kbd>s</kbd><kbd>.</kbd><kbd>(</kbd><kbd>)</kbd><kbd>:</kbd></div></div><figcaption>The strip above the keyboard offers whole tokens: names in scope first, then what can come next. A tap inserts a token, never a typo.</figcaption></figure>
+<figure class="mock"><div class="phone"><div class="ph-top">check as you go</div><div class="ph-code"><div class="ln ">proc part1(s: string): int =&#8203;</div><div class="ln ">  for line in s.splitLines:&#8203;</div><div class="ln err">    result += line&#8203;</div><div class="ln dim">    ▸ type mismatch: got string, want int&#8203;</div></div><div class="ph-bar"><kbd>fix: parseInt(line)</kbd><kbd>⌫</kbd><kbd>↵</kbd></div></div><figcaption>After a pause the line is checked in the browser; the message shows under the line, and a known fix becomes a key.</figcaption></figure>
+</div>
+<h3 id="llm">And LLMs?<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p>The obvious modern answer to <em>suggest while typing</em> is an LLM, and it is where Darklang and
+Replit went. For this app it is the wrong tool: Pietro writes his Advent of Code solutions by
+hand, and the point is the writing. The useful lesson from that world is narrower: <strong>next-edit
+suggestions</strong> (offer the edit that usually follows the one you just made) are exactly the kind of
+one-tap key the strip above could hold, and can be computed without a model (a renamed variable,
+a changed signature, a missing <code>result</code>).</p>
+<h2 id="verdict">What worked, what didn't<span class="ch-sub">the evidence, in one table</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<div id="tabella-2143ad20" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-2143ad20-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-2143ad20-title" class="tb_title">Fifteen years of touch code editing</th></tr>
+<tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">ideas, where they were tried, and the evidence</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="idea">idea</th><th class="tb_col_heading tb_left" scope="col" id="where">tried in</th><th class="tb_col_heading tb_left" scope="col" id="evidence">evidence</th><th class="tb_col_heading tb_left" scope="col" id="verdict">verdict</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">Tap selects a whole statement or line</td><td class="tb_row tb_left">TouchDevelop</td><td class="tb_row tb_left">kept after trying four alternatives</td><td class="tb_row tb_left">✓ copy it</td></tr>
+<tr><td class="tb_row tb_left">Long-press, pinch or drag to select</td><td class="tb_row tb_left">TouchDevelop, system text fields</td><td class="tb_row tb_left">slow, fights scrolling, confusing zoom</td><td class="tb_row tb_left">✗ avoid as main gesture</td></tr>
+<tr><td class="tb_row tb_left">Select first, then act</td><td class="tb_row tb_left">Kakoune, Helix, TouchDevelop, Spck</td><td class="tb_row tb_left">the order a thumb works in; actions become buttons</td><td class="tb_row tb_left">✓ copy it</td></tr>
+<tr><td class="tb_row tb_left">Grow/shrink selection by syntax node</td><td class="tb_row tb_left">Helix, Pantograph, RefactorPad</td><td class="tb_row tb_left">selects anything with four buttons; tree selection made wraps easy</td><td class="tb_row tb_left">✓ try it</td></tr>
+<tr><td class="tb_row tb_left">Vim keys as they are</td><td class="tb_row tb_left">VimTouch, Obsidian vim mode</td><td class="tb_row tb_left">no Escape key; verb-first needs a keyboard</td><td class="tb_row tb_left">✗ avoid</td></tr>
+<tr><td class="tb_row tb_left">Pure structure editor</td><td class="tb_row tb_left">Darklang, classic projectional editors</td><td class="tb_row tb_left">viscous edits; Darklang dropped theirs</td><td class="tb_row tb_left">✗ avoid</td></tr>
+<tr><td class="tb_row tb_left">Structure for statements, text for expressions</td><td class="tb_row tb_left">TouchDevelop, Stride</td><td class="tb_row tb_left">less time on syntax edits and non-compiling code (Stride study)</td><td class="tb_row tb_left">✓ the sweet spot</td></tr>
+<tr><td class="tb_row tb_left">Whole-token keys from the language</td><td class="tb_row tb_left">TouchDevelop, Almusaly &amp; Metoyer, Raab</td><td class="tb_row tb_left">fewer errors and keystrokes (27 people); no misspelt names</td><td class="tb_row tb_left">✓ try it</td></tr>
+<tr><td class="tb_row tb_left">Suggestion bar above the keyboard</td><td class="tb_row tb_left">Swift Playgrounds, Replit, Codea</td><td class="tb_row tb_left">shipped in every serious phone editor</td><td class="tb_row tb_left">✓ baseline</td></tr>
+<tr><td class="tb_row tb_left">Check after every edit</td><td class="tb_row tb_left">TouchDevelop, Hazel</td><td class="tb_row tb_left">errors at the cursor while they are cheap to fix</td><td class="tb_row tb_left">✓ try it</td></tr>
+<tr><td class="tb_row tb_left">Placeholders (holes, obligations)</td><td class="tb_row tb_left">tylr, Hazel, Stride</td><td class="tb_row tb_left">helped writing (7 of 9), got in the way editing (5 of 9)</td><td class="tb_row tb_left">~ only while writing</td></tr>
+<tr><td class="tb_row tb_left">Multi-touch gestures</td><td class="tb_row tb_left">RefactorPad</td><td class="tb_row tb_left">participants rarely used them</td><td class="tb_row tb_left">✗ skip</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="aoc">Where the AoC app stands<span class="ch-sub">what it has, and what it makes easy</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>The editor in the <a href="https://pietroppeter.github.io/aoc-nimony/">Nimony AoC app</a> is a transparent
+<code>&lt;textarea&gt;</code> over a highlighted copy of the code, with a bar of symbol keys above the phone
+keyboard and <kbd>⇥</kbd> <kbd>⇤</kbd> that indent or outdent the selected lines; Return keeps the
+indentation. Everything is saved per day in the browser. In the terms of this page it is a good
+<em>insert mode</em> with no <em>select mode</em> and no suggestions yet.</p>
+<p>Three things make the two directions cheaper here than in most editors:</p>
+<ol>
+<li><strong>Nim's indentation is the structure.</strong> A line is a statement, and &quot;a line plus the lines
+indented under it&quot; is a block. That is TouchDevelop's unit of selection, and Stride's frames,
+for free, without a parser: the first select mode needs nothing but indentation.</li>
+<li><strong>The real parser and checker are already in the page.</strong> The app compiles Nimony in the browser
+with the toolchain compiled to WebAssembly: <code>nifler2</code> parses, <code>nimsem</code> checks types. The same
+tools can check the code as you write it, and NIF keeps a line and column for every node, so
+the syntax tree for <em>grow selection</em> is there too. How fast <code>nimsem</code> answers on a phone is the
+first thing to measure.</li>
+<li><strong>Branches can share your code.</strong> If every branch is served from the same origin (for example
+<code>pietroppeter.github.io/aoc-nimony/ui/&lt;branch&gt;/</code>), they share the browser's storage, so the
+same day's solution opens in each branch and Pietro can switch UI mid-puzzle.</li>
+</ol>
+<aside class="note aoc"><span class="note-label">For the AoC app</span><p>A select mode is also the clean way out of the phone keyboard's grip: with the textarea set
+read-only (or <code>inputmode=&quot;none&quot;</code>) the keyboard stays down, and the screen is all code plus a bar.
+Pressing <kbd>✎</kbd> goes back to insert mode at the selection.</p>
+</aside>
+<h2 id="branches">Candidate branches to prototype<span class="ch-sub">six UI branches, each at its own URL</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>Each branch is a variant of the editor only (same app, same storage), small enough to build in a
+thread, and named for its URL. They are ordered by evidence over effort; the first two are
+independent and could be built in parallel.</p>
+<section class="branch" id="b-lines"><header><code class="url">ui/lines/</code><span class="mode select">select</span></header><h4><strong>lines</strong>: a select mode for lines and blocks</h4><p>A <kbd>Select</kbd> toggle puts the editor in select mode: the keyboard goes away, a tap selects a line, a second tap on another line extends the range, and <kbd>▣</kbd> extends to the line's indented block. A bar acts on the selection: <kbd>▲</kbd> <kbd>▼</kbd> move, <kbd>⇤</kbd> <kbd>⇥</kbd>, duplicate, cut, copy, paste below, toggle comment, delete. <kbd>✎</kbd> returns to typing. Cut and paste keep indentation right (paste re-indents to the target line), which is the Parsons-problem pain.</p>
+<dl><dt>Why</dt><dd>TouchDevelop's tap-selects-statement, kept after four alternatives failed; Stride's statement frames; select-then-act from Kakoune and Helix.</dd><dt>Build</dt><dd>UI only: line and indentation arithmetic on the textarea's text. No parser.</dd><dt>Effort</dt><dd>small</dd></dl></section>
+<section class="branch" id="b-strip"><header><code class="url">ui/strip/</code><span class="mode suggest">suggest</span></header><h4><strong>strip</strong>: a token bar that knows the code</h4><p>Replace the fixed symbol bar with a strip that changes with the cursor: names already in the file that match the word being typed (ranked by nearness and recency), then keywords and symbols likely next (<code>:</code> after <code>if x</code>, <code>=</code> after <code>proc f()</code>, <code>in</code> after <code>for x</code>). A tap inserts the whole token. The fixed symbols stay one swipe away.</p>
+<dl><dt>Why</dt><dd>TouchDevelop's identifier keys and its &quot;no misspelling&quot; atoms; the syntax-directed keyboard study (fewer errors and keystrokes); Swift Playgrounds and Replit ship it.</dd><dt>Build</dt><dd>a small Nim tokenizer in the page (no semantics) is enough for a first version; scope from indentation.</dd><dt>Effort</dt><dd>small to medium</dd></dl></section>
+<section class="branch" id="b-check"><header><code class="url">ui/check/</code><span class="mode suggest">suggest</span></header><h4><strong>check</strong>: live diagnostics from nimsem</h4><p>After a pause in typing, run <code>nifler2</code> and <code>nimsem</code> on the current code in the worker and show errors under the line they belong to, like the mock-up above. Where the fix is mechanical (a missing <code>:</code>, an int/string mismatch with an obvious conversion), offer it as a key.</p>
+<dl><dt>Why</dt><dd>TouchDevelop's parse and type check after every tap; Hazel; tylr's finding that red text beats clever placeholders when editing.</dd><dt>Build</dt><dd>the compile pipeline exists; needs a check-only path, message parsing into line/column, and the timing on a phone.</dd><dt>Effort</dt><dd>medium (depends on nimsem's speed)</dd></dl></section>
+<section class="branch" id="b-grow"><header><code class="url">ui/grow/</code><span class="mode select">select</span></header><h4><strong>grow</strong>: select by syntax node</h4><p>In select mode, a tap on a word selects the token; <kbd>⊕</kbd> grows the selection to the enclosing node (call, expression, statement, block, proc), <kbd>⊖</kbd> shrinks, <kbd>‹</kbd> <kbd>›</kbd> go to siblings. Then the same action bar as <strong>lines</strong>, plus <kbd>wrap</kbd> (put the selection inside <code>( )</code>, an <code>if</code>, a <code>block</code>).</p>
+<dl><dt>Why</dt><dd>Helix and Kakoune's syntax-aware selection; Pantograph's tree selection made wrapping easy; RefactorPad's syntax-aware gestures.</dd><dt>Build</dt><dd>node spans from <code>nifler2</code>'s NIF (line and column per node), or a light parser for expressions in the page.</dd><dt>Effort</dt><dd>medium</dd></dl></section>
+<section class="branch" id="b-snip"><header><code class="url">ui/snip/</code><span class="mode both">both</span></header><h4><strong>snip</strong>: statement templates with holes</h4><p>A key inserts a whole statement with holes: <code>for ▢ in ▢:</code>, <code>if ▢:</code>, <code>proc ▢(▢): ▢ =</code>, <code>case ▢</code> with an <code>of</code> line; <kbd>⇥</kbd> jumps to the next hole. Holes exist only while you are writing the statement and vanish when you leave it.</p>
+<dl><dt>Why</dt><dd>Stride frames; Raab's templates rated time-saving; tylr's obligations helped while writing, hurt while editing (so: short-lived).</dd><dt>Build</dt><dd>UI only, plus hole bookkeeping in the textarea.</dd><dt>Effort</dt><dd>small</dd></dl></section>
+<section class="branch" id="b-pad"><header><code class="url">ui/pad/</code><span class="mode both">both</span></header><h4><strong>pad</strong>: TouchDevelop's calculator, for one line</h4><p>The wild one: editing a line opens a custom keypad instead of the phone keyboard, with big keys for the names in scope, operators that vanish after one tap, and digits that stay. The phone keyboard is only for new names and strings.</p>
+<dl><dt>Why</dt><dd>TouchDevelop: 35 s on the phone against 25 s on a laptop for the same program; identifiers can't be misspelt.</dd><dt>Build</dt><dd>needs <strong>strip</strong>'s token knowledge and a keypad UI; worth it only if <strong>strip</strong> shows that whole-token input is a win.</dd><dt>Effort</dt><dd>large</dd></dl></section>
+<p><strong>How to compare them.</strong> Each branch can count, per day and locally only, the taps and
+keystrokes, the undos, and the time with code that does not compile; a small panel shows them.
+Solving real AoC days in different branches then gives numbers to set beside the impressions.</p>
+<p><strong>Suggested order</strong>: <strong>lines</strong> and <strong>strip</strong> first (cheap, best evidence, independent), then
+<strong>check</strong> once its speed on a phone is known, then <strong>grow</strong>. <strong>snip</strong> can ride along with any of
+them; <strong>pad</strong> waits for what <strong>strip</strong> teaches.</p>
+<h2 id="sources">Sources, and what I could not read<span class="ch-sub">read in full, or second hand</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p><strong>Read in full</strong>: the <a href="https://mmoskal.github.io/pdf/touchdevelop-tr.pdf">TouchDevelop technical report</a>
+(MSR-TR-2011-49), the <a href="https://arxiv.org/abs/1708.05805">design space survey</a> (Sukumar and
+Metoyer, 2017), <a href="https://arxiv.org/abs/2508.16848">tall tylr</a> (Moon, Blinn, Porter and Omar,
+OOPSLA 2025) and <a href="https://arxiv.org/abs/2411.16571">Pantograph</a> (POPL 2025).</p>
+<p><strong>From abstracts, documentation and search summaries</strong>: <a href="https://dl.acm.org/doi/10.1145/2494603.2480317">RefactorPad</a>,
+Raab's <a href="https://epub.uni-regensburg.de/33107/">dissertation</a>,
+<a href="https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor">tiny tylr</a>,
+<a href="https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations">teen tylr</a>,
+<a href="https://arxiv.org/abs/1805.00155">Hazel</a> and <a href="https://arxiv.org/abs/1607.04180">Hazelnut</a>,
+<a href="https://par.nsf.gov/servlets/purl/10312229">livelits</a>,
+the Stride evaluation (ICER 2016, via <a href="https://en.wikipedia.org/wiki/Frame-based_editor">Wikipedia</a>),
+<a href="https://www.raspberrypi.org/blog/block-based-programming-does-it-help-students-learn/">Weintrop's blocks studies</a>,
+<a href="https://blog.darklang.com/an-overdue-status-update/">Darklang</a>,
+<a href="https://docs.helix-editor.com/syntax-aware-motions.html">Helix</a>,
+<a href="https://support.apple.com/guide/playgrounds-ipad/itc14b3eb0fa/ipados">Swift Playgrounds</a>,
+<a href="https://blog.replit.com/mobile-app">Replit</a>, <a href="https://spck.io/docs/editor">Spck</a>,
+<a href="https://github.com/Julow/Unexpected-Keyboard">Unexpected Keyboard</a>,
+<a href="https://github.com/kvj/vimtouch">VimTouch</a>, <a href="https://github.com/mkremins/flense">Flense</a>,
+<a href="https://github.com/kneasle/sapling">Sapling</a>, <a href="https://en.wikipedia.org/wiki/Catrobat">Pocket Code</a>,
+McDirmid's <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/p61-mcdirmid.pdf">Coding at the speed of touch</a>
+(YinYang, Onward! 2011: a tile language designed with its touch editor, after Kodu).</p>
+<p><strong>Blocked</strong> in the session that wrote this page (their network policy): <code>campar.in.tum.de</code>
+(RefactorPad PDF), <code>epub.uni-regensburg.de</code> (the dissertation), <code>blog.darklang.com</code>,
+<code>conf.researchr.org</code>, <code>blog.replit.com</code>; <code>core.ac.uk</code> answered with a bot check. Reading the
+dissertation in full is the most useful next step: it has the only study of a code completion
+keyboard on touch.</p>
+<p>This page is a <a href="https://github.com/pietroppeter/nimib">nimib</a> document,
+<a href="https://github.com/pietroppeter/claude-artifacts/tree/main/phone-code-editing/src"><code>phone-code-editing/src/index.nim</code></a>,
+with tables by <a href="https://pietroppeter.github.io/tabelline/">tabelline</a> and the phone mock-ups
+drawn in HTML by a custom block. No prototypes yet: those are the branches above.</p>
+</main>
+<footer>
+<div class="nb-box">
+ <span><span class="nb-small">made with <a href="https://pietroppeter.github.io/nimib/">nimib 🐳</a></span></span>
+ <span></span>
+ <span><button class="nb-small" id="show" onclick="toggleSourceDisplay()">Show Source</button></span>
+</div>
+</footer>
+<section id="source">
+<pre><code class="nohighlight nim hljs"><span class="hljs-comment">## Writing code on a phone: what people have tried. A survey of touch code editors (modes and selection,</span>
+<span class="hljs-comment">## structure editors, suggestion and checking while typing), with candidate UI branches for the</span>
+<span class="hljs-comment">## Nimony AoC app at the end. No data: everything is prose, tables and HTML mock-ups.</span>
+<span class="hljs-comment">## Build: sh deps.sh &amp;&amp; nim r index.nim   (from this folder; writes ../index.html; PCE_DEPS moves the deps folder)</span>
+<span class="hljs-keyword">import</span> std/[os]
+<span class="hljs-keyword">import</span> nimib
+<span class="hljs-keyword">import</span> tabelline, tabelline/nimib
+<span class="hljs-keyword">import</span> lib/blocks
+<span class="hljs-keyword">import</span> lib/style <span class="hljs-keyword">as</span> pagestyle   <span class="hljs-comment"># (as: tabelline exports a `style` too)</span>
+<span class="hljs-keyword">import</span> review   <span class="hljs-comment"># tabelline's review mode, from shared/review at the root of this repository (config.nims)</span>
+
+nbInit
+nb.doc.filename = currentSourcePath().parentDir.parentDir / <span class="hljs-string">&quot;index.html&quot;</span>
+nb.title = <span class="hljs-string">&quot;Writing code on a phone: what people have tried&quot;</span>
+nb.usePhoneStyle
+nbReview(tpage = <span class="hljs-string">&quot;phone-code-editing&quot;</span>, tsource = <span class="hljs-string">&quot;phone-code-editing/src/index.nim&quot;</span>)
+
+nbHtml <span class="hljs-string">&quot;&quot;&quot;&lt;h1&gt;Writing code on a phone: what people have tried&lt;span class=&quot;caret&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;/h1&gt;&quot;&quot;&quot;</span>
+
+nbLede <span class="hljs-string">&quot;&quot;&quot;
+Fifteen years of experiments with touch code editors, from Microsoft Research's TouchDevelop to
+today's structure editor papers, read with one question: what should the editor of the
+[Nimony AoC app](https://pietroppeter.github.io/aoc-nimony/) try next? Two directions: a
+**select mode** apart from the typing mode, and an editor that **suggests and checks** as you
+type, because it knows the language.
+&quot;&quot;&quot;</span>
+
+nbPrompt(<span class="hljs-string">&quot;Pietro&quot;</span>, <span class="hljs-string">&quot;3 Dec 2026&quot;</span>, [
+  <span class="hljs-string">&quot;I want to experiment with a better UI for writing code (on a phone). As a first thing I want you to research if there are others who experimented and found good ideas. I have two directions in mind: having two different modes (a select mode where it is super easy to select a row, or words and cut and paste or move things around, and a insert mode); the other direction is to have a way to suggest and check while you are writing stuff (taking advantage of the fact that you know syntax and semantic of language). For experimenting we could have have different “branches” of UI live at different URLs. But first, research and write an article on what are the things that people have done&quot;</span>,
+  <span class="hljs-string">&quot;(This is for nimony AoC btw)&quot;</span>,
+])
+
+nbTldr <span class="hljs-string">&quot;&quot;&quot;
+- **Both directions have been tried, and both have evidence behind them.** The best single
+  precedent is **TouchDevelop** (Microsoft Research, 2011–2016): it had a select-first editor for
+  whole statements and a token keypad for expressions that parsed and type-checked after every tap.
+- **Selection is the real problem on touch, more than typing.** TouchDevelop tried five ways to
+  select and kept one: *a tap selects the whole statement, then you slide to adjust.* Long-press,
+  pinch-zoom and drag all lost.
+- **Select-then-act beats verb-then-object on touch.** Kakoune and Helix (select first, then a
+  command; grow the selection by syntax node) fit a thumb better than vim's `d2w`. Porting vim as
+  is fails on the basics: phones have no Escape key.
+- **Pure structure editors keep losing to text.** Darklang dropped its structured editor; the
+  research editors that do well (tylr, Pantograph, Hazel) keep text-like typing and add structure
+  *around* it. Stride's frames cut syntax fiddling for beginners; Pantograph was 1.4× slower than
+  text, with fewer syntax errors.
+- **Suggestions work best as whole tokens on big keys.** A syntax-directed keyboard (27 people)
+  gave fewer errors and fewer keystrokes per character than the stock keyboard; TouchDevelop put
+  identifiers on keys so they could never be misspelled.
+- **For the AoC app**: Nim's indentation makes lines and indented blocks natural units to select,
+  and the app already runs the Nimony parser and checker in the browser. The [last chapter](#branches)
+  proposes six UI branches; start with **lines** (a select mode) and **strip** (a token bar).
+&quot;&quot;&quot;</span>
+
+nbToc @[
+  (<span class="hljs-string">&quot;why-hard&quot;</span>, <span class="hljs-string">&quot;Why phones are hard for code&quot;</span>),
+  (<span class="hljs-string">&quot;modes&quot;</span>, <span class="hljs-string">&quot;Direction 1: modes and selection&quot;</span>),
+  (<span class="hljs-string">&quot;structure&quot;</span>, <span class="hljs-string">&quot;Structure editors: how far to go&quot;</span>),
+  (<span class="hljs-string">&quot;suggest&quot;</span>, <span class="hljs-string">&quot;Direction 2: suggest and check while typing&quot;</span>),
+  (<span class="hljs-string">&quot;verdict&quot;</span>, <span class="hljs-string">&quot;What worked, what didn't&quot;</span>),
+  (<span class="hljs-string">&quot;aoc&quot;</span>, <span class="hljs-string">&quot;Where the AoC app stands&quot;</span>),
+  (<span class="hljs-string">&quot;branches&quot;</span>, <span class="hljs-string">&quot;Candidate branches to prototype&quot;</span>),
+  (<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources, and what I could not read&quot;</span>),
+]
+
+<span class="hljs-comment"># =========================================================================================== 1</span>
+nbChapter(<span class="hljs-string">&quot;why-hard&quot;</span>, <span class="hljs-string">&quot;Why phones are hard for code&quot;</span>, <span class="hljs-string">&quot;three problems, in order of pain&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+The survey by [Sukumar and Metoyer (2017)](https://arxiv.org/abs/1708.05805), which read the
+research on programming with touchscreens up to then, names the same three barriers as everyone:
+no physical keyboard, a small screen, and (then) slow processors. For code the keyboard problem is
+mostly about **symbols**: `()[]{}:=&lt;&gt;.` hide on a second or third layer of a phone keyboard,
+and code is full of them. The screen problem is mostly about **precision**: a finger covers several
+characters, so placing a caret or dragging a selection handle is slow and error-prone.
+
+A third problem is less obvious: **moving code around**. On a desktop you cut a block, move the
+cursor, paste: three cheap gestures. On a phone each step is a fight with selection handles and
+the system's copy menu. The study of [Python Parsons problems on touch devices](https://www.researchgate.net/publication/258507050_How_to_Study_Programming_on_Mobile_Touch_Devices_Interactive_Python_Code_Exercises)
+(where students drag given lines into order) found exactly the two things that hurt in Python-like
+languages: students had trouble **indenting** the lines, and kept going back to earlier states.
+&quot;&quot;&quot;</span>
+
+nbNote(nkAoc, <span class="hljs-string">&quot;&quot;&quot;
+The AoC app already fixed the first problem the usual way: a bar of symbol keys above the
+keyboard, plus &lt;kbd&gt;⇥&lt;/kbd&gt; &lt;kbd&gt;⇤&lt;/kbd&gt; for indentation. The other two, precision and moving
+code, are what the two directions in this page are about.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 2</span>
+nbChapter(<span class="hljs-string">&quot;modes&quot;</span>, <span class="hljs-string">&quot;Direction 1: modes and selection&quot;</span>, <span class="hljs-string">&quot;a select mode, apart from typing&quot;</span>)
+
+nbSection(<span class="hljs-string">&quot;touchdevelop-select&quot;</span>, <span class="hljs-string">&quot;TouchDevelop: tap selects a statement&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+[TouchDevelop](https://mmoskal.github.io/pdf/touchdevelop-tr.pdf) (Tillmann, Moskal, de Halleux
+and Fähndrich, Microsoft Research, 2011) is the most thorough attempt at a phone-only programming
+environment, and its technical report explains its choices, including the ones that failed. It
+later grew into Microsoft MakeCode.
+
+Its editor is **select first**. The code view is read-only: the font is readable, *&quot;but not big
+enough for precise selection&quot;*. You tap anywhere on a statement and **the whole statement is
+selected**. If it is not the one you meant, you slide the code up or down to move the selection.
+A row of buttons then appears: edit the expression, copy, cut, paste, insert a statement above or
+below. Cut and paste only ever work on whole statements, so a program can never be broken at
+the statement level.
+
+The report lists the selection models they tried and dropped, and why:
+&quot;&quot;&quot;</span>
+
+nbTable toTableData(@[
+  (model: <span class="hljs-string">&quot;Pinch to zoom, then tap&quot;</span>, why: <span class="hljs-string">&quot;</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">continuous zooming and changing of the viewing area is confusing</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">&quot;</span>),
+  (model: <span class="hljs-string">&quot;Drag an </span><span class="hljs-meta">\&quot;</span><span class="hljs-string">edit</span><span class="hljs-meta">\&quot;</span><span class="hljs-string"> or </span><span class="hljs-meta">\&quot;</span><span class="hljs-string">add</span><span class="hljs-meta">\&quot;</span><span class="hljs-string"> button onto the spot&quot;</span>, why: <span class="hljs-string">&quot;precise, but slow: long finger movements for every action&quot;</span>),
+  (model: <span class="hljs-string">&quot;Long-press (500 ms) for a selection cursor, then drag&quot;</span>, why: <span class="hljs-string">&quot;the hold is too long for something done all the time, and it fights with scrolling&quot;</span>),
+  (model: <span class="hljs-string">&quot;Two taps: the first zooms, the second selects&quot;</span>, why: <span class="hljs-string">&quot;precise, but always one tap more&quot;</span>),
+  (model: <span class="hljs-string">&quot;**Tap selects the whole statement, slide to adjust** (kept)&quot;</span>, why: <span class="hljs-string">&quot;one tap, no zoom, no hold; mistakes are cheap to fix&quot;</span>),
+]):
+  optCssTheme()
+  tabHeader <span class="hljs-string">&quot;Selection models TouchDevelop tried&quot;</span>, <span class="hljs-string">&quot;from the 2011 technical report, section 4.3&quot;</span>
+  colsLabel:
+    model: <span class="hljs-string">&quot;model&quot;</span>
+    why: <span class="hljs-string">&quot;verdict&quot;</span>
+  fmtMarkdown [<span class="hljs-string">&quot;model&quot;</span>, <span class="hljs-string">&quot;why&quot;</span>]
+
+nbNote(nkLesson, <span class="hljs-string">&quot;&quot;&quot;
+Make the **unit of selection big** (a statement, a line), make **one tap** select it, and let the
+user correct a wrong pick cheaply. Avoid long-press as the main gesture: it is slow and it
+competes with scrolling. These are the cheapest lessons to copy on this whole page.
+&quot;&quot;&quot;</span>)
+
+nbSection(<span class="hljs-string">&quot;vim-touch&quot;</span>, <span class="hljs-string">&quot;Vim on a touchscreen&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+Porting vim as it is has been tried many times, and it mostly shows the problems.
+[VimTouch](https://github.com/kvj/vimtouch) (Android, 2012) is full vim with finger gestures added
+(tap to move the cursor, fling to scroll, pinch to zoom); it never got a touch answer for visual
+mode. [8VIM](https://news.lavx.hu/article/8vim-a-text-editor-inside-your-keyboard-inspired-by-8pen-and-vim)
+went the other way and put vim-like modal editing *inside a keyboard*, with 8pen's circular
+gestures. Users of vim mode in Obsidian on phones [ask for the basics](https://forum.obsidian.md/t/support-vim-on-mobile-without-a-physical-keyboard-implement-extended-virtual-keyboard/60536):
+there is no Escape key, so you cannot leave insert mode without mapping `jj` or similar.
+
+The useful idea in the vim family for touch is not vim but its descendants
+[Kakoune](https://kakoune.org/) and [Helix](https://docs.helix-editor.com/syntax-aware-motions.html):
+**selection first, then the action** (`w d`, not `d w`). On a phone that is the natural order:
+you see what you selected before you decide what to do with it, and the action is a button.
+Helix adds syntax-aware motions on the tree-sitter syntax tree: &lt;kbd&gt;Alt-o&lt;/kbd&gt; grows the
+selection to the parent node, &lt;kbd&gt;Alt-i&lt;/kbd&gt; shrinks it, &lt;kbd&gt;Alt-n&lt;/kbd&gt; &lt;kbd&gt;Alt-p&lt;/kbd&gt; jump
+to the next and previous sibling. Four buttons, and you can select any expression, argument list,
+statement or block without touching a selection handle.
+&quot;&quot;&quot;</span>
+
+nbNote(nkLesson, <span class="hljs-string">&quot;&quot;&quot;
+A touch select mode should be **select-then-act** (Kakoune/Helix), not verb-then-object (vim).
+**Grow / shrink / next / previous** over the syntax tree is the best known way to select
+&quot;structural&quot; things without precise dragging, and it is four buttons.
+&quot;&quot;&quot;</span>)
+
+nbSection(<span class="hljs-string">&quot;gestures&quot;</span>, <span class="hljs-string">&quot;Gestures, keyboards and cursor control&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+[RefactorPad](https://dl.acm.org/doi/10.1145/2494603.2480317) (Raab, Wolff and Echtler, EICS 2013)
+asked people to *invent* gestures for common editing and refactoring tasks on a tablet (a
+&quot;guessability study&quot;) and built an editor around the gestures they agreed on; its selection and
+editing gestures take the program's syntax into account. Participants preferred a pen over a
+finger, mostly used the same gesture with both, and **rarely used multi-touch**. Felix Raab's
+[dissertation](https://epub.uni-regensburg.de/33107/) (Regensburg, 2016) carries this on with a
+code-entry keyboard and selection techniques (more on its keyboard [below](#token-keys)).
+
+The apps people actually use on phones went for smaller fixes:
+
+- **Cursor control**: the spacebar-as-trackpad gesture of iOS and Gboard is the most requested
+  feature in phone editor reviews; a [review of Spck Editor](https://apps.apple.com/app/id1507309511)
+  names its absence as the main gap. A [Codea forum thread](https://talk.codea.io/t/the-selection-button-on-the-extra-keyboard-key-bar/11779)
+  asks for a key-bar button that turns cursor moves into a selection: a one-key select mode.
+- **A touch action bar**: [Spck](https://spck.io/docs/editor) shows a bar of actions floating
+  over the selection, and its own touch cursors.
+- **Symbol keyboards**: [Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard), made
+  for programmers in Termux, puts symbols on swipes to the corners of each key.
+  [Swift Playgrounds](https://support.apple.com/guide/playgrounds-ipad/itc14b3eb0fa/ipados) does
+  the same with downward swipes on letter keys.
+- **Drag code in**: Swift Playgrounds lets you press and hold a code example and drag it to where
+  it should go, with the insertion point shown as you drag.
+&quot;&quot;&quot;</span>
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+RefactorPad and the Regensburg dissertation are on hosts this session could not reach; what is
+written about them here comes from their abstracts, the 2017 survey and search snippets, not from
+the full texts.
+&quot;&quot;&quot;</span>)
+
+nbHtml <span class="hljs-string">&quot;&quot;&quot;&lt;div class=&quot;mocks&quot;&gt;&quot;&quot;&quot;</span>
+nbMock(<span class="hljs-string">&quot;select mode: tap a line&quot;</span>, [
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;proc part1(s: string): int =&quot;</span>),
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;  for line in s.splitLines:&quot;</span>),
+  (<span class="hljs-string">&quot;sel&quot;</span>, <span class="hljs-string">&quot;    if line.len == 0: continue&quot;</span>),
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;    result += parseInt(line)&quot;</span>),
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;&quot;</span>),
+], [<span class="hljs-string">&quot;▲&quot;</span>, <span class="hljs-string">&quot;▼&quot;</span>, <span class="hljs-string">&quot;⇤&quot;</span>, <span class="hljs-string">&quot;⇥&quot;</span>, <span class="hljs-string">&quot;⧉&quot;</span>, <span class="hljs-string">&quot;✂&quot;</span>, <span class="hljs-string">&quot;⎀&quot;</span>, <span class="hljs-string">&quot;#&quot;</span>], <span class="hljs-string">&quot;One tap selects the line (TouchDevelop's model). The bar acts on it: move, indent, duplicate, cut, paste, comment.&quot;</span>)
+nbMock(<span class="hljs-string">&quot;select mode: grow by syntax&quot;</span>, [
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;proc part1(s: string): int =&quot;</span>),
+  (<span class="hljs-string">&quot;sel&quot;</span>, <span class="hljs-string">&quot;  for line in s.splitLines:&quot;</span>),
+  (<span class="hljs-string">&quot;sel&quot;</span>, <span class="hljs-string">&quot;    if line.len == 0: continue&quot;</span>),
+  (<span class="hljs-string">&quot;sel&quot;</span>, <span class="hljs-string">&quot;    result += parseInt(line)&quot;</span>),
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;&quot;</span>),
+], [<span class="hljs-string">&quot;⊖&quot;</span>, <span class="hljs-string">&quot;⊕&quot;</span>, <span class="hljs-string">&quot;‹&quot;</span>, <span class="hljs-string">&quot;›&quot;</span>, <span class="hljs-string">&quot;✂&quot;</span>, <span class="hljs-string">&quot;⎀&quot;</span>, <span class="hljs-string">&quot;⇥&quot;</span>, <span class="hljs-string">&quot;✎&quot;</span>], <span class="hljs-string">&quot;⊕ grew the selection from the line to its parent, the whole for loop (Helix's Alt-o). ‹ › jump to siblings.&quot;</span>)
+nbHtml <span class="hljs-string">&quot;&quot;&quot;&lt;/div&gt;&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 3</span>
+nbChapter(<span class="hljs-string">&quot;structure&quot;</span>, <span class="hljs-string">&quot;Structure editors: how far to go&quot;</span>, <span class="hljs-string">&quot;from blocks to typed trees, and back to text&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+If code is a tree, why not edit the tree? Structure (or projectional) editors are as old as the
+[Cornell Program Synthesizer](https://en.wikipedia.org/wiki/Structure_editor) (1981), and touch
+seemed to be their moment: no typing, just taps. Yair Chuchem keeps a
+[long list of them](https://github.com/yairchu/list-of-structural-editors). The record is mixed,
+and the way it is mixed is instructive.
+&quot;&quot;&quot;</span>
+
+nbSection(<span class="hljs-string">&quot;blocks&quot;</span>, <span class="hljs-string">&quot;Blocks and frames&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+**Blocks** are the success story for beginners, and they work on phones:
+[Pocket Code](https://en.wikipedia.org/wiki/Catrobat) (Catrobat) is a Scratch-like block language
+made for smartphones, for children from about eight. In classrooms the evidence is subtler. In
+[Weintrop and Wilensky's studies](https://www.raspberrypi.org/blog/block-based-programming-does-it-help-students-learn/)
+the gains from starting with blocks did not carry over to Java later (nor did blocks hurt), and a
+**hybrid** blocks-and-text environment did best.
+
+**Frames** are blocks for statements with text inside. [Stride](https://en.wikipedia.org/wiki/Frame-based_editor)
+(in Greenfoot, by Kölling's group) makes each statement a frame you insert with one key, while
+expressions are typed as text. In a 2016 study (Price, Brown, Lipovac, Barnes and Kölling, ICER) with middle school
+students, the Stride group spent significantly less time on purely syntactic edits and less time
+with code that did not compile than the group using Java text. That split, **structure for
+statements, text for expressions**, is the same one TouchDevelop chose, independently.
+&quot;&quot;&quot;</span>
+
+nbSection(<span class="hljs-string">&quot;lisp&quot;</span>, <span class="hljs-string">&quot;Trees you can tap: Lisp on an iPad&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+Lisp's syntax is already a tree, so it gets tried first. **Lisping** (iPad, Scheme and Clojure)
+made the parse tree tappable: tap to select a form, then act on it. On
+[Hacker News](https://news.ycombinator.com/item?id=14609215) one commenter found the demo awkward on
+touch, another was building a touch editor that shows nesting visually.
+[Flense](https://github.com/mkremins/flense) did paredit-style editing (select a form, then
+slurp, barf, wrap) on a tree model. [Sapling](https://github.com/kneasle/sapling) is a vim-like
+*modal* structure editor, a direct ancestor of the &quot;select mode&quot; idea, now paused by its author.
+&quot;&quot;&quot;</span>
+
+nbSection(<span class="hljs-string">&quot;research&quot;</span>, <span class="hljs-string">&quot;The research editors: keep typing, add structure&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+The current research line, mostly from Cyrus Omar's group in Michigan, starts from the failures:
+pure structure editors are **viscous**. Changing `a + b` into `(a + b) * c`, or moving a closing
+bracket, takes many awkward tree operations where text takes two keystrokes.
+
+- **[tylr](https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor)**
+  (Moon, Blinn and Omar, 2022) is a tile-based editor: tokens are tiles that keep the tree, but you
+  **select and edit them linearly, like text**. In its lab study participants used that freedom,
+  and it sped up some modification tasks compared with JetBrains MPS (a classic projectional editor).
+- **[Gradual structure editing](https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations)**
+  (teen tylr, VL/HCC 2023) lets you temporarily break the structure to edit it like text, and shows
+  the missing pieces as **obligations** that must be filled to put it back together.
+- **[tall tylr](https://arxiv.org/abs/2508.16848)** (OOPSLA 2025) is a parser that completes any
+  broken code with obligations: if you type `let x`, it shows `let x = ▢ in ▢`. In its study
+  (9 people) 8 found it at least somewhat easy to use and 7 said obligations helped while
+  *writing* (&quot;I always would like placeholder completions until I have a complete expression!&quot;).
+  But 5 said they got in the way while *modifying* code, and half found the placeholders visually
+  distracting: *&quot;it seemed to just break and also just jumble up the screen which is when I
+  probably would've preferred a normal editor with red text&quot;*.
+- **[Pantograph](https://arxiv.org/abs/2411.16571)** (Prinz, Blanchette and Lampropoulos, POPL 2025)
+  introduces **tree selection**: you can select a node *with a hole in it* (a &quot;one-hole context&quot;,
+  like the `append l2` around some argument), so wrapping and unwrapping code is a cut and a paste.
+  It keeps programs well typed by propagating type changes. With 13 students over 12 tasks, it was
+  about **1.4× slower** than a text editor with type checking, but nearly all text-editor users
+  made syntax errors and only 3 Pantograph users did. Seven of 13 changed a variable's type by
+  accident, through propagation.
+- **[Hazel](https://arxiv.org/abs/1805.00155)** (Omar et al.) gives *every* editor state a meaning:
+  unfinished or ill-typed code is wrapped in **typed holes**, so the program can be type-checked
+  and even run while you are in the middle of an edit.
+&quot;&quot;&quot;</span>
+
+nbSection(<span class="hljs-string">&quot;darklang&quot;</span>, <span class="hljs-string">&quot;Darklang: a structured editor, abandoned&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+[Darklang](https://blog.darklang.com/an-overdue-status-update/) shipped a browser-based
+structured editor for its language, and dropped it. Their own assessment: the editor was often
+broken, it was about **half of their codebase**, and it lived apart from how developers normally
+work. The new plan was a language server and ordinary editors. When the company changed hands
+they added that a structured editor makes less sense [when an LLM writes the code](https://blog.darklang.com/goodbye-dark-inc-welcome-darklang-inc/).
+&quot;&quot;&quot;</span>
+
+nbNote(nkLesson, <span class="hljs-string">&quot;&quot;&quot;
+Don't build a pure structure editor. What has evidence behind it is **text plus structure**:
+structure for the coarse units (statements, lines, blocks), text for expressions, and the syntax
+tree used to *select* and to *show what's missing*, not to forbid typing. And obligations or
+placeholders help when writing new code and annoy when changing old code, so show them only
+while you are writing.
+&quot;&quot;&quot;</span>)
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+The Darklang posts and the VL/HCC 2023 page were behind blocked hosts; the details here come from
+search summaries of those pages. tall tylr and Pantograph were read in full (arXiv).
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 4</span>
+nbChapter(<span class="hljs-string">&quot;suggest&quot;</span>, <span class="hljs-string">&quot;Direction 2: suggest and check while typing&quot;</span>, <span class="hljs-string">&quot;the editor knows the language: use it&quot;</span>)
+
+nbSection(<span class="hljs-string">&quot;token-keys&quot;</span>, <span class="hljs-string">&quot;Whole tokens on big keys&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+TouchDevelop's expression editor is the strongest precedent here too. It did not use the phone
+keyboard at all for code: it had its own **calculator-like keypad** with keys *&quot;much bigger than
+the usual on-screen keyboard&quot;*. Its main page showed the identifiers most likely to be wanted
+here (recent properties, local and global variables, actions); an operator page vanished after
+one tap, because you rarely need two operators in a row, while the number page stayed. Identifiers
+were **atoms**: you never type them, so you can never misspell them. And *&quot;the expression is
+parsed and type-checked after each tap on a key&quot;*, which drives error messages, completion and
+help. Errors were shown in orange with the message for the token before the cursor.
+
+How fast was it? The authors' own example program took 20 taps, about **35 seconds** on the
+phone against **25 seconds** typed on a laptop: the same order of magnitude.
+
+Their reasoning for the structure/text split is worth quoting: in Eclipse or Visual Studio
+*&quot;users seem to be happy to close braces immediately after opening them, and only later fill them
+in, because otherwise autocompletion gets confused. On the other hand, people rarely write
+particular expressions that way.&quot;*
+
+Others confirmed the idea with studies:
+
+- **A syntax-directed keyboard** for Java on tablets (Almusaly and Metoyer, VL/HCC 2015, via the
+  [2017 survey](https://arxiv.org/abs/1708.05805)): keys for frequent program constructs, chosen
+  by mining Java code, instead of characters. With 27 participants it gave **fewer errors**,
+  **fewer keystrokes per character**, and was rated less mentally demanding than the standard
+  keyboard.
+- **Raab's code-entry keyboard** put code completion in a widget inside the keyboard, top right,
+  with templates; participants found completion and templates convenient and time-saving. He also
+  noted that most completion engines fail on misspelled code, a reason to insert whole tokens.
+- **Swift Playgrounds** shows a shortcut bar of suggestions *&quot;based on the code in your
+  playground&quot;* above the keyboard; tap one to insert it.
+- **Replit's mobile app** moved to CodeMirror 6 and used its incremental parser (Lezer) for a
+  [&quot;smart keyboard&quot;](https://blog.replit.com/mobile-app) that suggests identifiers as you type,
+  plus a toolbar with undo, redo, indent and toggle comment. (Today its app is mostly a front for
+  its AI agent.)
+&quot;&quot;&quot;</span>
+
+nbSection(<span class="hljs-string">&quot;holes&quot;</span>, <span class="hljs-string">&quot;Holes, placeholders and live checking&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+The research editors above all check continuously, and their lesson is about **what to show**
+while the code is unfinished, which on a phone is most of the time.
+
+- Hazel's typed holes mean the checker never stops at the first error: an unfinished `if` is a
+  hole, and everything around it is still checked (and can even run, with
+  [livelits](https://par.nsf.gov/servlets/purl/10312229) filling holes with small GUIs, like a
+  colour picker).
+- tylr's obligations are the syntactic half: the editor shows the `▢` pieces it expects next, and
+  the study above says when that helps (writing) and when it hurts (editing).
+- TouchDevelop's choice was modest and practical: check after every key, colour the bad tokens,
+  explain the error at the cursor.
+&quot;&quot;&quot;</span>
+
+nbHtml <span class="hljs-string">&quot;&quot;&quot;&lt;div class=&quot;mocks&quot;&gt;&quot;&quot;&quot;</span>
+nbMock(<span class="hljs-string">&quot;insert mode: a token strip&quot;</span>, [
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;proc part1(s: string): int =&quot;</span>),
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;  for line in s.splitLines:&quot;</span>),
+  (<span class="hljs-string">&quot;ins&quot;</span>, <span class="hljs-string">&quot;    result += par&quot;</span>),
+], [<span class="hljs-string">&quot;parseInt&quot;</span>, <span class="hljs-string">&quot;line&quot;</span>, <span class="hljs-string">&quot;result&quot;</span>, <span class="hljs-string">&quot;s&quot;</span>, <span class="hljs-string">&quot;.&quot;</span>, <span class="hljs-string">&quot;(&quot;</span>, <span class="hljs-string">&quot;)&quot;</span>, <span class="hljs-string">&quot;:&quot;</span>], <span class="hljs-string">&quot;The strip above the keyboard offers whole tokens: names in scope first, then what can come next. A tap inserts a token, never a typo.&quot;</span>)
+nbMock(<span class="hljs-string">&quot;check as you go&quot;</span>, [
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;proc part1(s: string): int =&quot;</span>),
+  (<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;  for line in s.splitLines:&quot;</span>),
+  (<span class="hljs-string">&quot;err&quot;</span>, <span class="hljs-string">&quot;    result += line&quot;</span>),
+  (<span class="hljs-string">&quot;dim&quot;</span>, <span class="hljs-string">&quot;    ▸ type mismatch: got string, want int&quot;</span>),
+], [<span class="hljs-string">&quot;fix: parseInt(line)&quot;</span>, <span class="hljs-string">&quot;⌫&quot;</span>, <span class="hljs-string">&quot;↵&quot;</span>], <span class="hljs-string">&quot;After a pause the line is checked in the browser; the message shows under the line, and a known fix becomes a key.&quot;</span>)
+nbHtml <span class="hljs-string">&quot;&quot;&quot;&lt;/div&gt;&quot;&quot;&quot;</span>
+
+nbSection(<span class="hljs-string">&quot;llm&quot;</span>, <span class="hljs-string">&quot;And LLMs?&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+The obvious modern answer to *suggest while typing* is an LLM, and it is where Darklang and
+Replit went. For this app it is the wrong tool: Pietro writes his Advent of Code solutions by
+hand, and the point is the writing. The useful lesson from that world is narrower: **next-edit
+suggestions** (offer the edit that usually follows the one you just made) are exactly the kind of
+one-tap key the strip above could hold, and can be computed without a model (a renamed variable,
+a changed signature, a missing `result`).
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 5</span>
+nbChapter(<span class="hljs-string">&quot;verdict&quot;</span>, <span class="hljs-string">&quot;What worked, what didn't&quot;</span>, <span class="hljs-string">&quot;the evidence, in one table&quot;</span>)
+
+nbTable toTableData(@[
+  (idea: <span class="hljs-string">&quot;Tap selects a whole statement or line&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop&quot;</span>, evidence: <span class="hljs-string">&quot;kept after trying four alternatives&quot;</span>, verdict: <span class="hljs-string">&quot;✓ copy it&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Long-press, pinch or drag to select&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, system text fields&quot;</span>, evidence: <span class="hljs-string">&quot;slow, fights scrolling, confusing zoom&quot;</span>, verdict: <span class="hljs-string">&quot;✗ avoid as main gesture&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Select first, then act&quot;</span>, where: <span class="hljs-string">&quot;Kakoune, Helix, TouchDevelop, Spck&quot;</span>, evidence: <span class="hljs-string">&quot;the order a thumb works in; actions become buttons&quot;</span>, verdict: <span class="hljs-string">&quot;✓ copy it&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Grow/shrink selection by syntax node&quot;</span>, where: <span class="hljs-string">&quot;Helix, Pantograph, RefactorPad&quot;</span>, evidence: <span class="hljs-string">&quot;selects anything with four buttons; tree selection made wraps easy&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Vim keys as they are&quot;</span>, where: <span class="hljs-string">&quot;VimTouch, Obsidian vim mode&quot;</span>, evidence: <span class="hljs-string">&quot;no Escape key; verb-first needs a keyboard&quot;</span>, verdict: <span class="hljs-string">&quot;✗ avoid&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Pure structure editor&quot;</span>, where: <span class="hljs-string">&quot;Darklang, classic projectional editors&quot;</span>, evidence: <span class="hljs-string">&quot;viscous edits; Darklang dropped theirs&quot;</span>, verdict: <span class="hljs-string">&quot;✗ avoid&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Structure for statements, text for expressions&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, Stride&quot;</span>, evidence: <span class="hljs-string">&quot;less time on syntax edits and non-compiling code (Stride study)&quot;</span>, verdict: <span class="hljs-string">&quot;✓ the sweet spot&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Whole-token keys from the language&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, Almusaly &amp; Metoyer, Raab&quot;</span>, evidence: <span class="hljs-string">&quot;fewer errors and keystrokes (27 people); no misspelt names&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Suggestion bar above the keyboard&quot;</span>, where: <span class="hljs-string">&quot;Swift Playgrounds, Replit, Codea&quot;</span>, evidence: <span class="hljs-string">&quot;shipped in every serious phone editor&quot;</span>, verdict: <span class="hljs-string">&quot;✓ baseline&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Check after every edit&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, Hazel&quot;</span>, evidence: <span class="hljs-string">&quot;errors at the cursor while they are cheap to fix&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Placeholders (holes, obligations)&quot;</span>, where: <span class="hljs-string">&quot;tylr, Hazel, Stride&quot;</span>, evidence: <span class="hljs-string">&quot;helped writing (7 of 9), got in the way editing (5 of 9)&quot;</span>, verdict: <span class="hljs-string">&quot;~ only while writing&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Multi-touch gestures&quot;</span>, where: <span class="hljs-string">&quot;RefactorPad&quot;</span>, evidence: <span class="hljs-string">&quot;participants rarely used them&quot;</span>, verdict: <span class="hljs-string">&quot;✗ skip&quot;</span>),
+]):
+  optCssTheme()
+  tabHeader <span class="hljs-string">&quot;Fifteen years of touch code editing&quot;</span>, <span class="hljs-string">&quot;ideas, where they were tried, and the evidence&quot;</span>
+  colsLabel:
+    idea: <span class="hljs-string">&quot;idea&quot;</span>
+    where: <span class="hljs-string">&quot;tried in&quot;</span>
+    evidence: <span class="hljs-string">&quot;evidence&quot;</span>
+    verdict: <span class="hljs-string">&quot;verdict&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 6</span>
+nbChapter(<span class="hljs-string">&quot;aoc&quot;</span>, <span class="hljs-string">&quot;Where the AoC app stands&quot;</span>, <span class="hljs-string">&quot;what it has, and what it makes easy&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+The editor in the [Nimony AoC app](https://pietroppeter.github.io/aoc-nimony/) is a transparent
+`&lt;textarea&gt;` over a highlighted copy of the code, with a bar of symbol keys above the phone
+keyboard and &lt;kbd&gt;⇥&lt;/kbd&gt; &lt;kbd&gt;⇤&lt;/kbd&gt; that indent or outdent the selected lines; Return keeps the
+indentation. Everything is saved per day in the browser. In the terms of this page it is a good
+*insert mode* with no *select mode* and no suggestions yet.
+
+Three things make the two directions cheaper here than in most editors:
+
+1. **Nim's indentation is the structure.** A line is a statement, and &quot;a line plus the lines
+   indented under it&quot; is a block. That is TouchDevelop's unit of selection, and Stride's frames,
+   for free, without a parser: the first select mode needs nothing but indentation.
+2. **The real parser and checker are already in the page.** The app compiles Nimony in the browser
+   with the toolchain compiled to WebAssembly: `nifler2` parses, `nimsem` checks types. The same
+   tools can check the code as you write it, and NIF keeps a line and column for every node, so
+   the syntax tree for *grow selection* is there too. How fast `nimsem` answers on a phone is the
+   first thing to measure.
+3. **Branches can share your code.** If every branch is served from the same origin (for example
+   `pietroppeter.github.io/aoc-nimony/ui/&lt;branch&gt;/`), they share the browser's storage, so the
+   same day's solution opens in each branch and Pietro can switch UI mid-puzzle.
+&quot;&quot;&quot;</span>
+
+nbNote(nkAoc, <span class="hljs-string">&quot;&quot;&quot;
+A select mode is also the clean way out of the phone keyboard's grip: with the textarea set
+read-only (or `inputmode=&quot;none&quot;`) the keyboard stays down, and the screen is all code plus a bar.
+Pressing &lt;kbd&gt;✎&lt;/kbd&gt; goes back to insert mode at the selection.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 7</span>
+nbChapter(<span class="hljs-string">&quot;branches&quot;</span>, <span class="hljs-string">&quot;Candidate branches to prototype&quot;</span>, <span class="hljs-string">&quot;six UI branches, each at its own URL&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+Each branch is a variant of the editor only (same app, same storage), small enough to build in a
+thread, and named for its URL. They are ordered by evidence over effort; the first two are
+independent and could be built in parallel.
+&quot;&quot;&quot;</span>
+
+nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;lines&quot;</span>, name: <span class="hljs-string">&quot;**lines**: a select mode for lines and blocks&quot;</span>, mode: <span class="hljs-string">&quot;select&quot;</span>,
+  pitch: <span class="hljs-string">&quot;A &lt;kbd&gt;Select&lt;/kbd&gt; toggle puts the editor in select mode: the keyboard goes away, a tap selects a line, a second tap on another line extends the range, and &lt;kbd&gt;▣&lt;/kbd&gt; extends to the line's indented block. A bar acts on the selection: &lt;kbd&gt;▲&lt;/kbd&gt; &lt;kbd&gt;▼&lt;/kbd&gt; move, &lt;kbd&gt;⇤&lt;/kbd&gt; &lt;kbd&gt;⇥&lt;/kbd&gt;, duplicate, cut, copy, paste below, toggle comment, delete. &lt;kbd&gt;✎&lt;/kbd&gt; returns to typing. Cut and paste keep indentation right (paste re-indents to the target line), which is the Parsons-problem pain.&quot;</span>,
+  evidence: <span class="hljs-string">&quot;TouchDevelop's tap-selects-statement, kept after four alternatives failed; Stride's statement frames; select-then-act from Kakoune and Helix.&quot;</span>,
+  build: <span class="hljs-string">&quot;UI only: line and indentation arithmetic on the textarea's text. No parser.&quot;</span>,
+  cost: <span class="hljs-string">&quot;small&quot;</span>)
+
+nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;strip&quot;</span>, name: <span class="hljs-string">&quot;**strip**: a token bar that knows the code&quot;</span>, mode: <span class="hljs-string">&quot;suggest&quot;</span>,
+  pitch: <span class="hljs-string">&quot;Replace the fixed symbol bar with a strip that changes with the cursor: names already in the file that match the word being typed (ranked by nearness and recency), then keywords and symbols likely next (`:` after `if x`, `=` after `proc f()`, `in` after `for x`). A tap inserts the whole token. The fixed symbols stay one swipe away.&quot;</span>,
+  evidence: <span class="hljs-string">&quot;TouchDevelop's identifier keys and its </span><span class="hljs-meta">\&quot;</span><span class="hljs-string">no misspelling</span><span class="hljs-meta">\&quot;</span><span class="hljs-string"> atoms; the syntax-directed keyboard study (fewer errors and keystrokes); Swift Playgrounds and Replit ship it.&quot;</span>,
+  build: <span class="hljs-string">&quot;a small Nim tokenizer in the page (no semantics) is enough for a first version; scope from indentation.&quot;</span>,
+  cost: <span class="hljs-string">&quot;small to medium&quot;</span>)
+
+nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;check&quot;</span>, name: <span class="hljs-string">&quot;**check**: live diagnostics from nimsem&quot;</span>, mode: <span class="hljs-string">&quot;suggest&quot;</span>,
+  pitch: <span class="hljs-string">&quot;After a pause in typing, run `nifler2` and `nimsem` on the current code in the worker and show errors under the line they belong to, like the mock-up above. Where the fix is mechanical (a missing `:`, an int/string mismatch with an obvious conversion), offer it as a key.&quot;</span>,
+  evidence: <span class="hljs-string">&quot;TouchDevelop's parse and type check after every tap; Hazel; tylr's finding that red text beats clever placeholders when editing.&quot;</span>,
+  build: <span class="hljs-string">&quot;the compile pipeline exists; needs a check-only path, message parsing into line/column, and the timing on a phone.&quot;</span>,
+  cost: <span class="hljs-string">&quot;medium (depends on nimsem's speed)&quot;</span>)
+
+nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;grow&quot;</span>, name: <span class="hljs-string">&quot;**grow**: select by syntax node&quot;</span>, mode: <span class="hljs-string">&quot;select&quot;</span>,
+  pitch: <span class="hljs-string">&quot;In select mode, a tap on a word selects the token; &lt;kbd&gt;⊕&lt;/kbd&gt; grows the selection to the enclosing node (call, expression, statement, block, proc), &lt;kbd&gt;⊖&lt;/kbd&gt; shrinks, &lt;kbd&gt;‹&lt;/kbd&gt; &lt;kbd&gt;›&lt;/kbd&gt; go to siblings. Then the same action bar as **lines**, plus &lt;kbd&gt;wrap&lt;/kbd&gt; (put the selection inside `( )`, an `if`, a `block`).&quot;</span>,
+  evidence: <span class="hljs-string">&quot;Helix and Kakoune's syntax-aware selection; Pantograph's tree selection made wrapping easy; RefactorPad's syntax-aware gestures.&quot;</span>,
+  build: <span class="hljs-string">&quot;node spans from `nifler2`'s NIF (line and column per node), or a light parser for expressions in the page.&quot;</span>,
+  cost: <span class="hljs-string">&quot;medium&quot;</span>)
+
+nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;snip&quot;</span>, name: <span class="hljs-string">&quot;**snip**: statement templates with holes&quot;</span>, mode: <span class="hljs-string">&quot;both&quot;</span>,
+  pitch: <span class="hljs-string">&quot;A key inserts a whole statement with holes: `for ▢ in ▢:`, `if ▢:`, `proc ▢(▢): ▢ =`, `case ▢` with an `of` line; &lt;kbd&gt;⇥&lt;/kbd&gt; jumps to the next hole. Holes exist only while you are writing the statement and vanish when you leave it.&quot;</span>,
+  evidence: <span class="hljs-string">&quot;Stride frames; Raab's templates rated time-saving; tylr's obligations helped while writing, hurt while editing (so: short-lived).&quot;</span>,
+  build: <span class="hljs-string">&quot;UI only, plus hole bookkeeping in the textarea.&quot;</span>,
+  cost: <span class="hljs-string">&quot;small&quot;</span>)
+
+nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;pad&quot;</span>, name: <span class="hljs-string">&quot;**pad**: TouchDevelop's calculator, for one line&quot;</span>, mode: <span class="hljs-string">&quot;both&quot;</span>,
+  pitch: <span class="hljs-string">&quot;The wild one: editing a line opens a custom keypad instead of the phone keyboard, with big keys for the names in scope, operators that vanish after one tap, and digits that stay. The phone keyboard is only for new names and strings.&quot;</span>,
+  evidence: <span class="hljs-string">&quot;TouchDevelop: 35 s on the phone against 25 s on a laptop for the same program; identifiers can't be misspelt.&quot;</span>,
+  build: <span class="hljs-string">&quot;needs **strip**'s token knowledge and a keypad UI; worth it only if **strip** shows that whole-token input is a win.&quot;</span>,
+  cost: <span class="hljs-string">&quot;large&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+**How to compare them.** Each branch can count, per day and locally only, the taps and
+keystrokes, the undos, and the time with code that does not compile; a small panel shows them.
+Solving real AoC days in different branches then gives numbers to set beside the impressions.
+
+**Suggested order**: **lines** and **strip** first (cheap, best evidence, independent), then
+**check** once its speed on a phone is known, then **grow**. **snip** can ride along with any of
+them; **pad** waits for what **strip** teaches.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 8</span>
+nbChapter(<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources, and what I could not read&quot;</span>, <span class="hljs-string">&quot;read in full, or second hand&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+**Read in full**: the [TouchDevelop technical report](https://mmoskal.github.io/pdf/touchdevelop-tr.pdf)
+(MSR-TR-2011-49), the [design space survey](https://arxiv.org/abs/1708.05805) (Sukumar and
+Metoyer, 2017), [tall tylr](https://arxiv.org/abs/2508.16848) (Moon, Blinn, Porter and Omar,
+OOPSLA 2025) and [Pantograph](https://arxiv.org/abs/2411.16571) (POPL 2025).
+
+**From abstracts, documentation and search summaries**: [RefactorPad](https://dl.acm.org/doi/10.1145/2494603.2480317),
+Raab's [dissertation](https://epub.uni-regensburg.de/33107/),
+[tiny tylr](https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor),
+[teen tylr](https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations),
+[Hazel](https://arxiv.org/abs/1805.00155) and [Hazelnut](https://arxiv.org/abs/1607.04180),
+[livelits](https://par.nsf.gov/servlets/purl/10312229),
+the Stride evaluation (ICER 2016, via [Wikipedia](https://en.wikipedia.org/wiki/Frame-based_editor)),
+[Weintrop's blocks studies](https://www.raspberrypi.org/blog/block-based-programming-does-it-help-students-learn/),
+[Darklang](https://blog.darklang.com/an-overdue-status-update/),
+[Helix](https://docs.helix-editor.com/syntax-aware-motions.html),
+[Swift Playgrounds](https://support.apple.com/guide/playgrounds-ipad/itc14b3eb0fa/ipados),
+[Replit](https://blog.replit.com/mobile-app), [Spck](https://spck.io/docs/editor),
+[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard),
+[VimTouch](https://github.com/kvj/vimtouch), [Flense](https://github.com/mkremins/flense),
+[Sapling](https://github.com/kneasle/sapling), [Pocket Code](https://en.wikipedia.org/wiki/Catrobat),
+McDirmid's [Coding at the speed of touch](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/p61-mcdirmid.pdf)
+(YinYang, Onward! 2011: a tile language designed with its touch editor, after Kodu).
+
+**Blocked** in the session that wrote this page (their network policy): `campar.in.tum.de`
+(RefactorPad PDF), `epub.uni-regensburg.de` (the dissertation), `blog.darklang.com`,
+`conf.researchr.org`, `blog.replit.com`; `core.ac.uk` answered with a bot check. Reading the
+dissertation in full is the most useful next step: it has the only study of a code completion
+keyboard on touch.
+
+This page is a [nimib](https://github.com/pietroppeter/nimib) document,
+[`phone-code-editing/src/index.nim`](https://github.com/pietroppeter/claude-artifacts/tree/main/phone-code-editing/src),
+with tables by [tabelline](https://pietroppeter.github.io/tabelline/) and the phone mock-ups
+drawn in HTML by a custom block. No prototypes yet: those are the branches above.
+&quot;&quot;&quot;</span>
+
+nbSave
+</code></pre>
+</section>
+  
+<script>
+  function toggleSourceDisplay() {
+    var btn = document.getElementById("show")
+    var source = document.getElementById("source");
+    if (btn.innerHTML=="Show Source") {
+      btn.innerHTML = "Hide Source";
+      source.style.display = "block";
+    } else {
+      btn.innerHTML = "Show Source";
+      source.style.display = "none";
+    }
+  }
+</script>
+  
+<!-- claude-artifacts:backlink -->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#ca-backlink{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1a22;background:rgba(251,250,252,.96);
+border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12);
+-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#ca-backlink:hover,#ca-backlink:focus-visible{text-decoration:underline}
+@media (prefers-color-scheme:dark){#ca-backlink{color:#ece6ef;background:rgba(23,19,26,.94);border-color:rgba(255,255,255,.18)}}
+@media print{#ca-backlink{display:none}}
+body.rv-on #ca-backlink{display:none}
+</style>
+<a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a>
+<!-- /claude-artifacts:backlink -->
+</body>
