@@ -855,6 +855,9 @@ whole statements and a token keypad for expressions that parsed and type-checked
 <li><strong>Selection is the real problem on touch, more than typing.</strong> TouchDevelop tried five ways to
 select and kept one: <em>a tap selects the whole statement, then you slide to adjust.</em> Long-press,
 pinch-zoom and drag all lost.</li>
+<li><strong>People select lines from the gutter, and mostly select names and blocks.</strong> A study of 78
+students' selections found names, blocks and calls the most selected, but only half the
+selections on exact syntax boundaries: select by syntax first, then allow fine adjustment.</li>
 <li><strong>Select-then-act beats verb-then-object on touch.</strong> Kakoune and Helix (select first, then a
 command; grow the selection by syntax node) fit a thumb better than vim's <code>d2w</code>. Porting vim as
 is fails on the basics: phones have no Escape key.</li>
@@ -1041,12 +1044,19 @@ statement or block without touching a selection handle.</p>
 </aside>
 <h3 id="gestures">Gestures, keyboards and cursor control<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
 <p><a href="https://dl.acm.org/doi/10.1145/2494603.2480317">RefactorPad</a> (Raab, Wolff and Echtler, EICS 2013)
-asked people to <em>invent</em> gestures for common editing and refactoring tasks on a tablet (a
-&quot;guessability study&quot;) and built an editor around the gestures they agreed on; its selection and
-editing gestures take the program's syntax into account. Participants preferred a pen over a
-finger, mostly used the same gesture with both, and <strong>rarely used multi-touch</strong>. Felix Raab's
-<a href="https://epub.uni-regensburg.de/33107/">dissertation</a> (Regensburg, 2016) carries this on with a
-code-entry keyboard and selection techniques (more on its keyboard <a href="#token-keys">below</a>).</p>
+asked 16 computer science students to <em>invent</em> gestures for common editing and refactoring tasks
+on a tablet, by finger and by pen (a &quot;guessability study&quot;), and turned the gestures they agreed on
+into a set for touch code editors. Three findings matter here:</p>
+<ul>
+<li><strong>The line-number gutter is where people select lines.</strong> For <em>select multiple lines</em>, one group
+swiped down the line numbers, the other swiped across the code from top left to bottom right;
+the author notes that without asking users, nobody would have predicted the gutter as the most
+popular target.</li>
+<li><strong>One finger, one hand.</strong> Most participants used a single finger; multi-touch was rare, even
+when invited to be creative. 44% ended up preferring the pen, and 31% a mix.</li>
+<li><strong>Leave buffer zones.</strong> Almost every participant hit the buttons of the top bar by accident while
+gesturing on the code below them.</li>
+</ul>
 <p>The apps people actually use on phones went for smaller fixes:</p>
 <ul>
 <li><strong>Cursor control</strong>: the spacebar-as-trackpad gesture of iOS and Gboard is the most requested
@@ -1062,9 +1072,32 @@ the same with downward swipes on letter keys.</li>
 <li><strong>Drag code in</strong>: Swift Playgrounds lets you press and hold a code example and drag it to where
 it should go, with the insertion point shown as you drag.</li>
 </ul>
-<aside class="note careful"><span class="note-label">Careful</span><p>RefactorPad and the Regensburg dissertation are on hosts this session could not reach; what is
-written about them here comes from their abstracts, the 2017 survey and search snippets, not from
-the full texts.</p>
+<h3 id="raab-select">How programmers select code, and selection rails<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+<p>Felix Raab's <a href="https://epub.uni-regensburg.de/33107/">dissertation</a> (Regensburg, 2016),
+<em>Source Code Interaction on Touchscreens</em>, continues RefactorPad with the only measured study of
+<strong>what programmers actually select</strong>. It logged the work of 78 students writing Android apps in
+Eclipse and matched every selection to the syntax tree:</p>
+<ul>
+<li>The most selected things were <strong>names</strong> (32% of selections), then <strong>blocks</strong>, then <strong>method
+calls</strong>. Name edits were also the most common edit in an earlier study of experienced Java
+programmers.</li>
+<li>Only <strong>about half</strong> of the selections started or ended exactly on a syntax node boundary
+(40% on both). So syntax-aware selection should <em>start</em> a selection, not be the only way to
+shape it: fine adjustment must stay possible.</li>
+</ul>
+<p>From that he designed touch selection techniques, built into his touch IDE:</p>
+<ul>
+<li><strong>Syntax-aware selection</strong>: a short press (about 0.2 s) selects the innermost syntax node under
+the finger, so pressing on <code>if</code> selects the whole <code>if</code> statement. A &quot;magnet&quot; handle then extends
+by syntax, an ordinary handle by characters.</li>
+<li><strong>Selection panning</strong>: press on a line number in the gutter and drag to select a range of lines.</li>
+<li><strong>Selection rails</strong>: press anywhere on the gutter and bold lines appear beside every block; tap a
+rail to select that block, tap it again to grow the selection to the parent block, up to the
+whole file. Blocks were the second most selected kind of node, so they get their own widget.</li>
+</ul>
+<aside class="note lesson"><span class="note-label">Lesson</span><p>For Nim this is almost a spec: the <strong>gutter</strong> selects lines, <strong>rails</strong> beside indented blocks
+select blocks (tap again for the parent), and a tap on a word selects the name, the most selected
+thing of all. Keep a way to adjust by hand: half of real selections are not syntax nodes.</p>
 </aside>
 <div class="mocks">
 <figure class="mock"><div class="phone"><div class="ph-top">select mode: tap a line</div><div class="ph-code"><div class="ln ">proc part1(s: string): int =&#8203;</div><div class="ln ">  for line in s.splitLines:&#8203;</div><div class="ln sel">    if line.len == 0: continue&#8203;</div><div class="ln ">    result += parseInt(line)&#8203;</div><div class="ln ">&#8203;</div></div><div class="ph-bar"><kbd>▲</kbd><kbd>▼</kbd><kbd>⇤</kbd><kbd>⇥</kbd><kbd>⧉</kbd><kbd>✂</kbd><kbd>⎀</kbd><kbd>#</kbd></div></div><figcaption>One tap selects the line (TouchDevelop's model). The bar acts on it: move, indent, duplicate, cut, paste, comment.</figcaption></figure>
@@ -1108,7 +1141,10 @@ bracket, takes many awkward tree operations where text takes two keystrokes.</p>
 and it sped up some modification tasks compared with JetBrains MPS (a classic projectional editor).</li>
 <li><strong><a href="https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations">Gradual structure editing</a></strong>
 (teen tylr, VL/HCC 2023) lets you temporarily break the structure to edit it like text, and shows
-the missing pieces as <strong>obligations</strong> that must be filled to put it back together.</li>
+the missing pieces as <strong>obligations</strong> that must be filled to put it back together. In a lab study
+against a text editor and a traditional structure editor, on structurally complex edits, it
+resolved most (not all) of the usability problems found in earlier work, and was competitive
+with text editing on most tasks.</li>
 <li><strong><a href="https://arxiv.org/abs/2508.16848">tall tylr</a></strong> (OOPSLA 2025) is a parser that completes any
 broken code with obligations: if you type <code>let x</code>, it shows <code>let x = ▢ in ▢</code>. In its study
 (9 people) 8 found it at least somewhat easy to use and 7 said obligations helped while
@@ -1128,19 +1164,22 @@ unfinished or ill-typed code is wrapped in <strong>typed holes</strong>, so the 
 and even run while you are in the middle of an edit.</li>
 </ul>
 <h3 id="darklang">Darklang: a structured editor, abandoned<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
-<p><a href="https://blog.darklang.com/an-overdue-status-update/">Darklang</a> shipped a browser-based
-structured editor for its language, and dropped it. Their own assessment: the editor was often
-broken, it was about <strong>half of their codebase</strong>, and it lived apart from how developers normally
-work. The new plan was a language server and ordinary editors. When the company changed hands
-they added that a structured editor makes less sense <a href="https://blog.darklang.com/goodbye-dark-inc-welcome-darklang-inc/">when an LLM writes the code</a>.</p>
+<p><a href="https://blog.darklang.com/an-overdue-status-update/">Darklang</a> (&quot;Darklang classic&quot;, live from</p>
+<ol start="2019">
+<li>could only be edited in its own browser-based structured, projectional editor, and in
+February 2023 they forked the codebase and deleted it. Their status update is blunt: *&quot;our custom</li>
+</ol>
+<p>in-browser editor was bad&quot;*. It was often broken, <em>&quot;leading users frustrated that they couldn't
+just type their code the way they wanted. Too fancy for our own good.&quot;</em> It was another tool to
+switch to and from, it was <strong>about 50% of the codebase</strong>, and it lived in its own ReScript world.
+The one thing they missed: quick edits with nothing to set up. Later, when the company changed
+hands, they added that a structured editor <em>&quot;didn't make sense when the LLM is generating the
+code&quot;</em> (<a href="https://blog.darklang.com/goodbye-dark-inc-welcome-darklang-inc/">goodbye Dark Inc.</a>).</p>
 <aside class="note lesson"><span class="note-label">Lesson</span><p>Don't build a pure structure editor. What has evidence behind it is <strong>text plus structure</strong>:
 structure for the coarse units (statements, lines, blocks), text for expressions, and the syntax
 tree used to <em>select</em> and to <em>show what's missing</em>, not to forbid typing. And obligations or
 placeholders help when writing new code and annoy when changing old code, so show them only
 while you are writing.</p>
-</aside>
-<aside class="note careful"><span class="note-label">Careful</span><p>The Darklang posts and the VL/HCC 2023 page were behind blocked hosts; the details here come from
-search summaries of those pages. tall tylr and Pantograph were read in full (arXiv).</p>
 </aside>
 <h2 id="suggest">Direction 2: suggest and check while typing<span class="ch-sub">the editor knows the language: use it</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
 <h3 id="token-keys">Whole tokens on big keys<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
@@ -1165,9 +1204,16 @@ particular expressions that way.&quot;</em></p>
 by mining Java code, instead of characters. With 27 participants it gave <strong>fewer errors</strong>,
 <strong>fewer keystrokes per character</strong>, and was rated less mentally demanding than the standard
 keyboard.</li>
-<li><strong>Raab's code-entry keyboard</strong> put code completion in a widget inside the keyboard, top right,
-with templates; participants found completion and templates convenient and time-saving. He also
-noted that most completion engines fail on misspelled code, a reason to insert whole tokens.</li>
+<li><strong>Raab's code entry keyboard</strong> (iPad, 10 students typing a JavaScript program) added keys for
+pairs and special characters, <strong>marking menus</strong> on keys (hold or flick a key for related symbols
+or templates), templates with placeholders, and a completion widget inside the keyboard. Each
+participant inserted about 21 templates and 26 completions; keystrokes per character came out at
+<strong>0.76</strong> (below 1 thanks to templates and completion), with a 5% error rate. Almost all found
+templates and completion <em>&quot;very convenient and time-saving&quot;</em>. Half wanted completion to also
+insert the parentheses and show the parameters, and half were annoyed that dragging the cursor
+cancelled the template they were filling in. Everyone made the keyboard and the font bigger than
+the defaults. He also notes that most completion engines fail on misspelled code, a reason to
+insert whole tokens.</li>
 <li><strong>Swift Playgrounds</strong> shows a shortcut bar of suggestions <em>&quot;based on the code in your
 playground&quot;</em> above the keyboard; tap one to insert it.</li>
 <li><strong>Replit's mobile app</strong> moved to CodeMirror 6 and used its incremental parser (Lezer) for a
@@ -1200,10 +1246,10 @@ suggestions</strong> (offer the edit that usually follows the one you just made)
 one-tap key the strip above could hold, and can be computed without a model (a renamed variable,
 a changed signature, a missing <code>result</code>).</p>
 <h2 id="verdict">What worked, what didn't<span class="ch-sub">the evidence, in one table</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
-<div id="tabella-2143ad20" class="tabella tb_css_theme">
-<table class="tb_table" aria-labelledby="tabella-2143ad20-title">
+<div id="tabella-038a2568" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-038a2568-title">
 <thead>
-<tr class="tb_heading"><th colspan="4" id="tabella-2143ad20-title" class="tb_title">Fifteen years of touch code editing</th></tr>
+<tr class="tb_heading"><th colspan="4" id="tabella-038a2568-title" class="tb_title">Fifteen years of touch code editing</th></tr>
 <tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">ideas, where they were tried, and the evidence</th></tr>
 <tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="idea">idea</th><th class="tb_col_heading tb_left" scope="col" id="where">tried in</th><th class="tb_col_heading tb_left" scope="col" id="evidence">evidence</th><th class="tb_col_heading tb_left" scope="col" id="verdict">verdict</th></tr>
 </thead>
@@ -1211,15 +1257,16 @@ a changed signature, a missing <code>result</code>).</p>
 <tr><td class="tb_row tb_left">Tap selects a whole statement or line</td><td class="tb_row tb_left">TouchDevelop</td><td class="tb_row tb_left">kept after trying four alternatives</td><td class="tb_row tb_left">✓ copy it</td></tr>
 <tr><td class="tb_row tb_left">Long-press, pinch or drag to select</td><td class="tb_row tb_left">TouchDevelop, system text fields</td><td class="tb_row tb_left">slow, fights scrolling, confusing zoom</td><td class="tb_row tb_left">✗ avoid as main gesture</td></tr>
 <tr><td class="tb_row tb_left">Select first, then act</td><td class="tb_row tb_left">Kakoune, Helix, TouchDevelop, Spck</td><td class="tb_row tb_left">the order a thumb works in; actions become buttons</td><td class="tb_row tb_left">✓ copy it</td></tr>
-<tr><td class="tb_row tb_left">Grow/shrink selection by syntax node</td><td class="tb_row tb_left">Helix, Pantograph, RefactorPad</td><td class="tb_row tb_left">selects anything with four buttons; tree selection made wraps easy</td><td class="tb_row tb_left">✓ try it</td></tr>
+<tr><td class="tb_row tb_left">Grow/shrink selection by syntax node</td><td class="tb_row tb_left">Helix, Pantograph, Raab's touch IDE</td><td class="tb_row tb_left">selects anything with four buttons; but only half of real selections are syntax nodes</td><td class="tb_row tb_left">✓ try it, keep fine adjust</td></tr>
+<tr><td class="tb_row tb_left">Select lines from the gutter; rails for blocks</td><td class="tb_row tb_left">RefactorPad, Raab's touch IDE</td><td class="tb_row tb_left">where most people swiped to select lines; blocks are the 2nd most selected node</td><td class="tb_row tb_left">✓ copy it</td></tr>
 <tr><td class="tb_row tb_left">Vim keys as they are</td><td class="tb_row tb_left">VimTouch, Obsidian vim mode</td><td class="tb_row tb_left">no Escape key; verb-first needs a keyboard</td><td class="tb_row tb_left">✗ avoid</td></tr>
 <tr><td class="tb_row tb_left">Pure structure editor</td><td class="tb_row tb_left">Darklang, classic projectional editors</td><td class="tb_row tb_left">viscous edits; Darklang dropped theirs</td><td class="tb_row tb_left">✗ avoid</td></tr>
 <tr><td class="tb_row tb_left">Structure for statements, text for expressions</td><td class="tb_row tb_left">TouchDevelop, Stride</td><td class="tb_row tb_left">less time on syntax edits and non-compiling code (Stride study)</td><td class="tb_row tb_left">✓ the sweet spot</td></tr>
-<tr><td class="tb_row tb_left">Whole-token keys from the language</td><td class="tb_row tb_left">TouchDevelop, Almusaly &amp; Metoyer, Raab</td><td class="tb_row tb_left">fewer errors and keystrokes (27 people); no misspelt names</td><td class="tb_row tb_left">✓ try it</td></tr>
+<tr><td class="tb_row tb_left">Whole-token keys from the language</td><td class="tb_row tb_left">TouchDevelop, Almusaly &amp; Metoyer, Raab</td><td class="tb_row tb_left">fewer errors and keystrokes (27 people); 0.76 keystrokes per character (10 people)</td><td class="tb_row tb_left">✓ try it</td></tr>
 <tr><td class="tb_row tb_left">Suggestion bar above the keyboard</td><td class="tb_row tb_left">Swift Playgrounds, Replit, Codea</td><td class="tb_row tb_left">shipped in every serious phone editor</td><td class="tb_row tb_left">✓ baseline</td></tr>
 <tr><td class="tb_row tb_left">Check after every edit</td><td class="tb_row tb_left">TouchDevelop, Hazel</td><td class="tb_row tb_left">errors at the cursor while they are cheap to fix</td><td class="tb_row tb_left">✓ try it</td></tr>
 <tr><td class="tb_row tb_left">Placeholders (holes, obligations)</td><td class="tb_row tb_left">tylr, Hazel, Stride</td><td class="tb_row tb_left">helped writing (7 of 9), got in the way editing (5 of 9)</td><td class="tb_row tb_left">~ only while writing</td></tr>
-<tr><td class="tb_row tb_left">Multi-touch gestures</td><td class="tb_row tb_left">RefactorPad</td><td class="tb_row tb_left">participants rarely used them</td><td class="tb_row tb_left">✗ skip</td></tr>
+<tr><td class="tb_row tb_left">Multi-touch gestures</td><td class="tb_row tb_left">RefactorPad</td><td class="tb_row tb_left">participants rarely proposed them, even when asked</td><td class="tb_row tb_left">✗ skip</td></tr>
 </tbody>
 </table>
 </div>
@@ -1251,14 +1298,14 @@ Pressing <kbd>✎</kbd> goes back to insert mode at the selection.</p>
 <p>Each branch is a variant of the editor only (same app, same storage), small enough to build in a
 thread, and named for its URL. They are ordered by evidence over effort; the first two are
 independent and could be built in parallel.</p>
-<section class="branch" id="b-lines"><header><code class="url">ui/lines/</code><span class="mode select">select</span></header><h4><strong>lines</strong>: a select mode for lines and blocks</h4><p>A <kbd>Select</kbd> toggle puts the editor in select mode: the keyboard goes away, a tap selects a line, a second tap on another line extends the range, and <kbd>▣</kbd> extends to the line's indented block. A bar acts on the selection: <kbd>▲</kbd> <kbd>▼</kbd> move, <kbd>⇤</kbd> <kbd>⇥</kbd>, duplicate, cut, copy, paste below, toggle comment, delete. <kbd>✎</kbd> returns to typing. Cut and paste keep indentation right (paste re-indents to the target line), which is the Parsons-problem pain.</p>
-<dl><dt>Why</dt><dd>TouchDevelop's tap-selects-statement, kept after four alternatives failed; Stride's statement frames; select-then-act from Kakoune and Helix.</dd><dt>Build</dt><dd>UI only: line and indentation arithmetic on the textarea's text. No parser.</dd><dt>Effort</dt><dd>small</dd></dl></section>
+<section class="branch" id="b-lines"><header><code class="url">ui/lines/</code><span class="mode select">select</span></header><h4><strong>lines</strong>: a select mode for lines and blocks</h4><p>A <kbd>Select</kbd> toggle puts the editor in select mode: the keyboard goes away, a tap selects a line, a second tap on another line extends the range, a drag down the line numbers selects a range, and rails beside each indented block select the block (tap again for the parent block). A bar acts on the selection: <kbd>▲</kbd> <kbd>▼</kbd> move, <kbd>⇤</kbd> <kbd>⇥</kbd>, duplicate, cut, copy, paste below, toggle comment, delete. <kbd>✎</kbd> returns to typing. Cut and paste keep indentation right (paste re-indents to the target line), which is the Parsons-problem pain.</p>
+<dl><dt>Why</dt><dd>TouchDevelop's tap-selects-statement, kept after four alternatives failed; the gutter as the place people select lines, and Raab's selection rails; select-then-act from Kakoune and Helix.</dd><dt>Build</dt><dd>UI only: line and indentation arithmetic on the textarea's text. No parser.</dd><dt>Effort</dt><dd>small</dd></dl></section>
 <section class="branch" id="b-strip"><header><code class="url">ui/strip/</code><span class="mode suggest">suggest</span></header><h4><strong>strip</strong>: a token bar that knows the code</h4><p>Replace the fixed symbol bar with a strip that changes with the cursor: names already in the file that match the word being typed (ranked by nearness and recency), then keywords and symbols likely next (<code>:</code> after <code>if x</code>, <code>=</code> after <code>proc f()</code>, <code>in</code> after <code>for x</code>). A tap inserts the whole token. The fixed symbols stay one swipe away.</p>
 <dl><dt>Why</dt><dd>TouchDevelop's identifier keys and its &quot;no misspelling&quot; atoms; the syntax-directed keyboard study (fewer errors and keystrokes); Swift Playgrounds and Replit ship it.</dd><dt>Build</dt><dd>a small Nim tokenizer in the page (no semantics) is enough for a first version; scope from indentation.</dd><dt>Effort</dt><dd>small to medium</dd></dl></section>
 <section class="branch" id="b-check"><header><code class="url">ui/check/</code><span class="mode suggest">suggest</span></header><h4><strong>check</strong>: live diagnostics from nimsem</h4><p>After a pause in typing, run <code>nifler2</code> and <code>nimsem</code> on the current code in the worker and show errors under the line they belong to, like the mock-up above. Where the fix is mechanical (a missing <code>:</code>, an int/string mismatch with an obvious conversion), offer it as a key.</p>
 <dl><dt>Why</dt><dd>TouchDevelop's parse and type check after every tap; Hazel; tylr's finding that red text beats clever placeholders when editing.</dd><dt>Build</dt><dd>the compile pipeline exists; needs a check-only path, message parsing into line/column, and the timing on a phone.</dd><dt>Effort</dt><dd>medium (depends on nimsem's speed)</dd></dl></section>
 <section class="branch" id="b-grow"><header><code class="url">ui/grow/</code><span class="mode select">select</span></header><h4><strong>grow</strong>: select by syntax node</h4><p>In select mode, a tap on a word selects the token; <kbd>⊕</kbd> grows the selection to the enclosing node (call, expression, statement, block, proc), <kbd>⊖</kbd> shrinks, <kbd>‹</kbd> <kbd>›</kbd> go to siblings. Then the same action bar as <strong>lines</strong>, plus <kbd>wrap</kbd> (put the selection inside <code>( )</code>, an <code>if</code>, a <code>block</code>).</p>
-<dl><dt>Why</dt><dd>Helix and Kakoune's syntax-aware selection; Pantograph's tree selection made wrapping easy; RefactorPad's syntax-aware gestures.</dd><dt>Build</dt><dd>node spans from <code>nifler2</code>'s NIF (line and column per node), or a light parser for expressions in the page.</dd><dt>Effort</dt><dd>medium</dd></dl></section>
+<dl><dt>Why</dt><dd>Helix and Kakoune's syntax-aware selection; Pantograph's tree selection made wrapping easy; Raab's syntax-aware selection (a short press selects the node under the finger), with a handle for fine adjustment because half of real selections are not nodes.</dd><dt>Build</dt><dd>node spans from <code>nifler2</code>'s NIF (line and column per node), or a light parser for expressions in the page.</dd><dt>Effort</dt><dd>medium</dd></dl></section>
 <section class="branch" id="b-snip"><header><code class="url">ui/snip/</code><span class="mode both">both</span></header><h4><strong>snip</strong>: statement templates with holes</h4><p>A key inserts a whole statement with holes: <code>for ▢ in ▢:</code>, <code>if ▢:</code>, <code>proc ▢(▢): ▢ =</code>, <code>case ▢</code> with an <code>of</code> line; <kbd>⇥</kbd> jumps to the next hole. Holes exist only while you are writing the statement and vanish when you leave it.</p>
 <dl><dt>Why</dt><dd>Stride frames; Raab's templates rated time-saving; tylr's obligations helped while writing, hurt while editing (so: short-lived).</dd><dt>Build</dt><dd>UI only, plus hole bookkeeping in the textarea.</dd><dt>Effort</dt><dd>small</dd></dl></section>
 <section class="branch" id="b-pad"><header><code class="url">ui/pad/</code><span class="mode both">both</span></header><h4><strong>pad</strong>: TouchDevelop's calculator, for one line</h4><p>The wild one: editing a line opens a custom keypad instead of the phone keyboard, with big keys for the names in scope, operators that vanish after one tap, and digits that stay. The phone keyboard is only for new names and strings.</p>
@@ -1273,16 +1320,15 @@ them; <strong>pad</strong> waits for what <strong>strip</strong> teaches.</p>
 <p><strong>Read in full</strong>: the <a href="https://mmoskal.github.io/pdf/touchdevelop-tr.pdf">TouchDevelop technical report</a>
 (MSR-TR-2011-49), the <a href="https://arxiv.org/abs/1708.05805">design space survey</a> (Sukumar and
 Metoyer, 2017), <a href="https://arxiv.org/abs/2508.16848">tall tylr</a> (Moon, Blinn, Porter and Omar,
-OOPSLA 2025) and <a href="https://arxiv.org/abs/2411.16571">Pantograph</a> (POPL 2025).</p>
-<p><strong>From abstracts, documentation and search summaries</strong>: <a href="https://dl.acm.org/doi/10.1145/2494603.2480317">RefactorPad</a>,
-Raab's <a href="https://epub.uni-regensburg.de/33107/">dissertation</a>,
-<a href="https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor">tiny tylr</a>,
-<a href="https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations">teen tylr</a>,
+OOPSLA 2025), <a href="https://arxiv.org/abs/2411.16571">Pantograph</a> (POPL 2025), Raab's
+<a href="https://epub.uni-regensburg.de/33107/">dissertation</a> (which includes the RefactorPad study),
+the two <a href="https://blog.darklang.com/an-overdue-status-update/">Darklang</a> posts, and the abstract
+of <a href="https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations">teen tylr</a>.</p>
+<p><strong>From abstracts, documentation and search summaries</strong>: <a href="https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor">tiny tylr</a>,
 <a href="https://arxiv.org/abs/1805.00155">Hazel</a> and <a href="https://arxiv.org/abs/1607.04180">Hazelnut</a>,
 <a href="https://par.nsf.gov/servlets/purl/10312229">livelits</a>,
 the Stride evaluation (ICER 2016, via <a href="https://en.wikipedia.org/wiki/Frame-based_editor">Wikipedia</a>),
 <a href="https://www.raspberrypi.org/blog/block-based-programming-does-it-help-students-learn/">Weintrop's blocks studies</a>,
-<a href="https://blog.darklang.com/an-overdue-status-update/">Darklang</a>,
 <a href="https://docs.helix-editor.com/syntax-aware-motions.html">Helix</a>,
 <a href="https://support.apple.com/guide/playgrounds-ipad/itc14b3eb0fa/ipados">Swift Playgrounds</a>,
 <a href="https://blog.replit.com/mobile-app">Replit</a>, <a href="https://spck.io/docs/editor">Spck</a>,
@@ -1291,11 +1337,9 @@ the Stride evaluation (ICER 2016, via <a href="https://en.wikipedia.org/wiki/Fra
 <a href="https://github.com/kneasle/sapling">Sapling</a>, <a href="https://en.wikipedia.org/wiki/Catrobat">Pocket Code</a>,
 McDirmid's <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/p61-mcdirmid.pdf">Coding at the speed of touch</a>
 (YinYang, Onward! 2011: a tile language designed with its touch editor, after Kodu).</p>
-<p><strong>Blocked</strong> in the session that wrote this page (their network policy): <code>campar.in.tum.de</code>
-(RefactorPad PDF), <code>epub.uni-regensburg.de</code> (the dissertation), <code>blog.darklang.com</code>,
-<code>conf.researchr.org</code>, <code>blog.replit.com</code>; <code>core.ac.uk</code> answered with a bot check. Reading the
-dissertation in full is the most useful next step: it has the only study of a code completion
-keyboard on touch.</p>
+<p><strong>Still blocked</strong> after the network was opened up: <code>campar.in.tum.de</code> (the RefactorPad paper,
+whose study is also in the dissertation) and the Replit blog (<code>blog.replit.com</code> and
+<code>replit.com</code>), so the Replit details come from its documentation and search summaries.</p>
 <p>This page is a <a href="https://github.com/pietroppeter/nimib">nimib</a> document,
 <a href="https://github.com/pietroppeter/claude-artifacts/tree/main/phone-code-editing/src"><code>phone-code-editing/src/index.nim</code></a>,
 with tables by <a href="https://pietroppeter.github.io/tabelline/">tabelline</a> and the phone mock-ups
@@ -1348,6 +1392,9 @@ nbTldr <span class="hljs-string">&quot;&quot;&quot;
 - **Selection is the real problem on touch, more than typing.** TouchDevelop tried five ways to
   select and kept one: *a tap selects the whole statement, then you slide to adjust.* Long-press,
   pinch-zoom and drag all lost.
+- **People select lines from the gutter, and mostly select names and blocks.** A study of 78
+  students' selections found names, blocks and calls the most selected, but only half the
+  selections on exact syntax boundaries: select by syntax first, then allow fine adjustment.
 - **Select-then-act beats verb-then-object on touch.** Kakoune and Helix (select first, then a
   command; grow the selection by syntax node) fit a thumb better than vim's `d2w`. Porting vim as
   is fails on the basics: phones have no Escape key.
@@ -1470,12 +1517,18 @@ nbSection(<span class="hljs-string">&quot;gestures&quot;</span>, <span class="hl
 
 nbText <span class="hljs-string">&quot;&quot;&quot;
 [RefactorPad](https://dl.acm.org/doi/10.1145/2494603.2480317) (Raab, Wolff and Echtler, EICS 2013)
-asked people to *invent* gestures for common editing and refactoring tasks on a tablet (a
-&quot;guessability study&quot;) and built an editor around the gestures they agreed on; its selection and
-editing gestures take the program's syntax into account. Participants preferred a pen over a
-finger, mostly used the same gesture with both, and **rarely used multi-touch**. Felix Raab's
-[dissertation](https://epub.uni-regensburg.de/33107/) (Regensburg, 2016) carries this on with a
-code-entry keyboard and selection techniques (more on its keyboard [below](#token-keys)).
+asked 16 computer science students to *invent* gestures for common editing and refactoring tasks
+on a tablet, by finger and by pen (a &quot;guessability study&quot;), and turned the gestures they agreed on
+into a set for touch code editors. Three findings matter here:
+
+- **The line-number gutter is where people select lines.** For *select multiple lines*, one group
+  swiped down the line numbers, the other swiped across the code from top left to bottom right;
+  the author notes that without asking users, nobody would have predicted the gutter as the most
+  popular target.
+- **One finger, one hand.** Most participants used a single finger; multi-touch was rare, even
+  when invited to be creative. 44% ended up preferring the pen, and 31% a mix.
+- **Leave buffer zones.** Almost every participant hit the buttons of the top bar by accident while
+  gesturing on the code below them.
 
 The apps people actually use on phones went for smaller fixes:
 
@@ -1493,10 +1546,36 @@ The apps people actually use on phones went for smaller fixes:
   it should go, with the insertion point shown as you drag.
 &quot;&quot;&quot;</span>
 
-nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
-RefactorPad and the Regensburg dissertation are on hosts this session could not reach; what is
-written about them here comes from their abstracts, the 2017 survey and search snippets, not from
-the full texts.
+nbSection(<span class="hljs-string">&quot;raab-select&quot;</span>, <span class="hljs-string">&quot;How programmers select code, and selection rails&quot;</span>)
+
+nbText <span class="hljs-string">&quot;&quot;&quot;
+Felix Raab's [dissertation](https://epub.uni-regensburg.de/33107/) (Regensburg, 2016),
+*Source Code Interaction on Touchscreens*, continues RefactorPad with the only measured study of
+**what programmers actually select**. It logged the work of 78 students writing Android apps in
+Eclipse and matched every selection to the syntax tree:
+
+- The most selected things were **names** (32% of selections), then **blocks**, then **method
+  calls**. Name edits were also the most common edit in an earlier study of experienced Java
+  programmers.
+- Only **about half** of the selections started or ended exactly on a syntax node boundary
+  (40% on both). So syntax-aware selection should *start* a selection, not be the only way to
+  shape it: fine adjustment must stay possible.
+
+From that he designed touch selection techniques, built into his touch IDE:
+
+- **Syntax-aware selection**: a short press (about 0.2 s) selects the innermost syntax node under
+  the finger, so pressing on `if` selects the whole `if` statement. A &quot;magnet&quot; handle then extends
+  by syntax, an ordinary handle by characters.
+- **Selection panning**: press on a line number in the gutter and drag to select a range of lines.
+- **Selection rails**: press anywhere on the gutter and bold lines appear beside every block; tap a
+  rail to select that block, tap it again to grow the selection to the parent block, up to the
+  whole file. Blocks were the second most selected kind of node, so they get their own widget.
+&quot;&quot;&quot;</span>
+
+nbNote(nkLesson, <span class="hljs-string">&quot;&quot;&quot;
+For Nim this is almost a spec: the **gutter** selects lines, **rails** beside indented blocks
+select blocks (tap again for the parent), and a tap on a word selects the name, the most selected
+thing of all. Keep a way to adjust by hand: half of real selections are not syntax nodes.
 &quot;&quot;&quot;</span>)
 
 nbHtml <span class="hljs-string">&quot;&quot;&quot;&lt;div class=&quot;mocks&quot;&gt;&quot;&quot;&quot;</span>
@@ -1570,7 +1649,10 @@ bracket, takes many awkward tree operations where text takes two keystrokes.
   and it sped up some modification tasks compared with JetBrains MPS (a classic projectional editor).
 - **[Gradual structure editing](https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations)**
   (teen tylr, VL/HCC 2023) lets you temporarily break the structure to edit it like text, and shows
-  the missing pieces as **obligations** that must be filled to put it back together.
+  the missing pieces as **obligations** that must be filled to put it back together. In a lab study
+  against a text editor and a traditional structure editor, on structurally complex edits, it
+  resolved most (not all) of the usability problems found in earlier work, and was competitive
+  with text editing on most tasks.
 - **[tall tylr](https://arxiv.org/abs/2508.16848)** (OOPSLA 2025) is a parser that completes any
   broken code with obligations: if you type `let x`, it shows `let x = ▢ in ▢`. In its study
   (9 people) 8 found it at least somewhat easy to use and 7 said obligations helped while
@@ -1593,11 +1675,15 @@ bracket, takes many awkward tree operations where text takes two keystrokes.
 nbSection(<span class="hljs-string">&quot;darklang&quot;</span>, <span class="hljs-string">&quot;Darklang: a structured editor, abandoned&quot;</span>)
 
 nbText <span class="hljs-string">&quot;&quot;&quot;
-[Darklang](https://blog.darklang.com/an-overdue-status-update/) shipped a browser-based
-structured editor for its language, and dropped it. Their own assessment: the editor was often
-broken, it was about **half of their codebase**, and it lived apart from how developers normally
-work. The new plan was a language server and ordinary editors. When the company changed hands
-they added that a structured editor makes less sense [when an LLM writes the code](https://blog.darklang.com/goodbye-dark-inc-welcome-darklang-inc/).
+[Darklang](https://blog.darklang.com/an-overdue-status-update/) (&quot;Darklang classic&quot;, live from
+2019) could only be edited in its own browser-based structured, projectional editor, and in
+February 2023 they forked the codebase and deleted it. Their status update is blunt: *&quot;our custom
+in-browser editor was bad&quot;*. It was often broken, *&quot;leading users frustrated that they couldn't
+just type their code the way they wanted. Too fancy for our own good.&quot;* It was another tool to
+switch to and from, it was **about 50% of the codebase**, and it lived in its own ReScript world.
+The one thing they missed: quick edits with nothing to set up. Later, when the company changed
+hands, they added that a structured editor *&quot;didn't make sense when the LLM is generating the
+code&quot;* ([goodbye Dark Inc.](https://blog.darklang.com/goodbye-dark-inc-welcome-darklang-inc/)).
 &quot;&quot;&quot;</span>
 
 nbNote(nkLesson, <span class="hljs-string">&quot;&quot;&quot;
@@ -1606,11 +1692,6 @@ structure for the coarse units (statements, lines, blocks), text for expressions
 tree used to *select* and to *show what's missing*, not to forbid typing. And obligations or
 placeholders help when writing new code and annoy when changing old code, so show them only
 while you are writing.
-&quot;&quot;&quot;</span>)
-
-nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
-The Darklang posts and the VL/HCC 2023 page were behind blocked hosts; the details here come from
-search summaries of those pages. tall tylr and Pantograph were read in full (arXiv).
 &quot;&quot;&quot;</span>)
 
 <span class="hljs-comment"># =========================================================================================== 4</span>
@@ -1643,9 +1724,16 @@ Others confirmed the idea with studies:
   by mining Java code, instead of characters. With 27 participants it gave **fewer errors**,
   **fewer keystrokes per character**, and was rated less mentally demanding than the standard
   keyboard.
-- **Raab's code-entry keyboard** put code completion in a widget inside the keyboard, top right,
-  with templates; participants found completion and templates convenient and time-saving. He also
-  noted that most completion engines fail on misspelled code, a reason to insert whole tokens.
+- **Raab's code entry keyboard** (iPad, 10 students typing a JavaScript program) added keys for
+  pairs and special characters, **marking menus** on keys (hold or flick a key for related symbols
+  or templates), templates with placeholders, and a completion widget inside the keyboard. Each
+  participant inserted about 21 templates and 26 completions; keystrokes per character came out at
+  **0.76** (below 1 thanks to templates and completion), with a 5% error rate. Almost all found
+  templates and completion *&quot;very convenient and time-saving&quot;*. Half wanted completion to also
+  insert the parentheses and show the parameters, and half were annoyed that dragging the cursor
+  cancelled the template they were filling in. Everyone made the keyboard and the font bigger than
+  the defaults. He also notes that most completion engines fail on misspelled code, a reason to
+  insert whole tokens.
 - **Swift Playgrounds** shows a shortcut bar of suggestions *&quot;based on the code in your
   playground&quot;* above the keyboard; tap one to insert it.
 - **Replit's mobile app** moved to CodeMirror 6 and used its incremental parser (Lezer) for a
@@ -1702,15 +1790,16 @@ nbTable toTableData(@[
   (idea: <span class="hljs-string">&quot;Tap selects a whole statement or line&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop&quot;</span>, evidence: <span class="hljs-string">&quot;kept after trying four alternatives&quot;</span>, verdict: <span class="hljs-string">&quot;✓ copy it&quot;</span>),
   (idea: <span class="hljs-string">&quot;Long-press, pinch or drag to select&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, system text fields&quot;</span>, evidence: <span class="hljs-string">&quot;slow, fights scrolling, confusing zoom&quot;</span>, verdict: <span class="hljs-string">&quot;✗ avoid as main gesture&quot;</span>),
   (idea: <span class="hljs-string">&quot;Select first, then act&quot;</span>, where: <span class="hljs-string">&quot;Kakoune, Helix, TouchDevelop, Spck&quot;</span>, evidence: <span class="hljs-string">&quot;the order a thumb works in; actions become buttons&quot;</span>, verdict: <span class="hljs-string">&quot;✓ copy it&quot;</span>),
-  (idea: <span class="hljs-string">&quot;Grow/shrink selection by syntax node&quot;</span>, where: <span class="hljs-string">&quot;Helix, Pantograph, RefactorPad&quot;</span>, evidence: <span class="hljs-string">&quot;selects anything with four buttons; tree selection made wraps easy&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Grow/shrink selection by syntax node&quot;</span>, where: <span class="hljs-string">&quot;Helix, Pantograph, Raab's touch IDE&quot;</span>, evidence: <span class="hljs-string">&quot;selects anything with four buttons; but only half of real selections are syntax nodes&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it, keep fine adjust&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Select lines from the gutter; rails for blocks&quot;</span>, where: <span class="hljs-string">&quot;RefactorPad, Raab's touch IDE&quot;</span>, evidence: <span class="hljs-string">&quot;where most people swiped to select lines; blocks are the 2nd most selected node&quot;</span>, verdict: <span class="hljs-string">&quot;✓ copy it&quot;</span>),
   (idea: <span class="hljs-string">&quot;Vim keys as they are&quot;</span>, where: <span class="hljs-string">&quot;VimTouch, Obsidian vim mode&quot;</span>, evidence: <span class="hljs-string">&quot;no Escape key; verb-first needs a keyboard&quot;</span>, verdict: <span class="hljs-string">&quot;✗ avoid&quot;</span>),
   (idea: <span class="hljs-string">&quot;Pure structure editor&quot;</span>, where: <span class="hljs-string">&quot;Darklang, classic projectional editors&quot;</span>, evidence: <span class="hljs-string">&quot;viscous edits; Darklang dropped theirs&quot;</span>, verdict: <span class="hljs-string">&quot;✗ avoid&quot;</span>),
   (idea: <span class="hljs-string">&quot;Structure for statements, text for expressions&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, Stride&quot;</span>, evidence: <span class="hljs-string">&quot;less time on syntax edits and non-compiling code (Stride study)&quot;</span>, verdict: <span class="hljs-string">&quot;✓ the sweet spot&quot;</span>),
-  (idea: <span class="hljs-string">&quot;Whole-token keys from the language&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, Almusaly &amp; Metoyer, Raab&quot;</span>, evidence: <span class="hljs-string">&quot;fewer errors and keystrokes (27 people); no misspelt names&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Whole-token keys from the language&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, Almusaly &amp; Metoyer, Raab&quot;</span>, evidence: <span class="hljs-string">&quot;fewer errors and keystrokes (27 people); 0.76 keystrokes per character (10 people)&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it&quot;</span>),
   (idea: <span class="hljs-string">&quot;Suggestion bar above the keyboard&quot;</span>, where: <span class="hljs-string">&quot;Swift Playgrounds, Replit, Codea&quot;</span>, evidence: <span class="hljs-string">&quot;shipped in every serious phone editor&quot;</span>, verdict: <span class="hljs-string">&quot;✓ baseline&quot;</span>),
   (idea: <span class="hljs-string">&quot;Check after every edit&quot;</span>, where: <span class="hljs-string">&quot;TouchDevelop, Hazel&quot;</span>, evidence: <span class="hljs-string">&quot;errors at the cursor while they are cheap to fix&quot;</span>, verdict: <span class="hljs-string">&quot;✓ try it&quot;</span>),
   (idea: <span class="hljs-string">&quot;Placeholders (holes, obligations)&quot;</span>, where: <span class="hljs-string">&quot;tylr, Hazel, Stride&quot;</span>, evidence: <span class="hljs-string">&quot;helped writing (7 of 9), got in the way editing (5 of 9)&quot;</span>, verdict: <span class="hljs-string">&quot;~ only while writing&quot;</span>),
-  (idea: <span class="hljs-string">&quot;Multi-touch gestures&quot;</span>, where: <span class="hljs-string">&quot;RefactorPad&quot;</span>, evidence: <span class="hljs-string">&quot;participants rarely used them&quot;</span>, verdict: <span class="hljs-string">&quot;✗ skip&quot;</span>),
+  (idea: <span class="hljs-string">&quot;Multi-touch gestures&quot;</span>, where: <span class="hljs-string">&quot;RefactorPad&quot;</span>, evidence: <span class="hljs-string">&quot;participants rarely proposed them, even when asked&quot;</span>, verdict: <span class="hljs-string">&quot;✗ skip&quot;</span>),
 ]):
   optCssTheme()
   tabHeader <span class="hljs-string">&quot;Fifteen years of touch code editing&quot;</span>, <span class="hljs-string">&quot;ideas, where they were tried, and the evidence&quot;</span>
@@ -1761,8 +1850,8 @@ independent and could be built in parallel.
 &quot;&quot;&quot;</span>
 
 nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;lines&quot;</span>, name: <span class="hljs-string">&quot;**lines**: a select mode for lines and blocks&quot;</span>, mode: <span class="hljs-string">&quot;select&quot;</span>,
-  pitch: <span class="hljs-string">&quot;A &lt;kbd&gt;Select&lt;/kbd&gt; toggle puts the editor in select mode: the keyboard goes away, a tap selects a line, a second tap on another line extends the range, and &lt;kbd&gt;▣&lt;/kbd&gt; extends to the line's indented block. A bar acts on the selection: &lt;kbd&gt;▲&lt;/kbd&gt; &lt;kbd&gt;▼&lt;/kbd&gt; move, &lt;kbd&gt;⇤&lt;/kbd&gt; &lt;kbd&gt;⇥&lt;/kbd&gt;, duplicate, cut, copy, paste below, toggle comment, delete. &lt;kbd&gt;✎&lt;/kbd&gt; returns to typing. Cut and paste keep indentation right (paste re-indents to the target line), which is the Parsons-problem pain.&quot;</span>,
-  evidence: <span class="hljs-string">&quot;TouchDevelop's tap-selects-statement, kept after four alternatives failed; Stride's statement frames; select-then-act from Kakoune and Helix.&quot;</span>,
+  pitch: <span class="hljs-string">&quot;A &lt;kbd&gt;Select&lt;/kbd&gt; toggle puts the editor in select mode: the keyboard goes away, a tap selects a line, a second tap on another line extends the range, a drag down the line numbers selects a range, and rails beside each indented block select the block (tap again for the parent block). A bar acts on the selection: &lt;kbd&gt;▲&lt;/kbd&gt; &lt;kbd&gt;▼&lt;/kbd&gt; move, &lt;kbd&gt;⇤&lt;/kbd&gt; &lt;kbd&gt;⇥&lt;/kbd&gt;, duplicate, cut, copy, paste below, toggle comment, delete. &lt;kbd&gt;✎&lt;/kbd&gt; returns to typing. Cut and paste keep indentation right (paste re-indents to the target line), which is the Parsons-problem pain.&quot;</span>,
+  evidence: <span class="hljs-string">&quot;TouchDevelop's tap-selects-statement, kept after four alternatives failed; the gutter as the place people select lines, and Raab's selection rails; select-then-act from Kakoune and Helix.&quot;</span>,
   build: <span class="hljs-string">&quot;UI only: line and indentation arithmetic on the textarea's text. No parser.&quot;</span>,
   cost: <span class="hljs-string">&quot;small&quot;</span>)
 
@@ -1780,7 +1869,7 @@ nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&
 
 nbBranch <span class="hljs-type">Branch</span>(slug: <span class="hljs-string">&quot;grow&quot;</span>, name: <span class="hljs-string">&quot;**grow**: select by syntax node&quot;</span>, mode: <span class="hljs-string">&quot;select&quot;</span>,
   pitch: <span class="hljs-string">&quot;In select mode, a tap on a word selects the token; &lt;kbd&gt;⊕&lt;/kbd&gt; grows the selection to the enclosing node (call, expression, statement, block, proc), &lt;kbd&gt;⊖&lt;/kbd&gt; shrinks, &lt;kbd&gt;‹&lt;/kbd&gt; &lt;kbd&gt;›&lt;/kbd&gt; go to siblings. Then the same action bar as **lines**, plus &lt;kbd&gt;wrap&lt;/kbd&gt; (put the selection inside `( )`, an `if`, a `block`).&quot;</span>,
-  evidence: <span class="hljs-string">&quot;Helix and Kakoune's syntax-aware selection; Pantograph's tree selection made wrapping easy; RefactorPad's syntax-aware gestures.&quot;</span>,
+  evidence: <span class="hljs-string">&quot;Helix and Kakoune's syntax-aware selection; Pantograph's tree selection made wrapping easy; Raab's syntax-aware selection (a short press selects the node under the finger), with a handle for fine adjustment because half of real selections are not nodes.&quot;</span>,
   build: <span class="hljs-string">&quot;node spans from `nifler2`'s NIF (line and column per node), or a light parser for expressions in the page.&quot;</span>,
   cost: <span class="hljs-string">&quot;medium&quot;</span>)
 
@@ -1813,17 +1902,16 @@ nbText <span class="hljs-string">&quot;&quot;&quot;
 **Read in full**: the [TouchDevelop technical report](https://mmoskal.github.io/pdf/touchdevelop-tr.pdf)
 (MSR-TR-2011-49), the [design space survey](https://arxiv.org/abs/1708.05805) (Sukumar and
 Metoyer, 2017), [tall tylr](https://arxiv.org/abs/2508.16848) (Moon, Blinn, Porter and Omar,
-OOPSLA 2025) and [Pantograph](https://arxiv.org/abs/2411.16571) (POPL 2025).
+OOPSLA 2025), [Pantograph](https://arxiv.org/abs/2411.16571) (POPL 2025), Raab's
+[dissertation](https://epub.uni-regensburg.de/33107/) (which includes the RefactorPad study),
+the two [Darklang](https://blog.darklang.com/an-overdue-status-update/) posts, and the abstract
+of [teen tylr](https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations).
 
-**From abstracts, documentation and search summaries**: [RefactorPad](https://dl.acm.org/doi/10.1145/2494603.2480317),
-Raab's [dissertation](https://epub.uni-regensburg.de/33107/),
-[tiny tylr](https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor),
-[teen tylr](https://conf.researchr.org/details/vlhcc-2023/vlhcc-2023-research-papers/8/Gradual-Structure-Editing-with-Obligations),
+**From abstracts, documentation and search summaries**: [tiny tylr](https://icfp22.sigplan.org/details/tyde-2022-papers/6/tylr-a-tiny-tile-based-structure-editor),
 [Hazel](https://arxiv.org/abs/1805.00155) and [Hazelnut](https://arxiv.org/abs/1607.04180),
 [livelits](https://par.nsf.gov/servlets/purl/10312229),
 the Stride evaluation (ICER 2016, via [Wikipedia](https://en.wikipedia.org/wiki/Frame-based_editor)),
 [Weintrop's blocks studies](https://www.raspberrypi.org/blog/block-based-programming-does-it-help-students-learn/),
-[Darklang](https://blog.darklang.com/an-overdue-status-update/),
 [Helix](https://docs.helix-editor.com/syntax-aware-motions.html),
 [Swift Playgrounds](https://support.apple.com/guide/playgrounds-ipad/itc14b3eb0fa/ipados),
 [Replit](https://blog.replit.com/mobile-app), [Spck](https://spck.io/docs/editor),
@@ -1833,11 +1921,9 @@ the Stride evaluation (ICER 2016, via [Wikipedia](https://en.wikipedia.org/wiki/
 McDirmid's [Coding at the speed of touch](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/p61-mcdirmid.pdf)
 (YinYang, Onward! 2011: a tile language designed with its touch editor, after Kodu).
 
-**Blocked** in the session that wrote this page (their network policy): `campar.in.tum.de`
-(RefactorPad PDF), `epub.uni-regensburg.de` (the dissertation), `blog.darklang.com`,
-`conf.researchr.org`, `blog.replit.com`; `core.ac.uk` answered with a bot check. Reading the
-dissertation in full is the most useful next step: it has the only study of a code completion
-keyboard on touch.
+**Still blocked** after the network was opened up: `campar.in.tum.de` (the RefactorPad paper,
+whose study is also in the dissertation) and the Replit blog (`blog.replit.com` and
+`replit.com`), so the Replit details come from its documentation and search summaries.
 
 This page is a [nimib](https://github.com/pietroppeter/nimib) document,
 [`phone-code-editing/src/index.nim`](https://github.com/pietroppeter/claude-artifacts/tree/main/phone-code-editing/src),
