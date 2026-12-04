@@ -865,52 +865,28 @@ it by hand.</li>
 languages (COBOL, Fortran and TeX among them). None in Nim. This page builds a small one,
 <strong>magro</strong> (Italian for <em>lean</em>): it reads Lean's export format and gets all 28 of the Arena's
 hand-made test files right, declining 2 it does not support.</li>
+<li><strong>Why so many kernels?</strong> Independent checking: a proof accepted by kernels written by different
+people, in different languages, cannot be the victim of one kernel's bug. The newest,
+<a href="https://github.com/leanprover/con-leche">con-leche</a>, is written in Lean with a proof that it never accepts <code>False</code>.</li>
+<li>New to type theory? The first chapter is a primer, with magro answering its questions.</li>
 </ul>
 </div>
-<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#where-the-proof-solver-lives">Where the proof solver lives</a><ol><li><a href="#what-the-solvers-do-then">What the solvers do, then</a></li></ol></li><li><a href="#lean-by-the-numbers">Lean, by the numbers</a></li><li><a href="#magro-a-kernel-in-nim">magro, a kernel in Nim</a><ol><li><a href="#the-arena-s-test-files">The Arena's test files</a></li></ol></li><li><a href="#a-front-end-in-miniature-and-a-playground">A front end in miniature, and a playground</a><ol><li><a href="#the-playground">The playground</a></li></ol></li><li><a href="#what-a-port-would-look-like">What a port would look like</a></li><li><a href="#what-this-teaches-and-next-steps">What this teaches, and next steps</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="where-the-proof-solver-lives">Where the proof solver lives <a class="toc-up" href="#contents">↑ Contents</a></h2>
-<p class="ch-sub">From the text you type to a theorem Lean accepts</p>
-<p>In Lean a proposition is a type, and a proof of it is a term of that type (the
-<em>propositions as types</em> idea). <code>theorem and_swap : p ∧ q → q ∧ p := ...</code> declares a constant
-whose type is the statement and whose value is a function that turns a proof of <code>p ∧ q</code> into
-one of <code>q ∧ p</code>. Checking a proof is checking that a term has a type. That is the whole trick,
-and it splits Lean in two:</p>
-<figure class="pipeline"><ol><li class="stage"><span class="st-name">Parser</span><span class="st-tag">not trusted · Lean</span><span class="st-what">Text to syntax. Notation, <code>by</code>, tactics: all syntax, all extensible by macros.</span></li><li class="stage"><span class="st-name">Elaborator</span><span class="st-tag">not trusted · Lean</span><span class="st-what">Syntax to fully explicit terms: fills in implicit arguments by <strong>unification</strong>, finds type class instances, inserts coercions. Unknown parts are <strong>metavariables</strong>, holes to be filled.</span></li><li class="stage"><span class="st-name">Tactics</span><span class="st-tag">not trusted · Lean</span><span class="st-what">Run inside the elaborator when it meets <code>by</code>. Each tactic is a Lean function that fills metavariables (goals) with terms, possibly leaving new ones: <code>intro</code>, <code>apply</code>, <code>simp</code>, <code>omega</code>, <code>grind</code>, <code>bv_decide</code>...</span></li><li class="stage trusted"><span class="st-name">Kernel</span><span class="st-tag">trusted · C++</span><span class="st-what">Gets one finished declaration: name, type, value. Infers the value's type, checks it is <em>definitionally equal</em> to the stated type. No tactics, no unification, no holes.</span></li><li class="stage"><span class="st-name">Environment</span><span class="st-tag">not trusted · </span><span class="st-what">The declaration is added; later ones may use it. The compiler (Lean → C) runs on definitions too, but proofs are erased.</span></li></ol><figcaption>The stages of one declaration. Only the green box has to be right for a proof to be right.</figcaption></figure>
-<p>The kernel is reached through one function. In
-<a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Lean/Environment.lean"><code>Lean/Environment.lean</code></a> the elaborator calls
-<code>addDeclCore</code>, which is declared <code>@[extern &quot;lean_add_decl&quot;]</code>: its body is the C++ kernel. Right
-next to it is <code>addDeclWithoutChecking</code>, whose documentation says it &quot;compromises soundness
-because, for example, a buggy tactic may produce an invalid proof, and the kernel will not
-catch it&quot;. That sentence is the design in one line: the tactics are allowed to be buggy,
-because the kernel checks what they produce.</p>
-<aside class="note idea"><span class="note-label">The idea</span><p>So <strong>the proof solver is part of the language as a library, not as a rule</strong>. A tactic is a
-program in the monad <code>TacticM</code>; it can call any Lean code, run a SAT solver, search, guess.
-What it returns is a term, and the term is judged by a few thousand lines of C++ that have
-never heard of tactics. This is called the <em>de Bruijn criterion</em>: keep the part you must trust
-small, and let everything clever produce evidence for it.</p>
-</aside><h3 id="what-the-solvers-do-then">What the solvers do, then <a class="toc-up" href="#contents">↑ Contents</a></h3>
-<p>The &quot;solvers&quot; are the automation tactics, and they all end the same way: with a term.</p>
-<ul>
-<li><code>simp</code> rewrites with equations and builds a proof term from the rewrites it used.</li>
-<li><code>omega</code> (linear arithmetic over <code>Int</code> and <code>Nat</code>) and <code>grind</code> (a congruence closure and
-E-matching engine, Lean's in-house SMT-style solver) search in Lean code, then produce a term.</li>
-<li><code>bv_decide</code> hands a bit-vector goal to an external SAT solver, CaDiCaL (shipped with Lean, and
-compiled into its runtime as <code>runtime/cadical.cpp</code>). The solver's answer is not trusted: it
-returns an <strong>LRAT certificate</strong>, and a checker written and proved correct in Lean checks it
-(<a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Lean/Elab/Tactic/BVDecide.lean"><code>BVDecide.lean</code></a>: it &quot;verifies the generated LRAT UNSAT proof&quot;).</li>
-<li><code>decide</code> evaluates a decision procedure <em>in the kernel</em>, so the kernel's own evaluation is
-the proof. <code>native_decide</code> evaluates it with compiled code instead, which the kernel cannot
-see: it &quot;asserts the result as a new axiom&quot; that shows up in <code>#print axioms</code>, and it is
-rejected unless you set <code>trustEvalAsAxioms</code> (<a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Init/Tactics.lean"><code>Init/Tactics.lean</code></a>).
-That is the one door through which a solver is trusted, and it is labelled.</li>
-</ul>
-<aside class="note lean"><span class="note-label">In Lean</span><p>The monads, from the <a href="https://leanprover-community.github.io/lean4-metaprogramming-book/">metaprogramming book</a>: <code>CoreM</code> (the environment), <code>MetaM</code>
-(adds metavariables and unification), <code>TermElabM</code> (adds elaboration of syntax), <code>TacticM</code> (adds
-the list of goals). In Lean's source: <code>abbrev TacticM := ReaderT Context $ StateRefT State TermElabM</code>,
-in <a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Lean/Elab/Tactic/Basic.lean"><code>Lean/Elab/Tactic/Basic.lean</code></a>. A goal is just the
-name of an unassigned metavariable.</p>
-</aside><h2 id="lean-by-the-numbers">Lean, by the numbers <a class="toc-up" href="#contents">↑ Contents</a></h2>
-<p class="ch-sub">Lines in <a href="https://github.com/leanprover/lean4">leanprover/lean4</a> at <code>89f7d2b</code>, 2026-12-03</p>
-<div id="tabella-2a2b0e88" class="tabella tb_css_theme">
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#type-theory-a-primer">Type theory, a primer</a></li><li><a href="#where-the-proof-solver-lives">Where the proof solver lives</a><ol><li><a href="#what-the-solvers-do-then">What the solvers do, then</a></li></ol></li><li><a href="#lean-by-the-numbers">Lean, by the numbers</a></li><li><a href="#many-kernels-and-why">Many kernels, and why</a><ol><li><a href="#con-leche-con-ron-con-agua">con-leche, con-ron, con-agua</a></li><li><a href="#where-nim-fits">Where Nim fits</a></li></ol></li><li><a href="#magro-a-kernel-in-nim">magro, a kernel in Nim</a><ol><li><a href="#the-arena-s-test-files">The Arena's test files</a></li></ol></li><li><a href="#a-front-end-in-miniature-and-a-playground">A front end in miniature, and a playground</a><ol><li><a href="#the-playground">The playground</a></li></ol></li><li><a href="#what-a-port-would-look-like">What a port would look like</a></li><li><a href="#what-this-teaches-and-next-steps">What this teaches, and next steps</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="type-theory-a-primer">Type theory, a primer <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">Just enough to read the rest of this page, with magro answering the questions</p>
+<p>Lean's logic is a <strong>type theory</strong>, a variant of the <em>Calculus of Inductive Constructions</em>
+(the family Rocq, formerly Coq, belongs to). Six ideas cover almost everything a kernel does.</p>
+<p><strong>1. Everything has a type, and the kernel's one question is &quot;does <code>t</code> have type <code>T</code>?&quot;</strong> It
+is written <code>Γ ⊢ t : T</code>: in the context <code>Γ</code> (the variables in scope, with their types), <code>t</code>
+has type <code>T</code>. The <code>⊢</code> (<em>turnstile</em>) is the symbol at the start of every chapter here. Types
+are terms too, so they have types of their own.</p>
+<p><strong>2. Functions, and the dependent function type.</strong> <code>fun (x : A) =&gt; b</code> is a function; its type
+is <code>∀ (x : A), B</code>, where <code>B</code> may mention <code>x</code>. That is a <em>dependent</em> type: the type of the
+result depends on the value of the argument. <code>A → B</code> is the special case where <code>B</code> does not
+mention <code>x</code>. Nim's generics are a weak relative: <code>proc id[T](x: T): T</code> has a type parameter,
+but in Lean <code>T</code> is an ordinary argument, <code>fun (T : Type) (x : T) =&gt; x</code>.</p>
+<p><strong>3. Propositions are types, proofs are terms</strong> (the <em>Curry–Howard correspondence</em>). A
+proposition <code>p</code> is a type; a proof of <code>p</code> is any term of type <code>p</code>. Then logic is programming:</p>
+<div id="tabella-5f5a41b7" class="tabella tb_css_theme">
 <style>
 :where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
   height: var(--tb-container-height, auto); padding: var(--tb-container-padding-y, 0px) var(--tb-container-padding-x, 0px); }
@@ -1010,6 +986,138 @@ name of an unassigned metavariable.</p>
 :where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
 :where(.tabella.tb_css_theme) { --tb-table-font-color: var(--ink, #1C1C1C); --tb-table-font-names: var(--font, system-ui, sans-serif); --tb-table-background-color: var(--paper, #FFFFFF); --tb-table-border-top-width: 3px; --tb-table-border-top-color: var(--ink, #1C1C1C); --tb-table-border-bottom-width: 3px; --tb-table-border-bottom-color: var(--ink, #1C1C1C); --tb-heading-border-bottom-color: var(--primary, var(--ink, #1C1C1C)); --tb-column-labels-font-weight: bold; --tb-column-labels-border-bottom-color: var(--ink, #1C1C1C); --tb-row-group-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-row-group-border-color: var(--ink, #1C1C1C); --tb-table-body-hlines-color: var(--line, color-mix(in oklab, var(--ink, #1C1C1C) 14%, var(--paper, #FFFFFF))); --tb-row-striping-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-summary-row-border-width: 1px; --tb-summary-row-border-color: var(--ink, #1C1C1C); --tb-grand-summary-row-border-width: 4px; --tb-grand-summary-row-border-color: var(--ink, #1C1C1C); }
 </style>
+<table class="tb_table" aria-labelledby="tabella-5f5a41b7-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-5f5a41b7-title" class="tb_title">Logic as types</th></tr>
+<tr class="tb_heading"><th colspan="3" class="tb_subtitle tb_heading_last">the Curry–Howard correspondence, as Lean uses it</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="logic">Proposition</th><th class="tb_col_heading tb_left" scope="col" id="ty">Is the type</th><th class="tb_col_heading tb_left" scope="col" id="proof">A proof is</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left"><code>p → q</code> (implies)</td><td class="tb_row tb_left">function type</td><td class="tb_row tb_left">a function turning a proof of <code>p</code> into one of <code>q</code></td></tr>
+<tr><td class="tb_row tb_left tb_striped"><code>p ∧ q</code> (and)</td><td class="tb_row tb_left tb_striped">pair (a struct)</td><td class="tb_row tb_left tb_striped">a proof of <code>p</code> together with a proof of <code>q</code></td></tr>
+<tr><td class="tb_row tb_left"><code>p ∨ q</code> (or)</td><td class="tb_row tb_left">tagged union (an object variant)</td><td class="tb_row tb_left">a proof of <code>p</code> or one of <code>q</code>, with a tag saying which</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><code>True</code></td><td class="tb_row tb_left tb_striped">a type with one value</td><td class="tb_row tb_left tb_striped">that value, <code>trivial</code></td></tr>
+<tr><td class="tb_row tb_left"><code>False</code></td><td class="tb_row tb_left">a type with no values</td><td class="tb_row tb_left">none: that is why proving <code>False</code> is the thing a kernel must never allow</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><code>∀ x, P x</code></td><td class="tb_row tb_left tb_striped">dependent function type</td><td class="tb_row tb_left tb_striped">a function that, for each <code>x</code>, returns a proof of <code>P x</code></td></tr>
+<tr><td class="tb_row tb_left"><code>∃ x, P x</code></td><td class="tb_row tb_left">dependent pair</td><td class="tb_row tb_left">a witness <code>x</code> and a proof of <code>P x</code></td></tr>
+<tr><td class="tb_row tb_left tb_striped"><code>a = b</code></td><td class="tb_row tb_left tb_striped">an inductive type with one constructor, <code>rfl : a = a</code></td><td class="tb_row tb_left tb_striped"><code>rfl</code>, accepted when <code>a</code> and <code>b</code> compute to the same thing</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>4. Universes.</strong> If types are terms, what is the type of <code>Type</code>? Not <code>Type</code> itself: &quot;the
+type of all types&quot; is inconsistent (Girard's paradox, the type-theory version of Russell's).
+So there is a tower: <code>Prop : Type</code>, <code>Type : Type 1</code>, <code>Type 1 : Type 2</code>... Lean writes the tower as
+<code>Sort 0 = Prop</code>, <code>Sort 1 = Type</code>, <code>Sort (u+1) = Type u</code>, and definitions can be polymorphic in the
+level <code>u</code>. <code>Prop</code> is special: it is <strong>impredicative</strong>. A proposition that quantifies over all
+propositions, <code>∀ (p : Prop), p → p</code>, is still a <code>Prop</code>, one step down from where the same rule
+would put it for <code>Type</code>. That is what the <code>imax</code> levels in the kernel chapter are for.</p>
+<p><strong>5. Definitional equality: types are compared up to computation.</strong> <code>2 + 2 = 4</code> is proved by
+<code>rfl</code> because the kernel computes both sides to the same value. The kernel's rules for &quot;these two
+terms are the same&quot; are named after Greek letters: <strong>β</strong> (apply a function: <code>(fun x =&gt; b) a</code> is
+<code>b</code> with <code>a</code> for <code>x</code>), <strong>δ</strong> (unfold a definition), <strong>ι</strong> (run a recursor on a constructor),
+<strong>ζ</strong> (unfold a <code>let</code>), <strong>η</strong> (<code>f</code> is <code>fun x =&gt; f x</code>), and <strong>proof irrelevance</strong> (any two proofs of
+the same proposition are equal). Deciding this is most of a kernel's work, and most of its speed.</p>
+<p><strong>6. Inductive types.</strong> New types come from a list of constructors: <code>Nat</code> is <code>zero</code> or
+<code>succ n</code>. From that list the kernel generates a <strong>recursor</strong>, <code>Nat.rec</code>, which is at the same time
+structural recursion (for programs) and induction (for proofs). The kernel must check that the
+constructors make sense (<em>strict positivity</em>: a type <code>Bad</code> with a constructor taking <code>Bad → False</code>
+would prove <code>False</code>), and it builds the recursor itself rather than trusting anyone's.</p>
+<p>Here is magro answering the kernel's one question about some small terms, built by hand
+(<code>h</code>, <code>f</code> and <code>g</code> are variables, the rest is Lean's syntax as magro prints it):</p>
+<pre><code class="nohighlight nim hljs"><span class="hljs-keyword">var</span> primerEnv: <span class="hljs-type">Env</span>
+<span class="hljs-keyword">var</span> c = newChecker(primerEnv, @[])
+<span class="hljs-keyword">let</span> prop = sort(lzero)
+<span class="hljs-keyword">let</span> typ = sort(succ(lzero))
+<span class="hljs-keyword">proc</span> judge(t: <span class="hljs-type">Expr</span>) =
+  <span class="hljs-keyword">try</span>:
+    <span class="hljs-keyword">var</span> ty = c.infer(t)
+    <span class="hljs-keyword">if</span> ty.kind == eSort:   <span class="hljs-comment"># show `Sort (imax 1 (imax 0 0))` as the level it equals</span>
+      <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> .. <span class="hljs-number">3</span>:
+        <span class="hljs-keyword">var</span> l = lzero
+        <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-number">1</span> .. n: l = succ(l)
+        <span class="hljs-keyword">if</span> levelEq(ty.lvl, l): ty = sort(l)
+    <span class="hljs-keyword">echo</span> c.show(t), <span class="hljs-string">&quot;  :  &quot;</span>, c.show(ty)
+  <span class="hljs-keyword">except</span> <span class="hljs-type">CheckError</span> <span class="hljs-keyword">as</span> err:
+    <span class="hljs-keyword">echo</span> c.show(t), <span class="hljs-string">&quot;  ✗ rejected: &quot;</span>, err.msg
+judge prop
+<span class="hljs-keyword">let</span> p = c.mkLocal(<span class="hljs-string">&quot;p&quot;</span>, prop)
+<span class="hljs-keyword">let</span> q = c.mkLocal(<span class="hljs-string">&quot;q&quot;</span>, prop)
+<span class="hljs-keyword">let</span> h = c.mkLocal(<span class="hljs-string">&quot;h&quot;</span>, p)
+judge c.mkLam([p, h], h)              <span class="hljs-comment"># the identity on proofs</span>
+judge c.mkPi([p, h], p)               <span class="hljs-comment"># its type is a Prop: impredicative</span>
+<span class="hljs-keyword">let</span> a = c.mkLocal(<span class="hljs-string">&quot;α&quot;</span>, typ)
+<span class="hljs-keyword">let</span> x = c.mkLocal(<span class="hljs-string">&quot;x&quot;</span>, a)
+judge c.mkLam([a, x], x)              <span class="hljs-comment"># the identity on values</span>
+judge c.mkPi([a, x], a)               <span class="hljs-comment"># its type goes one level up</span>
+<span class="hljs-keyword">let</span> f = c.mkLocal(<span class="hljs-string">&quot;f&quot;</span>, c.mkPi([h], q))
+judge c.mkLam([p, q, h, f], app(f, h))  <span class="hljs-comment"># modus ponens</span>
+<span class="hljs-keyword">let</span> g = c.mkLocal(<span class="hljs-string">&quot;g&quot;</span>, c.mkPi([c.mkLocal(<span class="hljs-string">&quot;_&quot;</span>, q)], q))
+judge c.mkLam([p, q, h, g], app(g, h))  <span class="hljs-comment"># a wrong proof</span></code></pre>
+<pre class="nb-output">Prop  :  Type
+fun (p : Prop) (h : p) => h  :  ∀ (p : Prop), p → p
+∀ (p : Prop), p → p  :  Prop
+fun (α : Type) (x : α) => x  :  ∀ (α : Type), α → α
+∀ (α : Type), α → α  :  Sort 2
+fun (p : Prop) (q : Prop) (h : p) (f : p → q) => f h  :  ∀ (p q : Prop), p → (p → q) → q
+fun (p : Prop) (q : Prop) (h : p) (g : q → q) => g h  ✗ rejected: argument has type p but the function expects q
+</pre>
+<p>Compare lines 2 and 3 with lines 4 and 5: the identity on proofs has type <code>∀ (p : Prop), p → p</code>,
+and that type is itself a <code>Prop</code>, while the type of the identity on <code>Type</code> lives in <code>Type 1</code>
+(printed <code>Sort 2</code>). Line 6 is the logical rule <em>modus ponens</em> as a program: from <code>p</code> and <code>p → q</code>, get
+<code>q</code> by applying <code>f</code> to <code>h</code>. The last line shows the kernel doing its job: <code>g</code> wants a proof of <code>q</code>, <code>h</code>
+is a proof of <code>p</code>, and that settles it, whatever the proof was supposed to show.</p>
+<aside class="note idea"><span class="note-label">The idea</span><p>A kernel is these six ideas as code: <strong>infer</strong> a term's type, reduce terms (<strong>whnf</strong>, <em>weak head
+normal form</em>), decide <strong>definitional equality</strong>, and check <strong>inductive declarations</strong>. The rest
+of this page is about who writes that code, in which language, and why more than once.</p>
+</aside>
+<aside class="note careful"><span class="note-label">Careful</span><p>This primer simplifies. Lean also has quotient types, structure eta and literals for <code>Nat</code> and
+<code>String</code>, and its definitional equality is, strictly, neither decidable nor transitive (Mario
+Carneiro proves both in <a href="https://github.com/digama0/lean-type-theory/releases"><em>The Type Theory of Lean</em></a>, 2019): kernels decide a
+slightly smaller relation, which never matters in practice.</p>
+</aside><h2 id="where-the-proof-solver-lives">Where the proof solver lives <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">From the text you type to a theorem Lean accepts</p>
+<p>In Lean a proposition is a type, and a proof of it is a term of that type (the
+<em>propositions as types</em> idea). <code>theorem and_swap : p ∧ q → q ∧ p := ...</code> declares a constant
+whose type is the statement and whose value is a function that turns a proof of <code>p ∧ q</code> into
+one of <code>q ∧ p</code>. Checking a proof is checking that a term has a type. That is the whole trick,
+and it splits Lean in two:</p>
+<figure class="pipeline"><ol><li class="stage"><span class="st-name">Parser</span><span class="st-tag">not trusted · Lean</span><span class="st-what">Text to syntax. Notation, <code>by</code>, tactics: all syntax, all extensible by macros.</span></li><li class="stage"><span class="st-name">Elaborator</span><span class="st-tag">not trusted · Lean</span><span class="st-what">Syntax to fully explicit terms: fills in implicit arguments by <strong>unification</strong>, finds type class instances, inserts coercions. Unknown parts are <strong>metavariables</strong>, holes to be filled.</span></li><li class="stage"><span class="st-name">Tactics</span><span class="st-tag">not trusted · Lean</span><span class="st-what">Run inside the elaborator when it meets <code>by</code>. Each tactic is a Lean function that fills metavariables (goals) with terms, possibly leaving new ones: <code>intro</code>, <code>apply</code>, <code>simp</code>, <code>omega</code>, <code>grind</code>, <code>bv_decide</code>...</span></li><li class="stage trusted"><span class="st-name">Kernel</span><span class="st-tag">trusted · C++</span><span class="st-what">Gets one finished declaration: name, type, value. Infers the value's type, checks it is <em>definitionally equal</em> to the stated type. No tactics, no unification, no holes.</span></li><li class="stage"><span class="st-name">Environment</span><span class="st-tag">not trusted · </span><span class="st-what">The declaration is added; later ones may use it. The compiler (Lean → C) runs on definitions too, but proofs are erased.</span></li></ol><figcaption>The stages of one declaration. Only the green box has to be right for a proof to be right.</figcaption></figure>
+<p>The kernel is reached through one function. In
+<a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Lean/Environment.lean"><code>Lean/Environment.lean</code></a> the elaborator calls
+<code>addDeclCore</code>, which is declared <code>@[extern &quot;lean_add_decl&quot;]</code>: its body is the C++ kernel. Right
+next to it is <code>addDeclWithoutChecking</code>, whose documentation says it &quot;compromises soundness
+because, for example, a buggy tactic may produce an invalid proof, and the kernel will not
+catch it&quot;. That sentence is the design in one line: the tactics are allowed to be buggy,
+because the kernel checks what they produce.</p>
+<aside class="note idea"><span class="note-label">The idea</span><p>So <strong>the proof solver is part of the language as a library, not as a rule</strong>. A tactic is a
+program in the monad <code>TacticM</code>; it can call any Lean code, run a SAT solver, search, guess.
+What it returns is a term, and the term is judged by a few thousand lines of C++ that have
+never heard of tactics. This is called the <em>de Bruijn criterion</em>: keep the part you must trust
+small, and let everything clever produce evidence for it.</p>
+</aside><h3 id="what-the-solvers-do-then">What the solvers do, then <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>The &quot;solvers&quot; are the automation tactics, and they all end the same way: with a term.</p>
+<ul>
+<li><code>simp</code> rewrites with equations and builds a proof term from the rewrites it used.</li>
+<li><code>omega</code> (linear arithmetic over <code>Int</code> and <code>Nat</code>) and <code>grind</code> (a congruence closure and
+E-matching engine, Lean's in-house SMT-style solver) search in Lean code, then produce a term.</li>
+<li><code>bv_decide</code> hands a bit-vector goal to an external SAT solver, CaDiCaL (shipped with Lean, and
+compiled into its runtime as <code>runtime/cadical.cpp</code>). The solver's answer is not trusted: it
+returns an <strong>LRAT certificate</strong>, and a checker written and proved correct in Lean checks it
+(<a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Lean/Elab/Tactic/BVDecide.lean"><code>BVDecide.lean</code></a>: it &quot;verifies the generated LRAT UNSAT proof&quot;).</li>
+<li><code>decide</code> evaluates a decision procedure <em>in the kernel</em>, so the kernel's own evaluation is
+the proof. <code>native_decide</code> evaluates it with compiled code instead, which the kernel cannot
+see: it &quot;asserts the result as a new axiom&quot; that shows up in <code>#print axioms</code>, and it is
+rejected unless you set <code>trustEvalAsAxioms</code> (<a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Init/Tactics.lean"><code>Init/Tactics.lean</code></a>).
+That is the one door through which a solver is trusted, and it is labelled.</li>
+</ul>
+<aside class="note lean"><span class="note-label">In Lean</span><p>The monads, from the <a href="https://leanprover-community.github.io/lean4-metaprogramming-book/">metaprogramming book</a>: <code>CoreM</code> (the environment), <code>MetaM</code>
+(adds metavariables and unification), <code>TermElabM</code> (adds elaboration of syntax), <code>TacticM</code> (adds
+the list of goals). In Lean's source: <code>abbrev TacticM := ReaderT Context $ StateRefT State TermElabM</code>,
+in <a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Lean/Elab/Tactic/Basic.lean"><code>Lean/Elab/Tactic/Basic.lean</code></a>. A goal is just the
+name of an unassigned metavariable.</p>
+</aside><h2 id="lean-by-the-numbers">Lean, by the numbers <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">Lines in <a href="https://github.com/leanprover/lean4">leanprover/lean4</a> at <code>89f7d2b</code>, 2026-12-03</p>
+<div id="tabella-2a2b0e88" class="tabella tb_css_theme">
 <table class="tb_table" aria-labelledby="tabella-2a2b0e88-title">
 <thead>
 <tr class="tb_heading"><th colspan="4" id="tabella-2a2b0e88-title" class="tb_title">What Lean 4 is made of</th></tr>
@@ -1046,7 +1154,102 @@ written in C++&quot; is: <em>Lean is written in Lean, and ships as C</em>.</p>
 <aside class="note careful"><span class="note-label">Careful</span><p>Lean 3 <em>was</em> mostly C++, and many articles and answers still describe it. Lean 4 moved the
 elaborator, the tactics and the compiler into Lean itself. The numbers above were counted from a
 fresh clone, not taken from an article.</p>
-</aside><h2 id="magro-a-kernel-in-nim">magro, a kernel in Nim <a class="toc-up" href="#contents">↑ Contents</a></h2>
+</aside><h2 id="many-kernels-and-why">Many kernels, and why <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">The trusted part, written again: 36 checkers in the Lean Kernel Arena</p>
+<p>Everything Lean proves rests on its kernel, so the kernel is Lean's <strong>trusted computing
+base</strong>. In practice, that base is larger than 8,000 lines of C++. It also includes the C++ compiler
+that builds the kernel, Lean's runtime and big-number library, and the hardware. A bug anywhere in
+that chain could let a proof of <code>False</code> through, and the Arena's hand-made tests are mostly
+reconstructions of bugs that once did exactly that.</p>
+<p>The remedy is the same as in science: check independently. Lean can export everything it has
+accepted, and any other program can check the export again. If two kernels, written by
+different people in different languages, accept the same proof, a shared bug is very unlikely.
+That is why there are so many. They fall into five groups by <em>why</em> they exist:</p>
+<div id="tabella-496c0c54" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-496c0c54-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-496c0c54-title" class="tb_title">The Arena's checkers, by why they exist</th></tr>
+<tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">all 36, read from the Arena's checker list at build time</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="why">Why</th><th class="tb_col_heading tb_right" scope="col" id="n">Count</th><th class="tb_col_heading tb_left" scope="col" id="names">Checkers</th><th class="tb_col_heading tb_left" scope="col" id="langs">Languages</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left"><strong>Reference</strong>: the C++ kernel in <code>lean</code></td><td class="tb_row tb_right">2</td><td class="tb_row tb_left">official, official-nightly</td><td class="tb_row tb_left">cpp</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><strong>Proved</strong>: written in Lean, with proofs about it or its theory</td><td class="tb_row tb_right tb_striped">8</td><td class="tb_row tb_left tb_striped"><a href="https://github.com/leanprover/con-agua">con-agua</a>, <a href="https://github.com/leanprover/con-leche">con-leche</a>, <a href="https://github.com/leanprover/con-ron">con-ron</a>, <a href="https://github.com/liaoliaojun/con-ron">con-ron-stream</a>, <a href="https://github.com/nomeata/lean-inductive-models">ind-models</a>, <a href="https://github.com/digama0/lean4lean">lean4lean</a>, <a href="https://github.com/intgrah/metalean">metalean-fast</a>, <a href="https://github.com/intgrah/metalean">metalean-slow</a></td><td class="tb_row tb_left tb_striped">x86, lean, rust</td></tr>
+<tr><td class="tb_row tb_left"><strong>Independent</strong>: shares no code with Lean</td><td class="tb_row tb_right">11</td><td class="tb_row tb_left"><a href="https://github.com/FrederickPu/Canonical-min">canonical-min</a>, <a href="https://github.com/Timeroot/eink0rn">eink0rn</a>, <a href="https://github.com/jasisz/gruszka">gruszka</a>, <a href="https://github.com/sankalpsthakur/kiota">kiota</a>, <a href="https://github.com/nomeata/lean-mini-kernel">mini</a>, <a href="https://github.com/ammkrn/nanoda_lib">nanoda</a>, <a href="https://github.com/jasisz/pestka">pestka</a>, <a href="https://github.com/keithadler/tenet">tenet</a>, <a href="https://github.com/keithadler/tenet-hs">tenet-hs</a>, <a href="https://github.com/keithadler/tenet-jvm">tenet-jvm</a>, <a href="https://github.com/pmatos/vow-lean-kernel">vow-lean-kernel</a></td><td class="tb_row tb_left">lean, haskell, rust, aver, csharp, java, vow</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><strong>Other algorithms</strong>: for speed or memory</td><td class="tb_row tb_right tb_striped">8</td><td class="tb_row tb_left tb_striped"><a href="https://github.com/dmitrykorolev/kefir">kefir</a>, <a href="https://github.com/corun1024/lazylean">lazylean</a>, <a href="https://github.com/Brahmastra-Labs/logicaffeine">logos-kernel</a>, <a href="https://github.com/metalogiclabs/mathgraph-lean-kernel">mathgraph</a>, <a href="https://github.com/sdiehl/nano-lean">nano-lean</a>, <a href="https://github.com/nomeata/nanobruijn">nanobruijn</a>, <a href="https://github.com/sgraf812/nanoclo">nanoclo</a>, <a href="https://github.com/intgrah/sokonanoda">sokonanoda</a></td><td class="tb_row tb_left tb_striped">rust, cpp</td></tr>
+<tr><td class="tb_row tb_left"><strong>Elsewhere</strong>: odd languages and platforms</td><td class="tb_row tb_right">7</td><td class="tb_row tb_left"><a href="https://github.com/FawadHa1der/evm_proof_checker">evmlean</a>, <a href="https://github.com/dmitrykorolev/kefir">kefir-wasm</a>, <a href="&quot;https://github.com/kim-em/lean4cobol.git&quot;">lean4cobol</a>, <a href="https://github.com/kim-em/nanoclo-fortran">nanoclo-fortran</a>, <a href="https://github.com/kim-em/overfull">overfull</a>, <a href="https://github.com/jasisz/pestka">pestka-wasm</a>, <a href="https://github.com/Julian/rpylean">rpylean</a></td><td class="tb_row tb_left">solidity, rust, cobol, fortran, tex, aver, python</td></tr>
+</tbody>
+<tfoot>
+<tr class="tb_sourcenotes"><td class="tb_sourcenote" colspan="4">The grouping is this page's, from each checker's own description.</td></tr>
+</tfoot>
+</table>
+</div>
+<p>A few stand out:</p>
+<ul>
+<li><strong>lean4lean</strong> (Mario Carneiro): the C++ kernel translated closely into Lean. Because it
+mirrors the C++ code, it probably shares the same bugs. Its real purpose is the <em>metatheory</em>: proofs,
+in Lean, about Lean's type theory, in the spirit of Rocq's MetaCoq.</li>
+<li><strong>nanoda</strong> (Rust): the first serious second kernel, and the base of a family of forks
+(nanobruijn, nanoclo, sokonanoda, mathgraph) that each try a different algorithm. nanobruijn uses
+pure de Bruijn indices. nanoclo delays substitutions as closures, so entering a binder costs O(1).</li>
+<li><strong>Tenet</strong>, in C#, with Java and Haskell siblings: written &quot;from the type theory and the reference kernel's
+behavior rather than translated from it&quot;, and it reads Lean's compiled <code>.olean</code> files without a
+Lean toolchain.</li>
+<li><strong>eink0rn</strong> (Haskell): rewrites nested and mutual inductive types into one indexed family before
+checking, so its core only ever sees the simple case. magro declines exactly those two kinds.</li>
+<li><strong>lazylean</strong> (C++): Lean's algorithm, but with reductions done by a lazy abstract machine, in
+the style of the Rocq kernel.</li>
+<li><strong>The jokes that work</strong>: a kernel in Solidity whose verdict is an Ethereum transaction, a COBOL port
+of lean4lean, a Fortran one, and <strong>overfull</strong>, in plain TeX (&quot;Some inputs overfill it&quot;).</li>
+<li><strong>kefir-wasm</strong> and <strong>pestka-wasm</strong>: the same code as their native entries, compiled to
+WebAssembly. Comparing each pair in the Arena shows what running a kernel as WebAssembly costs.</li>
+</ul>
+<p>Several are open about having been written by AI agents under human supervision (con-leche
+and pestka say so in their descriptions). A kernel is a good fit for that kind of work: the
+specification is exact, and the Arena is an automatic referee that never gets tired.</p><h3 id="con-leche-con-ron-con-agua">con-leche, con-ron, con-agua <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>The most ambitious answer to &quot;who checks the checker?&quot; comes from the Lean FRO itself, in three
+steps. The names are Spanish: <em>leche</em> is milk, <em>agua</em> is water.</p>
+<p><a href="https://github.com/leanprover/con-leche"><strong>con-leche</strong></a> (&quot;CONsistent LEan CHEcker&quot;) is a kernel written in <strong>Lean</strong>, together
+with a proof, also in Lean, that it never accepts a proof of <code>False</code>. The README says it was
+&quot;implemented and proven to be consistent by Claude, under heavy supervision by Joachim Breitner&quot;.
+The proof builds a <strong>model in set theory</strong>: each type is read as a set, a false proposition as the
+empty set <code>∅</code>, a true one as a one-element set. If every declaration the checker accepts has a
+meaning in that model, then <code>False</code> cannot have been proved, since nothing inhabits <code>∅</code>. The set
+theory used is ZFC with enough <em>inaccessible cardinals</em> (very large sets) to interpret Lean's tower of
+universes, built on Carneiro's lean4lean model and on Mathlib's sets.</p>
+<p>The proof has a price, which its authors call the <strong>certification tax</strong>: a few checks that the
+official kernel skips, because without them the model construction would not go through. con-leche
+still tends to be faster than the official kernel. It checks in parallel, and it reads <code>.olean</code>
+files with a parser that is also verified. It accepts only Lean's three standard
+axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</p>
+<p><a href="https://github.com/leanprover/con-ron"><strong>con-ron</strong></a> is con-leche ported to <strong>Rust</strong>, with hash-consed terms in compact arrays.
+The point of the port is diversity: con-leche runs on Lean's own compiler and runtime, and a bug
+there could undermine it. con-ron is tied to the proved algorithm by a refinement proof, using
+the Aeneas tool, which translates Rust into Lean. It is often faster than both con-leche and nanoda.</p>
+<p><a href="https://github.com/leanprover/con-agua"><strong>con-agua</strong></a> goes one level further down: the same checker as verified <strong>x86-64
+assembly</strong>, with only a small C program trusted to feed it the input. With all three, the
+trusted bases barely overlap: Lean's compiler, Rust's compiler plus Aeneas, and a model of the
+processor.</p>
+<aside class="note lean"><span class="note-label">In Lean</span><p>Lean releases now ship several of these next to the official kernel, built from Lean's own
+<code>src/CMakeLists.txt</code>: lean4lean, nanoda, con-leche and con-ron. Checking a project with an
+independent kernel is becoming a normal step, not a research exercise.</p>
+</aside><h3 id="where-nim-fits">Where Nim fits <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>Nim brings no new kind of trust: no proofs, and its compiler is one more thing to trust. What it
+offers is reach and ergonomics:</p>
+<ul>
+<li><strong>The same kernel, compiled for the browser.</strong> <code>nim js</code> compiles magro unchanged, so one
+code base runs at build time (the tables on this page) and inside the page (the playground below).
+An explainer could check a real export of a Lean proof while you read it. The WebAssembly
+entries in the Arena show there is interest, and Nim reaches the browser without a separate
+toolchain.</li>
+<li><strong>The first Arena entry in Nim.</strong> magro already gets the hand-made tests right. Mutual and
+nested inductives (eink0rn's approach is the one to copy), then speed, would make it a real entry.</li>
+<li><strong>Close to Lean's runtime.</strong> Nim compiles to C and can call <code>lean.h</code> directly, and its ARC
+reference counting is close to Lean's own memory management. That makes Nim a natural language
+for a kernel loaded <em>into</em> Lean, or for a backend that compiles Lean to Nim (step 4 of the port, below).</li>
+<li><strong>Learning by porting.</strong> con-leche's design notes are long and careful: porting them is a guided
+tour of a kernel, with Lean code as the specification, as Gleam's Rust is for gleam-in-nim.</li>
+</ul><h2 id="magro-a-kernel-in-nim">magro, a kernel in Nim <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p class="ch-sub">Reads Lean's export format, checks every declaration, says accept, reject or decline</p>
 <p>Lean has a standard way to hand its declarations to someone else: the <strong>export
 format</strong>, newline-delimited JSON written by <a href="https://github.com/leanprover/lean4export"><code>lean4export</code></a> (now also inside
@@ -15527,6 +15730,9 @@ magro as its first steps: mutual and nested inductive types, then speed, then th
 <li>Chris Bailey, <a href="https://ammkrn.github.io/type_checking_in_lean4/">Type Checking in Lean 4</a> (not read for this page).</li>
 <li><a href="https://leanprover-community.github.io/lean4-metaprogramming-book/">Metaprogramming in Lean 4</a> (the monads and metavariables).</li>
 <li><a href="https://github.com/pietroppeter/gleam-in-nim">gleam-in-nim</a>, the model for the setup.</li>
+<li><a href="https://github.com/leanprover/con-leche">con-leche</a> (README, <code>OVERVIEW.md</code>, <code>DESIGN.md</code>), <a href="https://github.com/leanprover/con-ron">con-ron</a> and
+<a href="https://github.com/leanprover/con-agua">con-agua</a> (READMEs), read at their main branches on 4 Dec 2026.</li>
+<li>Mario Carneiro, <a href="https://github.com/digama0/lean-type-theory/releases"><em>The Type Theory of Lean</em></a> (master's thesis, 2019; cited, not read here).</li>
 <li>This page's code: <a href="https://github.com/pietroppeter/claude-artifacts/tree/main/lean-in-nim/src">lean-in-nim/src</a>: <code>poc/magro/</code> (the kernel), <code>poc/tactics.nim</code>
 (the front end), <code>poc/widget.nim</code> (the playground), <code>tools/census.nim</code> (the line counts).</li>
 </ul>
@@ -15553,7 +15759,7 @@ this was written; their contents were taken from the repositories above instead.
 <span class="hljs-keyword">import</span> lib/[blocks, toc]
 <span class="hljs-keyword">import</span> lib/style <span class="hljs-keyword">as</span> pagestyle   <span class="hljs-comment"># (as: tabelline exports a `style` too)</span>
 <span class="hljs-keyword">import</span> review   <span class="hljs-comment"># tabelline's review mode, from shared/review at the root of this repository (config.nims)</span>
-<span class="hljs-keyword">import</span> magro/[<span class="hljs-built_in">expr</span>, decls, writer, pp]
+<span class="hljs-keyword">import</span> magro/[<span class="hljs-built_in">expr</span>, env, check, decls, writer, pp]
 <span class="hljs-keyword">import</span> tactics
 
 <span class="hljs-keyword">let</span> here = currentSourcePath().parentDir
@@ -15576,6 +15782,10 @@ nbReview(tpage = <span class="hljs-string">&quot;lean-in-nim&quot;</span>, tsour
   lean4lean = <span class="hljs-string">&quot;https://arxiv.org/abs/2403.14064&quot;</span>
   mpBook = <span class="hljs-string">&quot;https://leanprover-community.github.io/lean4-metaprogramming-book/&quot;</span>
   typeChecking = <span class="hljs-string">&quot;https://ammkrn.github.io/type_checking_in_lean4/&quot;</span>
+  carneiroThesis = <span class="hljs-string">&quot;https://github.com/digama0/lean-type-theory/releases&quot;</span>
+  conLeche = <span class="hljs-string">&quot;https://github.com/leanprover/con-leche&quot;</span>
+  conRon = <span class="hljs-string">&quot;https://github.com/leanprover/con-ron&quot;</span>
+  conAgua = <span class="hljs-string">&quot;https://github.com/leanprover/con-agua&quot;</span>
 
 <span class="hljs-keyword">let</span> commit = census[<span class="hljs-string">&quot;commit&quot;</span>].getStr
 <span class="hljs-keyword">let</span> leanAt = &amp;<span class="hljs-string">&quot;{repo}/blob/{commit}&quot;</span>
@@ -15635,9 +15845,131 @@ nbTldr(&amp;<span class="hljs-string">&quot;&quot;&quot;
   languages (COBOL, Fortran and TeX among them). None in Nim. This page builds a small one,
   **magro** (Italian for *lean*): it reads Lean's export format and gets all 28 of the Arena's
   hand-made test files right, declining 2 it does not support.
+- **Why so many kernels?** Independent checking: a proof accepted by kernels written by different
+  people, in different languages, cannot be the victim of one kernel's bug. The newest,
+  [con-leche]({conLeche}), is written in Lean with a proof that it never accepts `False`.
+- New to type theory? The first chapter is a primer, with magro answering its questions.
 &quot;&quot;&quot;</span>)
 
 nbTocHere
+
+<span class="hljs-comment"># ====================================================================== primer</span>
+nbText: <span class="hljs-string">&quot;## Type theory, a primer&quot;</span>
+nbSub(<span class="hljs-string">&quot;Just enough to read the rest of this page, with magro answering the questions&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Lean's logic is a **type theory**, a variant of the *Calculus of Inductive Constructions*
+(the family Rocq, formerly Coq, belongs to). Six ideas cover almost everything a kernel does.
+
+**1. Everything has a type, and the kernel's one question is &quot;does `t` have type `T`?&quot;** It
+is written `Γ ⊢ t : T`: in the context `Γ` (the variables in scope, with their types), `t`
+has type `T`. The `⊢` (*turnstile*) is the symbol at the start of every chapter here. Types
+are terms too, so they have types of their own.
+
+**2. Functions, and the dependent function type.** `fun (x : A) =&gt; b` is a function; its type
+is `∀ (x : A), B`, where `B` may mention `x`. That is a *dependent* type: the type of the
+result depends on the value of the argument. `A → B` is the special case where `B` does not
+mention `x`. Nim's generics are a weak relative: `proc id[T](x: T): T` has a type parameter,
+but in Lean `T` is an ordinary argument, `fun (T : Type) (x : T) =&gt; x`.
+
+**3. Propositions are types, proofs are terms** (the *Curry–Howard correspondence*). A
+proposition `p` is a type; a proof of `p` is any term of type `p`. Then logic is programming:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">let</span> curryHoward = tabella(@[
+  (logic: <span class="hljs-string">&quot;`p → q` (implies)&quot;</span>, ty: <span class="hljs-string">&quot;function type&quot;</span>, proof: <span class="hljs-string">&quot;a function turning a proof of `p` into one of `q`&quot;</span>),
+  (logic: <span class="hljs-string">&quot;`p ∧ q` (and)&quot;</span>, ty: <span class="hljs-string">&quot;pair (a struct)&quot;</span>, proof: <span class="hljs-string">&quot;a proof of `p` together with a proof of `q`&quot;</span>),
+  (logic: <span class="hljs-string">&quot;`p ∨ q` (or)&quot;</span>, ty: <span class="hljs-string">&quot;tagged union (an object variant)&quot;</span>, proof: <span class="hljs-string">&quot;a proof of `p` or one of `q`, with a tag saying which&quot;</span>),
+  (logic: <span class="hljs-string">&quot;`True`&quot;</span>, ty: <span class="hljs-string">&quot;a type with one value&quot;</span>, proof: <span class="hljs-string">&quot;that value, `trivial`&quot;</span>),
+  (logic: <span class="hljs-string">&quot;`False`&quot;</span>, ty: <span class="hljs-string">&quot;a type with no values&quot;</span>, proof: <span class="hljs-string">&quot;none: that is why proving `False` is the thing a kernel must never allow&quot;</span>),
+  (logic: <span class="hljs-string">&quot;`∀ x, P x`&quot;</span>, ty: <span class="hljs-string">&quot;dependent function type&quot;</span>, proof: <span class="hljs-string">&quot;a function that, for each `x`, returns a proof of `P x`&quot;</span>),
+  (logic: <span class="hljs-string">&quot;`∃ x, P x`&quot;</span>, ty: <span class="hljs-string">&quot;dependent pair&quot;</span>, proof: <span class="hljs-string">&quot;a witness `x` and a proof of `P x`&quot;</span>),
+  (logic: <span class="hljs-string">&quot;`a = b`&quot;</span>, ty: <span class="hljs-string">&quot;an inductive type with one constructor, `rfl : a = a`&quot;</span>, proof: <span class="hljs-string">&quot;`rfl`, accepted when `a` and `b` compute to the same thing&quot;</span>),
+]):
+  optCssTheme()
+  optRowStriping()
+  tabHeader <span class="hljs-string">&quot;Logic as types&quot;</span>, <span class="hljs-string">&quot;the Curry–Howard correspondence, as Lean uses it&quot;</span>
+  colsLabel {<span class="hljs-string">&quot;logic&quot;</span>: <span class="hljs-string">&quot;Proposition&quot;</span>, <span class="hljs-string">&quot;ty&quot;</span>: <span class="hljs-string">&quot;Is the type&quot;</span>, <span class="hljs-string">&quot;proof&quot;</span>: <span class="hljs-string">&quot;A proof is&quot;</span>}
+  fmtMarkdown [<span class="hljs-string">&quot;logic&quot;</span>, <span class="hljs-string">&quot;ty&quot;</span>, <span class="hljs-string">&quot;proof&quot;</span>]
+nbTable curryHoward
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**4. Universes.** If types are terms, what is the type of `Type`? Not `Type` itself: &quot;the
+type of all types&quot; is inconsistent (Girard's paradox, the type-theory version of Russell's).
+So there is a tower: `Prop : Type`, `Type : Type 1`, `Type 1 : Type 2`... Lean writes the tower as
+`Sort 0 = Prop`, `Sort 1 = Type`, `Sort (u+1) = Type u`, and definitions can be polymorphic in the
+level `u`. `Prop` is special: it is **impredicative**. A proposition that quantifies over all
+propositions, `∀ (p : Prop), p → p`, is still a `Prop`, one step down from where the same rule
+would put it for `Type`. That is what the `imax` levels in the kernel chapter are for.
+
+**5. Definitional equality: types are compared up to computation.** `2 + 2 = 4` is proved by
+`rfl` because the kernel computes both sides to the same value. The kernel's rules for &quot;these two
+terms are the same&quot; are named after Greek letters: **β** (apply a function: `(fun x =&gt; b) a` is
+`b` with `a` for `x`), **δ** (unfold a definition), **ι** (run a recursor on a constructor),
+**ζ** (unfold a `let`), **η** (`f` is `fun x =&gt; f x`), and **proof irrelevance** (any two proofs of
+the same proposition are equal). Deciding this is most of a kernel's work, and most of its speed.
+
+**6. Inductive types.** New types come from a list of constructors: `Nat` is `zero` or
+`succ n`. From that list the kernel generates a **recursor**, `Nat.rec`, which is at the same time
+structural recursion (for programs) and induction (for proofs). The kernel must check that the
+constructors make sense (*strict positivity*: a type `Bad` with a constructor taking `Bad → False`
+would prove `False`), and it builds the recursor itself rather than trusting anyone's.
+
+Here is magro answering the kernel's one question about some small terms, built by hand
+(`h`, `f` and `g` are variables, the rest is Lean's syntax as magro prints it):
+&quot;&quot;&quot;</span>
+
+nbCode:
+  <span class="hljs-keyword">var</span> primerEnv: <span class="hljs-type">Env</span>
+  <span class="hljs-keyword">var</span> c = newChecker(primerEnv, @[])
+  <span class="hljs-keyword">let</span> prop = sort(lzero)
+  <span class="hljs-keyword">let</span> typ = sort(succ(lzero))
+  <span class="hljs-keyword">proc</span> judge(t: <span class="hljs-type">Expr</span>) =
+    <span class="hljs-keyword">try</span>:
+      <span class="hljs-keyword">var</span> ty = c.infer(t)
+      <span class="hljs-keyword">if</span> ty.kind == eSort:   <span class="hljs-comment"># show `Sort (imax 1 (imax 0 0))` as the level it equals</span>
+        <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> .. <span class="hljs-number">3</span>:
+          <span class="hljs-keyword">var</span> l = lzero
+          <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-number">1</span> .. n: l = succ(l)
+          <span class="hljs-keyword">if</span> levelEq(ty.lvl, l): ty = sort(l)
+      <span class="hljs-keyword">echo</span> c.show(t), <span class="hljs-string">&quot;  :  &quot;</span>, c.show(ty)
+    <span class="hljs-keyword">except</span> <span class="hljs-type">CheckError</span> <span class="hljs-keyword">as</span> err:
+      <span class="hljs-keyword">echo</span> c.show(t), <span class="hljs-string">&quot;  ✗ rejected: &quot;</span>, err.msg
+  judge prop
+  <span class="hljs-keyword">let</span> p = c.mkLocal(<span class="hljs-string">&quot;p&quot;</span>, prop)
+  <span class="hljs-keyword">let</span> q = c.mkLocal(<span class="hljs-string">&quot;q&quot;</span>, prop)
+  <span class="hljs-keyword">let</span> h = c.mkLocal(<span class="hljs-string">&quot;h&quot;</span>, p)
+  judge c.mkLam([p, h], h)              <span class="hljs-comment"># the identity on proofs</span>
+  judge c.mkPi([p, h], p)               <span class="hljs-comment"># its type is a Prop: impredicative</span>
+  <span class="hljs-keyword">let</span> a = c.mkLocal(<span class="hljs-string">&quot;α&quot;</span>, typ)
+  <span class="hljs-keyword">let</span> x = c.mkLocal(<span class="hljs-string">&quot;x&quot;</span>, a)
+  judge c.mkLam([a, x], x)              <span class="hljs-comment"># the identity on values</span>
+  judge c.mkPi([a, x], a)               <span class="hljs-comment"># its type goes one level up</span>
+  <span class="hljs-keyword">let</span> f = c.mkLocal(<span class="hljs-string">&quot;f&quot;</span>, c.mkPi([h], q))
+  judge c.mkLam([p, q, h, f], app(f, h))  <span class="hljs-comment"># modus ponens</span>
+  <span class="hljs-keyword">let</span> g = c.mkLocal(<span class="hljs-string">&quot;g&quot;</span>, c.mkPi([c.mkLocal(<span class="hljs-string">&quot;_&quot;</span>, q)], q))
+  judge c.mkLam([p, q, h, g], app(g, h))  <span class="hljs-comment"># a wrong proof</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Compare lines 2 and 3 with lines 4 and 5: the identity on proofs has type `∀ (p : Prop), p → p`,
+and that type is itself a `Prop`, while the type of the identity on `Type` lives in `Type 1`
+(printed `Sort 2`). Line 6 is the logical rule *modus ponens* as a program: from `p` and `p → q`, get
+`q` by applying `f` to `h`. The last line shows the kernel doing its job: `g` wants a proof of `q`, `h`
+is a proof of `p`, and that settles it, whatever the proof was supposed to show.
+&quot;&quot;&quot;</span>
+
+nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
+A kernel is these six ideas as code: **infer** a term's type, reduce terms (**whnf**, *weak head
+normal form*), decide **definitional equality**, and check **inductive declarations**. The rest
+of this page is about who writes that code, in which language, and why more than once.
+&quot;&quot;&quot;</span>)
+
+nbNote(nkCareful, &amp;<span class="hljs-string">&quot;&quot;&quot;
+This primer simplifies. Lean also has quotient types, structure eta and literals for `Nat` and
+`String`, and its definitional equality is, strictly, neither decidable nor transitive (Mario
+Carneiro proves both in [*The Type Theory of Lean*]({carneiroThesis}), 2019): kernels decide a
+slightly smaller relation, which never matters in practice.
+&quot;&quot;&quot;</span>)
 
 <span class="hljs-comment"># ====================================================================== the pipeline</span>
 nbText: <span class="hljs-string">&quot;## Where the proof solver lives&quot;</span>
@@ -15735,6 +16067,142 @@ Lean 3 *was* mostly C++, and many articles and answers still describe it. Lean 4
 elaborator, the tactics and the compiler into Lean itself. The numbers above were counted from a
 fresh clone, not taken from an article.
 &quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== many kernels</span>
+nbText: <span class="hljs-string">&quot;## Many kernels, and why&quot;</span>
+nbSub(&amp;<span class="hljs-string">&quot;The trusted part, written again: {checkers.len} checkers in the Lean Kernel Arena&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Everything Lean proves rests on its kernel, so the kernel is Lean's **trusted computing
+base**. In practice, that base is larger than 8,000 lines of C++. It also includes the C++ compiler
+that builds the kernel, Lean's runtime and big-number library, and the hardware. A bug anywhere in
+that chain could let a proof of `False` through, and the Arena's hand-made tests are mostly
+reconstructions of bugs that once did exactly that.
+
+The remedy is the same as in science: check independently. Lean can export everything it has
+accepted, and any other program can check the export again. If two kernels, written by
+different people in different languages, accept the same proof, a shared bug is very unlikely.
+That is why there are so many. They fall into five groups by *why* they exist:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">const</span> kernelWhy = {
+  <span class="hljs-string">&quot;official&quot;</span>: <span class="hljs-string">&quot;reference&quot;</span>, <span class="hljs-string">&quot;official-nightly&quot;</span>: <span class="hljs-string">&quot;reference&quot;</span>,
+  <span class="hljs-string">&quot;lean4lean&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>, <span class="hljs-string">&quot;con-leche&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>, <span class="hljs-string">&quot;con-ron&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>, <span class="hljs-string">&quot;con-ron-stream&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>,
+  <span class="hljs-string">&quot;con-agua&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>, <span class="hljs-string">&quot;metalean-fast&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>, <span class="hljs-string">&quot;metalean-slow&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>, <span class="hljs-string">&quot;ind-models&quot;</span>: <span class="hljs-string">&quot;proved&quot;</span>,
+  <span class="hljs-string">&quot;nanoda&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;tenet&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;tenet-hs&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;tenet-jvm&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>,
+  <span class="hljs-string">&quot;eink0rn&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;kiota&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;pestka&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;gruszka&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>,
+  <span class="hljs-string">&quot;vow-lean-kernel&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;mini&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;canonical-min&quot;</span>: <span class="hljs-string">&quot;independent&quot;</span>,
+  <span class="hljs-string">&quot;nanobruijn&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>, <span class="hljs-string">&quot;nanoclo&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>, <span class="hljs-string">&quot;sokonanoda&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>, <span class="hljs-string">&quot;mathgraph&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>,
+  <span class="hljs-string">&quot;lazylean&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>, <span class="hljs-string">&quot;logos-kernel&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>, <span class="hljs-string">&quot;nano-lean&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>, <span class="hljs-string">&quot;kefir&quot;</span>: <span class="hljs-string">&quot;faster&quot;</span>,
+  <span class="hljs-string">&quot;evmlean&quot;</span>: <span class="hljs-string">&quot;elsewhere&quot;</span>, <span class="hljs-string">&quot;lean4cobol&quot;</span>: <span class="hljs-string">&quot;elsewhere&quot;</span>, <span class="hljs-string">&quot;nanoclo-fortran&quot;</span>: <span class="hljs-string">&quot;elsewhere&quot;</span>, <span class="hljs-string">&quot;overfull&quot;</span>: <span class="hljs-string">&quot;elsewhere&quot;</span>,
+  <span class="hljs-string">&quot;rpylean&quot;</span>: <span class="hljs-string">&quot;elsewhere&quot;</span>, <span class="hljs-string">&quot;kefir-wasm&quot;</span>: <span class="hljs-string">&quot;elsewhere&quot;</span>, <span class="hljs-string">&quot;pestka-wasm&quot;</span>: <span class="hljs-string">&quot;elsewhere&quot;</span>}.toTable
+<span class="hljs-keyword">const</span> whyOrder = [<span class="hljs-string">&quot;reference&quot;</span>, <span class="hljs-string">&quot;proved&quot;</span>, <span class="hljs-string">&quot;independent&quot;</span>, <span class="hljs-string">&quot;faster&quot;</span>, <span class="hljs-string">&quot;elsewhere&quot;</span>]
+<span class="hljs-keyword">const</span> whyLabel = {
+  <span class="hljs-string">&quot;reference&quot;</span>: <span class="hljs-string">&quot;**Reference**: the C++ kernel in `lean`&quot;</span>,
+  <span class="hljs-string">&quot;proved&quot;</span>: <span class="hljs-string">&quot;**Proved**: written in Lean, with proofs about it or its theory&quot;</span>,
+  <span class="hljs-string">&quot;independent&quot;</span>: <span class="hljs-string">&quot;**Independent**: shares no code with Lean&quot;</span>,
+  <span class="hljs-string">&quot;faster&quot;</span>: <span class="hljs-string">&quot;**Other algorithms**: for speed or memory&quot;</span>,
+  <span class="hljs-string">&quot;elsewhere&quot;</span>: <span class="hljs-string">&quot;**Elsewhere**: odd languages and platforms&quot;</span>}.toTable
+
+<span class="hljs-keyword">var</span> kernelRows: <span class="hljs-built_in">seq</span>[<span class="hljs-keyword">tuple</span>[why: <span class="hljs-built_in">string</span>, n: <span class="hljs-built_in">int</span>, names, langs: <span class="hljs-built_in">string</span>]]
+<span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> whyOrder:
+  <span class="hljs-keyword">var</span> names, ls: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">for</span> ch <span class="hljs-keyword">in</span> checkers:
+    doAssert ch.name <span class="hljs-keyword">in</span> kernelWhy, <span class="hljs-string">&quot;unclassified Arena checker: &quot;</span> &amp; ch.name
+    <span class="hljs-keyword">if</span> kernelWhy[ch.name] == w:
+      names.add(<span class="hljs-keyword">if</span> ch.url != <span class="hljs-string">&quot;&quot;</span>: &amp;<span class="hljs-string">&quot;[{ch.name}]({ch.url})&quot;</span> <span class="hljs-keyword">else</span>: ch.name)
+      <span class="hljs-keyword">if</span> ch.lang <span class="hljs-keyword">notin</span> ls: ls.add ch.lang
+  kernelRows.add (whyLabel[w], names.len, names.join(<span class="hljs-string">&quot;, &quot;</span>), ls.join(<span class="hljs-string">&quot;, &quot;</span>))
+<span class="hljs-keyword">let</span> kernelTable = tabella(kernelRows):
+  optCssTheme()
+  optRowStriping()
+  tabHeader <span class="hljs-string">&quot;The Arena's checkers, by why they exist&quot;</span>, &amp;<span class="hljs-string">&quot;all {checkers.len}, read from the Arena's checker list at build time&quot;</span>
+  colsLabel {<span class="hljs-string">&quot;why&quot;</span>: <span class="hljs-string">&quot;Why&quot;</span>, <span class="hljs-string">&quot;names&quot;</span>: <span class="hljs-string">&quot;Checkers&quot;</span>, <span class="hljs-string">&quot;langs&quot;</span>: <span class="hljs-string">&quot;Languages&quot;</span>, <span class="hljs-string">&quot;n&quot;</span>: <span class="hljs-string">&quot;Count&quot;</span>}
+  fmtMarkdown [<span class="hljs-string">&quot;why&quot;</span>, <span class="hljs-string">&quot;names&quot;</span>]
+  tabSourceNote md(<span class="hljs-string">&quot;The grouping is this page's, from each checker's own description.&quot;</span>)
+nbTable kernelTable
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+A few stand out:
+
+- **lean4lean** (Mario Carneiro): the C++ kernel translated closely into Lean. Because it
+  mirrors the C++ code, it probably shares the same bugs. Its real purpose is the *metatheory*: proofs,
+  in Lean, about Lean's type theory, in the spirit of Rocq's MetaCoq.
+- **nanoda** (Rust): the first serious second kernel, and the base of a family of forks
+  (nanobruijn, nanoclo, sokonanoda, mathgraph) that each try a different algorithm. nanobruijn uses
+  pure de Bruijn indices. nanoclo delays substitutions as closures, so entering a binder costs O(1).
+- **Tenet**, in C#, with Java and Haskell siblings: written &quot;from the type theory and the reference kernel's
+  behavior rather than translated from it&quot;, and it reads Lean's compiled `.olean` files without a
+  Lean toolchain.
+- **eink0rn** (Haskell): rewrites nested and mutual inductive types into one indexed family before
+  checking, so its core only ever sees the simple case. magro declines exactly those two kinds.
+- **lazylean** (C++): Lean's algorithm, but with reductions done by a lazy abstract machine, in
+  the style of the Rocq kernel.
+- **The jokes that work**: a kernel in Solidity whose verdict is an Ethereum transaction, a COBOL port
+  of lean4lean, a Fortran one, and **overfull**, in plain TeX (&quot;Some inputs overfill it&quot;).
+- **kefir-wasm** and **pestka-wasm**: the same code as their native entries, compiled to
+  WebAssembly. Comparing each pair in the Arena shows what running a kernel as WebAssembly costs.
+
+Several are open about having been written by AI agents under human supervision (con-leche
+and pestka say so in their descriptions). A kernel is a good fit for that kind of work: the
+specification is exact, and the Arena is an automatic referee that never gets tired.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;### con-leche, con-ron, con-agua&quot;</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+The most ambitious answer to &quot;who checks the checker?&quot; comes from the Lean FRO itself, in three
+steps. The names are Spanish: *leche* is milk, *agua* is water.
+
+[**con-leche**]({conLeche}) (&quot;CONsistent LEan CHEcker&quot;) is a kernel written in **Lean**, together
+with a proof, also in Lean, that it never accepts a proof of `False`. The README says it was
+&quot;implemented and proven to be consistent by Claude, under heavy supervision by Joachim Breitner&quot;.
+The proof builds a **model in set theory**: each type is read as a set, a false proposition as the
+empty set `∅`, a true one as a one-element set. If every declaration the checker accepts has a
+meaning in that model, then `False` cannot have been proved, since nothing inhabits `∅`. The set
+theory used is ZFC with enough *inaccessible cardinals* (very large sets) to interpret Lean's tower of
+universes, built on Carneiro's lean4lean model and on Mathlib's sets.
+
+The proof has a price, which its authors call the **certification tax**: a few checks that the
+official kernel skips, because without them the model construction would not go through. con-leche
+still tends to be faster than the official kernel. It checks in parallel, and it reads `.olean`
+files with a parser that is also verified. It accepts only Lean's three standard
+axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+[**con-ron**]({conRon}) is con-leche ported to **Rust**, with hash-consed terms in compact arrays.
+The point of the port is diversity: con-leche runs on Lean's own compiler and runtime, and a bug
+there could undermine it. con-ron is tied to the proved algorithm by a refinement proof, using
+the Aeneas tool, which translates Rust into Lean. It is often faster than both con-leche and nanoda.
+
+[**con-agua**]({conAgua}) goes one level further down: the same checker as verified **x86-64
+assembly**, with only a small C program trusted to feed it the input. With all three, the
+trusted bases barely overlap: Lean's compiler, Rust's compiler plus Aeneas, and a model of the
+processor.
+&quot;&quot;&quot;</span>
+
+nbNote(nkLean, &amp;<span class="hljs-string">&quot;&quot;&quot;
+Lean releases now ship several of these next to the official kernel, built from Lean's own
+`src/CMakeLists.txt`: lean4lean, nanoda, con-leche and con-ron. Checking a project with an
+independent kernel is becoming a normal step, not a research exercise.
+&quot;&quot;&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;### Where Nim fits&quot;</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Nim brings no new kind of trust: no proofs, and its compiler is one more thing to trust. What it
+offers is reach and ergonomics:
+
+- **The same kernel, compiled for the browser.** `nim js` compiles magro unchanged, so one
+  code base runs at build time (the tables on this page) and inside the page (the playground below).
+  An explainer could check a real export of a Lean proof while you read it. The WebAssembly
+  entries in the Arena show there is interest, and Nim reaches the browser without a separate
+  toolchain.
+- **The first Arena entry in Nim.** magro already gets the hand-made tests right. Mutual and
+  nested inductives (eink0rn's approach is the one to copy), then speed, would make it a real entry.
+- **Close to Lean's runtime.** Nim compiles to C and can call `lean.h` directly, and its ARC
+  reference counting is close to Lean's own memory management. That makes Nim a natural language
+  for a kernel loaded *into* Lean, or for a backend that compiles Lean to Nim (step 4 of the port, below).
+- **Learning by porting.** con-leche's design notes are long and careful: porting them is a guided
+  tour of a kernel, with Lean code as the specification, as Gleam's Rust is for gleam-in-nim.
+&quot;&quot;&quot;</span>
 
 <span class="hljs-comment"># ====================================================================== the kernel</span>
 nbText: <span class="hljs-string">&quot;## magro, a kernel in Nim&quot;</span>
@@ -16010,6 +16478,9 @@ nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 - Chris Bailey, [Type Checking in Lean 4]({typeChecking}) (not read for this page).
 - [Metaprogramming in Lean 4]({mpBook}) (the monads and metavariables).
 - [gleam-in-nim]({gleamInNim}), the model for the setup.
+- [con-leche]({conLeche}) (README, `OVERVIEW.md`, `DESIGN.md`), [con-ron]({conRon}) and
+  [con-agua]({conAgua}) (READMEs), read at their main branches on 4 Dec 2026.
+- Mario Carneiro, [*The Type Theory of Lean*]({carneiroThesis}) (master's thesis, 2019; cited, not read here).
 - This page's code: [lean-in-nim/src]({srcDir}): `poc/magro/` (the kernel), `poc/tactics.nim`
   (the front end), `poc/widget.nim` (the playground), `tools/census.nim` (the line counts).
 
