@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <title>A short link of one's own</title>
+  <meta content="text/html; charset=utf-8" http-equiv="content-type">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <meta content="nimib 0.4.3" name="generator">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"><style>:root{--card:#f7f1e3;--card-2:#fffdf7;--ink:#1f1c17;--muted:#625a4c;--line:#d9cfb8;--ticket:#c23b2a;--ticket-soft:#f6ddd6;--keep:#2c6b4a;--keep-soft:#dcefe3;--warn:#9a6100;--warn-soft:#f6e9c9;--gone:#8d2b20;--gone-soft:#f1d9d3;--nim:#2d4f8a;--nim-soft:#dfe7f5;--code-bg:#fffdf7;--out-bg:#efe7d4;--kw:#8a2b6d;--str:#2c6b4a;--num:#a2560a;--com:#8a8170;--type:#2d4f8a;--surface:#fffdf7;--shade:#efe7d4;--secondary:#e29a8f;--secondary-soft:#f6ddd6;--primary-text:#c23b2a;--neutral-1:#efe7d4;--head:"Bricolage Grotesque", system-ui, sans-serif;--font:"Source Serif 4", Georgia, serif;--mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;}html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:44rem;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));
+  background:var(--card);color:var(--ink);font:400 17px/1.62 var(--font);counter-reset:stub}
+[hidden]{display:none!important}
+h1{font:800 2.1rem/1.1 var(--head);margin:1.2rem 0 .4rem;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--ticket)}
+h2{font:800 1.4rem/1.25 var(--head);margin:2.6rem 0 .6rem;padding-top:.7rem;border-top:2px dashed var(--ink);counter-increment:stub}
+h2::before{content:"№ " counter(stub, decimal-leading-zero);display:inline-block;font:600 .8rem/1 var(--mono);color:var(--card-2);
+  background:var(--ticket);padding:.3rem .45rem;border-radius:3px;margin-right:.55em;vertical-align:.2em}
+h3{font:800 1.1rem/1.3 var(--head);margin:1.8rem 0 .4rem}
+a{color:var(--ticket);text-underline-offset:2px}
+code{font:13px/1.45 var(--mono);background:var(--out-bg);padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
+header,footer{font-size:.85rem;color:var(--muted)}
+header a,footer a{color:var(--muted)}
+header code{background:none;font:inherit;padding:0}
+hr{border:0;border-top:1px solid var(--line)}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:4px solid var(--ticket);background:var(--ticket-soft)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.8rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem .35rem 0;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+td code,th code{font-size:12px}
+.tabella{overflow-x:auto;background:var(--card-2)}
+.tabella table{display:table;width:auto;min-width:100%}
+.tabella td,.tabella th{min-width:6.5rem}
+.tabella td:nth-child(5),.tabella td:nth-child(4){min-width:11rem}
+/* code: small, scrolling inside its box, highlighted at build time (nimib-theme) */
+body pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem;margin:.6rem 0}
+body pre > code{display:block;overflow-x:auto;font:13px/1.45 var(--mono);background:transparent;padding:0;white-space:pre;overflow-wrap:normal}
+body pre.nb-output,body pre.out{font:12.5px/1.45 var(--mono);background:var(--out-bg);color:var(--ink);white-space:pre;overflow-x:auto}
+.hljs-keyword,.hljs-selector-tag{color:var(--kw);font-weight:600}
+.hljs-string,.hljs-template-string{color:var(--str)}
+.hljs-number,.hljs-literal{color:var(--num)}
+.hljs-comment,.hljs-meta{color:var(--com);font-style:italic}
+.hljs-type,.hljs-built_in,.hljs-title{color:var(--type)}
+/* blocks (blocks.nim) */
+.lede{font-size:1.1rem;color:var(--muted);margin:.2rem 0 1rem}
+.tldr{background:var(--card-2);border:1px solid var(--line);border-left:6px solid var(--ticket);padding:.4rem 1rem;margin:1rem 0;border-radius:0 8px 8px 0}
+.tldr-label,.toc-label{display:block;font:600 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:.4rem}
+.tldr ul{padding-left:1.1rem;margin:.4rem 0}
+.tldr li{margin:.35rem 0}
+.toc{margin:1rem 0;padding:.3rem 1rem;border:1px solid var(--line);background:var(--card-2);border-radius:8px}
+.toc ol{margin:.4rem 0;padding-left:1.3rem}
+.toc li{margin:.2rem 0}
+.toc ol ol{margin:.1rem 0 .3rem;padding-left:1.1rem;font-size:.92rem}
+.toc-up{font:600 .72rem/1.4 var(--mono);color:var(--ticket);text-decoration:none;margin-left:.4em;white-space:nowrap}
+.prompt{margin:1.4rem 0 1.6rem}
+.prompt figcaption{font-size:.78rem;color:var(--muted);margin:0 0 .35rem .2rem}
+.prompt .prompt-who{font-weight:700;color:var(--ink)}
+.prompt blockquote{margin:0;padding:.8rem 1rem;background:var(--ink);color:var(--card-2);border:0;border-radius:18px 18px 18px 4px;font-size:1rem;line-height:1.55;max-width:34rem}
+.prompt blockquote p{margin:0}
+aside.note{background:var(--card-2);border:1px solid var(--line);border-left:5px dotted var(--muted);padding:.5rem .9rem;margin:1rem 0;font-size:.95rem;border-radius:0 8px 8px 0}
+aside.note.idea{border-left-color:var(--ticket);background:var(--ticket-soft)}
+aside.note.gone{border-left-color:var(--gone);background:var(--gone-soft)}
+aside.note.nim{border-left-color:var(--nim);background:var(--nim-soft)}
+aside.note.careful{border-left-color:var(--warn);background:var(--warn-soft)}
+aside.note .note-label{display:block;font:600 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+aside.note p{margin:.3rem 0}
+aside.note ul{margin:.3rem 0;padding-left:1.1rem}
+details.fold{margin:.8rem 0;border:1px solid var(--line);border-radius:8px;background:var(--card-2);padding:.3rem .8rem}
+details.fold summary{cursor:pointer;font-weight:600;font-size:.95rem}
+/* the stubs: a short link next to the long thing it stands for */
+figure.stubs{margin:1.2rem 0}
+.stub{display:grid;grid-template-columns:auto 1fr;gap:.1rem .7rem;background:var(--card-2);border:1px solid var(--line);
+  border-radius:8px;padding:.55rem .8rem;margin:0 0 .6rem;position:relative}
+.stub::before{content:"";position:absolute;left:-1px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;
+  background:var(--card);border:1px solid var(--line);transform:translateX(-50%)}
+.stub-n{font:600 .72rem/1.5 var(--mono);color:var(--card-2);background:var(--ticket);border-radius:3px;padding:.1rem .4rem;align-self:start}
+.stub-what{font-weight:600}
+.stub-url{grid-column:2;font:12.5px/1.45 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.stub-len{grid-column:2;font:600 .74rem/1.4 var(--mono);color:var(--ticket)}
+figure.stubs figcaption,figure.meter figcaption,figure.flow figcaption{font-size:.85rem;color:var(--muted);margin-top:.3rem}
+/* the flow: a request, step by step */
+figure.flow{margin:1.2rem 0}
+figure.flow ol{list-style:none;margin:0;padding:0}
+.step{position:relative;background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;margin:0 0 1.3rem}
+.step:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-1.25rem;color:var(--muted);font-size:.95rem}
+.step-who{display:block;font:600 .72rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ticket)}
+.step-what{display:block;font-size:.95rem}
+/* the meter: how long a share link is (widget.nim fills it in) */
+figure.meter{margin:1.2rem 0;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem}
+figure.meter label{display:block;font:600 .74rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:.2rem 0}
+figure.meter textarea{box-sizing:border-box;width:100%;white-space:pre;overflow-x:auto;font:14px/1.45 var(--mono);color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:6px;padding:.4rem .5rem;resize:vertical}
+.meter-row{display:grid;grid-template-columns:7.5rem 1fr;gap:.2rem .6rem;align-items:center;margin:.45rem 0}
+.meter-name{font:600 .74rem/1.3 var(--mono);color:var(--muted)}
+.meter-bar{height:.8rem;border-radius:3px;background:var(--ticket);min-width:2px}
+.meter-bar.short{background:var(--keep)}
+.meter-n{grid-column:2;font:12px/1.3 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+</style>
+<style>
+/* the colours and fonts the review mode uses, for a page that has none of its own (a plain nimib
+   page): `:where` weighs nothing, so a page's own tokens (tabelline's, on :root) win */
+:where(html) { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec; --line: #c9c4ba; --shade: #e7e2d8;
+  --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --primary-text: #8a3550;
+  --neutral-1: #ece8df; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+/* the review mode (review.nim, nbReview): a Review button, then marks on the text, a bar at
+   the bottom, the comment's sheet at the top, export and history */
+.rv-only { display: none; }
+body.rv-on .rv-only { display: block; }
+.rv-bar[hidden], .rv-panel[hidden] { display: none; }
+.rv-enter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .8rem 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.rv-enter .rv-version { font-weight: 700; color: var(--ink); }
+.rv-toggle { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 0;
+  min-height: 44px; padding: 0 .8rem; cursor: pointer; }
+.rv-toggle[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--secondary); }
+body.rv-on { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
+mark.rv-mark { background: var(--secondary-soft); color: inherit; box-shadow: 0 2px 0 var(--secondary); cursor: pointer; }
+mark.rv-mark.rv-current { background: var(--secondary); }
+.rv-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: .3rem;
+  justify-content: center; padding: .45rem max(.5rem, env(safe-area-inset-right, 0px)) calc(.45rem + env(safe-area-inset-bottom, 0px)) max(.5rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 3px solid var(--ink); font: 400 15px/1.2 var(--font); }
+.rv-bar button, .rv-sheet button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; }
+.rv-bar button { padding: 0 .55rem; }
+.rv-bar button[data-do="delete"] { color: var(--primary-text); }
+.rv-bar button:disabled { color: var(--muted); border-color: var(--shade); cursor: default; }
+.rv-bar button[data-do="prev"], .rv-bar button[data-do="next"] { font-size: 1.4rem; padding: 0; }
+.rv-bar .rv-count { min-width: 3.2rem; text-align: center; color: var(--muted); font-size: .85rem; }
+.rv-bar .rv-add, .rv-sheet .rv-save { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.rv-bar .rv-add.rv-selected { background: var(--secondary); color: var(--ink); border-color: var(--ink); }
+dialog.rv-sheet { width: 100%; max-width: 40rem; margin: 0 auto auto; padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 3px solid var(--ink); background: var(--surface); color: var(--ink); font: 400 16px/1.45 var(--font);
+  max-height: 90vh; overflow-y: auto; }
+dialog.rv-sheet::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); }
+.rv-sheet .rv-where { margin: 0 0 .4rem; font-weight: 700; }
+.rv-sheet textarea { display: block; width: 100%; margin-top: .2rem; font: 16px/1.4 var(--font); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: .5rem; }
+.rv-export textarea { font: 16px/1.45 var(--mono); white-space: pre-wrap; }   /* 16px: a phone zooms on smaller fields */
+.rv-sheet .rv-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.rv-sheet .rv-left { margin-right: auto; }
+.rv-sheet .rv-danger { color: var(--primary-text); }
+/* the comment's sheet: at the top, small, not modal: the bar and the page stay in reach */
+.rv-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 60; max-width: 40rem; margin: 0 auto;
+  padding: .5rem max(.6rem, env(safe-area-inset-right, 0px)) .6rem max(.6rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-bottom: 3px solid var(--ink); color: var(--ink); font: 400 16px/1.45 var(--font);
+  animation: rv-down .2s ease-out; }
+.rv-panel .rv-whole { margin: 0 0 .3rem; color: var(--muted); font-size: .85rem; }
+.rv-panel .rv-note { margin: 0; }
+.rv-panel .rv-thumbs { margin-top: .45rem; }
+.rv-panel button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; cursor: pointer; }
+/* history: one line per version */
+.rv-versions { list-style: none; margin: 0 0 .8rem; padding: 0; }
+.rv-versions li { display: flex; align-items: center; gap: .5rem; min-height: 48px; border-bottom: 1px solid var(--shade); }
+.rv-versions a { color: var(--ink); }
+.rv-versions .rv-date { flex: 1; color: var(--muted); font-size: .9rem; }
+.rv-versions .rv-n { font-size: .85rem; }
+/* a screenshot, as large as the screen allows */
+dialog.rv-zoom { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; }
+dialog.rv-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.rv-zoom::backdrop { background: color-mix(in oklab, var(--ink) 88%, transparent); }
+dialog.rv-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+dialog.rv-zoom button { position: fixed; top: max(.5rem, env(safe-area-inset-top, 0px)); right: .5rem; min-width: 44px; min-height: 44px;
+  font-size: 1.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.rv-thumb img, .rv-shot img { cursor: zoom-in; }
+dialog.rv-sheet[open] { animation: rv-down .2s ease-out; }
+@keyframes rv-down { from { transform: translateY(-100%); } }
+/* the note: an editable box, so a phone offers to paste a screenshot in it */
+.rv-note { min-height: 3.2rem; max-height: 9rem; overflow-y: auto; padding: .5rem; font: 16px/1.4 var(--font);
+  background: var(--paper); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-note:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.rv-note:focus { outline: 2px solid var(--secondary); outline-offset: -1px; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-thumb { position: relative; }
+.rv-thumb img { display: block; height: 4.5rem; width: auto; border: 1px solid var(--line); }
+.rv-thumb button { position: absolute; top: 0; right: 0; min-height: 32px; min-width: 32px; padding: 0; font-size: 1.1rem; }
+/* the export: each screenshot with its own Copy */
+.rv-shotlist { display: flex; flex-direction: column; gap: .35rem; margin: 0 0 .6rem; }
+.rv-shot { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.rv-shot img { height: 2.75rem; width: auto; border: 1px solid var(--line); }
+.rv-shot span { flex: 1; overflow-wrap: anywhere; }
+/* the strip of versions of the older versions of the post Review mode (nbVersions) */
+.versioni { margin: 1rem 0 1.4rem; font-size: .92rem; }
+.versioni ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.versioni li { border: 1px solid var(--line); background: var(--surface); }
+.versioni li > a, .versioni li > .voce { display: flex; align-items: center; min-height: 44px; padding: 0 .7rem; color: var(--ink); text-decoration: none; }
+.versioni li > a:hover b { text-decoration: underline; }
+.versioni li[aria-current] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
+.versioni .titolo { font-weight: 700; margin-right: .5rem; }
+.versioni li span span, .versioni li a span { color: var(--muted); margin-left: .35rem; }
+/* moving between versions: a short slide, the bar stays where it is */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: versione-out .22s ease-in both; }
+::view-transition-new(root) { animation: versione-in .26s ease-out both; }
+@keyframes versione-out { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes versione-in { from { opacity: 0; transform: translateX(1.5rem); } }
+.rv-bar { view-transition-name: rv-bar; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+html[data-tema="quaderno"] mark.rv-mark { background: var(--highlight); box-shadow: 0 2px 0 var(--red-pen); }
+html[data-tema="quaderno"] mark.rv-mark.rv-current { background: var(--postit); box-shadow: 0 2px 0 var(--red-pen), 0 0 0 2px var(--red-pen); }
+html[data-tema="quaderno"] .rv-bar { font-family: var(--font); }
+</style>
+  
+  <style>
+.nb-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nb-small {
+  font-size: 0.8rem;
+}
+button.nb-small {
+  float: right;
+  padding: 2px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+section#source {
+  display:none
+}
+pre > code {
+  font-size: 1.2em;
+}
+.nb-output {
+  line-height: 1.15;
+}
+figure {
+  margin: 2rem 0;
+}
+figcaption {
+  text-align: center;
+}
+  
+</style>
+  
+    
+<!-- claude-artifacts:codeblocks -->
+<style>pre{overflow-x:auto}pre>code{overflow-x:auto}</style>
+<!-- /claude-artifacts:codeblocks -->
+</head>
+<body>
+<header>
+<div class="nb-box">
+ <span><a href=".">🏡</a></span>
+ <span><code>A short link of one's own</code></span>
+ <span><a href="https://github.com/pietroppeter/claude-artifacts"><svg aria-hidden="true" width="1.2em" height="1.2em" style="vertical-align: middle;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59c.4.07.55-.17.55-.38c0-.19-.01-.82-.01-1.49c-2.01.37-2.53-.49-2.69-.94c-.09-.23-.48-.94-.82-1.13c-.28-.15-.68-.52-.01-.53c.63-.01 1.08.58 1.23.82c.72 1.21 1.87.87 2.33.66c.07-.52.28-.87.51-1.07c-1.78-.2-3.64-.89-3.64-3.95c0-.87.31-1.59.82-2.15c-.08-.2-.36-1.02.08-2.12c0 0 .67-.21 2.2.82c.64-.18 1.32-.27 2-.27c.68 0 1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82c.44 1.1.16 1.92.08 2.12c.51.56.82 1.27.82 2.15c0 3.07-1.87 3.75-3.65 3.95c.29.25.54.73.54 1.48c0 1.07-.01 1.93-.01 2.2c0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="#000"></path></svg></a></span>
+</div>
+<hr>
+</header>
+<main>
+<div id="review" hidden data-page="link-shortener" data-version="1" data-title="A short link of one's own" data-source="link-shortener/src/index.nim" data-versions=""></div><script>
+document.addEventListener('DOMContentLoaded', function () {
+// Review mode for a nimib page: open it with the Review button, select text, comment on it, keep
+// the comments in this browser, export them as Markdown with a YAML block for a coding agent.
+// No dependencies. The page gives its settings on
+// <div id="review" data-page data-version data-title data-source data-versions>.
+// Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
+(function () {
+  var cfg = document.getElementById('review');
+  var root = document.querySelector('main');
+  if (!cfg || !root) return;
+  var page = cfg.dataset;
+
+  // part: anchor
+  // A comment points at the text it quotes, with a few words around it (as a W3C text quote
+  // selector does), and the heading it is under. Not at an element: the page is rebuilt from its
+  // source, and the text is what stays. The text of the page is its text nodes, in order.
+  var CONTEXT = 32;
+  var BLOCKS = 'p, li, h1, h2, h3, h4, pre, td, th, caption, blockquote, summary, dt, dd, div, nav';
+  function textIndex() {
+    // a line break between blocks, so the words around a quote read "page Select", not "pageSelect"
+    var nodes = [], text = '', last = null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode.closest('script, style, #review');
+        return p ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+      var block = n.parentNode.closest(BLOCKS);
+      if (nodes.length && block !== last) text += '\n';
+      last = block;
+      nodes.push({ node: n, start: text.length });
+      text += n.data;
+    }
+    return { nodes: nodes, text: text };
+  }
+  function pointToIndex(idx, container, offset) {
+    if (container.nodeType === 3) {
+      for (var i = 0; i < idx.nodes.length; i++)
+        if (idx.nodes[i].node === container) return idx.nodes[i].start + offset;
+    }
+    var at = document.createRange();
+    at.setStart(container, offset);
+    for (var j = 0; j < idx.nodes.length; j++)   // the first text node after the point
+      if (at.comparePoint(idx.nodes[j].node, 0) >= 0) return idx.nodes[j].start;
+    return idx.text.length;
+  }
+  function sectionOf(node) {
+    var found = { title: '', id: '' };
+    root.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+        found = { title: h.textContent.trim(), id: h.id || '' };
+    });
+    return found;
+  }
+  function describe(range) {
+    var idx = textIndex();
+    var s = pointToIndex(idx, range.startContainer, range.startOffset);
+    var e = pointToIndex(idx, range.endContainer, range.endOffset);
+    var quote = idx.text.slice(s, e);
+    if (!quote.trim()) return null;
+    return { quote: quote, prefix: idx.text.slice(Math.max(0, s - CONTEXT), s),
+             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer) };
+  }
+  function locate(note, idx) {
+    // every place the quote is, scored by how much of its context matches; the best wins
+    var best = null, bestScore = -1;
+    for (var at = idx.text.indexOf(note.quote); at >= 0; at = idx.text.indexOf(note.quote, at + 1)) {
+      var before = idx.text.slice(Math.max(0, at - note.prefix.length), at);
+      var after = idx.text.slice(at + note.quote.length, at + note.quote.length + note.suffix.length);
+      var score = common(before, note.prefix, true) + common(after, note.suffix, false);
+      if (score > bestScore) { best = at; bestScore = score; }
+    }
+    return best === null ? null : { start: best, end: best + note.quote.length };
+  }
+  function common(a, b, fromEnd) {
+    var n = 0;
+    while (n < a.length && n < b.length &&
+           (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])) n++;
+    return n;
+  }
+
+  // part: mark
+  // A located comment is drawn with <mark> around each piece of text it covers (a quote can
+  // cross a link or a paragraph). Marks only wrap text, so the text of the page stays the same.
+  function mark(note) {
+    if (!note.quote) return;   // a comment on the whole page has nothing to mark
+    var idx = textIndex(), at = locate(note, idx);
+    note.found = !!at;
+    if (!at) return;
+    idx.nodes.forEach(function (n) {
+      var a = Math.max(at.start, n.start) - n.start;
+      var b = Math.min(at.end, n.start + n.node.data.length) - n.start;
+      if (b <= a || !n.node.data.slice(a, b).trim()) return;
+      if (n.node.parentNode.closest('table') && !n.node.parentNode.closest('td, th, caption')) return;
+      var t = n.node;
+      if (b < t.data.length) t.splitText(b);
+      if (a > 0) t = t.splitText(a);
+      var m = document.createElement('mark');
+      m.className = 'rv-mark';
+      m.dataset.id = note.id;
+      t.parentNode.replaceChild(m, t);
+      m.appendChild(t);
+    });
+  }
+  function unmarkAll() {
+    root.querySelectorAll('mark.rv-mark').forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function drawAll() {
+    unmarkAll();
+    notes.forEach(mark);
+    var idx = textIndex();
+    function place(note) {   // the page's order: a comment on the whole page first, one not found last
+      if (!note.quote) return -1;
+      var m = root.querySelector('mark.rv-mark[data-id="' + note.id + '"]');
+      return m ? pointToIndex(idx, m.firstChild, 0) : Infinity;
+    }
+    notes.sort(function (a, b) { return place(a) - place(b); });
+  }
+
+  // part: store
+  // The comments of a page live in this browser's localStorage, one key per page and version,
+  // so a new version starts with no comments and the old ones stay with the version they are on.
+  // Whether the review mode is open is kept too, so a page opens the way it was left.
+  var PREFIX = 'nimib-review:', KEY = PREFIX + page.page + '@v' + page.version;
+  var MODE = 'nimib-review-mode:' + page.page;
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(notes.map(function (n) {
+        return { id: n.id, kind: n.kind, quote: n.quote, prefix: n.prefix, suffix: n.suffix,
+                 section: n.section, text: n.text, replacement: n.replacement, at: n.at, images: n.images };
+      })));
+      full = false;
+    } catch (e) { full = true; }   // the browser's storage is full: screenshots take the most
+  }
+  function remember(on) {
+    try { if (on) localStorage.setItem(MODE, '1'); else localStorage.removeItem(MODE); } catch (e) {}
+  }
+  var notes = read(KEY);
+  var current = -1, full = false, on = false;
+
+  // part: mode
+  // Reading is the default: no bar, no marks, nothing of the review mode but one button, Review,
+  // beside the version (in `.rv-enter`, or under the title). It opens the review mode, and closes
+  // it. Blocks that only matter while reviewing (`.rv-only`) show only then.
+  var slot = document.querySelector('.rv-enter');
+  if (!slot) {
+    slot = document.createElement('p');
+    slot.className = 'rv-enter';
+    var after = root.querySelector('.lede') || root.querySelector('h1');
+    if (after) after.insertAdjacentElement('afterend', slot); else root.prepend(slot);
+  }
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'rv-toggle';
+  slot.appendChild(toggle);
+  toggle.addEventListener('click', function () { setMode(!on); });
+  function setMode(open) {
+    on = open;
+    remember(on);
+    document.body.classList.toggle('rv-on', on);
+    toggle.textContent = on ? 'Close review' : '✎ Review';
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bar.hidden = !on;
+    if (on) drawAll(); else { leave(); unmarkAll(); pending = null; }
+    show();
+  }
+
+  // part: bar
+  // While reviewing, a bar stays at the bottom of the screen, where a thumb reaches on a phone:
+  // the previous and next comment and which one this is, delete it, a new one (*Page note* when
+  // nothing is selected, a note on the whole page; *Comment ✓* on the words selected), and
+  // export. A selection is kept as soon as it is made, because tapping a button can clear it.
+  var bar = document.createElement('div');
+  bar.className = 'rv-bar';
+  bar.hidden = true;
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'Review mode');
+  bar.innerHTML =
+    '<button type="button" data-do="prev" aria-label="Previous comment">‹</button>' +
+    '<span class="rv-count" aria-live="polite"></span>' +
+    '<button type="button" data-do="next" aria-label="Next comment">›</button>' +
+    '<button type="button" data-do="delete" aria-label="Delete this comment">Delete</button>' +
+    '<button type="button" data-do="add" class="rv-add">Page note</button>' +
+    '<button type="button" data-do="export">Export</button>';
+  document.body.appendChild(bar);
+  var pending = null;
+  document.addEventListener('selectionchange', function () {
+    if (!on) return;
+    var sel = document.getSelection();
+    if (sel.rangeCount && !sel.isCollapsed && root.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      pending = describe(sel.getRangeAt(0));
+    } else {
+      setTimeout(function () { if (document.getSelection().isCollapsed) { pending = null; show(); } }, 400);
+    }
+    show();
+  });
+  bar.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the selection
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var act = b.dataset.do;
+    if (act === 'prev' || act === 'next') step(act === 'next' ? 1 : -1);
+    if (act === 'delete' && notes[current]) remove(notes[current]);
+    if (act === 'add') add();
+    if (act === 'export') openExport();
+  });
+  root.addEventListener('click', function (e) {   // a tap on marked words opens them, anywhere else closes
+    if (!on || !document.getSelection().isCollapsed) return;
+    var m = e.target.closest('mark.rv-mark');
+    if (m) {
+      var n = notes.find(function (x) { return x.id === m.dataset.id; });
+      if (n) select(n);
+    } else if (current >= 0 && !e.target.closest('a, button')) leave();
+  });
+  function show() {
+    var c = bar.querySelector('.rv-count');
+    c.textContent = full ? 'storage full: export'
+                  : notes.length ? (current >= 0 ? (current + 1) + '/' : '') + notes.length : 'none';
+    bar.querySelector('[data-do="prev"]').disabled = !notes.length;
+    bar.querySelector('[data-do="next"]').disabled = !notes.length;
+    bar.querySelector('[data-do="delete"]').disabled = current < 0;
+    var add = bar.querySelector('.rv-add');
+    add.textContent = pending ? 'Comment ✓' : 'Page note';   // says what it will do: on the words, or on the page
+    add.classList.toggle('rv-selected', !!pending);
+    add.setAttribute('aria-label', pending ? 'Comment on the selected text' : 'Comment on the whole page');
+  }
+
+  // part: sheet
+  // The comment that ‹ and › stop on is open in a sheet at the top of the screen: there is no
+  // Edit, no Save and no Cancel. What is typed is kept as it is typed; ‹ and › keep working and
+  // take the sheet to the next comment; a tap on the page closes it. A comment left empty is
+  // dropped. The sheet is small, so the words it is about stay in view under it, marked. There
+  // are no kinds: to replace the words, the note says so ("Replace with: ..."), or "Remove". A
+  // screenshot is pasted in the note, like text: the note is an editable box, so a phone offers
+  // to paste an image there. While the sheet is open the page may not zoom.
+  var viewport = document.querySelector('meta[name="viewport"]');
+  var looseViewport = viewport ? viewport.content : '';
+  function noZoom(yes) {
+    if (viewport) viewport.content = yes ? looseViewport + ', maximum-scale=1' : looseViewport;
+  }
+  var sheet = document.createElement('div');
+  sheet.className = 'rv-panel';
+  sheet.hidden = true;
+  sheet.innerHTML =
+    '<p class="rv-whole">On the whole page</p>' +
+    '<div class="rv-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Comment"' +
+    ' data-placeholder="What should change, and why. To replace the words: Replace with: and the new text; ' +
+    'to drop them: Remove. Paste a screenshot here too."></div>' +
+    '<div class="rv-thumbs"></div>';
+  document.body.appendChild(sheet);
+  var noteBox = sheet.querySelector('.rv-note');
+  function add() {
+    var n = Object.assign({ text: '', quote: '', prefix: '', suffix: '', section: { title: '', id: '' } }, pending || {});
+    n.id = 'c' + Date.now().toString(36);
+    n.at = new Date().toISOString();
+    notes.push(n);
+    document.getSelection().removeAllRanges();
+    pending = null;
+    select(n);
+    noteBox.focus();
+  }
+  function select(n) {
+    var was = notes[current];
+    if (was && was !== n) drop(was);
+    drawAll();
+    current = notes.indexOf(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    var ms = root.querySelectorAll('mark.rv-mark[data-id="' + n.id + '"]');
+    ms.forEach(function (m) { m.classList.add('rv-current'); });
+    sheet.querySelector('.rv-whole').hidden = !!n.quote;
+    noteBox.textContent = n.text || '';
+    thumbs();
+    sheet.hidden = false;
+    noZoom(true);
+    keepInView();
+    show();
+  }
+  function step(d) {
+    if (!notes.length) return;
+    var target = notes[((current < 0 ? (d > 0 ? -1 : 0) : current) + d + notes.length) % notes.length];
+    if (target !== notes[current]) select(target);
+  }
+  function leave() {   // close the sheet; an empty comment goes
+    var n = notes[current];
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    if (n) drop(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    show();
+  }
+  function empty(n) { return !(n.text || '').trim() && !(n.images || []).length && n.replacement == null; }
+  function drop(n) { if (empty(n)) { notes = notes.filter(function (x) { return x !== n; }); save(); drawAll(); } }
+  function remove(n) {
+    notes = notes.filter(function (x) { return x !== n; });
+    save();
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    drawAll();
+    show();
+  }
+  function keepInView() {   // the marked words, just under the sheet
+    var m = root.querySelector('mark.rv-current');
+    if (!m) return;
+    var under = sheet.offsetHeight + 24;
+    window.scrollBy({ top: m.getBoundingClientRect().top - under, behavior: 'smooth' });
+  }
+  noteBox.addEventListener('input', function () {
+    var n = notes[current];
+    if (!n) return;
+    n.text = noteBox.innerText.trim();
+    save();
+    show();
+  });
+  function thumbs() {
+    var n = notes[current], shots = (n && n.images) || [];
+    var box = sheet.querySelector('.rv-thumbs');
+    box.innerHTML = '';
+    box.hidden = !shots.length;
+    shots.forEach(function (src, i) {
+      var t = document.createElement('div');
+      t.className = 'rv-thumb';
+      t.innerHTML = '<img alt="screenshot ' + (i + 1) + '"><button type="button" aria-label="Remove screenshot ' + (i + 1) + '">×</button>';
+      t.querySelector('img').src = src;
+      t.querySelector('img').addEventListener('click', function () { zoom(src); });
+      t.querySelector('button').addEventListener('click', function () {
+        shots.splice(i, 1);
+        n.images = shots.length ? shots : undefined;
+        save(); thumbs();
+      });
+      box.appendChild(t);
+    });
+  }
+  function shrink(blob, width, quality) {   // an image as a JPEG at most `width` pixels wide
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(blob);
+      img.onload = function () {
+        var k = Math.min(1, width / img.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ko;
+      img.src = url;
+    });
+  }
+  noteBox.addEventListener('paste', function (e) {   // an image goes to the screenshots, text stays plain text
+    e.preventDefault();
+    var n = notes[current];
+    var files = [].filter.call(e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); });
+    Promise.all(files.map(function (b) { return shrink(b, 900, 0.72); })).then(function (srcs) {
+      if (!srcs.length || !n) return;
+      n.images = (n.images || []).concat(srcs);
+      save(); thumbs(); keepInView(); show();
+    });
+    var text = e.clipboardData.getData('text/plain');
+    if (text) document.execCommand('insertText', false, text);
+  });
+  noteBox.addEventListener('drop', function (e) { e.preventDefault(); });   // no images inside the text
+
+  // part: zoom
+  // A tap on a screenshot, in the sheet or in the export, shows it as large as the screen allows.
+  var lens = document.createElement('dialog');
+  lens.className = 'rv-zoom';
+  lens.innerHTML = '<button type="button" aria-label="Close">×</button><img alt="screenshot">';
+  document.body.appendChild(lens);
+  lens.addEventListener('click', function () { lens.close(); });
+  function zoom(src) { lens.querySelector('img').src = src; lens.showModal(); }
+
+  // part: export
+  // The comments as one text, for a person and for an agent: a title, a YAML block that says which
+  // page, version and source they are on, then one Markdown section per comment, in page order.
+  // The text can be edited before it is copied. Copy copies the text only, short enough for a
+  // chat message; each screenshot has a Copy of its own, to paste after it. Close review ends the
+  // review here too, so a long page need not be scrolled back to its top.
+  function yaml(s) { return JSON.stringify(String(s)); }   // a JSON string is a YAML string
+  function flat(s) { return s.replace(/\s+/g, ' '); }
+  function quoted(s) { return flat(s).trim(); }
+  function fence(s) {
+    var f = '~~~';
+    while (s.indexOf(f) >= 0) f += '~';
+    return f + 'text\n' + s.trim() + '\n' + f;
+  }
+  function shotName(i, k) { return 'review-v' + page.version + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
+  function exportText() {
+    // a chat shows a pasted text as Markdown: a yaml fence is a tidy box under the title
+    var out = ['# Review of “' + page.title + '”, version ' + page.version, '',
+      '```yaml',
+      'format: nimib-review/3',
+      'title: ' + yaml(page.title),
+      'page: ' + yaml(location.origin + location.pathname),
+      'source: ' + yaml(page.source),
+      'version: ' + page.version,
+      'exported: ' + yaml(new Date().toISOString()),
+      'comments: ' + notes.length,
+      '```', ''];
+    notes.forEach(function (n, i) {
+      var where = !n.quote ? 'On the whole page'
+                : n.section && n.section.title ? 'In “' + n.section.title + '”' + (n.section.id ? ' (#' + n.section.id + ')' : '')
+                : 'At the top';
+      out.push('## ' + (i + 1) + '. ' + where, '');
+      if (n.quote) {
+        out.push('> ' + quoted(n.quote), '');
+        out.push('Around it: “…' + flat(n.prefix) + '⟦' + flat(n.quote) + '⟧' + flat(n.suffix) + '…”', '');
+        if (n.found === false) out.push('(Not found on the page any more.)', '');
+      }
+      // a comment kept from version 6 or before may still have a kind of its own
+      if (n.kind === 'cut' || (n.kind === 'replace' && !(n.replacement || '').trim())) out.push('Remove these words.', '');
+      else if (n.kind === 'replace') out.push('Replace with:', '', fence(n.replacement), '');
+      if (n.text) out.push(n.text, '');
+      if (n.images) out.push('Screenshots: ' + n.images.map(function (src, k) { return shotName(i, k); }).join(', '), '');
+    });
+    return out.join('\n');
+  }
+  var box = document.createElement('dialog');
+  box.className = 'rv-sheet rv-export';
+  box.innerHTML =
+    '<form method="dialog"><p class="rv-where">Export: edit it if you like, then copy it</p>' +
+    '<textarea rows="12" spellcheck="false"></textarea><div class="rv-shotlist"></div>' +
+    '<div class="rv-actions"><button value="history" class="rv-left">History</button>' +
+    '<button value="leave">Close review</button><button value="close">Close</button>' +
+    '<button value="copy" class="rv-save" autofocus>Copy</button></div></form>';
+  document.body.appendChild(box);
+  var area = box.querySelector('textarea');
+  function openExport() {
+    if (current >= 0) leave();
+    area.value = exportText();
+    shotList();
+    noZoom(true);
+    box.showModal();
+  }
+  box.addEventListener('close', function () { noZoom(false); });
+  function allShots() {
+    var all = [];
+    notes.forEach(function (n, i) { (n.images || []).forEach(function (src, k) { all.push({ name: shotName(i, k), src: src }); }); });
+    return all;
+  }
+  function shotList() {   // each screenshot, with its own Copy: paste it in the chat after the text
+    var list = box.querySelector('.rv-shotlist');
+    var canCopy = !!(navigator.clipboard && window.ClipboardItem);
+    list.innerHTML = '';
+    var all = allShots();
+    list.hidden = !all.length;
+    all.forEach(function (shot) {
+      var row = document.createElement('div');
+      row.className = 'rv-shot';
+      row.innerHTML = '<img alt=""><span></span><button type="button">Copy image</button>';
+      row.querySelector('img').src = shot.src;
+      row.querySelector('img').addEventListener('click', function () { zoom(shot.src); });
+      row.querySelector('span').textContent = shot.name;
+      var b = row.querySelector('button');
+      b.hidden = !canCopy;
+      b.addEventListener('click', function () {
+        copied(b, navigator.clipboard.write([new ClipboardItem({ 'image/png': png(shot.src) })]));
+      });
+      list.appendChild(row);
+    });
+  }
+  function png(src) {   // the clipboard takes PNG images everywhere, JPEG not always
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(ok, 'image/png');
+      };
+      img.onerror = ko;
+      img.src = src;
+    });
+  }
+  function copied(button, promise) {
+    var label = button.textContent;
+    return promise.then(function () {
+      button.textContent = 'Copied ✓';
+      setTimeout(function () { button.textContent = label; }, 1500);
+    }, function () { button.textContent = 'Blocked'; });
+  }
+  box.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'copy') {
+      e.preventDefault();
+      var button = e.submitter;
+      var fallback = function () { area.select(); document.execCommand('copy'); };
+      copied(button, navigator.clipboard ? navigator.clipboard.writeText(area.value).catch(fallback)
+                                         : Promise.resolve().then(fallback));
+    } else if (act === 'history') {
+      e.preventDefault();
+      box.close();
+      openHistory();
+    } else if (act === 'leave') {   // the end of a review: back to reading, from the bottom of the page too
+      setMode(false);
+    }
+  });
+
+  // part: history
+  // The versions of the page, each with the comments this browser keeps on it: open one, clear
+  // its comments, or clear every comment of the review mode in this browser. Back to Export from
+  // here. Clearing asks twice, with a second tap (confirm() is blocked inside an artifact).
+  var versions = [];
+  try { versions = JSON.parse(page.versions || '[]'); } catch (e) {}
+  var hist = document.createElement('dialog');
+  hist.className = 'rv-sheet rv-history';
+  hist.innerHTML =
+    '<form method="dialog"><p class="rv-where">History: the versions of this page</p>' +
+    '<ol class="rv-versions"></ol>' +
+    '<div class="rv-actions"><button value="wipe" class="rv-left rv-danger">Clear everything</button>' +
+    '<button value="export">Export</button><button value="close" class="rv-save" autofocus>Close</button></div></form>';
+  document.body.appendChild(hist);
+  function stored() {   // the versions of this page that have comments in this browser
+    var found = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), m = k.match(/@v(\d+)$/);
+        if (m && k.indexOf(PREFIX + page.page + '@v') === 0) found[m[1]] = read(k).length;
+      }
+    } catch (e) {}
+    return found;
+  }
+  function twice(button, label, act) {   // the first tap asks, the second does
+    if (button.dataset.sure === 'yes') { act(); return; }
+    button.dataset.sure = 'yes';
+    button.textContent = label;
+  }
+  function openHistory() {
+    var list = hist.querySelector('.rv-versions'), counts = stored();
+    var all = versions.slice();
+    if (!all.some(function (v) { return v.n == page.version; })) all.push({ n: +page.version, date: '', href: '' });
+    Object.keys(counts).forEach(function (n) {
+      if (!all.some(function (v) { return v.n == n; })) all.push({ n: +n, date: '', href: '' });
+    });
+    all.sort(function (a, b) { return b.n - a.n; });   // the newest first
+    list.innerHTML = '';
+    all.forEach(function (v) {
+      var li = document.createElement('li'), n = counts[v.n] || 0, here = v.n == page.version;
+      var name = here || !v.href ? '<b>v' + v.n + '</b>' : '<a href="' + v.href + '"><b>v' + v.n + '</b></a>';
+      li.innerHTML = name + ' <span class="rv-date"></span> <span class="rv-n"></span>' +
+        '<button type="button" class="rv-danger">Clear</button>';
+      li.querySelector('.rv-date').textContent = (v.date || '') + (here ? ' · this one' : '');
+      li.querySelector('.rv-n').textContent = n ? n + (n === 1 ? ' comment' : ' comments') : '';
+      var b = li.querySelector('button');
+      b.hidden = !n;
+      b.addEventListener('click', function () {
+        twice(b, 'Delete ' + n + '?', function () {
+          try { localStorage.removeItem(PREFIX + page.page + '@v' + v.n); } catch (e) {}
+          if (here) { notes = []; leave(); drawAll(); show(); }
+          openHistory();
+        });
+      });
+      list.appendChild(li);
+    });
+    var wipe = hist.querySelector('[value="wipe"]');
+    wipe.dataset.sure = ''; wipe.textContent = 'Clear everything';
+    if (!hist.open) hist.showModal();
+  }
+  hist.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'wipe') {
+      e.preventDefault();
+      twice(e.submitter, 'Delete every comment?', function () {
+        try {
+          Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) localStorage.removeItem(k); });
+        } catch (err) {}
+        notes = []; leave(); drawAll(); show();
+        openHistory();
+      });
+    } else if (act === 'export') {
+      e.preventDefault();
+      hist.close();
+      openExport();
+    }
+  });
+
+  var wasOn = false;
+  try { wasOn = localStorage.getItem(MODE) === '1'; } catch (e) {}
+  setMode(wasOn);
+})();
+});
+</script>
+<h1>A short link <em>of one's own</em></h1>
+<div class="lede"><p>The Nimony AoC app shares a solution, or a whole puzzle, by packing it into the link itself:
+no server, nothing stored, and links a thousand characters long. This page looks at what people
+use to make such things short (link shorteners and pastebins, self-hosted and indie), at how
+the Nim playground has done it, at how these services get abused and die, and ends with a
+design for <strong>link.pietroppeter.xyz</strong>.</p>
+</div>
+<figure class="prompt"><figcaption><span class="prompt-who">Pietro</span> asked, 4 Dec 2026</figcaption><blockquote><p>Another thing I want to explore is to have something to shorten my sharing URLs. I am think
+about a url shortener/copy and paste shortener service that I will deploy on my
+pietroppeter.xyz domain (link.) it could be used like a link shortener directly or as a service
+from other apps (Nim playground uses ix for that). I want you to research the options that are
+around and the indie option that people made (have people from RC made some of those?) and also
+think about protection from abuse options</p>
+</blockquote></figure>
+<div class="tldr"><span class="tldr-label">The short version</span><ul>
+<li><strong>The Nim playground has not used ix.io since January 2024.</strong> On 11 Jan 2024 ix.io answered
+with a &quot;taking a break&quot; page; on 15 Jan PMunch switched the playground to <strong>pasty.ee</strong>
+(<code>#pasty=</code> links), and old <code>#ix=</code> links no longer load. The software behind pasty, by its
+author's own account, had its main instance taken offline in Feb 2026 after it was used to
+spread illegal material.</li>
+<li><strong>Free public services die, and take their links with them</strong>: ix.io, goo.gl (2025),
+MathB.in (2025), Ubuntu Pastebin (2026). That is the best argument for one of your own.</li>
+<li><strong>Plenty of good self-hostable software exists</strong> (YOURLS, Shlink, Kutt, Chhoto URL for links;
+rustypaste, MicroBin, PrivateBin, pasty for text). I found <strong>none made by Recurse Center
+people</strong>: worth asking on RC's Zulip.</li>
+<li><strong>Abuse is what kills open services</strong>: phishing behind redirects, illegal files in pastes,
+scrapers. The design here avoids the worst of it by construction: <strong>redirects are owner-only</strong>,
+and what apps store are <strong>blobs that the link domain never shows as a page</strong> (bytes, CORS,
+sandboxed), small (64 KiB), rate-limited and expiring.</li>
+<li><strong>Recommended:</strong> a Cloudflare Worker written in <strong>Nim</strong> (<code>nim js</code>; a 50-line sketch below compiles) with
+Workers KV, on the free plan. AoC links become
+<code>#b=&lt;id&gt;</code> (8 characters) or, for puzzle text and inputs, <code>#e=&lt;id&gt;.&lt;key&gt;</code>: encrypted in the
+browser, so the server holds nothing readable.</li>
+</ul>
+</div>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#why-the-links-are-long">Why the links are long</a></li><li><a href="#how-the-nim-playground-does-it">How the Nim playground does it</a></li><li><a href="#what-exists">What exists</a><ol><li><a href="#indie-services-and-how-they-ended">Indie services, and how they ended</a></li></ol></li><li><a href="#abuse-and-what-stops-it">Abuse, and what stops it</a><ol><li><a href="#phishing-and-spam-behind-redirects">Phishing and spam behind redirects</a></li><li><a href="#illegal-or-malicious-files-in-pastes">Illegal or malicious files in pastes</a></li><li><a href="#floods-and-scrapers">Floods and scrapers</a></li></ol></li><li><a href="#a-design-for-link-pietroppeter-xyz">A design for link.pietroppeter.xyz</a><ol><li><a href="#the-rules-as-code">The rules, as code</a></li><li><a href="#where-it-runs">Where it runs</a></li><li><a href="#steps-if-you-want-it">Steps, if you want it</a></li></ol></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="why-the-links-are-long">Why the links are long <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>The <a href="https://github.com/pietroppeter/aoc-nimony">Nimony AoC app</a> has no server. To share something it puts it in the URL's
+fragment, the part after <code>#</code>, which browsers never send to a server:</p>
+<ul>
+<li><code>#s=</code> a solution with its notes (who, which day, the code),</li>
+<li><code>#p=</code> the puzzle text and examples, made by <code>tools/puzzleurl.nim</code>,</li>
+<li><code>#aoc=</code> what the bookmarklet sends from the AoC page: the puzzle's HTML <strong>and the input</strong>.</li>
+</ul>
+<p>Each is the text, deflated (<code>deflate-raw</code>) and written in base64url. Deflate halves code, but
+base64 adds back a third, so the link grows with what it carries. The solution below is 19 lines;
+its link is built here exactly as the app builds it:</p>
+<figure class="stubs"><div class="stub"><span class="stub-n">01</span><span class="stub-what">A solution, as an <code>#s=</code> link (19 lines of code)</span><span class="stub-url">https://pietroppeter.github.io/aoc-nimony/#s=dVFNy9QwEL7nVzwnadXG7Qoeiut9wbuHECFvO9WB7CQ7mR723wvtyquItzDz5PmaVOZB-FbkgdG9PFCZTItb0gPn0_kTzm4uCzm-1aKGZsuH0Ew349zeo9F9f0XnqpYZNWmjjqVuNqGZsvzoJzS6h0b3wGIx4uKAtSgyC4EFO9o3U66-1cz2lYXa5ABAqW3ZfFqWHX7sv_1ko1bTTP6W6tU6Nr8LX8X6p5GWVur0kGax2E94KSXv4pkMW8UFGsaIL9Bwik9PDBaM8P4z1GeSw0Umw4ILeMVWJ2jgiAEaeBgjKDfaZ8P4nMb9E69YIMVYMHr_cYKSbSpYU27kANONXluz8e0_tbHY7vePUns_l03syNzSSr_z1qR2_j_FWhQKlr-4jnC8oju9Ju59ksfVuqPAcGzYIt5AA9u7Ed7j-xj7nX1-Xsj9Ag</span><span class="stub-len">483 characters</span></div><div class="stub"><span class="stub-n">02</span><span class="stub-what">The same, as a short link of this design</span><span class="stub-url">https://pietroppeter.github.io/aoc-nimony/#b=Xk3f9QaZ</span><span class="stub-len">53 characters</span></div><div class="stub"><span class="stub-n">03</span><span class="stub-what">A link of your own, by name</span><span class="stub-url">https://link.pietroppeter.xyz/s/aoc26</span><span class="stub-len">37 characters</span></div><figcaption>The <code>#s=</code> link is real: open it. Measured too: a day's puzzle text with its examples (3,348 characters) makes a 1,455-character <code>#p=</code> link; an <code>#aoc=</code> link with an input of a few kilobytes runs to tens of thousands.</figcaption></figure>
+<p>Long links work, but they break in the places Pietro shares from: chat apps cut or wrap them,
+some forums and e-mail clients mangle them, and they cannot be read aloud or typed. The meter
+below deflates whatever you write in the box, as the app does, and compares the link with the
+two short forms of the design:</p>
+<figure class="meter" id="meter">
+<label for="meter-text">Code to share</label>
+<textarea id="meter-text" rows="9" wrap="off" spellcheck="false" autocapitalize="off">import std/[strutils, sequtils]
+
+proc parse(input: string): seq[seq[int]] =
+  for line in input.strip.splitLines:
+    result.add line.splitWhitespace.mapIt(it.parseInt)
+
+proc safe(r: seq[int]): bool =
+  let up = r[1] &gt; r[0]
+  for i in 1 ..&lt; r.len:
+    let d = if up: r[i] - r[i-1] else: r[i-1] - r[i]
+    if d notin 1..3: return false
+  true
+
+proc part1*(input: string): int =
+  parse(input).countIt(it.safe)
+
+proc part2*(input: string): int =
+  for r in parse(input):
+    if (0 ..&lt; r.len).anyIt(safe(r[0 ..&lt; it] &amp; r[it+1 .. ^1])): inc result
+</textarea>
+<div id="meter-out" aria-live="polite"></div>
+<figcaption>Edit the code: the red bar is the <code>#s=</code> link, the green ones stay the same length whatever you share.</figcaption></figure>
+<script>/* Generated by the Nim Compiler v2.2.4 */
+var framePtr = null;
+var excHandler = 0;
+var lastJSError = null;
+var NTI33554435 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
+var NTI637534278 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
+var NTI33555167 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
+var NTI33555175 = {size: 0, kind: 22, base: null, node: null, finalizer: null};
+var NTI33554449 = {size: 0,kind: 28,base: null,node: null,finalizer: null};
+var NTI33554450 = {size: 0,kind: 29,base: null,node: null,finalizer: null};
+var NTI33555174 = {size: 0, kind: 22, base: null, node: null, finalizer: null};
+var NTI33555171 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
+var NTI33555172 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
+var NNI33555172 = {kind: 2, len: 0, offset: 0, typ: null, name: null, sons: []};
+NTI33555172.node = NNI33555172;
+NTI33555174.base = NTI33555171;
+NTI33555175.base = NTI33555171;
+var NNI33555171 = {kind: 2, len: 5, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "parent", len: 0, typ: NTI33555174, name: "parent", sons: null}, 
+{kind: 1, offset: "name", len: 0, typ: NTI33554450, name: "name", sons: null}, 
+{kind: 1, offset: "message", len: 0, typ: NTI33554449, name: "msg", sons: null}, 
+{kind: 1, offset: "trace", len: 0, typ: NTI33554449, name: "trace", sons: null}, 
+{kind: 1, offset: "up", len: 0, typ: NTI33555175, name: "up", sons: null}]};
+NTI33555171.node = NNI33555171;
+var NNI33555167 = {kind: 2, len: 0, offset: 0, typ: null, name: null, sons: []};
+NTI33555167.node = NNI33555167;
+NTI33555171.base = NTI33555167;
+NTI33555172.base = NTI33555171;
+var NNI637534278 = {kind: 2, len: 2, offset: 0, typ: null, name: null, sons: [{kind: 1, offset: "a", len: 0, typ: NTI33554435, name: "a", sons: null}, 
+{kind: 1, offset: "b", len: 0, typ: NTI33554435, name: "b", sons: null}]};
+NTI637534278.node = NNI637534278;
+
+function cstrToNimstr(c_p0) {
+      var ln = c_p0.length;
+  var result = new Array(ln);
+  var r = 0;
+  for (var i = 0; i < ln; ++i) {
+    var ch = c_p0.charCodeAt(i);
+
+    if (ch < 128) {
+      result[r] = ch;
+    }
+    else {
+      if (ch < 2048) {
+        result[r] = (ch >> 6) | 192;
+      }
+      else {
+        if (ch < 55296 || ch >= 57344) {
+          result[r] = (ch >> 12) | 224;
+        }
+        else {
+            ++i;
+            ch = 65536 + (((ch & 1023) << 10) | (c_p0.charCodeAt(i) & 1023));
+            result[r] = (ch >> 18) | 240;
+            ++r;
+            result[r] = ((ch >> 12) & 63) | 128;
+        }
+        ++r;
+        result[r] = ((ch >> 6) & 63) | 128;
+      }
+      ++r;
+      result[r] = (ch & 63) | 128;
+    }
+    ++r;
+  }
+  return result;
+  
+
+  
+}
+
+function isObj(obj_p0, subclass_p1) {
+  var result_33557451 = false;
+
+  BeforeRet: {
+    var x_33557452 = obj_p0;
+    if ((x_33557452 == subclass_p1)) {
+    result_33557451 = true;
+    break BeforeRet;
+    }
+    
+    Label1: {
+        Label2: while (true) {
+        if (!!((x_33557452 == subclass_p1))) break Label2;
+          if ((x_33557452 == null)) {
+          result_33557451 = false;
+          break BeforeRet;
+          }
+          
+          x_33557452 = x_33557452.base;
+        }
+    };
+    result_33557451 = true;
+    break BeforeRet;
+  };
+
+  return result_33557451;
+
+}
+
+function toJSStr(s_p0) {
+  var result_33556927 = null;
+
+    var res_33556981 = newSeq__system_u2524((s_p0).length);
+    var i_33556982 = 0;
+    var j_33556983 = 0;
+    Label1: {
+        Label2: while (true) {
+        if (!(i_33556982 < (s_p0).length)) break Label2;
+          var c_33556984 = s_p0[i_33556982];
+          if ((c_33556984 < 128)) {
+          res_33556981[j_33556983] = String.fromCharCode(c_33556984);
+          i_33556982 += 1;
+          }
+          else {
+            var helper_33557010 = newSeq__system_u2524(0);
+            Label3: {
+                Label4: while (true) {
+                if (!true) break Label4;
+                  var code_33557011 = c_33556984.toString(16);
+                  if ((((code_33557011) == null ? 0 : (code_33557011).length) == 1)) {
+                  helper_33557010.push("%0");;
+                  }
+                  else {
+                  helper_33557010.push("%");;
+                  }
+                  
+                  helper_33557010.push(code_33557011);;
+                  i_33556982 += 1;
+                  if ((((s_p0).length <= i_33556982) || (s_p0[i_33556982] < 128))) {
+                  break Label3;
+                  }
+                  
+                  c_33556984 = s_p0[i_33556982];
+                }
+            };
+++excHandler;
+            try {
+            res_33556981[j_33556983] = decodeURIComponent(helper_33557010.join(""));
+--excHandler;
+} catch (EXCEPTION) {
+ var prevJSError = lastJSError;
+ lastJSError = EXCEPTION;
+ --excHandler;
+            raiseDefect();
+            res_33556981[j_33556983] = helper_33557010.join("");
+            lastJSError = prevJSError;
+            } finally {
+            }
+          }
+          
+          j_33556983 += 1;
+        }
+    };
+    if (res_33556981.length < j_33556983) { for (var i = res_33556981.length ; i < j_33556983 ; ++i) res_33556981.push(null); }
+               else { res_33556981.length = j_33556983; };
+    result_33556927 = res_33556981.join("");
+
+  return result_33556927;
+
+}
+
+function nimMax(a_p0, b_p1) {
+    var Temporary1;
+
+  var result_33557165 = 0;
+
+  BeforeRet: {
+    if ((b_p1 <= a_p0)) {
+    Temporary1 = a_p0;
+    }
+    else {
+    Temporary1 = b_p1;
+    }
+    
+    result_33557165 = Temporary1;
+    break BeforeRet;
+  };
+
+  return result_33557165;
+
+}
+
+function setConstr() {
+        var result = {};
+    for (var i = 0; i < arguments.length; ++i) {
+      var x = arguments[i];
+      if (typeof(x) == "object") {
+        for (var j = x[0]; j <= x[1]; ++j) {
+          result[j] = true;
+        }
+      } else {
+        result[x] = true;
+      }
+    }
+    return result;
+  
+
+  
+}
+var ConstSet1 = setConstr(17, 16, 4, 18, 27, 19, 23, 22, 21);
+
+function nimCopy(dest_p0, src_p1, ti_p2) {
+  var result_33557338 = null;
+
+    switch (ti_p2.kind) {
+    case 21:
+    case 22:
+    case 23:
+    case 5:
+      if (!(isFatPointer__system_u2886(ti_p2))) {
+      result_33557338 = src_p1;
+      }
+      else {
+        result_33557338 = [src_p1[0], src_p1[1]];
+      }
+      
+      break;
+    case 19:
+            if (dest_p0 === null || dest_p0 === undefined) {
+        dest_p0 = {};
+      }
+      else {
+        for (var key in dest_p0) { delete dest_p0[key]; }
+      }
+      for (var key in src_p1) { dest_p0[key] = src_p1[key]; }
+      result_33557338 = dest_p0;
+    
+      break;
+    case 18:
+    case 17:
+      if (!((ti_p2.base == null))) {
+      result_33557338 = nimCopy(dest_p0, src_p1, ti_p2.base);
+      }
+      else {
+      if ((ti_p2.kind == 17)) {
+      result_33557338 = (dest_p0 === null || dest_p0 === undefined) ? {m_type: ti_p2} : dest_p0;
+      }
+      else {
+        result_33557338 = (dest_p0 === null || dest_p0 === undefined) ? {} : dest_p0;
+      }
+      }
+      nimCopyAux(result_33557338, src_p1, ti_p2.node);
+      break;
+    case 4:
+    case 16:
+            if(ArrayBuffer.isView(src_p1)) { 
+        if(dest_p0 === null || dest_p0 === undefined || dest_p0.length != src_p1.length) {
+          dest_p0 = new src_p1.constructor(src_p1);
+        } else {
+          dest_p0.set(src_p1, 0);
+        }
+        result_33557338 = dest_p0;
+      } else {
+        if (src_p1 === null) {
+          result_33557338 = null;
+        }
+        else {
+          if (dest_p0 === null || dest_p0 === undefined || dest_p0.length != src_p1.length) {
+            dest_p0 = new Array(src_p1.length);
+          }
+          result_33557338 = dest_p0;
+          for (var i = 0; i < src_p1.length; ++i) {
+            result_33557338[i] = nimCopy(result_33557338[i], src_p1[i], ti_p2.base);
+          }
+        }
+      }
+    
+      break;
+    case 24:
+    case 27:
+            if (src_p1 === null) {
+        result_33557338 = null;
+      }
+      else {
+        if (dest_p0 === null || dest_p0 === undefined || dest_p0.length != src_p1.length) {
+          dest_p0 = new Array(src_p1.length);
+        }
+        result_33557338 = dest_p0;
+        for (var i = 0; i < src_p1.length; ++i) {
+          result_33557338[i] = nimCopy(result_33557338[i], src_p1[i], ti_p2.base);
+        }
+      }
+    
+      break;
+    case 28:
+            if (src_p1 !== null) {
+        result_33557338 = src_p1.slice(0);
+      }
+    
+      break;
+    default: 
+      result_33557338 = src_p1;
+      break;
+    }
+
+  return result_33557338;
+
+}
+
+function mnewString(len_p0) {
+        var result = new Array(len_p0);
+    for (var i = 0; i < len_p0; i++) {result[i] = 0;}
+    return result;
+  
+
+  
+}
+
+function makeNimstrLit(c_p0) {
+      var result = [];
+  for (var i = 0; i < c_p0.length; ++i) {
+    result[i] = c_p0.charCodeAt(i);
+  }
+  return result;
+  
+
+  
+}
+var objectID_1275068594 = [0];
+
+function newSeq__system_u2524(len_p0) {
+  var result_33556960 = [];
+
+    result_33556960 = new Array(len_p0); for (var i = 0 ; i < len_p0 ; ++i) { result_33556960[i] = null; }
+  return result_33556960;
+
+}
+
+function isNimException__system_u2025() {
+    return lastJSError && lastJSError.m_type;
+
+  
+}
+
+function getCurrentException() {
+  var result_33556460 = null;
+
+    if (isNimException__system_u2025()) {
+    result_33556460 = lastJSError;
+    }
+    
+
+  return result_33556460;
+
+}
+
+function add__system_u1942(x_p0, x_p0_Idx, y_p1) {
+          if (x_p0[x_p0_Idx] === null) { x_p0[x_p0_Idx] = []; }
+      var off = x_p0[x_p0_Idx].length;
+      x_p0[x_p0_Idx].length += y_p1.length;
+      for (var i = 0; i < y_p1.length; ++i) {
+        x_p0[x_p0_Idx][off+i] = y_p1.charCodeAt(i);
+      }
+    
+
+  
+}
+
+function unhandledException(e_p0) {
+    var buf_33556666 = [[]];
+    if (!(((e_p0.message).length == 0))) {
+    buf_33556666[0].push.apply(buf_33556666[0], [69,114,114,111,114,58,32,117,110,104,97,110,100,108,101,100,32,101,120,99,101,112,116,105,111,110,58,32]);;
+    buf_33556666[0].push.apply(buf_33556666[0], e_p0.message);;
+    }
+    else {
+    buf_33556666[0].push.apply(buf_33556666[0], [69,114,114,111,114,58,32,117,110,104,97,110,100,108,101,100,32,101,120,99,101,112,116,105,111,110]);;
+    }
+    
+    buf_33556666[0].push.apply(buf_33556666[0], [32,91]);;
+    add__system_u1942(buf_33556666, 0, e_p0.name);
+    buf_33556666[0].push.apply(buf_33556666[0], [93,10]);;
+    var cbuf_33556667 = toJSStr(buf_33556666[0]);
+      if (typeof(Error) !== "undefined") {
+    throw new Error(cbuf_33556667);
+  }
+  else {
+    throw cbuf_33556667;
+  }
+  
+
+  
+}
+
+function raiseDefect() {
+    if (isNimException__system_u2025()) {
+    var e_33556672 = getCurrentException();
+    if (isObj(e_33556672.m_type, NTI33555172)) {
+    if ((excHandler == 0)) {
+    unhandledException(e_33556672);
+    }
+    
+    throw e_33556672;
+    }
+    
+    }
+    
+
+  
+}
+
+function isFatPointer__system_u2886(ti_p0) {
+  var result_33557320 = false;
+
+  BeforeRet: {
+    result_33557320 = !((ConstSet1[ti_p0.base.kind] != undefined));
+    break BeforeRet;
+  };
+
+  return result_33557320;
+
+}
+
+function nimCopyAux(dest_p0, src_p1, n_p2) {
+    switch (n_p2.kind) {
+    case 0:
+      break;
+    case 1:
+            dest_p0[n_p2.offset] = nimCopy(dest_p0[n_p2.offset], src_p1[n_p2.offset], n_p2.typ);
+    
+      break;
+    case 2:
+          for (var i = 0; i < n_p2.sons.length; i++) {
+      nimCopyAux(dest_p0, src_p1, n_p2.sons[i]);
+    }
+    
+      break;
+    case 3:
+            dest_p0[n_p2.offset] = nimCopy(dest_p0[n_p2.offset], src_p1[n_p2.offset], n_p2.typ);
+      for (var i = 0; i < n_p2.sons.length; ++i) {
+        nimCopyAux(dest_p0, src_p1, n_p2.sons[i][1]);
+      }
+    
+      break;
+    }
+
+  
+}
+
+function HEX5BHEX5D__pureZstrutils_u1273(s_p0, x_p1) {
+  var result_587203838 = [];
+
+    var a_587203840 = x_p1.a;
+    var L_587203842 = ((x_p1.b - a_587203840) + 1);
+    result_587203838 = nimCopy(null, mnewString(L_587203842), NTI33554449);
+    Label1: {
+      var i_587203847 = 0;
+      var i_1073742111 = 0;
+      Label2: {
+          Label3: while (true) {
+          if (!(i_1073742111 < L_587203842)) break Label3;
+            i_587203847 = i_1073742111;
+            result_587203838[i_587203847] = s_p0[(i_587203847 + a_587203840)];
+            i_1073742111 += 1;
+          }
+      };
+    };
+
+  return result_587203838;
+
+}
+
+function HEX2EHEX2E__stdZstrbasics_u48(a_p0, b_p1) {
+  var result_805306421 = ({a: 0, b: 0});
+
+    result_805306421 = nimCopy(result_805306421, {a: a_p0, b: b_p1}, NTI637534278);
+
+  return result_805306421;
+
+}
+
+function validateUtf8__pureZunicode_u336(s_p0) {
+  var result_788529490 = 0;
+
+  BeforeRet: {
+    var i_788529491 = 0;
+    var L_788529495 = (s_p0).length;
+    Label1: {
+        Label2: while (true) {
+        if (!(i_788529491 < L_788529495)) break Label2;
+          if ((s_p0[i_788529491] <= 127)) {
+          i_788529491 += 1;
+          }
+          else {
+          if (((s_p0[i_788529491] >>> 5) == 6)) {
+          if ((s_p0[i_788529491] < 194)) {
+          result_788529490 = i_788529491;
+          break BeforeRet;
+          }
+          
+          if ((((i_788529491 + 1) < L_788529495) && ((s_p0[(i_788529491 + 1)] >>> 6) == 2))) {
+          i_788529491 += 2;
+          }
+          else {
+            result_788529490 = i_788529491;
+            break BeforeRet;
+          }
+          
+          }
+          else {
+          if (((s_p0[i_788529491] >>> 4) == 14)) {
+          if (((((i_788529491 + 2) < L_788529495) && ((s_p0[(i_788529491 + 1)] >>> 6) == 2)) && ((s_p0[(i_788529491 + 2)] >>> 6) == 2))) {
+          i_788529491 += 3;
+          }
+          else {
+            result_788529490 = i_788529491;
+            break BeforeRet;
+          }
+          
+          }
+          else {
+          if (((s_p0[i_788529491] >>> 3) == 30)) {
+          if ((((((i_788529491 + 3) < L_788529495) && ((s_p0[(i_788529491 + 1)] >>> 6) == 2)) && ((s_p0[(i_788529491 + 2)] >>> 6) == 2)) && ((s_p0[(i_788529491 + 3)] >>> 6) == 2))) {
+          i_788529491 += 4;
+          }
+          else {
+            result_788529490 = i_788529491;
+            break BeforeRet;
+          }
+          
+          }
+          else {
+            result_788529490 = i_788529491;
+            break BeforeRet;
+          }
+          }}}
+        }
+    };
+    result_788529490 = (-1);
+    break BeforeRet;
+  };
+
+  return result_788529490;
+
+}
+
+function validateUtf8__pureZunicode_u7388(s_p0) {
+  var result_788536542 = 0;
+
+    result_788536542 = validateUtf8__pureZunicode_u336((s_p0.slice(0, (s_p0).length - 1 + 1)));
+
+  return result_788536542;
+
+}
+
+function nucruneLen(s_p0) {
+  var result_788529181 = 0;
+
+    result_788529181 = 0;
+    var i_788529182 = 0;
+    Label1: {
+        Label2: while (true) {
+        if (!(i_788529182 < (s_p0).length)) break Label2;
+          if ((s_p0[i_788529182] <= 127)) {
+          i_788529182 += 1;
+          }
+          else {
+          if (((s_p0[i_788529182] >>> 5) == 6)) {
+          i_788529182 += 2;
+          }
+          else {
+          if (((s_p0[i_788529182] >>> 4) == 14)) {
+          i_788529182 += 3;
+          }
+          else {
+          if (((s_p0[i_788529182] >>> 3) == 30)) {
+          i_788529182 += 4;
+          }
+          else {
+          if (((s_p0[i_788529182] >>> 2) == 62)) {
+          i_788529182 += 5;
+          }
+          else {
+          if (((s_p0[i_788529182] >>> 1) == 126)) {
+          i_788529182 += 6;
+          }
+          else {
+          i_788529182 += 1;
+          }
+          }}}}}
+          result_788529181 += 1;
+        }
+    };
+
+  return result_788529181;
+
+}
+
+function runeLen__pureZunicode_u7216(s_p0) {
+  var result_788536370 = 0;
+
+    result_788536370 = nucruneLen((s_p0.slice(0, (s_p0).length - 1 + 1)));
+
+  return result_788536370;
+
+}
+
+function nsuRepeatChar(c_p0, count_p1) {
+  var result_587203677 = [];
+
+    result_587203677 = nimCopy(null, mnewString(count_p1), NTI33554449);
+    Label1: {
+      var i_587203682 = 0;
+      var colontmp__1073742116 = 0;
+      colontmp__1073742116 = (count_p1 - 1);
+      var res_1073742117 = 0;
+      Label2: {
+          Label3: while (true) {
+          if (!(res_1073742117 <= colontmp__1073742116)) break Label3;
+            i_587203682 = res_1073742117;
+            result_587203677[i_587203682] = c_p0;
+            res_1073742117 += 1;
+          }
+      };
+    };
+
+  return result_587203677;
+
+}
+
+function alignString__pureZstrformat_u18(s_p0, minimumWidth_p1, align_p2, fill_p3) {
+      var Temporary1;
+
+  var result_1358954519 = [];
+
+    if ((minimumWidth_p1 == 0)) {
+    result_1358954519 = nimCopy(null, s_p0, NTI33554449);
+    }
+    else {
+      if ((validateUtf8__pureZunicode_u7388(s_p0) == (-1))) {
+      Temporary1 = runeLen__pureZunicode_u7216(s_p0);
+      }
+      else {
+      Temporary1 = (s_p0).length;
+      }
+      
+      var sRuneLen_1358954520 = Temporary1;
+      var toFill_1358954521 = (minimumWidth_p1 - sRuneLen_1358954520);
+      if ((toFill_1358954521 <= 0)) {
+      result_1358954519 = nimCopy(null, s_p0, NTI33554449);
+      }
+      else {
+      if (((align_p2 == 60) || (align_p2 == 0))) {
+      result_1358954519 = nimCopy(null, (s_p0).concat(nsuRepeatChar(fill_p3, toFill_1358954521)), NTI33554449);
+      }
+      else {
+      if ((align_p2 == 94)) {
+      var half_1358954522 = Math.trunc(toFill_1358954521 / 2);
+      result_1358954519 = nimCopy(null, (nsuRepeatChar(fill_p3, half_1358954522)).concat(s_p0,nsuRepeatChar(fill_p3, (toFill_1358954521 - half_1358954522))), NTI33554449);
+      }
+      else {
+        result_1358954519 = nimCopy(null, (nsuRepeatChar(fill_p3, toFill_1358954521)).concat(s_p0), NTI33554449);
+      }
+      }}
+    }
+    
+
+  return result_1358954519;
+
+}
+
+function formatValue__widget_u58(result_p0, result_p0_Idx, value_p1) {
+    var value_1073741894 = nimCopy(null, value_p1, NTI33554449);
+    result_p0[result_p0_Idx].push.apply(result_p0[result_p0_Idx], alignString__pureZstrformat_u18(value_1073741894, 0, 0, 32));;
+
+  
+}
+
+function addChars__stdZprivateZdigitsutils_u202(result_p0, result_p0_Idx, x_p1, start_p2, n_p3) {
+    var Temporary1;
+
+    var old_301990096 = (result_p0[result_p0_Idx]).length;
+    if (result_p0[result_p0_Idx].length < (Temporary1 = (old_301990096 + n_p3), Temporary1)) { for (var i = result_p0[result_p0_Idx].length; i < Temporary1; ++i) result_p0[result_p0_Idx].push(0); }
+         else {result_p0[result_p0_Idx].length = Temporary1; };
+    Label2: {
+      var iHEX60gensym4_301990110 = 0;
+      var i_1073742123 = 0;
+      Label3: {
+          Label4: while (true) {
+          if (!(i_1073742123 < n_p3)) break Label4;
+            iHEX60gensym4_301990110 = i_1073742123;
+            result_p0[result_p0_Idx][(old_301990096 + iHEX60gensym4_301990110)] = x_p1.charCodeAt((start_p2 + iHEX60gensym4_301990110));
+            i_1073742123 += 1;
+          }
+      };
+    };
+
+  
+}
+
+function addChars__stdZprivateZdigitsutils_u198(result_p0, result_p0_Idx, x_p1) {
+    addChars__stdZprivateZdigitsutils_u202(result_p0, result_p0_Idx, x_p1, 0, ((x_p1) == null ? 0 : (x_p1).length));
+
+  
+}
+
+function addInt__stdZprivateZdigitsutils_u223(result_p0, result_p0_Idx, x_p1) {
+    addChars__stdZprivateZdigitsutils_u198(result_p0, result_p0_Idx, ((x_p1) + ""));
+
+  
+}
+
+function addInt__stdZprivateZdigitsutils_u241(result_p0, result_p0_Idx, x_p1) {
+    addInt__stdZprivateZdigitsutils_u223(result_p0, result_p0_Idx, BigInt(x_p1));
+
+  
+}
+
+function HEX24__systemZdollars_u14(xHEX60gensym0_p0) {
+  var result_369098768 = [[]];
+
+    result_369098768[0] = nimCopy(null, [], NTI33554449);
+    addInt__stdZprivateZdigitsutils_u241(result_369098768, 0, xHEX60gensym0_p0);
+
+  return result_369098768[0];
+
+}
+
+function formatValue__widget_u76(result_p0, result_p0_Idx, value_p1) {
+    result_p0[result_p0_Idx].push.apply(result_p0[result_p0_Idx], HEX24__systemZdollars_u14(value_p1));;
+
+  
+}
+
+function row__widget_u12(name_p0, url_p1, longest_p2, isShort_p3) {
+    var Temporary1;
+    var Temporary2;
+
+  var result_1073741841 = [];
+
+    var w_1073741842 = nimMax(1, Math.trunc((100 * (url_p1).length) / longest_p2));
+    if (isShort_p3) {
+    Temporary1 = [109,101,116,101,114,45,98,97,114,32,115,104,111,114,116];
+    }
+    else {
+    Temporary1 = [109,101,116,101,114,45,98,97,114];
+    }
+    
+    var cls_1073741843 = nimCopy(null, Temporary1, NTI33554449);
+    if ((90 < (url_p1).length)) {
+    Temporary2 = (HEX5BHEX5D__pureZstrutils_u1273(url_p1, HEX2EHEX2E__stdZstrbasics_u48(0, 89))).concat([226,128,166]);
+    }
+    else {
+    Temporary2 = url_p1;
+    }
+    
+    var shown_1073741868 = nimCopy(null, Temporary2, NTI33554449);
+    Label3: {
+      var fmtRes_1073741876 = [mnewString(0)];
+      fmtRes_1073741876[0].push.apply(fmtRes_1073741876[0], [60,100,105,118,32,99,108,97,115,115,61,34,109,101,116,101,114,45,114,111,119,34,62,60,115,112,97,110,32,99,108,97,115,115,61,34,109,101,116,101,114,45,110,97,109,101,34,62]);;
+      formatValue__widget_u58(fmtRes_1073741876, 0, name_p0);
+      fmtRes_1073741876[0].push.apply(fmtRes_1073741876[0], [60,47,115,112,97,110,62,60,115,112,97,110,32,99,108,97,115,115,61,34]);;
+      formatValue__widget_u58(fmtRes_1073741876, 0, cls_1073741843);
+      fmtRes_1073741876[0].push.apply(fmtRes_1073741876[0], [34,32,115,116,121,108,101,61,34,119,105,100,116,104,58]);;
+      formatValue__widget_u76(fmtRes_1073741876, 0, w_1073741842);
+      fmtRes_1073741876[0].push.apply(fmtRes_1073741876[0], [37,34,62,60,47,115,112,97,110,62,60,115,112,97,110,32,99,108,97,115,115,61,34,109,101,116,101,114,45,110,34,62]);;
+      formatValue__widget_u76(fmtRes_1073741876, 0, (url_p1).length);
+      fmtRes_1073741876[0].push.apply(fmtRes_1073741876[0], [32,99,104,97,114,97,99,116,101,114,115,32,194,183,32]);;
+      formatValue__widget_u58(fmtRes_1073741876, 0, shown_1073741868);
+      fmtRes_1073741876[0].push.apply(fmtRes_1073741876[0], [60,47,115,112,97,110,62,60,47,100,105,118,62]);;
+    };
+    result_1073741841 = nimCopy(null, fmtRes_1073741876[0], NTI33554449);
+
+  return result_1073741841;
+
+}
+
+function HEX2DHEX3D__widget_u153(x_p0, x_p0_Idx, y_p1) {
+    x_p0[x_p0_Idx] = (x_p0[x_p0_Idx] - y_p1);
+
+  
+}
+
+function round__widget_u149(x_p0) {
+  var result_1073741976 = [0.0];
+
+    if ((0.0 <= x_p0)) {
+    result_1073741976[0] = Math.round(x_p0);
+    }
+    else {
+      result_1073741976[0] = Math.ceil(x_p0);
+      if ((0.5 <= (result_1073741976[0] - x_p0))) {
+      HEX2DHEX3D__widget_u153(result_1073741976, 0, 1.0);
+      }
+      
+    }
+    
+
+  return result_1073741976[0];
+
+}
+
+function toFloat__system_u1572(i_p0) {
+  var result_33556006 = 0.0;
+
+    result_33556006 = i_p0;
+
+  return result_33556006;
+
+}
+
+function HEX2F__system_u1584(x_p0, y_p1) {
+  var result_33556019 = 0.0;
+
+    result_33556019 = (toFloat__system_u1572(x_p0) / toFloat__system_u1572(y_p1));
+
+  return result_33556019;
+
+}
+async function update__widget_u116() {
+  var result_1073741942 = null;
+
+  BeforeRet: {
+    var text_1073741948 = cstrToNimstr(document.getElementById("meter-text").value);
+    var b_1073741953 = cstrToNimstr((await (async (s) => {
+  const z = new Response(new Blob([new TextEncoder().encode(s)]).stream()
+    .pipeThrough(new CompressionStream('deflate-raw')));
+  const b = new Uint8Array(await z.arrayBuffer());
+  let t = ''; for (const x of b) t += String.fromCharCode(x);
+  return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+})(toJSStr(text_1073741948))));
+    var long_1073741954 = ([104,116,116,112,115,58,47,47,112,105,101,116,114,111,112,112,101,116,101,114,46,103,105,116,104,117,98,46,105,111,47,97,111,99,45,110,105,109,111,110,121,47,35,115,61]).concat(b_1073741953);
+    var longest_1073741955 = nimMax((long_1073741954).length, 76);
+    var h_1073741956 = row__widget_u12([35,115,61,32,108,105,110,107], long_1073741954, longest_1073741955, false);
+    h_1073741956.push.apply(h_1073741956, row__widget_u12([35,98,61,32,108,105,110,107], [104,116,116,112,115,58,47,47,112,105,101,116,114,111,112,112,101,116,101,114,46,103,105,116,104,117,98,46,105,111,47,97,111,99,45,110,105,109,111,110,121,47,35,98,61,88,107,51,102,57,81,97,90], longest_1073741955, true));;
+    h_1073741956.push.apply(h_1073741956, row__widget_u12([35,101,61,32,108,105,110,107], makeNimstrLit("https://pietroppeter.github.io/aoc-nimony/#e=Xk3f9QaZ.rT0uYv2wQe4Ld7Np1Sx8Ga"), longest_1073741955, true));;
+    Label1: {
+      var fmtRes_1073741960 = [mnewString(0)];
+      fmtRes_1073741960[0].push.apply(fmtRes_1073741960[0], makeNimstrLit("<div class=\"meter-row\"><span class=\"meter-name\">text</span><span class=\"meter-n\">"));;
+      formatValue__widget_u76(fmtRes_1073741960, 0, (text_1073741948).length);
+      fmtRes_1073741960[0].push.apply(fmtRes_1073741960[0], [32,99,104,97,114,97,99,116,101,114,115,32,105,110,44,32]);;
+      formatValue__widget_u76(fmtRes_1073741960, 0, (b_1073741953).length);
+      fmtRes_1073741960[0].push.apply(fmtRes_1073741960[0], [32,111,117,116,32,97,102,116,101,114,32,100,101,102,108,97,116,101,32,43,32,98,97,115,101,54,52,117,114,108,32,40]);;
+      formatValue__widget_u76(fmtRes_1073741960, 0, ((round__widget_u149(HEX2F__system_u1584((100 * (b_1073741953).length), nimMax(1, (text_1073741948).length)))) | 0));
+      fmtRes_1073741960[0].push.apply(fmtRes_1073741960[0], [37,41,60,47,115,112,97,110,62,60,47,100,105,118,62]);;
+    };
+    h_1073741956.push.apply(h_1073741956, fmtRes_1073741960[0]);;
+    document.getElementById("meter-out").innerHTML = toJSStr(h_1073741956);
+    result_1073741942 = undefined;
+    break BeforeRet;
+  };
+
+  return result_1073741942;
+
+}
+var Temporary1;
+
+function HEX3Aanonymous__widget_u232(e_p0) {
+    (update__widget_u116());
+
+  
+}
+var box_1073742051 = document.getElementById("meter-text");
+if (!((box_1073742051 == null))) {
+Temporary1 = HEX3Aanonymous__widget_u232.bind(null); Temporary1.ClP_0 = HEX3Aanonymous__widget_u232; Temporary1.ClE_0 = null;
+box_1073742051.addEventListener("input", Temporary1, false);
+(update__widget_u116());
+}
+
+</script>
+<aside class="note idea"><span class="note-label">The idea</span><p>The fragment is also a <strong>privacy</strong> feature: the code in an <code>#s=</code> link never reaches GitHub, or
+anyone but the people holding the link. A shortener has to store the payload somewhere, so it
+gives that up, unless the payload is encrypted in the browser and the key stays in the
+fragment (the <code>#e=</code> links below).</p>
+</aside><h2 id="how-the-nim-playground-does-it">How the Nim playground does it <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p><a href="https://play.nim-lang.org">play.nim-lang.org</a>, PMunch's playground (<a href="https://github.com/PMunch/nim-playground">backend</a>,
+<a href="https://github.com/PMunch/nim-playground-frontend">frontend</a>), never stored code itself. Its <strong>Share</strong> button asks the playground's
+own server, which posts the code to a public pastebin and hands back the paste's id; the link is
+<code>play.nim-lang.org/#&lt;service&gt;=&lt;id&gt;</code>, and opening it makes the server fetch the paste again.</p>
+<figure class="flow"><ol><li class="step"><span class="step-who">browser</span><span class="step-what"><strong>Share</strong> → <code>POST /pasty</code> to the playground with <code>{code}</code></span></li><li class="step"><span class="step-who">playground server</span><span class="step-what"><code>POST https://pasty.ee</code> with the code as the body, <code>Accept: application/json</code> and <code>Origin: https://play.nim-lang.org</code></span></li><li class="step"><span class="step-who">pasty.ee</span><span class="step-what">stores it, answers <code>{url}</code> with an 8–12 character id</span></li><li class="step"><span class="step-who">browser</span><span class="step-what">shows <code>play.nim-lang.org/#pasty=&lt;id&gt;</code></span></li><li class="step"><span class="step-who">someone opening it</span><span class="step-what"><code>GET /pasty/&lt;id&gt;</code> → the server fetches the paste, refusing anything over 1 MiB or slower than 100 B/s</span></li></ol><figcaption>Share on the Nim playground since 15 Jan 2024 (<code>src/nim_playground.nim</code>).</figcaption></figure>
+<p>Until 2024 the service was <strong>ix.io</strong>: <code>#ix=</code> links, one multipart <code>POST</code> with field <code>f:1</code>. The
+timeline, from the repositories and the <a href="https://irclogs.nim-lang.org/11-01-2024.html">#nim IRC logs</a>:</p>
+<ul>
+<li><strong>11 Jan 2024</strong>: someone shares a playground link and gets back ix.io's holiday page
+(&quot;ix.io is taking a break&quot;), stored as if it were their code.</li>
+<li><strong>15 Jan 2024</strong>: three commits, &quot;Switch from ix.io to pasty.ee&quot;, &quot;Add pasty as separate
+endpoint&quot; and, in the frontend, &quot;Purge ix references&quot;. The share button now says <strong>Share with
+pasty.ee</strong>. <code>#ix=</code> links stop loading.</li>
+<li><strong>16 Jan 2024</strong>: the first <code>#pasty=</code> links appear on <a href="https://irclogs.nim-lang.org/16-01-2024.html">IRC</a>; they are still posted
+on the forum in 2026.</li>
+</ul>
+<aside class="note gone"><span class="note-label">Gone</span><p><strong>pasty</strong>, the software (<a href="https://github.com/lus/pasty">lus/pasty</a>, Go, MIT), has carried a notice since
+9 Feb 2026: its author's instance was misused to distribute illegal material, the hosting
+provider complained, and it stays offline until better report workflows exist. Whether
+<strong>pasty.ee</strong>, the instance the playground uses, is the same one I could not check: pasty.ee
+is blocked from the sandbox where this was written, and I found no page that says who runs it.</p>
+</aside>
+<aside class="note idea"><span class="note-label">The idea</span><p>Two lessons for an app that shares through someone else's service: the links are only as old
+as the service, and a proxy in your own server (as the playground does) is what lets you switch
+services without changing the app. A link of your own domain, like <code>link.pietroppeter.xyz/…</code>,
+goes one step further: you can move the storage behind it and every old link keeps working.</p>
+</aside><h2 id="what-exists">What exists <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Two families, often mixed: <strong>shorteners</strong> store a URL and answer with a redirect; <strong>pastebins</strong>
+store text (or files) and serve it. Self-hostable and alive, as of today:</p>
+<div id="tabella-bc525d66" class="tabella tb_css_theme">
+<style>
+:where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
+  height: var(--tb-container-height, auto); padding: var(--tb-container-padding-y, 0px) var(--tb-container-padding-x, 0px); }
+:where(.tabella):not(#_) table, :where(.tabella):not(#_) thead, :where(.tabella):not(#_) tbody, :where(.tabella):not(#_) tfoot, :where(.tabella):not(#_) tr, :where(.tabella):not(#_) td, :where(.tabella):not(#_) th { border-style: none; }
+:where(.tabella):not(#_) .tb_table { display: table; border-collapse: collapse; line-height: normal;
+  margin-left: var(--tb-table-margin-left, auto); margin-right: var(--tb-table-margin-right, auto); width: var(--tb-table-width, auto);
+  color: var(--tb-table-font-color, #333333); font-family: var(--tb-table-font-names, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif); font-size: var(--tb-table-font-size, 16px);
+  background-color: var(--tb-table-background-color, #FFFFFF); table-layout: var(--tb-table-layout, auto);
+  font-weight: var(--tb-table-font-weight, normal); font-style: var(--tb-table-font-style, normal);
+  border-top: var(--tb-table-border-top-width, 2px) var(--tb-table-border-top-style, solid) var(--tb-table-border-top-color, #A8A8A8);
+  border-bottom: var(--tb-table-border-bottom-width, 2px) var(--tb-table-border-bottom-style, solid) var(--tb-table-border-bottom-color, #A8A8A8);
+  border-left: var(--tb-table-border-left-width, 2px) var(--tb-table-border-left-style, none) var(--tb-table-border-left-color, #D3D3D3);
+  border-right: var(--tb-table-border-right-width, 2px) var(--tb-table-border-right-style, none) var(--tb-table-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_caption { caption-side: top; padding: 4px 5px; color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) .tb_heading { background-color: var(--tb-heading-background-color, var(--tb-table-background-color, #FFFFFF)); text-align: var(--tb-heading-align, center); color: var(--tb-heading-color, var(--tb-table-font-color, #333333)); }
+:where(.tabella):not(#_) .tb_heading th { border-left: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3);
+  border-right: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_title { font-size: var(--tb-heading-title-font-size, 125%); font-weight: var(--tb-heading-title-font-weight, initial);
+  padding: var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_subtitle { font-size: var(--tb-heading-subtitle-font-size, 85%); font-weight: var(--tb-heading-subtitle-font-weight, normal); padding: 0 var(--tb-heading-padding-horizontal, 5px) var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_heading_last { border-bottom: var(--tb-heading-border-bottom-width, 2px) var(--tb-heading-border-bottom-style, solid) var(--tb-heading-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th { background-color: var(--tb-column-labels-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-column-labels-color, var(--tb-table-font-color, #333333));
+  font-size: var(--tb-column-labels-font-size, 100%); font-weight: var(--tb-column-labels-font-weight, normal);
+  text-transform: var(--tb-column-labels-text-transform, inherit); vertical-align: bottom;
+  padding: var(--tb-column-labels-padding, 5px) var(--tb-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+:where(.tabella):not(#_) .tb_col_headings_last th { border-bottom: var(--tb-column-labels-border-bottom-width, 2px) var(--tb-column-labels-border-bottom-style, solid) var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_heading + .tb_col_headings th, :where(.tabella):not(#_) thead > .tb_col_headings:first-child th {
+  border-top: var(--tb-column-labels-border-top-width, 2px) var(--tb-column-labels-border-top-style, none) var(--tb-column-labels-border-top-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:first-child { border-left: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:last-child { border-right: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th + th { border-left: var(--tb-column-labels-vlines-width, 1px) var(--tb-column-labels-vlines-style, none) var(--tb-column-labels-vlines-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner { display: inline-block; width: 100%; padding-bottom: 4px;
+  border-bottom: 2px solid var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner_empty { border-bottom: none; }
+:where(.tabella):not(#_) .tb_group_heading { background-color: var(--tb-row-group-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-row-group-color, inherit); font-weight: var(--tb-row-group-font-weight, initial);
+  font-size: var(--tb-row-group-font-size, 100%); text-transform: var(--tb-row-group-text-transform, inherit);
+  padding: var(--tb-row-group-padding, 8px) var(--tb-row-group-padding-horizontal, 5px); text-align: left;
+  border-top: var(--tb-row-group-border-top-width, 2px) var(--tb-row-group-border-top-style, solid) var(--tb-row-group-border-top-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-bottom: var(--tb-row-group-border-bottom-width, 2px) var(--tb-row-group-border-bottom-style, solid) var(--tb-row-group-border-bottom-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-left: var(--tb-row-group-border-left-width, 1px) var(--tb-row-group-border-left-style, none) var(--tb-row-group-border-left-color, #D3D3D3);
+  border-right: var(--tb-row-group-border-right-width, 1px) var(--tb-row-group-border-right-style, none) var(--tb-row-group-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_row { padding: var(--tb-data-row-padding, 8px) var(--tb-data-row-padding-horizontal, 5px); margin: 10px;
+  border-top: var(--tb-table-body-hlines-width, 1px) var(--tb-table-body-hlines-style, solid) var(--tb-table-body-hlines-color, #D3D3D3); vertical-align: middle; overflow-x: hidden; }
+:where(.tabella):not(#_) tbody { border-top: var(--tb-table-body-border-top-width, 2px) var(--tb-table-body-border-top-style, none) var(--tb-table-body-border-top-color, #D3D3D3);
+  border-bottom: var(--tb-table-body-border-bottom-width, 2px) var(--tb-table-body-border-bottom-style, none) var(--tb-table-body-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_stub { background-color: var(--tb-stub-background-color, transparent); color: var(--tb-stub-color, inherit); font-weight: var(--tb-stub-font-weight, initial); text-align: left;
+  font-size: var(--tb-stub-font-size, 100%); text-transform: var(--tb-stub-text-transform, inherit);
+  border-right: var(--tb-stub-border-width, 2px) var(--tb-stub-border-style, solid) var(--tb-stub-border-color, var(--tb-table-body-hlines-color, #D3D3D3)); }
+:where(.tabella):not(#_) tbody tr:first-child .tb_row { border-top: none; }
+:where(.tabella):not(#_) .tb_indent_1 { text-indent: var(--tb-stub-indent-length, 1em); } :where(.tabella):not(#_) .tb_indent_2 { text-indent: calc(2 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_3 { text-indent: calc(3 * var(--tb-stub-indent-length, 1em)); } :where(.tabella):not(#_) .tb_indent_4 { text-indent: calc(4 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_5 { text-indent: calc(5 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_stub.tb_stub_level { border-right: none; vertical-align: top; }
+:where(.tabella):not(#_) .tb_stub_row_group { font-size: var(--tb-stub-row-group-font-size, 100%); font-weight: var(--tb-stub-row-group-font-weight, initial);
+  text-transform: var(--tb-stub-row-group-text-transform, inherit); vertical-align: top;
+  border-right: var(--tb-stub-row-group-border-width, 2px) var(--tb-stub-row-group-border-style, solid) var(--tb-stub-row-group-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_no_data { color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) sup, :where(.tabella):not(#_) sub { line-height: 0; }
+:where(.tabella):not(#_) .tb_supsub { display: inline-flex; flex-direction: column; font-size: 70%; line-height: 1.05;
+  vertical-align: -0.4em; text-align: left; }
+:where(.tabella):not(#_) .tb_supsub sup, :where(.tabella):not(#_) .tb_supsub sub { font-size: inherit; vertical-align: baseline; line-height: inherit; }
+:where(.tabella):not(#_) .tb_frac { white-space: nowrap; } :where(.tabella):not(#_) .tb_frac sup, :where(.tabella):not(#_) .tb_frac sub { font-size: 70%; }
+:where(.tabella):not(#_) .tb_striped { background-color: var(--tb-row-striping-background-color, rgba(128,128,128,0.05)); }
+:where(.tabella):not(#_) .tb_summary_row { background-color: var(--tb-summary-row-background-color, transparent); color: var(--tb-summary-row-color, inherit); text-transform: var(--tb-summary-row-text-transform, inherit);
+  padding: var(--tb-summary-row-padding, 8px) var(--tb-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_summary_row { border-top: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_summary_row_top { border-bottom: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_grand_summary_row { background-color: var(--tb-grand-summary-row-background-color, transparent); color: var(--tb-grand-summary-row-color, inherit); text-transform: var(--tb-grand-summary-row-text-transform, inherit);
+  padding: var(--tb-grand-summary-row-padding, 8px) var(--tb-grand-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_grand_summary_row { border-top: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_grand_summary_row_top { border-bottom: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_left { text-align: left; } :where(.tabella):not(#_) .tb_center { text-align: center; } :where(.tabella):not(#_) .tb_right { text-align: right; font-variant-numeric: tabular-nums; }
+:where(.tabella):not(#_) td.tb_right { white-space: nowrap; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { position: sticky; left: 0; z-index: 1; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level):not(.tb_striped), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { background-color: var(--tb-stub-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-footnotes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_sourcenotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-source-notes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnote { font-size: var(--tb-footnotes-font-size, 90%); padding: var(--tb-footnotes-padding, 4px) var(--tb-footnotes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_footnotes:not(:has(+ .tb_footnotes)) .tb_footnote { border-bottom: var(--tb-footnotes-border-bottom-width, 2px) var(--tb-footnotes-border-bottom-style, none) var(--tb-footnotes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenote { font-size: var(--tb-source-notes-font-size, 90%); padding: var(--tb-source-notes-padding, 4px) var(--tb-source-notes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenotes:last-child .tb_sourcenote { border-bottom: var(--tb-source-notes-border-bottom-width, 2px) var(--tb-source-notes-border-bottom-style, none) var(--tb-source-notes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) tfoot tr:first-child td { padding-top: 8px; }
+:where(.tabella):not(#_) .tb_footnote_marks { font-size: 75%; vertical-align: 0.4em; font-weight: normal; font-style: normal; }
+:where(.tabella):not(#_) .tb_nanoplot text { font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace; stroke-width: 0.15em; paint-order: stroke; stroke-linejoin: round; cursor: default; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover rect { fill: var(--tb-guide); fill-opacity: 40%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .horizontal-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .ref-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .boxplot-line:hover text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover rect { stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover line { stroke: #FF0000; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover rect { fill: #EDEDED; fill-opacity: 60%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella):not(#_) .tb_nanoplot_static .vert-line text, :where(.tabella):not(#_) .tb_nanoplot_static .horizontal-line text, :where(.tabella):not(#_) .tb_nanoplot_static .ref-line text, :where(.tabella):not(#_) .tb_nanoplot_static .boxplot-line text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line rect { fill: #EDEDED; fill-opacity: 60%; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella.tb_css_theme) { --tb-table-font-color: var(--ink, #1C1C1C); --tb-table-font-names: var(--font, system-ui, sans-serif); --tb-table-background-color: var(--paper, #FFFFFF); --tb-table-border-top-width: 3px; --tb-table-border-top-color: var(--ink, #1C1C1C); --tb-table-border-bottom-width: 3px; --tb-table-border-bottom-color: var(--ink, #1C1C1C); --tb-heading-border-bottom-color: var(--primary, var(--ink, #1C1C1C)); --tb-column-labels-font-weight: bold; --tb-column-labels-border-bottom-color: var(--ink, #1C1C1C); --tb-row-group-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-row-group-border-color: var(--ink, #1C1C1C); --tb-table-body-hlines-color: var(--line, color-mix(in oklab, var(--ink, #1C1C1C) 14%, var(--paper, #FFFFFF))); --tb-row-striping-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-summary-row-border-width: 1px; --tb-summary-row-border-color: var(--ink, #1C1C1C); --tb-grand-summary-row-border-width: 4px; --tb-grand-summary-row-border-color: var(--ink, #1C1C1C); }
+</style>
+<table class="tb_table" aria-labelledby="tabella-bc525d66-title">
+<thead>
+<tr class="tb_heading"><th colspan="6" id="tabella-bc525d66-title" class="tb_title">Link shorteners</th></tr>
+<tr class="tb_heading"><th colspan="6" class="tb_subtitle tb_heading_last">self-hosted, open source</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="name">Name</th><th class="tb_col_heading tb_left" scope="col" id="does">Stores</th><th class="tb_col_heading tb_left" scope="col" id="stack">Stack</th><th class="tb_col_heading tb_left" scope="col" id="api">API</th><th class="tb_col_heading tb_left" scope="col" id="abuse">Abuse controls</th><th class="tb_col_heading tb_left" scope="col" id="last">Last commit</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left"><a href="https://github.com/YOURLS/YOURLS">YOURLS</a></td><td class="tb_row tb_left">short links</td><td class="tb_row tb_left">PHP, MySQL</td><td class="tb_row tb_left">token-signed API</td><td class="tb_row tb_left">private admin by default; plugins</td><td class="tb_row tb_left">2026-11-29</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/shlinkio/shlink">Shlink</a></td><td class="tb_row tb_left tb_striped">short links</td><td class="tb_row tb_left tb_striped">PHP; MySQL, Postgres or SQLite</td><td class="tb_row tb_left tb_striped">REST, keys made on the CLI</td><td class="tb_row tb_left tb_striped">keys only; visit tracking</td><td class="tb_row tb_left tb_striped">2026-11-22</td></tr>
+<tr><td class="tb_row tb_left"><a href="https://github.com/thedevs-network/kutt">Kutt</a></td><td class="tb_row tb_left">short links</td><td class="tb_row tb_left">Node; SQLite, Postgres or MySQL</td><td class="tb_row tb_left">per-user API key</td><td class="tb_row tb_left">anonymous links and sign-up off by default; rate limit; report e-mail</td><td class="tb_row tb_left">2026-10-19</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/SinTan1729/chhoto-url">Chhoto URL</a></td><td class="tb_row tb_left tb_striped">short links</td><td class="tb_row tb_left tb_striped">Rust (Actix), SQLite, &lt;6 MB image</td><td class="tb_row tb_left tb_striped">API key</td><td class="tb_row tb_left tb_striped">public mode with forced expiry; list/delete need the password</td><td class="tb_row tb_left tb_striped">2026-11-30</td></tr>
+<tr><td class="tb_row tb_left"><a href="https://github.com/changkun/redir">redir</a></td><td class="tb_row tb_left">short links, Go vanity imports</td><td class="tb_row tb_left">Go</td><td class="tb_row tb_left">admin UI</td><td class="tb_row tb_left">owner only</td><td class="tb_row tb_left">2026-11-09</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/dubinc/dub">Dub</a></td><td class="tb_row tb_left tb_striped">links platform (the SaaS dub.co)</td><td class="tb_row tb_left tb_striped">Next.js, Postgres, Redis…</td><td class="tb_row tb_left tb_striped">workspace API keys</td><td class="tb_row tb_left tb_striped">a whole trust-and-safety stack: too big to self-host for one person</td><td class="tb_row tb_left tb_striped">2026-12-03</td></tr>
+<tr><td class="tb_row tb_left"><a href="https://github.com/Erisa/worker-links">worker-links</a></td><td class="tb_row tb_left">short links</td><td class="tb_row tb_left">Cloudflare Worker + KV</td><td class="tb_row tb_left">one shared secret in <code>Authorization</code></td><td class="tb_row tb_left">owner only</td><td class="tb_row tb_left">2026-08-09</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/xyTom/Url-Shorten-Worker">Url-Shorten-Worker</a></td><td class="tb_row tb_left tb_striped">short links + paste</td><td class="tb_row tb_left tb_striped">Cloudflare Worker + KV</td><td class="tb_row tb_left tb_striped">web form</td><td class="tb_row tb_left tb_striped">CAPTCHA on create; 10 MiB paste cap</td><td class="tb_row tb_left tb_striped">2026-11-19</td></tr>
+</tbody>
+</table>
+</div>
+<div id="tabella-fdc73795" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-fdc73795-title">
+<thead>
+<tr class="tb_heading"><th colspan="6" id="tabella-fdc73795-title" class="tb_title">Pastebins (some also shorten)</th></tr>
+<tr class="tb_heading"><th colspan="6" class="tb_subtitle tb_heading_last">self-hosted, open source</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="name">Name</th><th class="tb_col_heading tb_left" scope="col" id="does">Stores</th><th class="tb_col_heading tb_left" scope="col" id="stack">Stack</th><th class="tb_col_heading tb_left" scope="col" id="api">API</th><th class="tb_col_heading tb_left" scope="col" id="abuse">Abuse controls</th><th class="tb_col_heading tb_left" scope="col" id="last">Last commit</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left"><a href="https://github.com/lus/pasty">pasty</a></td><td class="tb_row tb_left">paste</td><td class="tb_row tb_left">Go; file, Postgres, Mongo or S3</td><td class="tb_row tb_left">JSON API, per-paste modification token</td><td class="tb_row tb_left">30 writes/min, 50,000-char cap, auto-delete, report webhook</td><td class="tb_row tb_left">2026-02-09</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/orhun/rustypaste">rustypaste</a></td><td class="tb_row tb_left tb_striped">paste, files, short links</td><td class="tb_row tb_left tb_striped">Rust, files on disk</td><td class="tb_row tb_left tb_striped">auth tokens; separate delete tokens</td><td class="tb_row tb_left tb_striped">expiry, one-shot links, size cap</td><td class="tb_row tb_left tb_striped">2026-12-03</td></tr>
+<tr><td class="tb_row tb_left"><a href="https://github.com/szabodanika/microbin">MicroBin</a></td><td class="tb_row tb_left">paste, files, short links</td><td class="tb_row tb_left">Rust; SQLite or JSON</td><td class="tb_row tb_left">web form, curl</td><td class="tb_row tb_left">private/expiring uploads, encryption</td><td class="tb_row tb_left">2026-09-08</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/PrivateBin/PrivateBin">PrivateBin</a></td><td class="tb_row tb_left tb_striped">paste, encrypted in the browser</td><td class="tb_row tb_left tb_striped">PHP</td><td class="tb_row tb_left tb_striped">JSON API</td><td class="tb_row tb_left tb_striped">server never sees the text; burn after reading; expiry</td><td class="tb_row tb_left tb_striped">2026-12-03</td></tr>
+<tr><td class="tb_row tb_left"><a href="https://git.0x0.st/mia/0x0">0x0</a></td><td class="tb_row tb_left">files + short links (0x0.st)</td><td class="tb_row tb_left">Python (Flask)</td><td class="tb_row tb_left"><code>curl -F</code></td><td class="tb_row tb_left">size cap, MIME and IP blocklists, optional NSFW model, size-based retention</td><td class="tb_row tb_left">(not reachable)</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/solusipse/fiche">fiche</a></td><td class="tb_row tb_left tb_striped">paste over netcat (termbin.com)</td><td class="tb_row tb_left tb_striped">C</td><td class="tb_row tb_left tb_striped"><code>nc host 9999</code></td><td class="tb_row tb_left tb_striped">buffer-size cap, slug size</td><td class="tb_row tb_left tb_striped">2018-12-20</td></tr>
+</tbody>
+</table>
+</div>
+<p>How to read them for this job:</p>
+<ul>
+<li><strong>For links by name</strong> (<code>link.pietroppeter.xyz/s/talk</code>), the small ones are enough: <strong>Chhoto
+URL</strong> (Rust, one SQLite file, a 6 MB image, &quot;complete, not dead&quot; by its author's words) or
+<strong>worker-links</strong> (a Cloudflare Worker, one secret). <strong>Shlink</strong> and <strong>YOURLS</strong> are the
+big, proven ones, with analytics nobody here needs. <strong>Dub</strong> is a company's product.</li>
+<li><strong>For an app's payloads</strong>, a pastebin's API is the right shape (<code>POST</code> text, get an id,
+<code>GET</code> it back). <strong>rustypaste</strong> has the best knobs (auth tokens, delete tokens, expiry,
+one-shot); <strong>PrivateBin</strong> has the right idea for puzzle text: the server never sees it.</li>
+<li><strong>None of them is both small and built for &quot;an app stores a blob, only that app reads it&quot;</strong>,
+which is what the AoC app needs. That part is small enough to write.</li>
+</ul>
+<aside class="note careful"><span class="note-label">Careful</span><p><strong>Recurse Center.</strong> I looked for shorteners or pastebins made by RC people (GitHub search for
+&quot;recurse&quot; with &quot;pastebin&quot; or &quot;shortener&quot;, RC's blog, the web) and found nothing public: no
+repository says it was made at RC. RC's own tools (the search engine, Blaggregator) are not
+these. Many RC projects are never announced outside RC, so a question in RC's Zulip
+(#checkins or #programming) is the way to find one.</p>
+</aside><h3 id="indie-services-and-how-they-ended">Indie services, and how they ended <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>Free public services are where most people meet these tools, and their history is the case for
+running your own:</p>
+<ul>
+<li><strong>ix.io</strong> (paste, used by the Nim playground): &quot;taking a break&quot; in Jan 2024, not back for the
+playground.</li>
+<li><strong>goo.gl</strong> (Google's shortener): links planned to stop on <a href="https://developers.googleblog.com/google-url-shortener-links-will-no-longer-be-available/">25 Aug 2025</a>; Google then
+kept the ones still in active use.</li>
+<li><strong>MathB.in</strong> (a math pastebin): <a href="https://susam.net/mathbin-is-shutting-down.html">shut down</a> in March 2025.</li>
+<li><strong>Ubuntu Pastebin</strong>: <a href="https://tech.slashdot.org/story/26/05/24/2042245/">decommissioned</a> at the end of May 2026.</li>
+<li><strong>pasty</strong> (the author's instance): offline since Feb 2026, over abuse.</li>
+<li><strong>0x0.st</strong> and <strong>termbin.com</strong> still run; 0x0.st stopped offering short links to the public
+at some point (a 2024 forum post; I could not read its own page to confirm).</li>
+</ul><h2 id="abuse-and-what-stops-it">Abuse, and what stops it <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>A service that stores what strangers send and serves it from your domain is a gift to three
+kinds of people. Each has its own defence; the strongest are the ones that make the service
+<strong>useless</strong> to them, rather than the ones that try to <strong>detect</strong> them.</p><h3 id="phishing-and-spam-behind-redirects">Phishing and spam behind redirects <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>An open shortener hides a bad URL behind a good domain: yours. Mail filters and chat apps then
+learn that <code>link.pietroppeter.xyz</code> leads to phishing, and <strong>block the whole domain</strong>,
+including the links you made. The defences, strongest first:</p>
+<ol>
+<li><strong>No public redirects.</strong> Only the owner, with a token, makes <code>/s/</code> links. Nothing to abuse.</li>
+<li>If others may create them: an account or an allowlist of target domains.</li>
+<li><strong>Check targets</strong> against a blocklist when the link is made <em>and</em> when it is followed:
+Google Safe Browsing or Web Risk (what Bitly uses), abuse.ch's URLhaus, Spamhaus DBL. Pages
+can look clean to scanners and turn bad later, so a check at creation alone is not enough.</li>
+<li>An <strong>interstitial</strong> (&quot;you are leaving for example.com&quot;) on links nobody trusted yet.</li>
+<li>Refuse targets that are links to links, <code>user:password@</code> URLs, and anything but <code>https</code>.</li>
+</ol><h3 id="illegal-or-malicious-files-in-pastes">Illegal or malicious files in pastes <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>What took pasty down. If your domain serves the bytes, your domain is where they are reported,
+and your hosting provider (or Cloudflare) is who writes to you. The defences:</p>
+<ol>
+<li><strong>Never render.</strong> Serve stored content as <code>application/octet-stream</code>, <code>Content-Disposition: attachment</code>, <code>nosniff</code>, with a CSP <code>sandbox</code>: a stored HTML page cannot become a phishing
+page on your domain, and a stored executable is not a convenient download link. Only <em>your</em>
+app, from its own origin, fetches and shows it, as text.</li>
+<li><strong>Small</strong>: a size cap that fits the use (64 KiB here) makes the service useless for
+files, video, dumps.</li>
+<li><strong>Expire</strong> anonymous content (90 days here; pasty's default auto-delete is 30). Owner
+content stays.</li>
+<li><strong>Encrypt in the browser</strong> (PrivateBin's way): the server only ever holds ciphertext, so it
+cannot host readable material for anyone without the key. Abuse can still use it as storage,
+which the size cap and expiry make poor.</li>
+<li><strong>A way to take things down</strong>: a delete token per item (pasty, rustypaste), an owner key that
+deletes anything, and a contact for reports.</li>
+<li><strong>A kill switch</strong>: one setting that makes the service read-only, while you look.</li>
+</ol><h3 id="floods-and-scrapers">Floods and scrapers <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<ol>
+<li><strong>Rate limits</strong> per IP on writes (Cloudflare's rate-limiting binding: a count per 10 or 60
+seconds; pasty: 30 per minute). Reads are cheap and cached.</li>
+<li><strong>Ids that cannot be listed</strong>: random, 8 characters from 56 (no <code>0/O</code>, <code>1/l/I</code>), so walking
+ids finds nothing; no index page.</li>
+<li><strong>Auth tokens</strong> for anything that writes without limits: the owner's, in a header, never
+in a URL.</li>
+<li>A <strong>CAPTCHA</strong> (Cloudflare Turnstile) only if all this is not enough: it costs every honest
+user a tap.</li>
+</ol>
+<aside class="note careful"><span class="note-label">Careful</span><p><strong>AoC puzzle text and inputs</strong> are not Pietro's to republish: Advent of Code <a href="https://adventofcode.com/about#faq_copying">asks</a>
+that they are not redistributed. <code>#p=</code> and <code>#aoc=</code> links carry exactly that, and a link in a
+fragment is shared only with whoever holds it; stored on a public server, it is published.
+Hence the sealed <code>#e=</code> links: stored encrypted, readable only with the key in the link.</p>
+</aside><h2 id="a-design-for-link-pietroppeter-xyz">A design for link.pietroppeter.xyz <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Three kinds of thing, each with the defence it needs, and one rule above them: <strong>the link domain
+never shows anyone else's content as a page.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What</th>
+<th>Who creates</th>
+<th>Kept</th>
+<th>Answered as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/s/&lt;id&gt;</code></td>
+<td>a redirect</td>
+<td>the owner (token)</td>
+<td>until deleted</td>
+<td><code>301</code> + <code>Location</code></td>
+</tr>
+<tr>
+<td><code>/b/&lt;id&gt;</code></td>
+<td>a blob for an app</td>
+<td>an app page, or the owner</td>
+<td>90 days (owner: kept)</td>
+<td>bytes, CORS, sandboxed</td>
+</tr>
+<tr>
+<td><code>/e/&lt;id&gt;</code></td>
+<td>a sealed blob: AES-GCM in the browser, key in the link's <code>#</code></td>
+<td>same</td>
+<td>same</td>
+<td>the same: ciphertext</td>
+</tr></tbody></table>
+<p>The AoC app keeps its own links and only swaps the payload for an id:
+<code>https://pietroppeter.github.io/aoc-nimony/#b=&lt;id&gt;</code> for solutions, <code>#e=&lt;id&gt;.&lt;key&gt;</code> for puzzle text and inputs. The app fetches
+<code>link.pietroppeter.xyz/b/&lt;id&gt;</code>, decrypts if it must, and goes on as with an <code>#s=</code> or <code>#p=</code>
+link today. Old long links keep working: the app reads both.</p><h3 id="the-rules-as-code">The rules, as code <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>The rules are a small Nim module, <code>linkcore.nim</code>, with no I/O, so they can be read and run here.
+Who may store what:</p>
+<pre><code class="nohighlight nim hljs"><span class="hljs-keyword">let</span> page = <span class="hljs-type">Caller</span>(origin: <span class="hljs-string">&quot;https://pietroppeter.github.io&quot;</span>, withinRate: <span class="hljs-literal">true</span>)
+<span class="hljs-keyword">let</span> stranger = <span class="hljs-type">Caller</span>(origin: <span class="hljs-string">&quot;https://evil.example&quot;</span>, withinRate: <span class="hljs-literal">true</span>)
+<span class="hljs-keyword">let</span> owner = <span class="hljs-type">Caller</span>(ownerToken: <span class="hljs-literal">true</span>)
+<span class="hljs-keyword">echo</span> checkCreate(kBlob, <span class="hljs-number">1_455</span>, page)                  <span class="hljs-comment"># a #p= payload from the app</span>
+<span class="hljs-keyword">echo</span> checkCreate(kSealed, <span class="hljs-number">30_000</span>, page)                <span class="hljs-comment"># an input, encrypted</span>
+<span class="hljs-keyword">echo</span> checkCreate(kBlob, <span class="hljs-number">200_000</span>, page)                 <span class="hljs-comment"># too big</span>
+<span class="hljs-keyword">echo</span> checkCreate(kBlob, <span class="hljs-number">800</span>, stranger)                 <span class="hljs-comment"># not from an app</span>
+<span class="hljs-keyword">echo</span> checkCreate(kLink, <span class="hljs-number">40</span>, page, <span class="hljs-string">&quot;https://example.com&quot;</span>)    <span class="hljs-comment"># redirects: owner only</span>
+<span class="hljs-keyword">echo</span> checkCreate(kLink, <span class="hljs-number">40</span>, owner, <span class="hljs-string">&quot;https://nim-lang.org&quot;</span>)
+<span class="hljs-keyword">echo</span> checkCreate(kLink, <span class="hljs-number">40</span>, owner, <span class="hljs-string">&quot;http://example.com&quot;</span>)</code></pre>
+<pre class="nb-output">(ok: true, status: 201, why: "kept 90 days", ttlDays: 90)
+(ok: true, status: 201, why: "kept 90 days", ttlDays: 90)
+(ok: false, status: 413, why: "over 64 KiB", ttlDays: 0)
+(ok: false, status: 403, why: "blobs come from the apps, not from anywhere", ttlDays: 0)
+(ok: false, status: 401, why: "redirects are owner-only", ttlDays: 0)
+(ok: true, status: 201, why: "redirect stored", ttlDays: 0)
+(ok: false, status: 400, why: "only https:// targets", ttlDays: 0)
+</pre>
+<p>The <code>Origin</code> check keeps casual use out of the blob store, but it is not authentication: <code>curl</code>
+can send any <code>Origin</code>. What actually limits a determined abuser is everything else: the
+64 KiB cap, the rate limit, the expiry, and that nothing stored is ever shown as
+a page:</p>
+<pre><code class="nohighlight nim hljs"><span class="hljs-keyword">for</span> (k, v) <span class="hljs-keyword">in</span> readHeaders(kBlob): <span class="hljs-keyword">echo</span> k, <span class="hljs-string">&quot;: &quot;</span>, v</code></pre>
+<pre class="nb-output">X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Type: application/octet-stream
+Content-Disposition: attachment
+Content-Security-Policy: default-src 'none'; sandbox
+Access-Control-Allow-Origin: *
+Cache-Control: public, max-age=31536000, immutable
+</pre>
+<p>Ids, and how hard they are to guess:</p>
+<pre><code class="nohighlight nim hljs"><span class="hljs-keyword">echo</span> newId(), <span class="hljs-string">&quot; &quot;</span>, newId(), <span class="hljs-string">&quot; &quot;</span>, newId()
+<span class="hljs-keyword">let</span> space = <span class="hljs-built_in">float</span>(idAlphabet.len) ^ idLen
+<span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{idAlphabet.len}^{idLen} = {space:.2e} ids&quot;</span>
+<span class="hljs-comment"># after a million blobs, the chance a random guess hits one:</span>
+<span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{1e6 / space:.1e}&quot;</span></code></pre>
+<pre class="nb-output">rZK5Frwv rRivHTd4 xgcMzZdb
+56^8 = 9.67e+13 ids
+1.0e-08
+</pre><h3 id="where-it-runs">Where it runs <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>The work is tiny (a key-value lookup per request), so the question is only who keeps it
+running:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cloudflare Worker + KV</th>
+<th>Nim server + SQLite</th>
+<th>Static redirects on Pages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td><strong>Nim</strong> (<code>nim js</code>) or JS</td>
+<td>Nim (Mummy or Jester)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>free: 100,000 requests/day, 1,000 writes/day, 1 GB (<a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers</a>, <a href="https://developers.cloudflare.com/kv/platform/limits/">KV</a>)</td>
+<td>a small VPS, a few € a month</td>
+<td>free</td>
+</tr>
+<tr>
+<td>Apps can store</td>
+<td>yes</td>
+<td>yes</td>
+<td>no (only by commit)</td>
+</tr>
+<tr>
+<td>Ops</td>
+<td>none: TLS, scaling, DDoS by Cloudflare</td>
+<td>updates, TLS, backups, being down</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Abuse reports go to</td>
+<td>you and Cloudflare</td>
+<td>you and the VPS host</td>
+<td>GitHub</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td><code>pietroppeter.xyz</code> on Cloudflare DNS (<a href="https://developers.cloudflare.com/workers/configuration/routing/custom-domains/">custom domains</a>)</td>
+<td>a server</td>
+<td>nothing</td>
+</tr></tbody></table>
+<p>1,000 writes a day is far more than a person's sharing; if it is ever not, the paid plan is
+$5 a month, and <a href="https://developers.cloudflare.com/d1/platform/pricing/">D1</a> (SQLite at Cloudflare, 100,000 rows written a day on the free plan)
+is the step after KV. Rate limiting is a <a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/">binding</a> of the Worker, counted per 10 or
+60 seconds per location (approximate, which is enough here).</p>
+<aside class="note nim"><span class="note-label">In Nim</span><p>A Worker is JavaScript, and Nim compiles to JavaScript. <code>worker.nim</code> below is the whole service:
+it routes, asks <code>linkcore</code> what to do, and talks to KV and the rate limiter through a dozen
+<code>importjs</code> lines. It compiles with <code>nim js</code> (checked when this page was built); it has not been
+deployed. Appending <code>export default { fetch: handle }</code> to the output makes it the ES module
+Cloudflare expects. The same <code>linkcore</code> could sit behind a Mummy server on a VPS instead.</p>
+</aside>
+<details class="fold"><summary><code>worker.nim</code>, 54 lines (compiles to 53 KB of JavaScript)</summary><pre><code class="language-nim"><span class="hljs-string">## A sketch of link.pietroppeter.xyz as a Cloudflare Worker written in Nim (`nim js`).</span>
+<span class="hljs-string">## Not deployed: it compiles, and shows how little there is around linkcore.nim. Bindings</span>
+<span class="hljs-string">## (wrangler.toml): a KV namespace LINKS, a rate limiter WRITES ({limit 10, period 60}), and a</span>
+<span class="hljs-string">## secret OWNER_TOKEN. Build: `nim js -d:release -o:worker.js worker.nim`, then append</span>
+<span class="hljs-string">## `export default { fetch: handle }` to make it an ES module.</span>
+<span class="hljs-keyword">import</span> std/[asyncjs, jsffi, strutils]
+<span class="hljs-keyword">import</span> linkcore
+
+<span class="hljs-keyword">type</span>
+  Request = JsObject
+  Env = JsObject
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">newResponse</span>(body: cstring; init: JsObject): JsObject <span class="hljs-string">{.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"</span><span class="hljs-string">new</span> <span class="hljs-string">Response</span><span class="hljs-string">(#, #)".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">newHeaders</span><span class="hljs-string">(): </span><span class="hljs-string">JsObject</span> <span class="hljs-string">{.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"</span><span class="hljs-string">new</span> <span class="hljs-string">Headers</span><span class="hljs-string">()".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">text</span><span class="hljs-string">(</span><span class="hljs-string">r</span>: <span class="hljs-string">Request</span><span class="hljs-string">): </span><span class="hljs-string">Future</span><span class="hljs-string">[</span><span class="hljs-string">cstring</span><span class="hljs-string">] {.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"#.</span><span class="hljs-string">text</span><span class="hljs-string">()".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">kvGet</span><span class="hljs-string">(</span><span class="hljs-string">env</span>: <span class="hljs-string">Env</span><span class="hljs-string">; </span><span class="hljs-string">key</span>: <span class="hljs-string">cstring</span><span class="hljs-string">): </span><span class="hljs-string">Future</span><span class="hljs-string">[</span><span class="hljs-string">JsObject</span><span class="hljs-string">] {.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"#.</span><span class="hljs-string">LINKS</span><span class="hljs-string">.</span><span class="hljs-string">get</span><span class="hljs-string">(#)".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">kvPut</span><span class="hljs-string">(</span><span class="hljs-string">env</span>: <span class="hljs-string">Env</span><span class="hljs-string">; </span><span class="hljs-string">key</span>, <span class="hljs-string">value</span>: <span class="hljs-string">cstring</span><span class="hljs-string">; </span><span class="hljs-string">opts</span>: <span class="hljs-string">JsObject</span><span class="hljs-string">) {.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"#.</span><span class="hljs-string">LINKS</span><span class="hljs-string">.</span><span class="hljs-string">put</span><span class="hljs-string">(#, #, #)".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">limitOk</span><span class="hljs-string">(</span><span class="hljs-string">env</span>: <span class="hljs-string">Env</span><span class="hljs-string">; </span><span class="hljs-string">key</span>: <span class="hljs-string">cstring</span><span class="hljs-string">): </span><span class="hljs-string">Future</span><span class="hljs-string">[</span><span class="hljs-string">bool</span><span class="hljs-string">] {.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"#.</span><span class="hljs-string">WRITES</span><span class="hljs-string">.</span><span class="hljs-string">limit</span><span class="hljs-string">({</span><span class="hljs-string">key</span>: <span class="hljs-string">#}).</span><span class="hljs-string">then</span><span class="hljs-string">(</span><span class="hljs-string">r</span> <span class="hljs-string">=&gt; </span><span class="hljs-string">r</span><span class="hljs-string">.</span><span class="hljs-string">success</span><span class="hljs-string">)".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">header</span><span class="hljs-string">(</span><span class="hljs-string">r</span>: <span class="hljs-string">Request</span><span class="hljs-string">; </span><span class="hljs-string">name</span>: <span class="hljs-string">cstring</span><span class="hljs-string">): </span><span class="hljs-string">cstring</span> <span class="hljs-string">{.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"(#.</span><span class="hljs-string">headers</span><span class="hljs-string">.</span><span class="hljs-string">get</span><span class="hljs-string">(#) || '')".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">pathOf</span><span class="hljs-string">(</span><span class="hljs-string">r</span>: <span class="hljs-string">Request</span><span class="hljs-string">): </span><span class="hljs-string">cstring</span> <span class="hljs-string">{.</span><span class="hljs-string">importjs</span>: <span class="hljs-string">"</span><span class="hljs-string">new</span> <span class="hljs-string">URL</span><span class="hljs-string">(#.</span><span class="hljs-string">url</span><span class="hljs-string">).</span><span class="hljs-string">pathname</span><span class="hljs-string">".}
+
+</span><span class="hljs-string">proc</span> <span class="hljs-string">answer</span><span class="hljs-string">(</span><span class="hljs-string">status</span>: <span class="hljs-string">int</span><span class="hljs-string">; </span><span class="hljs-string">body</span>: <span class="hljs-string">string</span><span class="hljs-string">; </span><span class="hljs-string">headers</span>: <span class="hljs-string">seq</span><span class="hljs-string">[(</span><span class="hljs-string">string</span>, <span class="hljs-string">string</span><span class="hljs-string">)] = @[]): </span><span class="hljs-string">JsObject</span> <span class="hljs-string">=
+  </span><span class="hljs-string">let</span> <span class="hljs-string">h</span> <span class="hljs-string">= </span><span class="hljs-string">newHeaders</span><span class="hljs-string">()
+  </span><span class="hljs-string">for</span> <span class="hljs-string">(</span><span class="hljs-string">k</span>, <span class="hljs-string">v</span><span class="hljs-string">) </span><span class="hljs-string">in</span> <span class="hljs-string">headers</span>: <span class="hljs-string">h</span><span class="hljs-string">.</span><span class="hljs-string">set</span><span class="hljs-string">(</span><span class="hljs-string">k</span><span class="hljs-string">.</span><span class="hljs-string">cstring</span>, <span class="hljs-string">v</span><span class="hljs-string">.</span><span class="hljs-string">cstring</span><span class="hljs-string">)
+  </span><span class="hljs-string">newResponse</span><span class="hljs-string">(</span><span class="hljs-string">body</span><span class="hljs-string">.</span><span class="hljs-string">cstring</span>, <span class="hljs-string">js</span><span class="hljs-string">{</span><span class="hljs-string">status</span>: <span class="hljs-string">status</span>, <span class="hljs-string">headers</span>: <span class="hljs-string">h</span><span class="hljs-string">})
+
+</span><span class="hljs-string">proc</span> <span class="hljs-string">handle</span><span class="hljs-string">(</span><span class="hljs-string">req</span>: <span class="hljs-string">Request</span><span class="hljs-string">; </span><span class="hljs-string">env</span>: <span class="hljs-string">Env</span><span class="hljs-string">): </span><span class="hljs-string">Future</span><span class="hljs-string">[</span><span class="hljs-string">JsObject</span><span class="hljs-string">] {.</span><span class="hljs-string">async</span>, <span class="hljs-string">exportc</span><span class="hljs-string">.}</span> =
+  <span class="hljs-keyword">let</span> parts = ($pathOf(req)).strip(chars = {<span class="hljs-string">'</span><span class="hljs-string">/</span><span class="hljs-string">'</span>}).split(<span class="hljs-string">'</span><span class="hljs-string">/</span><span class="hljs-string">'</span>)   <span class="hljs-comment"># "/b/Xk3f9QaZ" -&gt; b, Xk3f9QaZ</span>
+  <span class="hljs-keyword">let</span> meth = $req.`method`.to(cstring)
+  <span class="hljs-keyword">if</span> parts.len != <span class="hljs-number">2</span> <span class="hljs-keyword">or</span> parts[<span class="hljs-number">0</span>] <span class="hljs-keyword">notin</span> [<span class="hljs-string">"</span><span class="hljs-string">s</span><span class="hljs-string">"</span>, <span class="hljs-string">"</span><span class="hljs-string">b</span><span class="hljs-string">"</span>, <span class="hljs-string">"</span><span class="hljs-string">e</span><span class="hljs-string">"</span>]:
+    <span class="hljs-keyword">return</span> answer(<span class="hljs-number">404</span>, <span class="hljs-string">"</span><span class="hljs-string">not here</span><span class="hljs-string">"</span>)
+  <span class="hljs-keyword">let</span> kind = parseEnum[Kind](parts[<span class="hljs-number">0</span>])
+  <span class="hljs-keyword">if</span> meth == <span class="hljs-string">"</span><span class="hljs-string">GET</span><span class="hljs-string">"</span>:
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> isId(parts[<span class="hljs-number">1</span>]): <span class="hljs-keyword">return</span> answer(<span class="hljs-number">404</span>, <span class="hljs-string">"</span><span class="hljs-string">no such id</span><span class="hljs-string">"</span>)
+    <span class="hljs-keyword">let</span> v = await kvGet(env, cstring(parts[<span class="hljs-number">0</span>] &amp; <span class="hljs-string">"</span><span class="hljs-string">/</span><span class="hljs-string">"</span> &amp; parts[<span class="hljs-number">1</span>]))
+    <span class="hljs-keyword">if</span> v.isNull: <span class="hljs-keyword">return</span> answer(<span class="hljs-number">404</span>, <span class="hljs-string">"</span><span class="hljs-string">no such id (or it expired)</span><span class="hljs-string">"</span>)
+    <span class="hljs-keyword">if</span> kind == kLink:
+      <span class="hljs-keyword">return</span> answer(<span class="hljs-number">301</span>, <span class="hljs-string">"</span><span class="hljs-string">"</span>, @{<span class="hljs-string">"</span><span class="hljs-string">Location</span><span class="hljs-string">"</span>: $v.to(cstring)} &amp; readHeaders(kind))
+    <span class="hljs-keyword">return</span> answer(<span class="hljs-number">200</span>, $v.to(cstring), readHeaders(kind))
+  <span class="hljs-keyword">if</span> meth == <span class="hljs-string">"</span><span class="hljs-string">POST</span><span class="hljs-string">"</span> <span class="hljs-keyword">and</span> parts[<span class="hljs-number">1</span>] == <span class="hljs-string">"</span><span class="hljs-string">new</span><span class="hljs-string">"</span>:
+    <span class="hljs-keyword">let</span> body = $(await text(req))
+    <span class="hljs-keyword">let</span> caller = Caller(
+      ownerToken: $header(req, <span class="hljs-string">"</span><span class="hljs-string">Authorization</span><span class="hljs-string">"</span>) == <span class="hljs-string">"</span><span class="hljs-string">Bearer </span><span class="hljs-string">"</span> &amp; $env.OWNER_TOKEN.to(cstring),
+      origin: $header(req, <span class="hljs-string">"</span><span class="hljs-string">Origin</span><span class="hljs-string">"</span>),
+      withinRate: await limitOk(env, header(req, <span class="hljs-string">"</span><span class="hljs-string">CF-Connecting-IP</span><span class="hljs-string">"</span>)))
+    <span class="hljs-keyword">let</span> v = checkCreate(kind, body.len, caller, target = body)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> v.ok: <span class="hljs-keyword">return</span> answer(v.status, v.why)
+    <span class="hljs-keyword">let</span> id = newId()
+    <span class="hljs-keyword">let</span> opts = <span class="hljs-keyword">if</span> v.ttlDays &gt; <span class="hljs-number">0</span>: js{expirationTtl: v.ttlDays * <span class="hljs-number">86400</span>} <span class="hljs-keyword">else</span>: js{}
+    kvPut(env, cstring(parts[<span class="hljs-number">0</span>] &amp; <span class="hljs-string">"</span><span class="hljs-string">/</span><span class="hljs-string">"</span> &amp; id), body.cstring, opts)
+    <span class="hljs-keyword">return</span> answer(<span class="hljs-number">201</span>, <span class="hljs-string">"</span><span class="hljs-string">https://link.pietroppeter.xyz/</span><span class="hljs-string">"</span> &amp; parts[<span class="hljs-number">0</span>] &amp; <span class="hljs-string">"</span><span class="hljs-string">/</span><span class="hljs-string">"</span> &amp; id,
+                  @{<span class="hljs-string">"</span><span class="hljs-string">Access-Control-Allow-Origin</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">*</span><span class="hljs-string">"</span>})
+  <span class="hljs-keyword">return</span> answer(<span class="hljs-number">405</span>, <span class="hljs-string">"</span><span class="hljs-string">GET or POST</span><span class="hljs-string">"</span>)
+
+</code></pre>
+</details>
+<details class="fold"><summary><code>linkcore.nim</code>, the rules (80 lines)</summary><pre><code class="language-nim"><span class="hljs-string">## The rules of link.pietroppeter.xyz, as code: what kinds of thing it stores, who may create</span>
+<span class="hljs-string">## each, how big, for how long, and what a caller gets back. No I/O here: the Worker</span>
+<span class="hljs-string">## (worker.nim) asks these functions and does what they say, and the page runs them as examples.</span>
+<span class="hljs-keyword">import</span> std/[strutils, sysrand]
+
+<span class="hljs-keyword">type</span>
+  Kind* = <span class="hljs-keyword">enum</span>
+    kLink = <span class="hljs-string">"</span><span class="hljs-string">s</span><span class="hljs-string">"</span>     <span class="hljs-string">## a redirect to a URL: owner only (the phishing risk lives here)</span>
+    kBlob = <span class="hljs-string">"</span><span class="hljs-string">b</span><span class="hljs-string">"</span>     <span class="hljs-string">## a small payload an app stores and reads back (CORS, never rendered)</span>
+    kSealed = <span class="hljs-string">"</span><span class="hljs-string">e</span><span class="hljs-string">"</span>   <span class="hljs-string">## a blob encrypted in the browser: the key stays in the #fragment</span>
+
+  Caller* = <span class="hljs-keyword">object</span>
+    ownerToken*: <span class="hljs-built_in">bool</span>     <span class="hljs-string">## sent the right `Authorization: Bearer ...`</span>
+    origin*: <span class="hljs-built_in">string</span>       <span class="hljs-string">## the Origin header of the request ("" from curl)</span>
+    withinRate*: <span class="hljs-built_in">bool</span>     <span class="hljs-string">## the rate limiter said yes for this caller's IP</span>
+
+  Verdict* = <span class="hljs-keyword">object</span>
+    ok*: <span class="hljs-built_in">bool</span>
+    status*: <span class="hljs-built_in">int</span>          <span class="hljs-string">## the HTTP status to answer with</span>
+    why*: <span class="hljs-built_in">string</span>
+    ttlDays*: <span class="hljs-built_in">int</span>         <span class="hljs-string">## how long the thing lives (0 = until deleted)</span>
+
+<span class="hljs-keyword">const</span>
+  idAlphabet* = <span class="hljs-string">"</span><span class="hljs-string">23456789abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ</span><span class="hljs-string">"</span>  <span class="hljs-string">## no 0/O, 1/l/I</span>
+  idLen* = <span class="hljs-number">8</span>
+  maxBlob* = <span class="hljs-number">64</span> * <span class="hljs-number">1024</span>            <span class="hljs-string">## bytes: an AoC #p= payload is ~1.5 KB, a puzzle input ~25 KB</span>
+  maxUrl* = <span class="hljs-number">8</span> * <span class="hljs-number">1024</span>              <span class="hljs-string">## characters in a redirect target</span>
+  appOrigins* = [<span class="hljs-string">"</span><span class="hljs-string">https://pietroppeter.github.io</span><span class="hljs-string">"</span>]   <span class="hljs-string">## a speed bump, not auth: curl can send any Origin</span>
+  anonTtlDays* = <span class="hljs-number">90</span>               <span class="hljs-string">## anonymous blobs expire; reading one does not extend it</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">newId</span>*(): <span class="hljs-built_in">string</span> =
+  <span class="hljs-string">## A random id: 56^8 ≈ 9.7e13 of them, so guessing one is hopeless and listing is impossible.</span>
+  <span class="hljs-keyword">let</span> bytes = urandom(idLen)
+  <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> bytes: result.add idAlphabet[<span class="hljs-built_in">int</span>(b) <span class="hljs-keyword">mod</span> idAlphabet.len]
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">isId</span>*(s: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">bool</span> =
+  s.len == idLen <span class="hljs-keyword">and</span> s.allCharsInSet({<span class="hljs-string">'</span><span class="hljs-string">2</span><span class="hljs-string">'</span>..<span class="hljs-string">'</span><span class="hljs-string">9</span><span class="hljs-string">'</span>, <span class="hljs-string">'</span><span class="hljs-string">a</span><span class="hljs-string">'</span>..<span class="hljs-string">'</span><span class="hljs-string">z</span><span class="hljs-string">'</span>, <span class="hljs-string">'</span><span class="hljs-string">A</span><span class="hljs-string">'</span>..<span class="hljs-string">'</span><span class="hljs-string">Z</span><span class="hljs-string">'</span>} - {<span class="hljs-string">'</span><span class="hljs-string">l</span><span class="hljs-string">'</span>, <span class="hljs-string">'</span><span class="hljs-string">o</span><span class="hljs-string">'</span>, <span class="hljs-string">'</span><span class="hljs-string">I</span><span class="hljs-string">'</span>, <span class="hljs-string">'</span><span class="hljs-string">O</span><span class="hljs-string">'</span>})
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">checkTarget</span>*(url: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">string</span> =
+  <span class="hljs-string">## Why a redirect target is refused ("" if it is fine). Only https, no credentials in it,</span>
+  <span class="hljs-string">## and never back to this host (a loop, or a way to launder one short link through another).</span>
+  <span class="hljs-keyword">if</span> url.len &gt; maxUrl: <span class="hljs-keyword">return</span> <span class="hljs-string">"</span><span class="hljs-string">target too long</span><span class="hljs-string">"</span>
+  <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> url.startsWith(<span class="hljs-string">"</span><span class="hljs-string">https://</span><span class="hljs-string">"</span>): <span class="hljs-keyword">return</span> <span class="hljs-string">"</span><span class="hljs-string">only https:// targets</span><span class="hljs-string">"</span>
+  <span class="hljs-keyword">let</span> host = url[<span class="hljs-number">8</span> .. ^<span class="hljs-number">1</span>].split({<span class="hljs-string">'</span><span class="hljs-string">/</span><span class="hljs-string">'</span>, <span class="hljs-string">'</span><span class="hljs-string">?</span><span class="hljs-string">'</span>, <span class="hljs-string">'</span><span class="hljs-string">#</span><span class="hljs-string">'</span>})[<span class="hljs-number">0</span>]
+  <span class="hljs-keyword">if</span> <span class="hljs-string">'</span><span class="hljs-string">@</span><span class="hljs-string">'</span> <span class="hljs-keyword">in</span> host: <span class="hljs-keyword">return</span> <span class="hljs-string">"</span><span class="hljs-string">no user:password@ in targets</span><span class="hljs-string">"</span>
+  <span class="hljs-keyword">if</span> host.len == <span class="hljs-number">0</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">"</span><span class="hljs-string">no host</span><span class="hljs-string">"</span>
+  <span class="hljs-keyword">if</span> host == <span class="hljs-string">"</span><span class="hljs-string">link.pietroppeter.xyz</span><span class="hljs-string">"</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">"</span><span class="hljs-string">no links to links</span><span class="hljs-string">"</span>
+  <span class="hljs-string">"</span><span class="hljs-string">"</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">checkCreate</span>*(kind: Kind; size: <span class="hljs-built_in">int</span>; c: Caller; target = <span class="hljs-string">"</span><span class="hljs-string">"</span>): Verdict =
+  <span class="hljs-string">## May this caller store this? The owner may do anything within the size limits; an app page</span>
+  <span class="hljs-string">## (an allowed Origin) may store blobs; anyone else is refused.</span>
+  <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> c.ownerToken <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> c.withinRate:
+    <span class="hljs-keyword">return</span> Verdict(status: <span class="hljs-number">429</span>, why: <span class="hljs-string">"</span><span class="hljs-string">slow down: too many writes from this address</span><span class="hljs-string">"</span>)
+  <span class="hljs-keyword">case</span> kind
+  <span class="hljs-keyword">of</span> kLink:
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> c.ownerToken: <span class="hljs-keyword">return</span> Verdict(status: <span class="hljs-number">401</span>, why: <span class="hljs-string">"</span><span class="hljs-string">redirects are owner-only</span><span class="hljs-string">"</span>)
+    <span class="hljs-keyword">let</span> bad = checkTarget(target)
+    <span class="hljs-keyword">if</span> bad.len &gt; <span class="hljs-number">0</span>: <span class="hljs-keyword">return</span> Verdict(status: <span class="hljs-number">400</span>, why: bad)
+    Verdict(ok: <span class="hljs-keyword">true</span>, status: <span class="hljs-number">201</span>, why: <span class="hljs-string">"</span><span class="hljs-string">redirect stored</span><span class="hljs-string">"</span>, ttlDays: <span class="hljs-number">0</span>)
+  <span class="hljs-keyword">of</span> kBlob, kSealed:
+    <span class="hljs-keyword">if</span> size &gt; maxBlob: <span class="hljs-keyword">return</span> Verdict(status: <span class="hljs-number">413</span>, why: <span class="hljs-string">"</span><span class="hljs-string">over </span><span class="hljs-string">"</span> &amp; $(maxBlob <span class="hljs-keyword">div</span> <span class="hljs-number">1024</span>) &amp; <span class="hljs-string">"</span><span class="hljs-string"> KiB</span><span class="hljs-string">"</span>)
+    <span class="hljs-keyword">if</span> size == <span class="hljs-number">0</span>: <span class="hljs-keyword">return</span> Verdict(status: <span class="hljs-number">400</span>, why: <span class="hljs-string">"</span><span class="hljs-string">empty</span><span class="hljs-string">"</span>)
+    <span class="hljs-keyword">if</span> c.ownerToken: <span class="hljs-keyword">return</span> Verdict(ok: <span class="hljs-keyword">true</span>, status: <span class="hljs-number">201</span>, why: <span class="hljs-string">"</span><span class="hljs-string">kept until deleted</span><span class="hljs-string">"</span>, ttlDays: <span class="hljs-number">0</span>)
+    <span class="hljs-keyword">if</span> c.origin <span class="hljs-keyword">notin</span> appOrigins: <span class="hljs-keyword">return</span> Verdict(status: <span class="hljs-number">403</span>, why: <span class="hljs-string">"</span><span class="hljs-string">blobs come from the apps, not from anywhere</span><span class="hljs-string">"</span>)
+    Verdict(ok: <span class="hljs-keyword">true</span>, status: <span class="hljs-number">201</span>, why: <span class="hljs-string">"</span><span class="hljs-string">kept </span><span class="hljs-string">"</span> &amp; $anonTtlDays &amp; <span class="hljs-string">"</span><span class="hljs-string"> days</span><span class="hljs-string">"</span>, ttlDays: anonTtlDays)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">readHeaders</span>*(kind: Kind): <span class="hljs-built_in">seq</span>[(<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>)] =
+  <span class="hljs-string">## What a GET answers with. Blobs are bytes for an app to fetch, never a page a browser</span>
+  <span class="hljs-string">## shows: that is what keeps the host useless for phishing pages and malware drops.</span>
+  result = @{<span class="hljs-string">"</span><span class="hljs-string">X-Content-Type-Options</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">nosniff</span><span class="hljs-string">"</span>, <span class="hljs-string">"</span><span class="hljs-string">Referrer-Policy</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">no-referrer</span><span class="hljs-string">"</span>}
+  <span class="hljs-keyword">case</span> kind
+  <span class="hljs-keyword">of</span> kLink: <span class="hljs-keyword">discard</span>   <span class="hljs-comment"># a 301 with Location; the browser goes straight on</span>
+  <span class="hljs-keyword">of</span> kBlob, kSealed:
+    result.add {<span class="hljs-string">"</span><span class="hljs-string">Content-Type</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">application/octet-stream</span><span class="hljs-string">"</span>,
+                <span class="hljs-string">"</span><span class="hljs-string">Content-Disposition</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">attachment</span><span class="hljs-string">"</span>,
+                <span class="hljs-string">"</span><span class="hljs-string">Content-Security-Policy</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">default-src </span><span class="hljs-string">'</span><span class="hljs-string">none</span><span class="hljs-string">'</span><span class="hljs-string">; sandbox</span><span class="hljs-string">"</span>,
+                <span class="hljs-string">"</span><span class="hljs-string">Access-Control-Allow-Origin</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">*</span><span class="hljs-string">"</span>,
+                <span class="hljs-string">"</span><span class="hljs-string">Cache-Control</span><span class="hljs-string">"</span>: <span class="hljs-string">"</span><span class="hljs-string">public, max-age=31536000, immutable</span><span class="hljs-string">"</span>}
+
+</code></pre>
+</details><h3 id="steps-if-you-want-it">Steps, if you want it <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<ol>
+<li>Move <code>pietroppeter.xyz</code>'s DNS to Cloudflare (free plan), if it is not there already.</li>
+<li>A repository (<code>link</code> or inside an existing one) with <code>linkcore.nim</code>, <code>worker.nim</code>,
+<code>wrangler.toml</code> (KV namespace <code>LINKS</code>, rate limit <code>WRITES</code> at 10 per minute, secret
+<code>OWNER_TOKEN</code>), and a GitHub Action that builds with <code>nim js</code> and deploys with wrangler,
+so it is all done from the phone through PRs.</li>
+<li>In the AoC app: <strong>Share</strong> tries <code>POST /b/new</code> (or <code>/e/new</code> for puzzle text), and falls back
+to today's long link if the service does not answer. Opening <code>#b=</code>/<code>#e=</code> fetches.</li>
+<li>A tiny owner page, or a shortcut on the phone, to make <code>/s/</code> links with the token.</li>
+<li>Later, if wanted: let <code>play.nim-lang.org</code>-style apps of others use <code>/b/</code> by adding their
+origin, with the same limits.</li>
+</ol><h2 id="sources">Sources <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<ul>
+<li>Nim playground: <a href="https://github.com/PMunch/nim-playground">backend</a> (<code>src/nim_playground.nim</code>, history since 2022) and
+<a href="https://github.com/PMunch/nim-playground-frontend">frontend</a> (<code>frontend.nim</code>), cloned 4 Dec 2026; <a href="https://irclogs.nim-lang.org/11-01-2024.html">IRC, 11 Jan 2024</a>,
+<a href="https://irclogs.nim-lang.org/16-01-2024.html">IRC, 16 Jan 2024</a>; forum threads with <code>#pasty=</code> links (July 2026).</li>
+<li>Each tool's README and default branch, cloned 4 Dec 2026; 0x0's settings from the
+<code>tildeverse/0x0</code> fork (2022), as git.0x0.st was not reachable.</li>
+<li>Cloudflare's docs from the <code>cloudflare/cloudflare-docs</code> repository: KV limits, Workers
+pricing, D1 pricing, the rate-limiting binding, custom domains.</li>
+<li><a href="https://cloud.google.com/customers/bitly">Bitly and Web Risk</a>, <a href="https://developers.googleblog.com/google-url-shortener-links-will-no-longer-be-available/">goo.gl</a>, <a href="https://susam.net/mathbin-is-shutting-down.html">MathB.in</a>,
+<a href="https://tech.slashdot.org/story/26/05/24/2042245/">Ubuntu Pastebin</a>.</li>
+<li>The AoC app: <a href="https://github.com/pietroppeter/aoc-nimony">aoc-nimony</a> (<code>app/app.nim</code>, <code>tools/puzzleurl.nim</code>).</li>
+<li>This page's code: <a href="https://github.com/pietroppeter/claude-artifacts/tree/main/link-shortener/src">link-shortener/src</a>.</li>
+</ul>
+<p>Not read (blocked from the sandbox where this was written): <code>pasty.ee</code>, <code>ix.io</code>, <code>0x0.st</code>,
+<code>git.0x0.st</code>, <code>termbin.com</code>, <code>paste.rs</code>, <code>dpaste.org</code>, <code>pastebin.com</code>, <code>pietroppeter.xyz</code>,
+<code>developers.cloudflare.com</code> (read from its repository instead).</p>
+</main>
+<footer>
+<div class="nb-box">
+ <span><span class="nb-small">made with <a href="https://pietroppeter.github.io/nimib/">nimib 🐳</a></span></span>
+ <span></span>
+ <span><button class="nb-small" id="show" onclick="toggleSourceDisplay()">Show Source</button></span>
+</div>
+</footer>
+<section id="source">
+<pre><code class="nohighlight nim hljs"><span class="hljs-comment">## link.pietroppeter.xyz: a link and paste shortener of one's own. What exists (self-hostable</span>
+<span class="hljs-comment">## shorteners and pastebins, the Nim playground's story with ix.io and pasty), how such services</span>
+<span class="hljs-comment">## get abused and die, and a design for Pietro's: a Cloudflare Worker written in Nim, with</span>
+<span class="hljs-comment">## owner-only redirects and app blobs that are never rendered.</span>
+<span class="hljs-comment">## Build: sh deps.sh &amp;&amp; nim r -d:release index.nim   (from this folder; writes ../index.html)</span>
+<span class="hljs-keyword">import</span> std/[os, strutils, strformat, osproc, base64, math]
+<span class="hljs-keyword">import</span> nimib
+<span class="hljs-keyword">import</span> tabelline, tabelline/nimib
+<span class="hljs-keyword">import</span> zippy
+<span class="hljs-keyword">import</span> lib/[blocks, toc, survey]
+<span class="hljs-keyword">import</span> lib/style <span class="hljs-keyword">as</span> pagestyle   <span class="hljs-comment"># (as: tabelline exports a `style` too)</span>
+<span class="hljs-keyword">import</span> review   <span class="hljs-comment"># tabelline's review mode, from shared/review at the root of this repository (config.nims)</span>
+<span class="hljs-keyword">import</span> linkcore
+
+<span class="hljs-keyword">let</span> here = currentSourcePath().parentDir
+
+nbInit
+nb.doc.filename = here.parentDir / <span class="hljs-string">&quot;index.html&quot;</span>
+nb.title = <span class="hljs-string">&quot;A short link of one's own&quot;</span>
+nb.useTicketStyle
+nbReview(tpage = <span class="hljs-string">&quot;link-shortener&quot;</span>, tsource = <span class="hljs-string">&quot;link-shortener/src/index.nim&quot;</span>)
+
+<span class="hljs-keyword">const</span>
+  aocRepo = <span class="hljs-string">&quot;https://github.com/pietroppeter/aoc-nimony&quot;</span>
+  aocApp = <span class="hljs-string">&quot;https://pietroppeter.github.io/aoc-nimony/&quot;</span>
+  playBack = <span class="hljs-string">&quot;https://github.com/PMunch/nim-playground&quot;</span>
+  playFront = <span class="hljs-string">&quot;https://github.com/PMunch/nim-playground-frontend&quot;</span>
+  pastyRepo = <span class="hljs-string">&quot;https://github.com/lus/pasty&quot;</span>
+  srcDir = <span class="hljs-string">&quot;https://github.com/pietroppeter/claude-artifacts/tree/main/link-shortener/src&quot;</span>
+  ircJan11 = <span class="hljs-string">&quot;https://irclogs.nim-lang.org/11-01-2024.html&quot;</span>
+  ircJan16 = <span class="hljs-string">&quot;https://irclogs.nim-lang.org/16-01-2024.html&quot;</span>
+  googl = <span class="hljs-string">&quot;https://developers.googleblog.com/google-url-shortener-links-will-no-longer-be-available/&quot;</span>
+  mathbin = <span class="hljs-string">&quot;https://susam.net/mathbin-is-shutting-down.html&quot;</span>
+  ubuntuPaste = <span class="hljs-string">&quot;https://tech.slashdot.org/story/26/05/24/2042245/&quot;</span>
+  cfKv = <span class="hljs-string">&quot;https://developers.cloudflare.com/kv/platform/limits/&quot;</span>
+  cfWorkers = <span class="hljs-string">&quot;https://developers.cloudflare.com/workers/platform/pricing/&quot;</span>
+  cfRate = <span class="hljs-string">&quot;https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/&quot;</span>
+  cfDomains = <span class="hljs-string">&quot;https://developers.cloudflare.com/workers/configuration/routing/custom-domains/&quot;</span>
+  cfD1 = <span class="hljs-string">&quot;https://developers.cloudflare.com/d1/platform/pricing/&quot;</span>
+  webRisk = <span class="hljs-string">&quot;https://cloud.google.com/customers/bitly&quot;</span>
+  aocLegal = <span class="hljs-string">&quot;https://adventofcode.com/about#faq_copying&quot;</span>
+
+<span class="hljs-comment"># A real #s= link of the AoC app, made here the way the app makes it: the payload, deflate-raw,</span>
+<span class="hljs-comment"># base64url without padding (app/app.nim, &quot;sharing&quot;).</span>
+<span class="hljs-keyword">const</span> sampleCode = <span class="hljs-string">&quot;&quot;&quot;
+import std/[strutils, sequtils]
+
+proc parse(input: string): seq[seq[int]] =
+  for line in input.strip.splitLines:
+    result.add line.splitWhitespace.mapIt(it.parseInt)
+
+proc safe(r: seq[int]): bool =
+  let up = r[1] &gt; r[0]
+  for i in 1 ..&lt; r.len:
+    let d = if up: r[i] - r[i-1] else: r[i-1] - r[i]
+    if d notin 1..3: return false
+  true
+
+proc part1*(input: string): int =
+  parse(input).countIt(it.safe)
+
+proc part2*(input: string): int =
+  for r in parse(input):
+    if (0 ..&lt; r.len).anyIt(safe(r[0 ..&lt; it] &amp; r[it+1 .. ^1])): inc result
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> b64url(data: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">string</span> = encode(data, safe = <span class="hljs-literal">true</span>).strip(leading = <span class="hljs-literal">false</span>, chars = {'=<span class="hljs-string">'})</span>
+<span class="hljs-keyword">let</span> payload = <span class="hljs-string">&quot;aoc-nimony 1</span><span class="hljs-meta">\n</span><span class="hljs-string">by pietro</span><span class="hljs-meta">\n</span><span class="hljs-string">day 2026 2</span><span class="hljs-meta">\n</span><span class="hljs-string">code</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; sampleCode
+<span class="hljs-keyword">let</span> sLink = aocApp &amp; <span class="hljs-string">&quot;#s=&quot;</span> &amp; b64url(compress(payload, <span class="hljs-type">BestCompression</span>, dfDeflate))
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+# A short link &lt;em&gt;of one's own&lt;/em&gt;
+&quot;&quot;&quot;</span>
+
+nbLede: <span class="hljs-string">&quot;&quot;&quot;
+The Nimony AoC app shares a solution, or a whole puzzle, by packing it into the link itself:
+no server, nothing stored, and links a thousand characters long. This page looks at what people
+use to make such things short (link shorteners and pastebins, self-hosted and indie), at how
+the Nim playground has done it, at how these services get abused and die, and ends with a
+design for **link.pietroppeter.xyz**.
+&quot;&quot;&quot;</span>
+
+nbPrompt(<span class="hljs-string">&quot;Pietro&quot;</span>, <span class="hljs-string">&quot;4 Dec 2026&quot;</span>, <span class="hljs-string">&quot;&quot;&quot;
+Another thing I want to explore is to have something to shorten my sharing URLs. I am think
+about a url shortener/copy and paste shortener service that I will deploy on my
+pietroppeter.xyz domain (link.) it could be used like a link shortener directly or as a service
+from other apps (Nim playground uses ix for that). I want you to research the options that are
+around and the indie option that people made (have people from RC made some of those?) and also
+think about protection from abuse options
+&quot;&quot;&quot;</span>)
+
+nbTldr(&amp;<span class="hljs-string">&quot;&quot;&quot;
+- **The Nim playground has not used ix.io since January 2024.** On 11 Jan 2024 ix.io answered
+  with a &quot;taking a break&quot; page; on 15 Jan PMunch switched the playground to **pasty.ee**
+  (`#pasty=` links), and old `#ix=` links no longer load. The software behind pasty, by its
+  author's own account, had its main instance taken offline in Feb 2026 after it was used to
+  spread illegal material.
+- **Free public services die, and take their links with them**: ix.io, goo.gl (2025),
+  MathB.in (2025), Ubuntu Pastebin (2026). That is the best argument for one of your own.
+- **Plenty of good self-hostable software exists** (YOURLS, Shlink, Kutt, Chhoto URL for links;
+  rustypaste, MicroBin, PrivateBin, pasty for text). I found **none made by Recurse Center
+  people**: worth asking on RC's Zulip.
+- **Abuse is what kills open services**: phishing behind redirects, illegal files in pastes,
+  scrapers. The design here avoids the worst of it by construction: **redirects are owner-only**,
+  and what apps store are **blobs that the link domain never shows as a page** (bytes, CORS,
+  sandboxed), small ({maxBlob div 1024} KiB), rate-limited and expiring.
+- **Recommended:** a Cloudflare Worker written in **Nim** (`nim js`; a 50-line sketch below compiles) with
+  Workers KV, on the free plan. AoC links become
+  `#b=&lt;id&gt;` (8 characters) or, for puzzle text and inputs, `#e=&lt;id&gt;.&lt;key&gt;`: encrypted in the
+  browser, so the server holds nothing readable.
+&quot;&quot;&quot;</span>)
+
+nbTocHere
+
+<span class="hljs-comment"># ====================================================================== the problem</span>
+nbText: <span class="hljs-string">&quot;## Why the links are long&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+The [Nimony AoC app]({aocRepo}) has no server. To share something it puts it in the URL's
+fragment, the part after `#`, which browsers never send to a server:
+
+- `#s=` a solution with its notes (who, which day, the code),
+- `#p=` the puzzle text and examples, made by `tools/puzzleurl.nim`,
+- `#aoc=` what the bookmarklet sends from the AoC page: the puzzle's HTML **and the input**.
+
+Each is the text, deflated (`deflate-raw`) and written in base64url. Deflate halves code, but
+base64 adds back a third, so the link grows with what it carries. The solution below is 19 lines;
+its link is built here exactly as the app builds it:
+&quot;&quot;&quot;</span>
+
+nbStubs(@[
+  <span class="hljs-type">Stub</span>(what: <span class="hljs-string">&quot;A solution, as an `#s=` link (19 lines of code)&quot;</span>, url: sLink),
+  <span class="hljs-type">Stub</span>(what: <span class="hljs-string">&quot;The same, as a short link of this design&quot;</span>, url: aocApp &amp; <span class="hljs-string">&quot;#b=Xk3f9QaZ&quot;</span>),
+  <span class="hljs-type">Stub</span>(what: <span class="hljs-string">&quot;A link of your own, by name&quot;</span>, url: <span class="hljs-string">&quot;https://link.pietroppeter.xyz/s/aoc26&quot;</span>),
+], &amp;<span class="hljs-string">&quot;The `#s=` link is real: open it. Measured too: a day's puzzle text with its examples &quot;</span> &amp;
+   <span class="hljs-string">&quot;(3,348 characters) makes a 1,455-character `#p=` link; an `#aoc=` link with an input of &quot;</span> &amp;
+   <span class="hljs-string">&quot;a few kilobytes runs to tens of thousands.&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Long links work, but they break in the places Pietro shares from: chat apps cut or wrap them,
+some forums and e-mail clients mangle them, and they cannot be read aloud or typed. The meter
+below deflates whatever you write in the box, as the app does, and compares the link with the
+two short forms of the design:
+&quot;&quot;&quot;</span>
+
+nbMeter(sampleCode, <span class="hljs-string">&quot;Edit the code: the red bar is the `#s=` link, the green ones stay the same length whatever you share.&quot;</span>)
+
+<span class="hljs-keyword">let</span> widgetJs = <span class="hljs-keyword">block</span>:
+  <span class="hljs-keyword">let</span> outp = getTempDir() / <span class="hljs-string">&quot;link-widget.js&quot;</span>
+  <span class="hljs-keyword">let</span> cmd = <span class="hljs-string">&quot;nim js -d:danger --hints:off --warnings:off -o:&quot;</span> &amp; quoteShell(outp) &amp; <span class="hljs-string">&quot; &quot;</span> &amp; quoteShell(here / <span class="hljs-string">&quot;widget.nim&quot;</span>)
+  <span class="hljs-keyword">let</span> (o, code) = execCmdEx(cmd, workingDir = here)
+  doAssert code == <span class="hljs-number">0</span>, o
+  readFile(outp)
+nbScript(widgetJs)
+
+nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
+The fragment is also a **privacy** feature: the code in an `#s=` link never reaches GitHub, or
+anyone but the people holding the link. A shortener has to store the payload somewhere, so it
+gives that up, unless the payload is encrypted in the browser and the key stays in the
+fragment (the `#e=` links below).
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== the playground</span>
+nbText: <span class="hljs-string">&quot;## How the Nim playground does it&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+[play.nim-lang.org](https://play.nim-lang.org), PMunch's playground ([backend]({playBack}),
+[frontend]({playFront})), never stored code itself. Its **Share** button asks the playground's
+own server, which posts the code to a public pastebin and hands back the paste's id; the link is
+`play.nim-lang.org/#&lt;service&gt;=&lt;id&gt;`, and opening it makes the server fetch the paste again.
+&quot;&quot;&quot;</span>
+
+nbFlow(@[
+  <span class="hljs-type">Step</span>(who: <span class="hljs-string">&quot;browser&quot;</span>, what: <span class="hljs-string">&quot;**Share** → `POST /pasty` to the playground with `{code}`&quot;</span>),
+  <span class="hljs-type">Step</span>(who: <span class="hljs-string">&quot;playground server&quot;</span>, what: <span class="hljs-string">&quot;`POST https://pasty.ee` with the code as the body, `Accept: application/json` and `Origin: https://play.nim-lang.org`&quot;</span>),
+  <span class="hljs-type">Step</span>(who: <span class="hljs-string">&quot;pasty.ee&quot;</span>, what: <span class="hljs-string">&quot;stores it, answers `{url}` with an 8–12 character id&quot;</span>),
+  <span class="hljs-type">Step</span>(who: <span class="hljs-string">&quot;browser&quot;</span>, what: <span class="hljs-string">&quot;shows `play.nim-lang.org/#pasty=&lt;id&gt;`&quot;</span>),
+  <span class="hljs-type">Step</span>(who: <span class="hljs-string">&quot;someone opening it&quot;</span>, what: <span class="hljs-string">&quot;`GET /pasty/&lt;id&gt;` → the server fetches the paste, refusing anything over 1 MiB or slower than 100 B/s&quot;</span>),
+], <span class="hljs-string">&quot;Share on the Nim playground since 15 Jan 2024 (`src/nim_playground.nim`).&quot;</span>)
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+Until 2024 the service was **ix.io**: `#ix=` links, one multipart `POST` with field `f:1`. The
+timeline, from the repositories and the [#nim IRC logs]({ircJan11}):
+
+- **11 Jan 2024**: someone shares a playground link and gets back ix.io's holiday page
+  (&quot;ix.io is taking a break&quot;), stored as if it were their code.
+- **15 Jan 2024**: three commits, &quot;Switch from ix.io to pasty.ee&quot;, &quot;Add pasty as separate
+  endpoint&quot; and, in the frontend, &quot;Purge ix references&quot;. The share button now says **Share with
+  pasty.ee**. `#ix=` links stop loading.
+- **16 Jan 2024**: the first `#pasty=` links appear on [IRC]({ircJan16}); they are still posted
+  on the forum in 2026.
+&quot;&quot;&quot;</span>
+
+nbNote(nkGone, &amp;<span class="hljs-string">&quot;&quot;&quot;
+**pasty**, the software ([lus/pasty]({pastyRepo}), Go, MIT), has carried a notice since
+9 Feb 2026: its author's instance was misused to distribute illegal material, the hosting
+provider complained, and it stays offline until better report workflows exist. Whether
+**pasty.ee**, the instance the playground uses, is the same one I could not check: pasty.ee
+is blocked from the sandbox where this was written, and I found no page that says who runs it.
+&quot;&quot;&quot;</span>)
+
+nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
+Two lessons for an app that shares through someone else's service: the links are only as old
+as the service, and a proxy in your own server (as the playground does) is what lets you switch
+services without changing the app. A link of your own domain, like `link.pietroppeter.xyz/…`,
+goes one step further: you can move the storage behind it and every old link keeps working.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== the survey</span>
+nbText: <span class="hljs-string">&quot;## What exists&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Two families, often mixed: **shorteners** store a URL and answer with a redirect; **pastebins**
+store text (or files) and serve it. Self-hostable and alive, as of today:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> toolTable(rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Tool</span>]; title, subtitle: <span class="hljs-built_in">string</span>): <span class="hljs-type">Tabella</span> =
+  tabella(rows):
+    optCssTheme()
+    optRowStriping()
+    tabHeader title, subtitle
+    colsLabel {<span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;Name&quot;</span>, <span class="hljs-string">&quot;does&quot;</span>: <span class="hljs-string">&quot;Stores&quot;</span>, <span class="hljs-string">&quot;stack&quot;</span>: <span class="hljs-string">&quot;Stack&quot;</span>, <span class="hljs-string">&quot;api&quot;</span>: <span class="hljs-string">&quot;API&quot;</span>, <span class="hljs-string">&quot;abuse&quot;</span>: <span class="hljs-string">&quot;Abuse controls&quot;</span>, <span class="hljs-string">&quot;last&quot;</span>: <span class="hljs-string">&quot;Last commit&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;api&quot;</span>, <span class="hljs-string">&quot;abuse&quot;</span>)
+
+nbTable toolTable(shorteners, <span class="hljs-string">&quot;Link shorteners&quot;</span>, <span class="hljs-string">&quot;self-hosted, open source&quot;</span>)
+nbTable toolTable(pastebins, <span class="hljs-string">&quot;Pastebins (some also shorten)&quot;</span>, <span class="hljs-string">&quot;self-hosted, open source&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+How to read them for this job:
+
+- **For links by name** (`link.pietroppeter.xyz/s/talk`), the small ones are enough: **Chhoto
+  URL** (Rust, one SQLite file, a 6 MB image, &quot;complete, not dead&quot; by its author's words) or
+  **worker-links** (a Cloudflare Worker, one secret). **Shlink** and **YOURLS** are the
+  big, proven ones, with analytics nobody here needs. **Dub** is a company's product.
+- **For an app's payloads**, a pastebin's API is the right shape (`POST` text, get an id,
+  `GET` it back). **rustypaste** has the best knobs (auth tokens, delete tokens, expiry,
+  one-shot); **PrivateBin** has the right idea for puzzle text: the server never sees it.
+- **None of them is both small and built for &quot;an app stores a blob, only that app reads it&quot;**,
+  which is what the AoC app needs. That part is small enough to write.
+&quot;&quot;&quot;</span>
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+**Recurse Center.** I looked for shorteners or pastebins made by RC people (GitHub search for
+&quot;recurse&quot; with &quot;pastebin&quot; or &quot;shortener&quot;, RC's blog, the web) and found nothing public: no
+repository says it was made at RC. RC's own tools (the search engine, Blaggregator) are not
+these. Many RC projects are never announced outside RC, so a question in RC's Zulip
+(#checkins or #programming) is the way to find one.
+&quot;&quot;&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### Indie services, and how they ended
+
+Free public services are where most people meet these tools, and their history is the case for
+running your own:
+&quot;&quot;&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+- **ix.io** (paste, used by the Nim playground): &quot;taking a break&quot; in Jan 2024, not back for the
+  playground.
+- **goo.gl** (Google's shortener): links planned to stop on [25 Aug 2025]({googl}); Google then
+  kept the ones still in active use.
+- **MathB.in** (a math pastebin): [shut down]({mathbin}) in March 2025.
+- **Ubuntu Pastebin**: [decommissioned]({ubuntuPaste}) at the end of May 2026.
+- **pasty** (the author's instance): offline since Feb 2026, over abuse.
+- **0x0.st** and **termbin.com** still run; 0x0.st stopped offering short links to the public
+  at some point (a 2024 forum post; I could not read its own page to confirm).
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== abuse</span>
+nbText: <span class="hljs-string">&quot;## Abuse, and what stops it&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+A service that stores what strangers send and serves it from your domain is a gift to three
+kinds of people. Each has its own defence; the strongest are the ones that make the service
+**useless** to them, rather than the ones that try to **detect** them.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### Phishing and spam behind redirects
+
+An open shortener hides a bad URL behind a good domain: yours. Mail filters and chat apps then
+learn that `link.pietroppeter.xyz` leads to phishing, and **block the whole domain**,
+including the links you made. The defences, strongest first:
+
+1. **No public redirects.** Only the owner, with a token, makes `/s/` links. Nothing to abuse.
+2. If others may create them: an account or an allowlist of target domains.
+3. **Check targets** against a blocklist when the link is made *and* when it is followed:
+   Google Safe Browsing or Web Risk (what Bitly uses), abuse.ch's URLhaus, Spamhaus DBL. Pages
+   can look clean to scanners and turn bad later, so a check at creation alone is not enough.
+4. An **interstitial** (&quot;you are leaving for example.com&quot;) on links nobody trusted yet.
+5. Refuse targets that are links to links, `user:password@` URLs, and anything but `https`.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### Illegal or malicious files in pastes
+
+What took pasty down. If your domain serves the bytes, your domain is where they are reported,
+and your hosting provider (or Cloudflare) is who writes to you. The defences:
+
+1. **Never render.** Serve stored content as `application/octet-stream`, `Content-Disposition:
+   attachment`, `nosniff`, with a CSP `sandbox`: a stored HTML page cannot become a phishing
+   page on your domain, and a stored executable is not a convenient download link. Only *your*
+   app, from its own origin, fetches and shows it, as text.
+2. **Small**: a size cap that fits the use (64 KiB here) makes the service useless for
+   files, video, dumps.
+3. **Expire** anonymous content (90 days here; pasty's default auto-delete is 30). Owner
+   content stays.
+4. **Encrypt in the browser** (PrivateBin's way): the server only ever holds ciphertext, so it
+   cannot host readable material for anyone without the key. Abuse can still use it as storage,
+   which the size cap and expiry make poor.
+5. **A way to take things down**: a delete token per item (pasty, rustypaste), an owner key that
+   deletes anything, and a contact for reports.
+6. **A kill switch**: one setting that makes the service read-only, while you look.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### Floods and scrapers
+
+1. **Rate limits** per IP on writes (Cloudflare's rate-limiting binding: a count per 10 or 60
+   seconds; pasty: 30 per minute). Reads are cheap and cached.
+2. **Ids that cannot be listed**: random, 8 characters from 56 (no `0/O`, `1/l/I`), so walking
+   ids finds nothing; no index page.
+3. **Auth tokens** for anything that writes without limits: the owner's, in a header, never
+   in a URL.
+4. A **CAPTCHA** (Cloudflare Turnstile) only if all this is not enough: it costs every honest
+   user a tap.
+&quot;&quot;&quot;</span>
+
+nbNote(nkCareful, &amp;<span class="hljs-string">&quot;&quot;&quot;
+**AoC puzzle text and inputs** are not Pietro's to republish: Advent of Code [asks]({aocLegal})
+that they are not redistributed. `#p=` and `#aoc=` links carry exactly that, and a link in a
+fragment is shared only with whoever holds it; stored on a public server, it is published.
+Hence the sealed `#e=` links: stored encrypted, readable only with the key in the link.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== the design</span>
+nbText: <span class="hljs-string">&quot;## A design for link.pietroppeter.xyz&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Three kinds of thing, each with the defence it needs, and one rule above them: **the link domain
+never shows anyone else's content as a page.**
+&quot;&quot;&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+| Path | What | Who creates | Kept | Answered as |
+|---|---|---|---|---|
+| `/s/&lt;id&gt;` | a redirect | the owner (token) | until deleted | `301` + `Location` |
+| `/b/&lt;id&gt;` | a blob for an app | an app page, or the owner | {anonTtlDays} days (owner: kept) | bytes, CORS, sandboxed |
+| `/e/&lt;id&gt;` | a sealed blob: AES-GCM in the browser, key in the link's `#` | same | same | the same: ciphertext |
+
+The AoC app keeps its own links and only swaps the payload for an id:
+`{aocApp}#b=&lt;id&gt;` for solutions, `#e=&lt;id&gt;.&lt;key&gt;` for puzzle text and inputs. The app fetches
+`link.pietroppeter.xyz/b/&lt;id&gt;`, decrypts if it must, and goes on as with an `#s=` or `#p=`
+link today. Old long links keep working: the app reads both.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### The rules, as code
+
+The rules are a small Nim module, `linkcore.nim`, with no I/O, so they can be read and run here.
+Who may store what:
+&quot;&quot;&quot;</span>
+
+nbCode:
+  <span class="hljs-keyword">let</span> page = <span class="hljs-type">Caller</span>(origin: <span class="hljs-string">&quot;https://pietroppeter.github.io&quot;</span>, withinRate: <span class="hljs-literal">true</span>)
+  <span class="hljs-keyword">let</span> stranger = <span class="hljs-type">Caller</span>(origin: <span class="hljs-string">&quot;https://evil.example&quot;</span>, withinRate: <span class="hljs-literal">true</span>)
+  <span class="hljs-keyword">let</span> owner = <span class="hljs-type">Caller</span>(ownerToken: <span class="hljs-literal">true</span>)
+  <span class="hljs-keyword">echo</span> checkCreate(kBlob, <span class="hljs-number">1_455</span>, page)                  <span class="hljs-comment"># a #p= payload from the app</span>
+  <span class="hljs-keyword">echo</span> checkCreate(kSealed, <span class="hljs-number">30_000</span>, page)                <span class="hljs-comment"># an input, encrypted</span>
+  <span class="hljs-keyword">echo</span> checkCreate(kBlob, <span class="hljs-number">200_000</span>, page)                 <span class="hljs-comment"># too big</span>
+  <span class="hljs-keyword">echo</span> checkCreate(kBlob, <span class="hljs-number">800</span>, stranger)                 <span class="hljs-comment"># not from an app</span>
+  <span class="hljs-keyword">echo</span> checkCreate(kLink, <span class="hljs-number">40</span>, page, <span class="hljs-string">&quot;https://example.com&quot;</span>)    <span class="hljs-comment"># redirects: owner only</span>
+  <span class="hljs-keyword">echo</span> checkCreate(kLink, <span class="hljs-number">40</span>, owner, <span class="hljs-string">&quot;https://nim-lang.org&quot;</span>)
+  <span class="hljs-keyword">echo</span> checkCreate(kLink, <span class="hljs-number">40</span>, owner, <span class="hljs-string">&quot;http://example.com&quot;</span>)
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+The `Origin` check keeps casual use out of the blob store, but it is not authentication: `curl`
+can send any `Origin`. What actually limits a determined abuser is everything else: the
+{maxBlob div 1024} KiB cap, the rate limit, the expiry, and that nothing stored is ever shown as
+a page:
+&quot;&quot;&quot;</span>
+
+nbCode:
+  <span class="hljs-keyword">for</span> (k, v) <span class="hljs-keyword">in</span> readHeaders(kBlob): <span class="hljs-keyword">echo</span> k, <span class="hljs-string">&quot;: &quot;</span>, v
+
+nbText: <span class="hljs-string">&quot;Ids, and how hard they are to guess:&quot;</span>
+
+nbCode:
+  <span class="hljs-keyword">echo</span> newId(), <span class="hljs-string">&quot; &quot;</span>, newId(), <span class="hljs-string">&quot; &quot;</span>, newId()
+  <span class="hljs-keyword">let</span> space = <span class="hljs-built_in">float</span>(idAlphabet.len) ^ idLen
+  <span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{idAlphabet.len}^{idLen} = {space:.2e} ids&quot;</span>
+  <span class="hljs-comment"># after a million blobs, the chance a random guess hits one:</span>
+  <span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{1e6 / space:.1e}&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### Where it runs
+
+The work is tiny (a key-value lookup per request), so the question is only who keeps it
+running:
+&quot;&quot;&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+| | Cloudflare Worker + KV | Nim server + SQLite | Static redirects on Pages |
+|---|---|---|---|
+| Language | **Nim** (`nim js`) or JS | Nim (Mummy or Jester) | none |
+| Cost | free: 100,000 requests/day, 1,000 writes/day, 1 GB ([Workers]({cfWorkers}), [KV]({cfKv})) | a small VPS, a few € a month | free |
+| Apps can store | yes | yes | no (only by commit) |
+| Ops | none: TLS, scaling, DDoS by Cloudflare | updates, TLS, backups, being down | none |
+| Abuse reports go to | you and Cloudflare | you and the VPS host | GitHub |
+| Needs | `pietroppeter.xyz` on Cloudflare DNS ([custom domains]({cfDomains})) | a server | nothing |
+
+1,000 writes a day is far more than a person's sharing; if it is ever not, the paid plan is
+$5 a month, and [D1]({cfD1}) (SQLite at Cloudflare, 100,000 rows written a day on the free plan)
+is the step after KV. Rate limiting is a [binding]({cfRate}) of the Worker, counted per 10 or
+60 seconds per location (approximate, which is enough here).
+&quot;&quot;&quot;</span>
+
+nbNote(nkNim, <span class="hljs-string">&quot;&quot;&quot;
+A Worker is JavaScript, and Nim compiles to JavaScript. `worker.nim` below is the whole service:
+it routes, asks `linkcore` what to do, and talks to KV and the rate limiter through a dozen
+`importjs` lines. It compiles with `nim js` (checked when this page was built); it has not been
+deployed. Appending `export default { fetch: handle }` to the output makes it the ES module
+Cloudflare expects. The same `linkcore` could sit behind a Mummy server on a VPS instead.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-keyword">let</span> workerJs = <span class="hljs-keyword">block</span>:
+  <span class="hljs-keyword">let</span> outp = getTempDir() / <span class="hljs-string">&quot;link-worker.js&quot;</span>
+  <span class="hljs-keyword">let</span> (o, code) = execCmdEx(<span class="hljs-string">&quot;nim js -d:release --hints:off --warnings:off -o:&quot;</span> &amp; quoteShell(outp) &amp; <span class="hljs-string">&quot; &quot;</span> &amp;
+                            quoteShell(here / <span class="hljs-string">&quot;worker.nim&quot;</span>), workingDir = here)
+  doAssert code == <span class="hljs-number">0</span>, o
+  readFile(outp)
+<span class="hljs-keyword">let</span> workerLines = readFile(here / <span class="hljs-string">&quot;worker.nim&quot;</span>).countLines
+
+nbFold(&amp;<span class="hljs-string">&quot;`worker.nim`, {workerLines} lines (compiles to {workerJs.len div 1024} KB of JavaScript)&quot;</span>,
+  <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; readFile(here / <span class="hljs-string">&quot;worker.nim&quot;</span>) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>)
+nbFold(&amp;<span class="hljs-string">&quot;`linkcore.nim`, the rules ({readFile(here / </span><span class="hljs-meta">\&quot;</span><span class="hljs-string">linkcore.nim</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">).countLines} lines)&quot;</span>,
+  <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; readFile(here / <span class="hljs-string">&quot;linkcore.nim&quot;</span>) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### Steps, if you want it
+
+1. Move `pietroppeter.xyz`'s DNS to Cloudflare (free plan), if it is not there already.
+2. A repository (`link` or inside an existing one) with `linkcore.nim`, `worker.nim`,
+   `wrangler.toml` (KV namespace `LINKS`, rate limit `WRITES` at 10 per minute, secret
+   `OWNER_TOKEN`), and a GitHub Action that builds with `nim js` and deploys with wrangler,
+   so it is all done from the phone through PRs.
+3. In the AoC app: **Share** tries `POST /b/new` (or `/e/new` for puzzle text), and falls back
+   to today's long link if the service does not answer. Opening `#b=`/`#e=` fetches.
+4. A tiny owner page, or a shortcut on the phone, to make `/s/` links with the token.
+5. Later, if wanted: let `play.nim-lang.org`-style apps of others use `/b/` by adding their
+   origin, with the same limits.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== sources</span>
+nbText: <span class="hljs-string">&quot;## Sources&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+- Nim playground: [backend]({playBack}) (`src/nim_playground.nim`, history since 2022) and
+  [frontend]({playFront}) (`frontend.nim`), cloned 4 Dec 2026; [IRC, 11 Jan 2024]({ircJan11}),
+  [IRC, 16 Jan 2024]({ircJan16}); forum threads with `#pasty=` links (July 2026).
+- Each tool's README and default branch, cloned 4 Dec 2026; 0x0's settings from the
+  `tildeverse/0x0` fork (2022), as git.0x0.st was not reachable.
+- Cloudflare's docs from the `cloudflare/cloudflare-docs` repository: KV limits, Workers
+  pricing, D1 pricing, the rate-limiting binding, custom domains.
+- [Bitly and Web Risk]({webRisk}), [goo.gl]({googl}), [MathB.in]({mathbin}),
+  [Ubuntu Pastebin]({ubuntuPaste}).
+- The AoC app: [aoc-nimony]({aocRepo}) (`app/app.nim`, `tools/puzzleurl.nim`).
+- This page's code: [link-shortener/src]({srcDir}).
+
+Not read (blocked from the sandbox where this was written): `pasty.ee`, `ix.io`, `0x0.st`,
+`git.0x0.st`, `termbin.com`, `paste.rs`, `dpaste.org`, `pastebin.com`, `pietroppeter.xyz`,
+`developers.cloudflare.com` (read from its repository instead).
+&quot;&quot;&quot;</span>
+
+nbSave
+addToc(nb.doc.filename)
+</code></pre>
+</section>
+  
+<script>
+  function toggleSourceDisplay() {
+    var btn = document.getElementById("show")
+    var source = document.getElementById("source");
+    if (btn.innerHTML=="Show Source") {
+      btn.innerHTML = "Hide Source";
+      source.style.display = "block";
+    } else {
+      btn.innerHTML = "Show Source";
+      source.style.display = "none";
+    }
+  }
+</script>
+  
+<!-- claude-artifacts:backlink -->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#ca-backlink{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1a22;background:rgba(251,250,252,.96);
+border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12);
+-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#ca-backlink:hover,#ca-backlink:focus-visible{text-decoration:underline}
+@media (prefers-color-scheme:dark){#ca-backlink{color:#ece6ef;background:rgba(23,19,26,.94);border-color:rgba(255,255,255,.18)}}
+@media print{#ca-backlink{display:none}}
+body.rv-on #ca-backlink{display:none}
+</style>
+<a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a>
+<!-- /claude-artifacts:backlink -->
+</body>
