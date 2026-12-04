@@ -1,0 +1,91 @@
+{
+  "repo": "leanprover/lean4",
+  "commit": "89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6",
+  "date": "2026-12-03",
+  "parts": [
+    {
+      "part": "Init",
+      "what": "the prelude and core library: Nat, List, Eq, do-notation, tactics' syntax",
+      "lang": "Lean",
+      "lines": 227699
+    },
+    {
+      "part": "Std",
+      "what": "data structures and the standard library",
+      "lang": "Lean",
+      "lines": 204212
+    },
+    {
+      "part": "Lean/Parser",
+      "what": "the parser: text to syntax trees",
+      "lang": "Lean",
+      "lines": 8089
+    },
+    {
+      "part": "Lean/Elab (without tactics)",
+      "what": "the elaborator: syntax to fully explicit terms",
+      "lang": "Lean",
+      "lines": 53452
+    },
+    {
+      "part": "Lean/Meta (without tactics)",
+      "what": "metavariables, unification, whnf, type classes",
+      "lang": "Lean",
+      "lines": 50481
+    },
+    {
+      "part": "Lean/Elab/Tactic + Lean/Meta/Tactic",
+      "what": "the tactics: intro, apply, simp, omega, grind, bv_decide...",
+      "lang": "Lean",
+      "lines": 93231
+    },
+    {
+      "part": "Lean/Compiler",
+      "what": "the compiler: LCNF, IR, and the C emitter",
+      "lang": "Lean",
+      "lines": 27415
+    },
+    {
+      "part": "Lean/Server",
+      "what": "the language server (what the editor talks to)",
+      "lang": "Lean",
+      "lines": 13995
+    },
+    {
+      "part": "Lean (the rest)",
+      "what": "environment, pretty printer, linters, docs, ...",
+      "lang": "Lean",
+      "lines": 88672
+    },
+    {
+      "part": "lake",
+      "what": "the build system and package manager",
+      "lang": "Lean",
+      "lines": 34306
+    },
+    {
+      "part": "kernel",
+      "what": "the kernel: type checker, inductive types, quotients",
+      "lang": "C++",
+      "lines": 8100
+    },
+    {
+      "part": "runtime + include",
+      "what": "objects, reference counting, Nat/String/Array primitives, IO, tasks",
+      "lang": "C/C++",
+      "lines": 22393
+    },
+    {
+      "part": "library",
+      "what": "glue: the IR interpreter, module loading, the C side of the environment",
+      "lang": "C++",
+      "lines": 6428
+    },
+    {
+      "part": "util, shell, initialize",
+      "what": "small C++ utilities and the executable's entry point",
+      "lang": "C++",
+      "lines": 3324
+    }
+  ]
+}
