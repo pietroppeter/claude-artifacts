@@ -47,6 +47,7 @@ th{border-bottom:2px solid var(--ink)}
 td code,th code{font-size:12px}
 .tabella{overflow-x:auto;background:var(--card)}
 .tabella table{display:table;width:auto;min-width:100%}
+.tabella td:last-child{min-width:15rem}
 /* code: small, scrolling inside its box, highlighted at build time (nimib-theme) */
 body pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem;margin:.6rem 0}
 body pre > code{display:block;overflow-x:auto;font:13px/1.45 var(--mono);background:transparent;padding:0;white-space:pre}
@@ -65,9 +66,9 @@ body pre.nb-output,body pre.out{font:12.5px/1.45 var(--mono);background:var(--ou
 .toc{margin:1rem 0;padding:.3rem 1rem;border:1px solid var(--line);background:var(--card);border-radius:8px}
 .toc ol{margin:.4rem 0;padding-left:1.3rem}
 .toc li{margin:.2rem 0}
-h2 .ch-sub{display:block;font:400 .85rem/1.4 var(--font);color:var(--muted);margin-top:.2rem}
-h2 .ch-top{display:inline-block;font:600 .74rem/1.4 var(--mono);color:var(--blue);text-decoration:none;margin-top:.2rem}
-h3 .sec-top{font:600 .8rem var(--mono);color:var(--blue);text-decoration:none;margin-left:.5em}
+p.ch-sub{font-size:.88rem;color:var(--muted);margin:-.3rem 0 1rem}
+.toc-up{font:600 .72rem/1.4 var(--mono);color:var(--blue);text-decoration:none;margin-left:.4em;white-space:nowrap}
+.toc ol ol{margin:.1rem 0 .3rem;padding-left:1.1rem;font-size:.92rem}
 .prompt{margin:1.4rem 0 1.6rem}
 .prompt figcaption{font-size:.78rem;color:var(--muted);margin:0 0 .35rem .2rem}
 .prompt .prompt-who{font-weight:700;color:var(--ink)}

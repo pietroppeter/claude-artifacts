@@ -29,6 +29,7 @@ th{border-bottom:2px solid var(--ink)}
 td code,th code{font-size:12px}
 .tabella{overflow-x:auto;background:var(--card)}
 .tabella table{display:table;width:auto;min-width:100%}
+.tabella td:last-child{min-width:15rem}
 /* code: small, scrolling inside its box, highlighted at build time (nimib-theme) */
 body pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem;margin:.6rem 0}
 body pre > code{display:block;overflow-x:auto;font:13px/1.45 var(--mono);background:transparent;padding:0;white-space:pre}
@@ -47,9 +48,9 @@ body pre.nb-output,body pre.out{font:12.5px/1.45 var(--mono);background:var(--ou
 .toc{margin:1rem 0;padding:.3rem 1rem;border:1px solid var(--line);background:var(--card);border-radius:8px}
 .toc ol{margin:.4rem 0;padding-left:1.3rem}
 .toc li{margin:.2rem 0}
-h2 .ch-sub{display:block;font:400 .85rem/1.4 var(--font);color:var(--muted);margin-top:.2rem}
-h2 .ch-top{display:inline-block;font:600 .74rem/1.4 var(--mono);color:var(--blue);text-decoration:none;margin-top:.2rem}
-h3 .sec-top{font:600 .8rem var(--mono);color:var(--blue);text-decoration:none;margin-left:.5em}
+p.ch-sub{font-size:.88rem;color:var(--muted);margin:-.3rem 0 1rem}
+.toc-up{font:600 .72rem/1.4 var(--mono);color:var(--blue);text-decoration:none;margin-left:.4em;white-space:nowrap}
+.toc ol ol{margin:.1rem 0 .3rem;padding-left:1.1rem;font-size:.92rem}
 .prompt{margin:1.4rem 0 1.6rem}
 .prompt figcaption{font-size:.78rem;color:var(--muted);margin:0 0 .35rem .2rem}
 .prompt .prompt-who{font-weight:700;color:var(--ink)}
@@ -866,8 +867,8 @@ languages (COBOL, Fortran and TeX among them). None in Nim. This page builds a s
 hand-made test files right, declining 2 it does not support.</li>
 </ul>
 </div>
-<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol><li><a href="#pipeline">Where the proof solver lives</a></li><li><a href="#numbers">Lean, by the numbers</a></li><li><a href="#kernel">magro, a kernel in Nim</a></li><li><a href="#frontend">A front end in miniature, and a playground</a></li><li><a href="#port">What a port would look like</a></li><li><a href="#next">What this teaches, and next steps</a></li><li><a href="#sources">Sources</a></li></ol></nav>
-<h2 id="pipeline">Where the proof solver lives<span class="ch-sub">From the text you type to a theorem Lean accepts</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#where-the-proof-solver-lives">Where the proof solver lives</a><ol><li><a href="#what-the-solvers-do-then">What the solvers do, then</a></li></ol></li><li><a href="#lean-by-the-numbers">Lean, by the numbers</a></li><li><a href="#magro-a-kernel-in-nim">magro, a kernel in Nim</a><ol><li><a href="#the-arena-s-test-files">The Arena's test files</a></li></ol></li><li><a href="#a-front-end-in-miniature-and-a-playground">A front end in miniature, and a playground</a><ol><li><a href="#the-playground">The playground</a></li></ol></li><li><a href="#what-a-port-would-look-like">What a port would look like</a></li><li><a href="#what-this-teaches-and-next-steps">What this teaches, and next steps</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="where-the-proof-solver-lives">Where the proof solver lives <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">From the text you type to a theorem Lean accepts</p>
 <p>In Lean a proposition is a type, and a proof of it is a term of that type (the
 <em>propositions as types</em> idea). <code>theorem and_swap : p ∧ q → q ∧ p := ...</code> declares a constant
 whose type is the statement and whose value is a function that turns a proof of <code>p ∧ q</code> into
@@ -886,8 +887,7 @@ program in the monad <code>TacticM</code>; it can call any Lean code, run a SAT 
 What it returns is a term, and the term is judged by a few thousand lines of C++ that have
 never heard of tactics. This is called the <em>de Bruijn criterion</em>: keep the part you must trust
 small, and let everything clever produce evidence for it.</p>
-</aside>
-<h3 id="solvers">What the solvers do, then<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+</aside><h3 id="what-the-solvers-do-then">What the solvers do, then <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <p>The &quot;solvers&quot; are the automation tactics, and they all end the same way: with a term.</p>
 <ul>
 <li><code>simp</code> rewrites with equations and builds a proof term from the rewrites it used.</li>
@@ -908,8 +908,8 @@ That is the one door through which a solver is trusted, and it is labelled.</li>
 the list of goals). In Lean's source: <code>abbrev TacticM := ReaderT Context $ StateRefT State TermElabM</code>,
 in <a href="https://github.com/leanprover/lean4/blob/89f7d2bfc21e90bc026d06005dbbb9e0b0c127e6/src/Lean/Elab/Tactic/Basic.lean"><code>Lean/Elab/Tactic/Basic.lean</code></a>. A goal is just the
 name of an unassigned metavariable.</p>
-</aside>
-<h2 id="numbers">Lean, by the numbers<span class="ch-sub">Lines in <a href="https://github.com/leanprover/lean4">leanprover/lean4</a> at <code>89f7d2b</code>, 2026-12-03</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+</aside><h2 id="lean-by-the-numbers">Lean, by the numbers <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">Lines in <a href="https://github.com/leanprover/lean4">leanprover/lean4</a> at <code>89f7d2b</code>, 2026-12-03</p>
 <div id="tabella-2a2b0e88" class="tabella tb_css_theme">
 <style>
 :where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
@@ -1046,8 +1046,8 @@ written in C++&quot; is: <em>Lean is written in Lean, and ships as C</em>.</p>
 <aside class="note careful"><span class="note-label">Careful</span><p>Lean 3 <em>was</em> mostly C++, and many articles and answers still describe it. Lean 4 moved the
 elaborator, the tactics and the compiler into Lean itself. The numbers above were counted from a
 fresh clone, not taken from an article.</p>
-</aside>
-<h2 id="kernel">magro, a kernel in Nim<span class="ch-sub">Reads Lean's export format, checks every declaration, says accept, reject or decline</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+</aside><h2 id="magro-a-kernel-in-nim">magro, a kernel in Nim <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">Reads Lean's export format, checks every declaration, says accept, reject or decline</p>
 <p>Lean has a standard way to hand its declarations to someone else: the <strong>export
 format</strong>, newline-delimited JSON written by <a href="https://github.com/leanprover/lean4export"><code>lean4export</code></a> (now also inside
 Lean as <code>leanexport</code>). Names, universe levels and expressions get integer ids and refer to each
@@ -1089,8 +1089,7 @@ true    imax u v ≤ max u v ?
 true    imax u (v+1) ≤ max u (v+1) ?
 </pre>
 <p>The first line is exactly the bug behind one of the Arena's tests (<code>level-imax-leq</code>): a checker
-that answers <code>true</code> lets you squeeze <code>Type</code> into <code>Prop</code> and prove <code>False</code>.</p>
-<h3 id="arena">The Arena's test files<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+that answers <code>true</code> lets you squeeze <code>Type</code> into <code>Prop</code> and prove <code>False</code>.</p><h3 id="the-arena-s-test-files">The Arena's test files <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <p>The <a href="https://github.com/leanprover/lean-kernel-arena">Lean Kernel Arena</a> runs every checker on the same exports and compares
 verdicts: <strong>accept</strong> (exit code 0), <strong>reject</strong> (1), <strong>decline</strong> (2, &quot;I don't support this&quot;).
 Most of its tests are built by running Lean on real libraries (Init, Std, Mathlib...), which
@@ -1169,8 +1168,8 @@ literals, string literals beyond their type, and anything fast: it has no caches
 declarations and no hash-consing, so Mathlib is far out of reach. It has only met the 29
 exports above. Lean binaries could not be run in the sandbox where this page was made, so no
 fresh exports (the Arena's <code>init</code>, <code>std</code> and <code>mathlib</code> tests need them).</p>
-</aside>
-<h2 id="frontend">A front end in miniature, and a playground<span class="ch-sub">Parser, elaborator, tactics: untrusted, and checked by magro</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+</aside><h2 id="a-front-end-in-miniature-and-a-playground">A front end in miniature, and a playground <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">Parser, elaborator, tactics: untrusted, and checked by magro</p>
 <p>To see the relation between tactics and the kernel, <code>poc/tactics.nim</code> has a toy front end in
 three hundred lines, shaped like Lean's. It parses a tiny syntax (<code>∀</code>, <code>→</code>, <code>∧</code>, <code>∨</code>). The
 library is a few axioms with <strong>implicit arguments</strong>, like Lean's <code>And.intro {a b : Prop} : a → b → a ∧ b</code>.
@@ -1233,8 +1232,7 @@ count = <span class="hljs-number">0</span>
 <span class="hljs-keyword">echo</span> <span class="hljs-string">&quot;magro: &quot;</span>, checkExport(s2.w.text, why, count), <span class="hljs-string">&quot;: &quot;</span>, why</code></pre>
 <pre class="nb-output">the front end built: fun (p : Prop) (q : Prop) (hp : p) => hp
 magro: reject: oops: the value has type ∀ (p : Prop), Prop → p → p, not ∀ (p q : Prop), p → q
-</pre>
-<h3 id="playground">The playground<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>
+</pre><h3 id="the-playground">The playground <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <p>The same front end and the same kernel, compiled to JavaScript with <code>nim js</code>, run here in your
 browser. Pick an example or write your own: tactics are <code>intro names...</code>, <code>apply term</code>,
 <code>exact term</code>, <code>assumption</code>, <code>auto</code> and the buggy <code>cheat</code>. The library has <code>And</code>, <code>Or</code>
@@ -15467,8 +15465,8 @@ el__widget_u212([112,103,45,114,117,110]).addEventListener("click", Temporary5, 
 load__widget_u257(0);
 };
 }
-init__widget_u259();</script>
-<h2 id="port">What a port would look like<span class="ch-sub">Mirroring <a href="https://github.com/pietroppeter/gleam-in-nim">gleam-in-nim</a></span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+init__widget_u259();</script><h2 id="what-a-port-would-look-like">What a port would look like <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p class="ch-sub">Mirroring <a href="https://github.com/pietroppeter/gleam-in-nim">gleam-in-nim</a></p>
 <p><a href="https://github.com/pietroppeter/gleam-in-nim">gleam-in-nim</a> ports the Gleam compiler (Rust) to Nim one explained step at a
 time: a pinned upstream version is the specification, every step is checked against the
 original <strong>byte for byte</strong>, and every step ships with a devlog post, with a roadmap, a coverage
@@ -15504,8 +15502,7 @@ generator, and the rest follows mechanically.</p>
 from reading the code, not from doing them. Lean also moves fast (roughly a release a month), so a port
 pins a version, as gleam-in-nim pins Gleam v1.19.2: Lean v4.36.0, the version the Arena runs now,
 would be the natural pin.</p>
-</aside>
-<h2 id="next">What this teaches, and next steps<a class="ch-top" href="#toc">↑ Contents</a></h2>
+</aside><h2 id="what-this-teaches-and-next-steps">What this teaches, and next steps <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <ul>
 <li><strong>The answer to &quot;how is the proof solver part of the language&quot;</strong>: it is not part of the
 logic. Tactics and solvers are libraries that write terms; the kernel checks terms. A tactic
@@ -15518,8 +15515,7 @@ independent implementations.</li>
 </ul>
 <p>If this goes on, it could be its own repository set up like gleam-in-nim (<em>lean-in-nim</em>), with
 magro as its first steps: mutual and nested inductive types, then speed, then the Arena's
-<code>init</code> test. Each step a devlog post.</p>
-<h2 id="sources">Sources<a class="ch-top" href="#toc">↑ Contents</a></h2>
+<code>init</code> test. Each step a devlog post.</p><h2 id="sources">Sources <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <ul>
 <li>Lean 4's source, <a href="https://github.com/leanprover/lean4">leanprover/lean4</a> at <code>89f7d2b</code> (2026-12-03):
 <code>src/kernel/</code> (the kernel: <code>type_checker.cpp</code>, <code>inductive.cpp</code>), <code>src/Lean/Environment.lean</code>
@@ -15554,7 +15550,7 @@ this was written; their contents were taken from the repositories above instead.
 <span class="hljs-keyword">import</span> std/[os, json, strutils, strformat, sequtils, algorithm, tables, osproc]
 <span class="hljs-keyword">import</span> nimib
 <span class="hljs-keyword">import</span> tabelline, tabelline/nimib
-<span class="hljs-keyword">import</span> lib/blocks
+<span class="hljs-keyword">import</span> lib/[blocks, toc]
 <span class="hljs-keyword">import</span> lib/style <span class="hljs-keyword">as</span> pagestyle   <span class="hljs-comment"># (as: tabelline exports a `style` too)</span>
 <span class="hljs-keyword">import</span> review   <span class="hljs-comment"># tabelline's review mode, from shared/review at the root of this repository (config.nims)</span>
 <span class="hljs-keyword">import</span> magro/[<span class="hljs-built_in">expr</span>, decls, writer, pp]
@@ -15641,18 +15637,11 @@ nbTldr(&amp;<span class="hljs-string">&quot;&quot;&quot;
   hand-made test files right, declining 2 it does not support.
 &quot;&quot;&quot;</span>)
 
-nbToc @[
-  (<span class="hljs-string">&quot;pipeline&quot;</span>, <span class="hljs-string">&quot;Where the proof solver lives&quot;</span>),
-  (<span class="hljs-string">&quot;numbers&quot;</span>, <span class="hljs-string">&quot;Lean, by the numbers&quot;</span>),
-  (<span class="hljs-string">&quot;kernel&quot;</span>, <span class="hljs-string">&quot;magro, a kernel in Nim&quot;</span>),
-  (<span class="hljs-string">&quot;frontend&quot;</span>, <span class="hljs-string">&quot;A front end in miniature, and a playground&quot;</span>),
-  (<span class="hljs-string">&quot;port&quot;</span>, <span class="hljs-string">&quot;What a port would look like&quot;</span>),
-  (<span class="hljs-string">&quot;next&quot;</span>, <span class="hljs-string">&quot;What this teaches, and next steps&quot;</span>),
-  (<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources&quot;</span>),
-]
+nbTocHere
 
 <span class="hljs-comment"># ====================================================================== the pipeline</span>
-nbChapter(<span class="hljs-string">&quot;pipeline&quot;</span>, <span class="hljs-string">&quot;Where the proof solver lives&quot;</span>, <span class="hljs-string">&quot;From the text you type to a theorem Lean accepts&quot;</span>)
+nbText: <span class="hljs-string">&quot;## Where the proof solver lives&quot;</span>
+nbSub(<span class="hljs-string">&quot;From the text you type to a theorem Lean accepts&quot;</span>)
 
 nbText: <span class="hljs-string">&quot;&quot;&quot;
 In Lean a proposition is a type, and a proof of it is a term of that type (the
@@ -15688,7 +15677,7 @@ never heard of tactics. This is called the *de Bruijn criterion*: keep the part 
 small, and let everything clever produce evidence for it.
 &quot;&quot;&quot;</span>)
 
-nbSection(<span class="hljs-string">&quot;solvers&quot;</span>, <span class="hljs-string">&quot;What the solvers do, then&quot;</span>)
+nbText: <span class="hljs-string">&quot;### What the solvers do, then&quot;</span>
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 The &quot;solvers&quot; are the automation tactics, and they all end the same way: with a term.
 
@@ -15715,7 +15704,8 @@ name of an unassigned metavariable.
 &quot;&quot;&quot;</span>)
 
 <span class="hljs-comment"># ====================================================================== numbers</span>
-nbChapter(<span class="hljs-string">&quot;numbers&quot;</span>, <span class="hljs-string">&quot;Lean, by the numbers&quot;</span>, &amp;<span class="hljs-string">&quot;Lines in [leanprover/lean4]({repo}) at `{commit[0 ..&lt; 7]}`, {census[</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">date</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">].getStr}&quot;</span>)
+nbText: <span class="hljs-string">&quot;## Lean, by the numbers&quot;</span>
+nbSub(&amp;<span class="hljs-string">&quot;Lines in [leanprover/lean4]({repo}) at `{commit[0 ..&lt; 7]}`, {census[</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">date</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">].getStr}&quot;</span>)
 
 <span class="hljs-keyword">var</span> parts: <span class="hljs-built_in">seq</span>[<span class="hljs-keyword">tuple</span>[part, lang: <span class="hljs-built_in">string</span>, lines: <span class="hljs-built_in">int</span>, what: <span class="hljs-built_in">string</span>]]
 <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> census[<span class="hljs-string">&quot;parts&quot;</span>]:
@@ -15747,7 +15737,8 @@ fresh clone, not taken from an article.
 &quot;&quot;&quot;</span>)
 
 <span class="hljs-comment"># ====================================================================== the kernel</span>
-nbChapter(<span class="hljs-string">&quot;kernel&quot;</span>, <span class="hljs-string">&quot;magro, a kernel in Nim&quot;</span>, <span class="hljs-string">&quot;Reads Lean's export format, checks every declaration, says accept, reject or decline&quot;</span>)
+nbText: <span class="hljs-string">&quot;## magro, a kernel in Nim&quot;</span>
+nbSub(<span class="hljs-string">&quot;Reads Lean's export format, checks every declaration, says accept, reject or decline&quot;</span>)
 
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 Lean has a standard way to hand its declarations to someone else: the **export
@@ -15792,7 +15783,7 @@ The first line is exactly the bug behind one of the Arena's tests (`level-imax-l
 that answers `true` lets you squeeze `Type` into `Prop` and prove `False`.
 &quot;&quot;&quot;</span>
 
-nbSection(<span class="hljs-string">&quot;arena&quot;</span>, <span class="hljs-string">&quot;The Arena's test files&quot;</span>)
+nbText: <span class="hljs-string">&quot;### The Arena's test files&quot;</span>
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 The [Lean Kernel Arena]({arenaRepo}) runs every checker on the same exports and compares
 verdicts: **accept** (exit code 0), **reject** (1), **decline** (2, &quot;I don't support this&quot;).
@@ -15871,7 +15862,8 @@ fresh exports (the Arena's `init`, `std` and `mathlib` tests need them).
 &quot;&quot;&quot;</span>)
 
 <span class="hljs-comment"># ====================================================================== the front end</span>
-nbChapter(<span class="hljs-string">&quot;frontend&quot;</span>, <span class="hljs-string">&quot;A front end in miniature, and a playground&quot;</span>, <span class="hljs-string">&quot;Parser, elaborator, tactics: untrusted, and checked by magro&quot;</span>)
+nbText: <span class="hljs-string">&quot;## A front end in miniature, and a playground&quot;</span>
+nbSub(<span class="hljs-string">&quot;Parser, elaborator, tactics: untrusted, and checked by magro&quot;</span>)
 
 nbText: <span class="hljs-string">&quot;&quot;&quot;
 To see the relation between tactics and the kernel, `poc/tactics.nim` has a toy front end in
@@ -15924,7 +15916,7 @@ nbCode:
   count = <span class="hljs-number">0</span>
   <span class="hljs-keyword">echo</span> <span class="hljs-string">&quot;magro: &quot;</span>, checkExport(s2.w.text, why, count), <span class="hljs-string">&quot;: &quot;</span>, why
 
-nbSection(<span class="hljs-string">&quot;playground&quot;</span>, <span class="hljs-string">&quot;The playground&quot;</span>)
+nbText: <span class="hljs-string">&quot;### The playground&quot;</span>
 nbText: <span class="hljs-string">&quot;&quot;&quot;
 The same front end and the same kernel, compiled to JavaScript with `nim js`, run here in your
 browser. Pick an example or write your own: tactics are `intro names...`, `apply term`,
@@ -15943,7 +15935,8 @@ nbPlayground(<span class="hljs-string">&quot;Everything runs in the page: the ta
 nbScript(widgetJs)
 
 <span class="hljs-comment"># ====================================================================== the port</span>
-nbChapter(<span class="hljs-string">&quot;port&quot;</span>, <span class="hljs-string">&quot;What a port would look like&quot;</span>, &amp;<span class="hljs-string">&quot;Mirroring [gleam-in-nim]({gleamInNim})&quot;</span>)
+nbText: <span class="hljs-string">&quot;## What a port would look like&quot;</span>
+nbSub(&amp;<span class="hljs-string">&quot;Mirroring [gleam-in-nim]({gleamInNim})&quot;</span>)
 
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 [gleam-in-nim]({gleamInNim}) ports the Gleam compiler (Rust) to Nim one explained step at a
@@ -15989,7 +15982,7 @@ would be the natural pin.
 &quot;&quot;&quot;</span>)
 
 <span class="hljs-comment"># ====================================================================== next</span>
-nbChapter(<span class="hljs-string">&quot;next&quot;</span>, <span class="hljs-string">&quot;What this teaches, and next steps&quot;</span>)
+nbText: <span class="hljs-string">&quot;## What this teaches, and next steps&quot;</span>
 nbText: <span class="hljs-string">&quot;&quot;&quot;
 - **The answer to &quot;how is the proof solver part of the language&quot;**: it is not part of the
   logic. Tactics and solvers are libraries that write terms; the kernel checks terms. A tactic
@@ -16005,7 +15998,7 @@ magro as its first steps: mutual and nested inductive types, then speed, then th
 `init` test. Each step a devlog post.
 &quot;&quot;&quot;</span>
 
-nbChapter(<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources&quot;</span>)
+nbText: <span class="hljs-string">&quot;## Sources&quot;</span>
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 - Lean 4's source, [leanprover/lean4]({repo}) at `{commit[0 ..&lt; 7]}` ({census[&quot;date&quot;].getStr}):
   `src/kernel/` (the kernel: `type_checker.cpp`, `inductive.cpp`), `src/Lean/Environment.lean`
@@ -16026,6 +16019,7 @@ this was written; their contents were taken from the repositories above instead.
 &quot;&quot;&quot;</span>
 
 nbSave
+addToc(nb.doc.filename)
 </code></pre>
 </section>
   

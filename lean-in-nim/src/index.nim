@@ -6,7 +6,7 @@
 import std/[os, json, strutils, strformat, sequtils, algorithm, tables, osproc]
 import nimib
 import tabelline, tabelline/nimib
-import lib/blocks
+import lib/[blocks, toc]
 import lib/style as pagestyle   # (as: tabelline exports a `style` too)
 import review   # tabelline's review mode, from shared/review at the root of this repository (config.nims)
 import magro/[expr, decls, writer, pp]
@@ -93,18 +93,11 @@ nbTldr(&"""
   hand-made test files right, declining 2 it does not support.
 """)
 
-nbToc @[
-  ("pipeline", "Where the proof solver lives"),
-  ("numbers", "Lean, by the numbers"),
-  ("kernel", "magro, a kernel in Nim"),
-  ("frontend", "A front end in miniature, and a playground"),
-  ("port", "What a port would look like"),
-  ("next", "What this teaches, and next steps"),
-  ("sources", "Sources"),
-]
+nbTocHere
 
 # ====================================================================== the pipeline
-nbChapter("pipeline", "Where the proof solver lives", "From the text you type to a theorem Lean accepts")
+nbText: "## Where the proof solver lives"
+nbSub("From the text you type to a theorem Lean accepts")
 
 nbText: """
 In Lean a proposition is a type, and a proof of it is a term of that type (the
@@ -140,7 +133,7 @@ never heard of tactics. This is called the *de Bruijn criterion*: keep the part 
 small, and let everything clever produce evidence for it.
 """)
 
-nbSection("solvers", "What the solvers do, then")
+nbText: "### What the solvers do, then"
 nbText: &"""
 The "solvers" are the automation tactics, and they all end the same way: with a term.
 
@@ -167,7 +160,8 @@ name of an unassigned metavariable.
 """)
 
 # ====================================================================== numbers
-nbChapter("numbers", "Lean, by the numbers", &"Lines in [leanprover/lean4]({repo}) at `{commit[0 ..< 7]}`, {census[\"date\"].getStr}")
+nbText: "## Lean, by the numbers"
+nbSub(&"Lines in [leanprover/lean4]({repo}) at `{commit[0 ..< 7]}`, {census[\"date\"].getStr}")
 
 var parts: seq[tuple[part, lang: string, lines: int, what: string]]
 for p in census["parts"]:
@@ -199,7 +193,8 @@ fresh clone, not taken from an article.
 """)
 
 # ====================================================================== the kernel
-nbChapter("kernel", "magro, a kernel in Nim", "Reads Lean's export format, checks every declaration, says accept, reject or decline")
+nbText: "## magro, a kernel in Nim"
+nbSub("Reads Lean's export format, checks every declaration, says accept, reject or decline")
 
 nbText: &"""
 Lean has a standard way to hand its declarations to someone else: the **export
@@ -244,7 +239,7 @@ The first line is exactly the bug behind one of the Arena's tests (`level-imax-l
 that answers `true` lets you squeeze `Type` into `Prop` and prove `False`.
 """
 
-nbSection("arena", "The Arena's test files")
+nbText: "### The Arena's test files"
 nbText: &"""
 The [Lean Kernel Arena]({arenaRepo}) runs every checker on the same exports and compares
 verdicts: **accept** (exit code 0), **reject** (1), **decline** (2, "I don't support this").
@@ -323,7 +318,8 @@ fresh exports (the Arena's `init`, `std` and `mathlib` tests need them).
 """)
 
 # ====================================================================== the front end
-nbChapter("frontend", "A front end in miniature, and a playground", "Parser, elaborator, tactics: untrusted, and checked by magro")
+nbText: "## A front end in miniature, and a playground"
+nbSub("Parser, elaborator, tactics: untrusted, and checked by magro")
 
 nbText: """
 To see the relation between tactics and the kernel, `poc/tactics.nim` has a toy front end in
@@ -376,7 +372,7 @@ nbCode:
   count = 0
   echo "magro: ", checkExport(s2.w.text, why, count), ": ", why
 
-nbSection("playground", "The playground")
+nbText: "### The playground"
 nbText: """
 The same front end and the same kernel, compiled to JavaScript with `nim js`, run here in your
 browser. Pick an example or write your own: tactics are `intro names...`, `apply term`,
@@ -395,7 +391,8 @@ let widgetJs = block:
 nbScript(widgetJs)
 
 # ====================================================================== the port
-nbChapter("port", "What a port would look like", &"Mirroring [gleam-in-nim]({gleamInNim})")
+nbText: "## What a port would look like"
+nbSub(&"Mirroring [gleam-in-nim]({gleamInNim})")
 
 nbText: &"""
 [gleam-in-nim]({gleamInNim}) ports the Gleam compiler (Rust) to Nim one explained step at a
@@ -441,7 +438,7 @@ would be the natural pin.
 """)
 
 # ====================================================================== next
-nbChapter("next", "What this teaches, and next steps")
+nbText: "## What this teaches, and next steps"
 nbText: """
 - **The answer to "how is the proof solver part of the language"**: it is not part of the
   logic. Tactics and solvers are libraries that write terms; the kernel checks terms. A tactic
@@ -457,7 +454,7 @@ magro as its first steps: mutual and nested inductive types, then speed, then th
 `init` test. Each step a devlog post.
 """
 
-nbChapter("sources", "Sources")
+nbText: "## Sources"
 nbText: &"""
 - Lean 4's source, [leanprover/lean4]({repo}) at `{commit[0 ..< 7]}` ({census["date"].getStr}):
   `src/kernel/` (the kernel: `type_checker.cpp`, `inductive.cpp`), `src/Lean/Environment.lean`
@@ -478,3 +475,4 @@ this was written; their contents were taken from the repositories above instead.
 """
 
 nbSave
+addToc(nb.doc.filename)

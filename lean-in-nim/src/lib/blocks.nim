@@ -57,39 +57,14 @@ template nbNote*(tkind: NoteKind, ttext: string) =
   ## A labelled aside: `nbNote(nkCareful, "...")`.
   nb.add newNbNote(level = tkind, text = ttext)
 
-newNbBlock(NbToc):
-  items: seq[(string, string)]   ## (anchor, Markdown label)
+newNbBlock(NbSub):
+  text: string
   toHtml:
-    var s = """<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol>"""
-    for (a, label) in blk.items:
-      s.add &"""<li><a href="#{a}">{inlineMd(label)}</a></li>"""
-    s & "</ol></nav>"
+    &"""<p class="ch-sub">{inlineMd(blk.text)}</p>"""
 
-template nbToc*(titems: seq[(string, string)]) =
-  ## The contents. Every chapter links back to it.
-  nb.add newNbToc(items = titems)
-
-newNbBlock(NbChapter):
-  id: string
-  title: string    ## Markdown
-  sub: string      ## one line under the heading
-  toHtml:
-    let sub = if blk.sub.len > 0: &"""<span class="ch-sub">{inlineMd(blk.sub)}</span>""" else: ""
-    &"""<h2 id="{blk.id}">{inlineMd(blk.title)}{sub}<a class="ch-top" href="#toc">↑ Contents</a></h2>"""
-
-template nbChapter*(tid, ttitle: string; tsub = "") =
-  ## A chapter heading with an anchor, a line under it and a link back to the contents.
-  nb.add newNbChapter(id = tid, title = ttitle, sub = tsub)
-
-newNbBlock(NbSection):
-  id: string
-  title: string
-  toHtml:
-    &"""<h3 id="{blk.id}">{inlineMd(blk.title)}<a class="sec-top" href="#toc" aria-label="Back to contents">↑</a></h3>"""
-
-template nbSection*(tid, ttitle: string) =
-  ## A section heading (h3) with an anchor and a small link back to the contents.
-  nb.add newNbSection(id = tid, title = ttitle)
+template nbSub*(ttext: string) =
+  ## One line under a chapter heading.
+  nb.add newNbSub(text = ttext)
 
 type Stage* = object
   name*, lang*, what*: string
