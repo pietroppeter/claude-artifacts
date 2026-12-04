@@ -869,13 +869,13 @@ people</strong>: worth asking on RC's Zulip.</li>
 scrapers. The design here avoids the worst of it by construction: <strong>redirects are owner-only</strong>,
 and what apps store are <strong>blobs that the link domain never shows as a page</strong> (bytes, CORS,
 sandboxed), small (64 KiB), rate-limited and expiring.</li>
-<li><strong>Recommended:</strong> a Cloudflare Worker written in <strong>Nim</strong> (<code>nim js</code>; a 50-line sketch below compiles) with
+<li><strong>Recommended:</strong> a Cloudflare Worker (explained for beginners below, and compared with a Hetzner VPS) written in <strong>Nim</strong> (<code>nim js</code>; a 50-line sketch below compiles) with
 Workers KV, on the free plan. AoC links become
 <code>#b=&lt;id&gt;</code> (8 characters) or, for puzzle text and inputs, <code>#e=&lt;id&gt;.&lt;key&gt;</code>: encrypted in the
 browser, so the server holds nothing readable.</li>
 </ul>
 </div>
-<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#why-the-links-are-long">Why the links are long</a></li><li><a href="#how-the-nim-playground-does-it">How the Nim playground does it</a></li><li><a href="#what-exists">What exists</a><ol><li><a href="#indie-services-and-how-they-ended">Indie services, and how they ended</a></li></ol></li><li><a href="#abuse-and-what-stops-it">Abuse, and what stops it</a><ol><li><a href="#phishing-and-spam-behind-redirects">Phishing and spam behind redirects</a></li><li><a href="#illegal-or-malicious-files-in-pastes">Illegal or malicious files in pastes</a></li><li><a href="#floods-and-scrapers">Floods and scrapers</a></li></ol></li><li><a href="#a-design-for-link-pietroppeter-xyz">A design for link.pietroppeter.xyz</a><ol><li><a href="#the-rules-as-code">The rules, as code</a></li><li><a href="#where-it-runs">Where it runs</a></li><li><a href="#steps-if-you-want-it">Steps, if you want it</a></li></ol></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="why-the-links-are-long">Why the links are long <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#why-the-links-are-long">Why the links are long</a></li><li><a href="#how-the-nim-playground-does-it">How the Nim playground does it</a></li><li><a href="#what-exists">What exists</a><ol><li><a href="#indie-services-and-how-they-ended">Indie services, and how they ended</a></li></ol></li><li><a href="#abuse-and-what-stops-it">Abuse, and what stops it</a><ol><li><a href="#phishing-and-spam-behind-redirects">Phishing and spam behind redirects</a></li><li><a href="#illegal-or-malicious-files-in-pastes">Illegal or malicious files in pastes</a></li><li><a href="#floods-and-scrapers">Floods and scrapers</a></li></ol></li><li><a href="#a-design-for-link-pietroppeter-xyz">A design for link.pietroppeter.xyz</a><ol><li><a href="#the-rules-as-code">The rules, as code</a></li><li><a href="#what-a-cloudflare-worker-is">What a Cloudflare Worker is</a></li><li><a href="#a-worker-or-the-hetzner-vps">A Worker, or the Hetzner VPS?</a></li><li><a href="#where-it-runs-all-the-options">Where it runs: all the options</a></li><li><a href="#steps-if-you-want-it">Steps, if you want it</a></li></ol></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="why-the-links-are-long">Why the links are long <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>The <a href="https://github.com/pietroppeter/aoc-nimony">Nimony AoC app</a> has no server. To share something it puts it in the URL's
 fragment, the part after <code>#</code>, which browsers never send to a server:</p>
 <ul>
@@ -2098,10 +2098,101 @@ Cache-Control: public, max-age=31536000, immutable
 <span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{idAlphabet.len}^{idLen} = {space:.2e} ids&quot;</span>
 <span class="hljs-comment"># after a million blobs, the chance a random guess hits one:</span>
 <span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{1e6 / space:.1e}&quot;</span></code></pre>
-<pre class="nb-output">rZK5Frwv rRivHTd4 xgcMzZdb
+<pre class="nb-output">Tk4rvMdw mgkgXnvE xthhk3JY
 56^8 = 9.67e+13 ids
 1.0e-08
-</pre><h3 id="where-it-runs">Where it runs <a class="toc-up" href="#contents">↑ Contents</a></h3>
+</pre><h3 id="what-a-cloudflare-worker-is">What a Cloudflare Worker is <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>If you have only ever run programs on a server, a Worker is a strange thing at first. Five
+points cover it:</p>
+<ol>
+<li><strong>A function, not a server.</strong> You write one function: it gets an HTTP request and returns a
+response (<code>handle</code> in <code>worker.nim</code>). There is no machine to log into, no process that keeps
+running, no <code>systemd</code>, no port to open. Cloudflare runs the function when a request arrives.</li>
+<li><strong>It runs everywhere at once.</strong> Cloudflare has data centres in some 300 cities, and the
+function runs in the one closest to whoever asks. The same machines are a big CDN and a
+firewall, so a flood of requests hits Cloudflare, not you.</li>
+<li><strong>In a sandbox, in JavaScript.</strong> Each Worker runs in a V8 <em>isolate</em>, the engine of Chrome,
+the way a tab runs a page: it starts in milliseconds and cannot touch the disk or other
+programs. So it speaks JavaScript (or WebAssembly), and that is why <code>nim js</code> fits: Nim in,
+JavaScript out.</li>
+<li><strong>Storage is a service you bind to it.</strong> A Worker has no files. It gets <em>bindings</em>, objects
+that appear in its <code>env</code>: here a key-value store (<code>env.LINKS</code>, Workers KV), a rate limiter
+(<code>env.WRITES</code>) and a secret (<code>env.OWNER_TOKEN</code>). KV is built to be read a lot and written
+a little: a new value can take up to a minute to reach other cities, which is fine for
+links nobody has seen yet.</li>
+<li><strong>Deploying is one command.</strong> <code>wrangler deploy</code> uploads the script; a few seconds later it
+answers on your domain. A GitHub Action can run it on every merge, so it is all done from a
+phone through PRs.</li>
+</ol>
+<p>The limits that matter here, on the free plan: 100,000 requests a day, 10 ms of CPU per request
+(waiting for KV does not count; this Worker needs well under 1 ms), 128 MB of memory.</p><h3 id="a-worker-or-the-hetzner-vps">A Worker, or the Hetzner VPS? <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>Pietro already has a VPS at Hetzner, so a small Nim server there costs nothing extra, and
+<code>linkcore.nim</code> works as well behind <a href="https://github.com/treeform/mummy">Mummy</a> with SQLite as
+behind a Worker. The choice is not about money:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cloudflare Worker + KV</th>
+<th>Nim server on the Hetzner VPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cost</td>
+<td>free plan</td>
+<td>already paid</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>Nim through <code>nim js</code>, in a sandbox</td>
+<td>native Nim, anything Nim can do</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>KV: read-heavy, writes visible elsewhere within ~60 s</td>
+<td>SQLite: exact, local, yours</td>
+</tr>
+<tr>
+<td>Upkeep</td>
+<td>none: TLS, OS, restarts, scaling are Cloudflare's</td>
+<td>OS updates, TLS renewals, restarts, backups, monitoring</td>
+</tr>
+<tr>
+<td>A flood of requests</td>
+<td>absorbed by Cloudflare</td>
+<td>reaches the VPS, and whatever else runs on it</td>
+</tr>
+<tr>
+<td>An abuse report</td>
+<td>about a Worker: you delete the item</td>
+<td>about the VPS's IP: Hetzner asks for an answer, and can block the server</td>
+</tr>
+<tr>
+<td>What it puts at risk</td>
+<td>the shortener</td>
+<td>everything on that VPS</td>
+</tr>
+<tr>
+<td>Lock-in</td>
+<td>Cloudflare's APIs (small: a dozen <code>importjs</code> lines)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td><code>pietroppeter.xyz</code> DNS on Cloudflare (<a href="https://developers.cloudflare.com/workers/configuration/routing/custom-domains/">custom domains</a>)</td>
+<td>a DNS record and a reverse proxy</td>
+</tr></tbody></table>
+<p>The row that decides it is <strong>what it puts at risk</strong>. A service that stores what strangers send
+is the part of your setup most likely to draw an abuse report, and on a VPS that report is about
+the server's IP address: Hetzner forwards it, expects you to answer (users report a 24-hour
+window), and its <a href="https://docs.hetzner.com/robot/dedicated-server/troubleshooting/guideline-in-case-of-server-locking">lock guideline</a>
+covers locking a server to stop abuse. Everything else on that VPS goes down with it. A Worker
+keeps the risky part away from the box you care about, and needs no care in between.</p>
+<p>The VPS is the better choice if you would rather keep everything in native Nim and in one place,
+or not move DNS to Cloudflare; then put the server behind Cloudflare's free proxy anyway, for
+the floods. A middle way also works: <strong>redirects</strong> (<code>/s/</code>, owner only, no strangers' content)
+on the VPS, <strong>blobs</strong> (<code>/b/</code>, <code>/e/</code>) on a Worker.</p><h3 id="where-it-runs-all-the-options">Where it runs: all the options <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <p>The work is tiny (a key-value lookup per request), so the question is only who keeps it
 running:</p>
 <table>
@@ -2123,7 +2214,7 @@ running:</p>
 <tr>
 <td>Cost</td>
 <td>free: 100,000 requests/day, 1,000 writes/day, 1 GB (<a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers</a>, <a href="https://developers.cloudflare.com/kv/platform/limits/">KV</a>)</td>
-<td>a small VPS, a few € a month</td>
+<td>the Hetzner VPS (already paid)</td>
 <td>free</td>
 </tr>
 <tr>
@@ -2141,13 +2232,13 @@ running:</p>
 <tr>
 <td>Abuse reports go to</td>
 <td>you and Cloudflare</td>
-<td>you and the VPS host</td>
+<td>you and Hetzner</td>
 <td>GitHub</td>
 </tr>
 <tr>
 <td>Needs</td>
-<td><code>pietroppeter.xyz</code> on Cloudflare DNS (<a href="https://developers.cloudflare.com/workers/configuration/routing/custom-domains/">custom domains</a>)</td>
-<td>a server</td>
+<td><code>pietroppeter.xyz</code> on Cloudflare DNS</td>
+<td>a reverse proxy on the VPS</td>
 <td>nothing</td>
 </tr></tbody></table>
 <p>1,000 writes a day is far more than a person's sharing; if it is ever not, the paid plan is
@@ -2441,7 +2532,7 @@ nbTldr(&amp;<span class="hljs-string">&quot;&quot;&quot;
   scrapers. The design here avoids the worst of it by construction: **redirects are owner-only**,
   and what apps store are **blobs that the link domain never shows as a page** (bytes, CORS,
   sandboxed), small ({maxBlob div 1024} KiB), rate-limited and expiring.
-- **Recommended:** a Cloudflare Worker written in **Nim** (`nim js`; a 50-line sketch below compiles) with
+- **Recommended:** a Cloudflare Worker (explained for beginners below, and compared with a Hetzner VPS) written in **Nim** (`nim js`; a 50-line sketch below compiles) with
   Workers KV, on the free plan. AoC links become
   `#b=&lt;id&gt;` (8 characters) or, for puzzle text and inputs, `#e=&lt;id&gt;.&lt;key&gt;`: encrypted in the
   browser, so the server holds nothing readable.
@@ -2730,7 +2821,72 @@ nbCode:
   <span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{1e6 / space:.1e}&quot;</span>
 
 nbText: <span class="hljs-string">&quot;&quot;&quot;
-### Where it runs
+### What a Cloudflare Worker is
+
+If you have only ever run programs on a server, a Worker is a strange thing at first. Five
+points cover it:
+&quot;&quot;&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+1. **A function, not a server.** You write one function: it gets an HTTP request and returns a
+   response (`handle` in `worker.nim`). There is no machine to log into, no process that keeps
+   running, no `systemd`, no port to open. Cloudflare runs the function when a request arrives.
+2. **It runs everywhere at once.** Cloudflare has data centres in some 300 cities, and the
+   function runs in the one closest to whoever asks. The same machines are a big CDN and a
+   firewall, so a flood of requests hits Cloudflare, not you.
+3. **In a sandbox, in JavaScript.** Each Worker runs in a V8 *isolate*, the engine of Chrome,
+   the way a tab runs a page: it starts in milliseconds and cannot touch the disk or other
+   programs. So it speaks JavaScript (or WebAssembly), and that is why `nim js` fits: Nim in,
+   JavaScript out.
+4. **Storage is a service you bind to it.** A Worker has no files. It gets *bindings*, objects
+   that appear in its `env`: here a key-value store (`env.LINKS`, Workers KV), a rate limiter
+   (`env.WRITES`) and a secret (`env.OWNER_TOKEN`). KV is built to be read a lot and written
+   a little: a new value can take up to a minute to reach other cities, which is fine for
+   links nobody has seen yet.
+5. **Deploying is one command.** `wrangler deploy` uploads the script; a few seconds later it
+   answers on your domain. A GitHub Action can run it on every merge, so it is all done from a
+   phone through PRs.
+
+The limits that matter here, on the free plan: 100,000 requests a day, 10 ms of CPU per request
+(waiting for KV does not count; this Worker needs well under 1 ms), 128 MB of memory.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### A Worker, or the Hetzner VPS?
+
+Pietro already has a VPS at Hetzner, so a small Nim server there costs nothing extra, and
+`linkcore.nim` works as well behind [Mummy](https://github.com/treeform/mummy) with SQLite as
+behind a Worker. The choice is not about money:
+&quot;&quot;&quot;</span>
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+| | Cloudflare Worker + KV | Nim server on the Hetzner VPS |
+|---|---|---|
+| Cost | free plan | already paid |
+| Language | Nim through `nim js`, in a sandbox | native Nim, anything Nim can do |
+| Storage | KV: read-heavy, writes visible elsewhere within ~60 s | SQLite: exact, local, yours |
+| Upkeep | none: TLS, OS, restarts, scaling are Cloudflare's | OS updates, TLS renewals, restarts, backups, monitoring |
+| A flood of requests | absorbed by Cloudflare | reaches the VPS, and whatever else runs on it |
+| An abuse report | about a Worker: you delete the item | about the VPS's IP: Hetzner asks for an answer, and can block the server |
+| What it puts at risk | the shortener | everything on that VPS |
+| Lock-in | Cloudflare's APIs (small: a dozen `importjs` lines) | none |
+| Needs | `pietroppeter.xyz` DNS on Cloudflare ([custom domains]({cfDomains})) | a DNS record and a reverse proxy |
+
+The row that decides it is **what it puts at risk**. A service that stores what strangers send
+is the part of your setup most likely to draw an abuse report, and on a VPS that report is about
+the server's IP address: Hetzner forwards it, expects you to answer (users report a 24-hour
+window), and its [lock guideline](https://docs.hetzner.com/robot/dedicated-server/troubleshooting/guideline-in-case-of-server-locking)
+covers locking a server to stop abuse. Everything else on that VPS goes down with it. A Worker
+keeps the risky part away from the box you care about, and needs no care in between.
+
+The VPS is the better choice if you would rather keep everything in native Nim and in one place,
+or not move DNS to Cloudflare; then put the server behind Cloudflare's free proxy anyway, for
+the floods. A middle way also works: **redirects** (`/s/`, owner only, no strangers' content)
+on the VPS, **blobs** (`/b/`, `/e/`) on a Worker.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### Where it runs: all the options
 
 The work is tiny (a key-value lookup per request), so the question is only who keeps it
 running:
@@ -2740,11 +2896,11 @@ nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 | | Cloudflare Worker + KV | Nim server + SQLite | Static redirects on Pages |
 |---|---|---|---|
 | Language | **Nim** (`nim js`) or JS | Nim (Mummy or Jester) | none |
-| Cost | free: 100,000 requests/day, 1,000 writes/day, 1 GB ([Workers]({cfWorkers}), [KV]({cfKv})) | a small VPS, a few € a month | free |
+| Cost | free: 100,000 requests/day, 1,000 writes/day, 1 GB ([Workers]({cfWorkers}), [KV]({cfKv})) | the Hetzner VPS (already paid) | free |
 | Apps can store | yes | yes | no (only by commit) |
 | Ops | none: TLS, scaling, DDoS by Cloudflare | updates, TLS, backups, being down | none |
-| Abuse reports go to | you and Cloudflare | you and the VPS host | GitHub |
-| Needs | `pietroppeter.xyz` on Cloudflare DNS ([custom domains]({cfDomains})) | a server | nothing |
+| Abuse reports go to | you and Cloudflare | you and Hetzner | GitHub |
+| Needs | `pietroppeter.xyz` on Cloudflare DNS | a reverse proxy on the VPS | nothing |
 
 1,000 writes a day is far more than a person's sharing; if it is ever not, the paid plan is
 $5 a month, and [D1]({cfD1}) (SQLite at Cloudflare, 100,000 rows written a day on the free plan)

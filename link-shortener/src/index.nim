@@ -104,7 +104,7 @@ nbTldr(&"""
   scrapers. The design here avoids the worst of it by construction: **redirects are owner-only**,
   and what apps store are **blobs that the link domain never shows as a page** (bytes, CORS,
   sandboxed), small ({maxBlob div 1024} KiB), rate-limited and expiring.
-- **Recommended:** a Cloudflare Worker written in **Nim** (`nim js`; a 50-line sketch below compiles) with
+- **Recommended:** a Cloudflare Worker (explained for beginners below, and compared with a Hetzner VPS) written in **Nim** (`nim js`; a 50-line sketch below compiles) with
   Workers KV, on the free plan. AoC links become
   `#b=<id>` (8 characters) or, for puzzle text and inputs, `#e=<id>.<key>`: encrypted in the
   browser, so the server holds nothing readable.
@@ -393,7 +393,72 @@ nbCode:
   echo &"{1e6 / space:.1e}"
 
 nbText: """
-### Where it runs
+### What a Cloudflare Worker is
+
+If you have only ever run programs on a server, a Worker is a strange thing at first. Five
+points cover it:
+"""
+
+nbText: &"""
+1. **A function, not a server.** You write one function: it gets an HTTP request and returns a
+   response (`handle` in `worker.nim`). There is no machine to log into, no process that keeps
+   running, no `systemd`, no port to open. Cloudflare runs the function when a request arrives.
+2. **It runs everywhere at once.** Cloudflare has data centres in some 300 cities, and the
+   function runs in the one closest to whoever asks. The same machines are a big CDN and a
+   firewall, so a flood of requests hits Cloudflare, not you.
+3. **In a sandbox, in JavaScript.** Each Worker runs in a V8 *isolate*, the engine of Chrome,
+   the way a tab runs a page: it starts in milliseconds and cannot touch the disk or other
+   programs. So it speaks JavaScript (or WebAssembly), and that is why `nim js` fits: Nim in,
+   JavaScript out.
+4. **Storage is a service you bind to it.** A Worker has no files. It gets *bindings*, objects
+   that appear in its `env`: here a key-value store (`env.LINKS`, Workers KV), a rate limiter
+   (`env.WRITES`) and a secret (`env.OWNER_TOKEN`). KV is built to be read a lot and written
+   a little: a new value can take up to a minute to reach other cities, which is fine for
+   links nobody has seen yet.
+5. **Deploying is one command.** `wrangler deploy` uploads the script; a few seconds later it
+   answers on your domain. A GitHub Action can run it on every merge, so it is all done from a
+   phone through PRs.
+
+The limits that matter here, on the free plan: 100,000 requests a day, 10 ms of CPU per request
+(waiting for KV does not count; this Worker needs well under 1 ms), 128 MB of memory.
+"""
+
+nbText: """
+### A Worker, or the Hetzner VPS?
+
+Pietro already has a VPS at Hetzner, so a small Nim server there costs nothing extra, and
+`linkcore.nim` works as well behind [Mummy](https://github.com/treeform/mummy) with SQLite as
+behind a Worker. The choice is not about money:
+"""
+
+nbText: &"""
+| | Cloudflare Worker + KV | Nim server on the Hetzner VPS |
+|---|---|---|
+| Cost | free plan | already paid |
+| Language | Nim through `nim js`, in a sandbox | native Nim, anything Nim can do |
+| Storage | KV: read-heavy, writes visible elsewhere within ~60 s | SQLite: exact, local, yours |
+| Upkeep | none: TLS, OS, restarts, scaling are Cloudflare's | OS updates, TLS renewals, restarts, backups, monitoring |
+| A flood of requests | absorbed by Cloudflare | reaches the VPS, and whatever else runs on it |
+| An abuse report | about a Worker: you delete the item | about the VPS's IP: Hetzner asks for an answer, and can block the server |
+| What it puts at risk | the shortener | everything on that VPS |
+| Lock-in | Cloudflare's APIs (small: a dozen `importjs` lines) | none |
+| Needs | `pietroppeter.xyz` DNS on Cloudflare ([custom domains]({cfDomains})) | a DNS record and a reverse proxy |
+
+The row that decides it is **what it puts at risk**. A service that stores what strangers send
+is the part of your setup most likely to draw an abuse report, and on a VPS that report is about
+the server's IP address: Hetzner forwards it, expects you to answer (users report a 24-hour
+window), and its [lock guideline](https://docs.hetzner.com/robot/dedicated-server/troubleshooting/guideline-in-case-of-server-locking)
+covers locking a server to stop abuse. Everything else on that VPS goes down with it. A Worker
+keeps the risky part away from the box you care about, and needs no care in between.
+
+The VPS is the better choice if you would rather keep everything in native Nim and in one place,
+or not move DNS to Cloudflare; then put the server behind Cloudflare's free proxy anyway, for
+the floods. A middle way also works: **redirects** (`/s/`, owner only, no strangers' content)
+on the VPS, **blobs** (`/b/`, `/e/`) on a Worker.
+"""
+
+nbText: """
+### Where it runs: all the options
 
 The work is tiny (a key-value lookup per request), so the question is only who keeps it
 running:
@@ -403,11 +468,11 @@ nbText: &"""
 | | Cloudflare Worker + KV | Nim server + SQLite | Static redirects on Pages |
 |---|---|---|---|
 | Language | **Nim** (`nim js`) or JS | Nim (Mummy or Jester) | none |
-| Cost | free: 100,000 requests/day, 1,000 writes/day, 1 GB ([Workers]({cfWorkers}), [KV]({cfKv})) | a small VPS, a few € a month | free |
+| Cost | free: 100,000 requests/day, 1,000 writes/day, 1 GB ([Workers]({cfWorkers}), [KV]({cfKv})) | the Hetzner VPS (already paid) | free |
 | Apps can store | yes | yes | no (only by commit) |
 | Ops | none: TLS, scaling, DDoS by Cloudflare | updates, TLS, backups, being down | none |
-| Abuse reports go to | you and Cloudflare | you and the VPS host | GitHub |
-| Needs | `pietroppeter.xyz` on Cloudflare DNS ([custom domains]({cfDomains})) | a server | nothing |
+| Abuse reports go to | you and Cloudflare | you and Hetzner | GitHub |
+| Needs | `pietroppeter.xyz` on Cloudflare DNS | a reverse proxy on the VPS | nothing |
 
 1,000 writes a day is far more than a person's sharing; if it is ever not, the paid plan is
 $5 a month, and [D1]({cfD1}) (SQLite at Cloudflare, 100,000 rows written a day on the free plan)
