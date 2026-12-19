@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>“Hire me ;-)” Araq, Nimony and Anthropic&#x27;s Rattle</title>
+<style>
+/* A fight poster: cream paper, black ink, Nim's yellow in one corner, a diamondback's green in the other. */
+:root{--paper:#f5eedd;--card:#fffaf0;--ink:#1c1915;--soft:#5d554a;--line:#d9cdb3;
+  --nim:#e9b500;--nim-ink:#7a5a00;--nim-bg:#fff3c2;--rat:#2f6b4f;--rat-ink:#1f4f39;--rat-bg:#dcebe0;
+  --red:#b5392a;--red-bg:#f7dcd5;--grey-bg:#ebe4d3;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,"Iowan Old Style","Times New Roman",serif}
+main{max-width:760px;margin:0 auto;padding:0 18px 70px}
+a{color:var(--rat-ink)}
+h1,h2,h3,.kicker,.tape th,.btn,.chip,.verdict,.corner b,.toc-title,.bar-label,figcaption b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.poster{margin:0 -18px 26px;padding:34px 18px 26px;background:var(--ink);color:var(--paper);text-align:center;
+  border-bottom:10px solid;border-image:repeating-linear-gradient(135deg,var(--nim) 0 14px,var(--rat) 14px 28px) 10}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--nim)}
+h1{font-size:clamp(34px,9vw,60px);line-height:1;margin:.25em 0 .2em;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+h1 .wink{color:var(--nim);white-space:nowrap}
+.sub{max-width:34em;margin:0 auto;font-size:17px;color:#e6dcc6}
+.vs{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0 4px;font:800 15px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.vs span{padding:5px 12px;border-radius:3px}
+.vs .n{background:var(--nim);color:var(--ink)}.vs .r{background:var(--rat);color:#fff}.vs i{font-style:normal;color:var(--nim)}
+h2{font-size:27px;line-height:1.15;margin:2.4em 0 .5em;font-weight:900;letter-spacing:-.01em;padding-top:.5em;border-top:4px solid var(--ink)}
+h3{font-size:19px;margin:1.8em 0 .4em;font-weight:800}
+.round{display:inline-block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-right:.5em;vertical-align:middle}
+a.up{font:500 11px system-ui,sans-serif;letter-spacing:.04em;color:var(--soft);text-decoration:none;white-space:nowrap;margin-left:.4em;vertical-align:middle}
+a.up:hover{text-decoration:underline}
+#contents{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 18px 14px;margin:24px 0;font:15px/1.5 system-ui,sans-serif}
+.toc-title{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 6px;padding:0;border:0;color:var(--soft)}
+#contents ol{margin:0;padding-left:1.3em}#contents ol ol{font-size:14px;color:var(--soft)}
+blockquote{margin:1em 0;padding:10px 14px;background:var(--card);border-left:5px solid var(--ink);border-radius:0 6px 6px 0}
+blockquote p{margin:.3em 0}
+blockquote.araq{border-left-color:var(--nim)}blockquote.them{border-left-color:var(--rat)}
+blockquote cite{display:block;font:600 12px system-ui,sans-serif;color:var(--soft);font-style:normal;margin-top:4px}
+.note{background:var(--grey-bg);border-radius:6px;padding:10px 14px;font-size:15.5px}
+.note b{font-family:system-ui,sans-serif}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#ece3cd;padding:1px 4px;border-radius:3px}
+body pre{margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow-x:auto}
+body pre > code{display:block;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:none;padding:10px 12px;overflow-x:auto;white-space:pre}
+.cap{font:600 12px system-ui,sans-serif;color:var(--soft);margin:1.2em 0 -.6em;letter-spacing:.03em}
+.cap.n::before,.cap.r::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--nim)}
+.cap.r::before{background:var(--rat)}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font:14.5px/1.4 system-ui,sans-serif;background:var(--card)}
+th,td{padding:7px 9px;border:1px solid var(--line);vertical-align:top;text-align:left}
+.tape th:nth-child(2),.tape td:nth-child(2){background:var(--nim-bg)}
+.tape th:nth-child(3),.tape td:nth-child(3){background:var(--rat-bg)}
+.tape td:first-child{font-weight:600;color:var(--soft);white-space:nowrap}
+.tape thead th{font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+td.y{color:var(--rat-ink);font-weight:600}td.no{color:var(--red);font-weight:600}
+/* bars */
+.bars{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:1em 0}
+.bar{margin:9px 0}
+.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;line-height:1.3}
+.bar-label span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.track{height:14px;background:var(--grey-bg);border-radius:2px;margin-top:3px;overflow:hidden}
+.fill{height:100%;background:var(--rat);min-width:2px}
+.fill.math{background:#8fb6a2}.fill.proof{background:#4d8a6c}.fill.nim{background:var(--nim)}.fill.other{background:#b9b09c}
+.bars h4{font:800 12px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:14px 0 2px;color:var(--soft)}
+.bars h4:first-child{margin-top:0}
+/* widgets */
+.widget{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:14px;margin:1.2em 0;box-shadow:5px 5px 0 var(--ink)}
+.widget > p:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip,.btn{font-size:13.5px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{border-radius:5px;background:var(--nim);font-weight:800;padding:8px 16px}
+label.lab{display:block;font:700 12px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:10px 0 3px}
+textarea,input[type=text]{width:100%;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:8px;border:1.5px solid var(--ink);border-radius:5px;background:#fff;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+.verdict{margin-top:12px;border-radius:6px;padding:10px 12px;font-size:14.5px;line-height:1.45}
+.verdict b.tag{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:3px;color:#fff;margin-right:6px}
+.verdict.proven{background:var(--rat-bg)}.verdict.proven b.tag{background:var(--rat)}
+.verdict.undecided{background:var(--nim-bg)}.verdict.undecided b.tag{background:var(--nim-ink)}
+.verdict.violated,.verdict.bad{background:var(--red-bg)}.verdict.violated b.tag,.verdict.bad b.tag{background:var(--red)}
+.verdict.outside{background:var(--grey-bg)}.verdict.outside b.tag{background:var(--soft)}
+.verdict p{margin:.45em 0 0}.verdict code{background:rgba(255,255,255,.6)}
+.rungs{list-style:none;margin:10px 0;padding:0;counter-reset:rung}
+.rungs li{counter-increment:rung;margin:0}
+.rungs button{display:flex;gap:10px;width:100%;text-align:left;font:15px/1.35 Georgia,serif;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:9px 4px;cursor:pointer}
+.rungs button::before{content:counter(rung);flex:none;width:24px;height:24px;border-radius:50%;background:var(--grey-bg);font:800 12px/24px system-ui,sans-serif;text-align:center}
+.rungs button[aria-expanded="true"]{font-weight:700}
+.rungs button[aria-expanded="true"]::before{background:var(--ink);color:var(--paper)}
+.corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px 34px}
+@media (max-width:560px){.corners{grid-template-columns:1fr;margin-left:0}}
+.corner{border-radius:6px;padding:9px 11px;font:14px/1.45 system-ui,sans-serif}
+.corner.n{background:var(--nim-bg)}.corner.r{background:var(--rat-bg)}
+.corner b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+.corner .v{display:inline-block;font-weight:800;margin-bottom:3px}
+.corner code{background:rgba(255,255,255,.55)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.two > div{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--nim);border-radius:6px;padding:4px 14px 8px;font-size:15.5px}
+.two > div.r{border-top-color:var(--rat)}
+.two h4{font:800 13px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:10px 0 4px}
+.two ul{padding-left:1.1em;margin:.4em 0}.two li{margin:.35em 0}
+.score{font:15px/1.5 system-ui,sans-serif}
+.score td:first-child{width:46%}
+footer{margin-top:3em;font-size:14.5px;color:var(--soft)}
+footer li{margin:.3em 0}
+</style>
+<!-- claude-artifacts:codeblocks -->
+<style>pre{overflow-x:auto}pre>code{overflow-x:auto}.hljs-comment,.hljs-quote{color:#7a7f87;font-style:italic}.hljs-keyword,.hljs-selector-tag,.hljs-meta .hljs-keyword{color:#a626a4}.hljs-string,.hljs-regexp,.hljs-addition{color:#50a14f}.hljs-number,.hljs-literal,.hljs-symbol{color:#b76b01}.hljs-built_in,.hljs-type,.hljs-class .hljs-title,.hljs-title.class_{color:#c18401}.hljs-title,.hljs-section{color:#4078f2}.hljs-meta,.hljs-attr,.hljs-attribute,.hljs-variable{color:#986801}.hljs-tag,.hljs-name{color:#e45649}.hljs-deletion{color:#e45649}</style>
+<!-- /claude-artifacts:codeblocks -->
+</head>
+<body>
+<main>
+<header class="poster">
+  <div class="kicker">anthropics/rattle · issue #36 · 18 December 2026</div>
+  <h1>“Hire me <span class="wink">;-)</span>”</h1>
+  <div class="vs"><span class="n">Nimony · 0.3M lines</span><i>vs</i><span class="r">Rattle · 13M lines</span></div>
+  <p class="sub">Nim's creator walked into Anthropic's new verified language and said he had done the same with 2% of the code. A fair scoring of that claim, with a prover you can poke.</p>
+</header>
+
+<p>On 17 December 2026 Anthropic published <a href="https://github.com/anthropics/rattle">Rattle</a>, a Rust-like
+language where programs ship with machine-checked proofs, all the way down to the bytes an x86 processor runs. One day
+and several thousand GitHub stars later, issue #36 arrived. Its author is <b>Araq</b>, which is Andreas Rumpf, who
+designed Nim and has spent the last two years on <a href="https://github.com/nim-lang/nimony">Nimony</a>, the compiler
+that is meant to become Nim 3.</p>
+
+<p>Pietro asked for a fair evaluation, kept light: what each project is, what the claim gets right, what it skips, and
+what is missing on both sides, especially about formal verification. Everything below comes from the two repositories
+as they stood on 19 December, the issue itself, and Araq's own forum posts. Numbers I measured are marked as such.</p>
+
+<nav id="contents" aria-label="Contents"><h2 class="toc-title">Contents</h2><ol>
+<li><a href="#issue">The issue, in full</a>
+</li>
+<li><a href="#tape">Tale of the tape</a>
+</li>
+<li><a href="#count">Counting the 13 million</a>
+</li>
+<li><a href="#same">Round 1“I did the same”</a>
+</li>
+<li><a href="#verify">Round 2What “verified” means in each corner</a>
+<ol>
+<li><a href="#nimony-prover">Nimony: a small prover that is allowed to say “I don't know”</a></li>
+<li><a href="#rattle-prover">Rattle: prove it, or it does not build</a></li>
+<li><a href="#toy">Try it: be Nimony's prover</a></li>
+<li><a href="#ladder">The ladder of claims</a></li>
+</ol></li>
+<li><a href="#missing">What is missing, in each corner</a>
+</li>
+<li><a href="#before">Wasn't there formal verification in Nim before?</a>
+</li>
+<li><a href="#ai">AI-made versus hand-crafted? Not quite</a>
+</li>
+<li><a href="#hire">So, should Anthropic hire him?</a>
+</li>
+<li><a href="#verdict">The scorecard</a>
+</li>
+<li><a href="#sources">Sources and how the numbers were made</a>
+</li>
+</ol></nav>
+
+<h2 id="issue">The issue, in full <a class="up" href="#contents">↑ Contents</a></h2>
+
+<p>The title is <i>“I did the same in 300,000 loc, not in 13 millions of lines of code”</i>. The body is two links and a job
+application:</p>
+
+<blockquote class="araq"><p>Here you go: https://nimony.org/ and https://github.com/nim-lang/nimony ; it can bootstrap on all major OSes. Hire me if you want to do this properly. ;-)</p>
+<cite>Araq, 18 Dec 2026 · 👍 24 · 🚀 11 · ❤️ 5 · 😄 4 · 👎 2</cite></blockquote>
+
+<p>Then the thread does what threads do:</p>
+
+<blockquote class="them"><p>2% of the LOC and 2% of the feature set lol</p><cite>GalladeGuy</cite></blockquote>
+<blockquote class="araq"><p>more like 300% of the feature set...</p><cite>Araq</cite></blockquote>
+<blockquote class="them"><p>@Araq, formal verification is the interesting part. The scope is more ambitious IMHO</p><cite>ritmos</cite></blockquote>
+<blockquote class="them"><p>Yeah, I don't know how you can claim to have “300% of the feature set” when your language is incapable of proving nontrivial theorems about its programs. Nimony looks cool, but dependently-typed languages like Rattle solve a significantly more difficult problem, way beyond just memory safety and static bounds checking. You cannot verify the correctness of zlib or prove the Riemann hypothesis using Nimony, for example.</p><cite>GalladeGuy</cite></blockquote>
+
+<p>So there are three claims to score: <b>“the same”</b>, <b>“2% of the code”</b> and <b>“300% of the feature set”</b>,
+plus one counterclaim: <b>“incapable of proving nontrivial theorems”</b>. The short version is that everybody in the
+thread is right about a different thing, which is the best kind of GitHub argument.</p>
+
+<h2 id="tape">Tale of the tape <a class="up" href="#contents">↑ Contents</a></h2>
+
+<div class="scroll"><table class="tape">
+<thead><tr><th></th><th>Nimony</th><th>Rattle</th></tr></thead>
+<tbody>
+<tr><td>From</td><td>Andreas Rumpf and the Nim community</td><td>Anthropic</td></tr>
+<tr><td>Is</td><td>A new Nim compiler, the road to Nim 3</td><td>A Rust-like, dependently-typed language with a proof assistant (AnTT) and a formal x86 model</td></tr>
+<tr><td>Public since</td><td>2024, developed in the open</td><td>17 Dec 2026, one commit</td></tr>
+<tr><td>Commits</td><td>3,096</td><td>1</td></tr>
+<tr><td>Stars (19 Dec)</td><td>507</td><td>15,800</td></tr>
+<tr><td>Size, measured</td><td>319,000 lines of Nim (compiler, tools, standard library)</td><td>13.3 million lines, all files</td></tr>
+<tr><td>Compiles itself</td><td>Yes, since April 2026</td><td>Yes; two optimized builds must match byte for byte</td></tr>
+<tr><td>Runs on</td><td>Linux, Windows, macOS; x86-64 and arm64 natively, anything via C</td><td>x86-64 Linux only</td></tr>
+<tr><td>Own native backend</td><td>Arkham (no C compiler, no LLVM)</td><td>Yes, “fully verified, self-hosted O3 backend”</td></tr>
+<tr><td>Build from source</td><td>An ordinary compile</td><td>Four to six hours, 12 cores, 32 GiB</td></tr>
+<tr><td>Status, in its own words</td><td>“in heavy development”, aiming at production</td><td>“Research preview. Not maintained and not accepting contributions.”</td></tr>
+<tr><td>Signature move</td><td>Small, sharp tools; says “I don't know” and inserts a check</td><td>Proves it, or refuses to build</td></tr>
+</tbody></table></div>
+
+<h2 id="count">Counting the 13 million <a class="up" href="#contents">↑ Contents</a></h2>
+
+<p>The first thing a fair referee does is weigh the fighters. I cloned both repositories and counted lines
+(<a href="#sources">method at the end</a>). Araq's numbers hold up: Rattle's tree is <b>13.3 million</b> lines and
+Nimony's compiler plus standard library is <b>319,000</b> lines of Nim, which is 2.4% of it. GalladeGuy's “2% of the
+LOC” is spot on too.</p>
+
+<p>But look at what the 13 million is made of:</p>
+
+<div class="bars" id="bars" role="img" aria-label="Bar chart of lines by part: Rattle 13.3 million in total, of which 6.6 million is the translated Mathlib; Nimony 0.32 million."></div>
+
+<p>Half of it is not a compiler at all. <code>antt/mathlib</code> is Lean's mathematics library, more than 230,000
+theorems, translated into AnTT and checked, as a stress test for the proof checker (the Generalized Riemann Hypothesis
+proof that came up in the thread lives there too). Another 1.2 million is the proof assistant itself, written in Rust.
+The compiler folder holds about <b>1.0 million lines of Rattle code</b> and <b>2.2 million lines of specifications and
+proofs about that code</b>.</p>
+
+<p>So the like-for-like number is roughly 1.2 million lines of language (compiler and library) against 0.32 million:
+Nimony is about a quarter of the size, where the issue title suggests a fortieth. The other eleven million lines are
+proofs and mathematics, which Nimony does not have a small version of. It simply does not have them. Whether that is a
+weakness or the whole point is the rest of this article.</p>
+
+<h2 id="same"><span class="round">Round 1</span>“I did the same” <a class="up" href="#contents">↑ Contents</a></h2>
+
+<p>Rattle's README states three goals: correctness (“end-to-end verification … down to the executable's bytes”), fast
+compilation, and fast binaries. Read as a list of compiler features, Araq has a real case:</p>
+
+<div class="scroll"><table class="score">
+<thead><tr><th>Thing</th><th>Nimony</th><th>Rattle</th></tr></thead>
+<tbody>
+<tr><td>Systems language, memory safe by default</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td>Borrow checking</td><td class="y">yes, “considered complete” Oct 2026</td><td class="y">yes, after Rust's Polonius</td></tr>
+<tr><td>Self-hosting compiler</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td>Native code without LLVM or a C compiler</td><td class="y">yes (Arkham)</td><td class="y">yes</td></tr>
+<tr><td><code>requires</code> / <code>ensures</code> contracts</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td>Bounds checks removed by proof</td><td class="y">where it can prove them</td><td class="y">everywhere, or no build</td></tr>
+<tr><td>More than one OS or CPU</td><td class="y">three OSes, two native CPUs</td><td class="no">x86-64 Linux</td></tr>
+<tr><td>Incremental and parallel builds</td><td class="y">yes</td><td class="y">yes, under 100 ms claimed</td></tr>
+<tr><td>Metaprogramming</td><td class="y">macros, compiler plugins</td><td class="y">macros, no procedural macros</td></tr>
+<tr><td>Package manager</td><td class="y">yes (pnak)</td><td class="no">none, Bazel monorepo assumed</td></tr>
+<tr><td>Maintained</td><td class="y">daily commits</td><td class="no">“not maintained”</td></tr>
+<tr><td>Proofs of what a program computes</td><td class="no">no</td><td class="y">yes</td></tr>
+<tr><td>Proof that the compiler preserves meaning</td><td class="no">no</td><td class="y">backend yes, front end trusted</td></tr>
+<tr><td>A proof assistant that also checks research maths</td><td class="no">no</td><td class="y">yes</td></tr>
+</tbody></table></div>
+
+<p>Count the rows and “300% of the feature set” is cheeky but not crazy, if features are things a programmer uses on a
+Tuesday. And “it can bootstrap on all major OSes” is a quiet jab that lands: the README's own open questions list
+“More targets”, “Toolchain and packaging” and “Incremental adoption”.</p>
+
+<p>The last three rows are the catch. They are the reason Rattle exists and the reason it weighs 13 million lines.
+Saying “I did the same” while skipping them is a bit like saying you built the same cathedral, minus the roof, in a
+much shorter time. It is a very good building. It is also a provocation, and Araq knows it: that is what the
+<code>;-)</code> is for.</p>
+
+<h2 id="verify"><span class="round">Round 2</span>What “verified” means in each corner <a class="up" href="#contents">↑ Contents</a></h2>
+
+<p>Both languages let you write <code>requires</code> and <code>ensures</code>. The words are the same and almost
+nothing else is.</p>
+
+<h3 id="nimony-prover">Nimony: a small prover that is allowed to say “I don't know” <a class="up" href="#contents">↑ Contents</a></h3>
+
+<p>In Nimony, indexing a <code>seq</code> is a function with a precondition:</p>
+
+<p class="cap n">Nimony manual, “Contracts”</p>
+<pre><code class="language-nim"><span class="hljs-keyword">func</span> <span class="hljs-title function_">`[]`</span>*[T](s: <span class="hljs-built_in">seq</span>[T]; i: <span class="hljs-built_in">int</span>): <span class="hljs-keyword">var</span> T <span class="hljs-string">{.</span><span class="hljs-string">requires</span>: <span class="hljs-string">(</span><span class="hljs-string">i</span> <span class="hljs-string">&lt; </span><span class="hljs-string">s</span><span class="hljs-string">.</span><span class="hljs-string">len</span> <span class="hljs-string">and</span> <span class="hljs-string">i</span> <span class="hljs-string">&gt;= </span><span class="hljs-string">0</span><span class="hljs-string">).} =
+  </span><span class="hljs-string">s</span><span class="hljs-string">.</span><span class="hljs-string">data</span><span class="hljs-string">[</span><span class="hljs-string">i</span><span class="hljs-string">]</span></code></pre>
+
+<p>At every call the compiler asks whether what it knows on that path implies the condition. The manual gives three
+answers: <b>proven</b> (the check costs nothing), <b>violated</b> (a compile error), and <b>undecided</b>, where
+the run-time check simply stays in. A module can opt into <code>{.feature: "staticContracts".}</code>, where
+undecided becomes an error; the manual calls that “where the language is headed”.</p>
+
+<p class="cap n">Nimony manual</p>
+<pre><code class="language-nim"><span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>
+<span class="hljs-keyword">while</span> i &lt; s.len:
+  use s[i]                <span class="hljs-comment"># proven: `i &lt; s.len` is the guard, `0 &lt;= i` is an</span>
+  inc i                   <span class="hljs-comment"># invariant, because the body only ever raises `i`</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">pass</span>(x: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">int</span> <span class="hljs-string">{.</span><span class="hljs-string">ensures</span>: <span class="hljs-string">result</span> <span class="hljs-string">&gt;= </span><span class="hljs-string">0</span><span class="hljs-string">.}</span> =
+  result = x                <span class="hljs-comment"># Error: cannot prove postcondition: 0 &lt;= result</span></code></pre>
+
+<p>What can it reason about? The heart of it is a 580-line file, <code>inferle.nim</code>, whose header says it infers
+“less or equal” properties “for compile-time array index checking and also for ‘not nil’ checking”. Every fact has one
+shape:</p>
+
+<p class="cap n">src/nimony/inferle.nim</p>
+<pre><code class="language-nim"><span class="hljs-keyword">type</span>
+  LeXplusC* = <span class="hljs-keyword">object</span>    <span class="hljs-comment"># semantics: a &lt;= b + c</span>
+    a*, b*: VarId
+    c*: xint</code></pre>
+
+<p>Two variables and a constant. That is a deliberately tiny logic: fast, predictable, never needs a hint, and plenty
+for indices, lengths, nil checks and (since November) integer overflow. The manual is honest about the edges. Facts
+are “never about what lies behind a pointer or a <code>ref</code>, and never about an element”, and the prover “cannot
+yet track a container's length through its construction”. The escape hatch is <code>{.assume: cond.}</code>:
+“the programmer's word”.</p>
+
+<p>All in, the contract machinery is about 9,000 lines. It is a linter with a law degree, and it never asks you to
+write a proof.</p>
+
+<h3 id="rattle-prover">Rattle: prove it, or it does not build <a class="up" href="#contents">↑ Contents</a></h3>
+
+<p>Rattle has no run-time checks to fall back on. The guide's table is blunt: write <code>a + b</code> and you prove
+it does not overflow; write <code>a[i]</code> and you prove <code>i</code> is in bounds. Contracts are written in
+AnTT, a full dependent type theory, so they can say anything mathematics can say:</p>
+
+<p class="cap r">Rattle guide</p>
+<pre><code class="language-rust"><span class="hljs-meta">#[</span><span class="hljs-meta">total</span><span class="hljs-meta">]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">max</span>(x: <span class="hljs-type">u8</span>, y: <span class="hljs-type">u8</span>) -&gt; <span class="hljs-type">u8</span>
+    <span class="hljs-title class_">ensures</span> { result ≡ specs.larger x y }
+{
+    <span class="hljs-keyword">if</span> x &lt; y { y } <span class="hljs-keyword">else</span> { x }
+}</code></pre>
+
+<p>The compiler handles memory reasoning and hands you the remaining goals. A default tactic tries the routine ones.
+The rest you write, as a value in AnTT. Here is the whole proof that <code>max</code> meets its contract:</p>
+
+<p class="cap r">Rattle guide: the proof of max</p>
+<pre><code class="language-text">pub max {𝓁} : needs.max-needs {𝓁}
+max = record { returns = λ known. elim known.if-x-y.branch
+                 [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }</code></pre>
+
+<p>Seven lines of code, a few of proof. It scales less gently. The repository's <code>cat</code> (copy input to
+output) promises that its output is always a prefix of its input, never more than one 4096-byte buffer behind, and
+that it exits 0 only when everything was copied. I counted the files: <b>50 lines of code, 51 of specification, 301
+of proof</b>. The verified zlib is specified by a 500-line reference decoder, and its contract is one line:</p>
+
+<p class="cap r">rattle/examples/zlib</p>
+<pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">decode</span>(stream: <span class="hljs-keyword">&amp;</span>[<span class="hljs-type">u8</span>]) -&gt; <span class="hljs-built_in">Option</span>&lt;<span class="hljs-built_in">Vec</span>&lt;<span class="hljs-type">u8</span>&gt;&gt;
+    ensures { result ≡ twin.decode stream.now }</code></pre>
+
+<p>Then the second half of the trick: proofs are about the compiler's intermediate representation, and each backend
+pass proves it preserves meaning, down to a formal model of x86 and Linux that is good enough to boot Linux and run
+Doom. That is where the millions of lines went.</p>
+
+<h3 id="toy">Try it: be Nimony's prover <a class="up" href="#contents">↑ Contents</a></h3>
+
+<p>To feel how much a logic of <code>a &lt;= b + c</code> can do, here is a toy of it in a few dozen lines of JavaScript.
+It is <b>my sketch of the idea, not Nimony's code</b>: the real prover also tracks nil, loops, aliasing and overflow.
+Give it facts and a goal; it answers with Nimony's three verdicts.</p>
+
+<div class="widget" id="prover">
+  <div class="chips" id="presets" role="group" aria-label="Examples"></div>
+  <label class="lab" for="facts">Known facts, one per line</label>
+  <textarea id="facts" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+  <label class="lab" for="goal">Goal (the <code>requires</code> at the call)</label>
+  <input type="text" id="goal" spellcheck="false" autocapitalize="off" autocomplete="off">
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</div>
+
+<p>Try the binary search example. Any programmer can see the midpoint is in range, but <code>(lo + hi) / 2</code> is
+not two variables and a constant, so the toy shrugs. In Nimony that shrug costs one run-time check. In Rattle there is
+no shrug: you reach for an arithmetic tactic (<code>omega</code> and <code>grind</code> show up all over the
+<code>cat</code> proof) or you write the argument yourself.</p>
+
+<h3 id="ladder">The ladder of claims <a class="up" href="#contents">↑ Contents</a></h3>
+
+<p>Now climb. Each rung is something you might want to be true of a program. Tap one to see what each corner does
+with it.</p>
+
+<div class="widget">
+  <ol class="rungs" id="rungs"></ol>
+</div>
+
+<p>Rungs 1 to 3 are where Nimony lives, and it is arguably nicer there: no proofs to write, no four-hour bootstrap,
+and a wrong guess costs a check, not a build. From rung 5 up Nimony cannot even <i>write down</i> the claim, which is
+GalladeGuy's point. And on the top rung both stand next to each other and look at their shoes.</p>
+
+<h2 id="missing">What is missing, in each corner <a class="up" href="#contents">↑ Contents</a></h2>
+
+<div class="two">
+<div>
+<h4>Missing in Nimony (if it wanted to be Rattle)</h4>
+<ul>
+<li><b>A language for specifications.</b> Contracts are boolean Nim expressions over parameters and <code>result</code>. No quantifiers (“for every element”), no ghost state, no models of data structures.</li>
+<li><b>Facts about the heap.</b> By design nothing is known behind a <code>ref</code> or about an element, so “sorted”, “a permutation” or “equal to the reference decoder” cannot be said.</li>
+<li><b>Proofs as things you can write.</b> When the prover is stuck there are two moves: restructure the code, or <code>{.assume.}</code>. Nothing in between.</li>
+<li><b>Termination, panics, IO.</b> The Contracts chapter has no clause for “never panics” or “only reads fd 0 and writes fd 1”.</li>
+<li><b>Formal semantics and a verified compiler.</b> Nimony's correctness rests on tests, bootstrapping on three OSes, a validator for passes, and a few TLA+ models. Solid engineering, not a theorem.</li>
+</ul>
+</div>
+<div class="r">
+<h4>Missing in Rattle (by its own README)</h4>
+<ul>
+<li><b>Anything but x86-64 Linux.</b> No Windows, macOS, arm64, no freestanding target, no glibc.</li>
+<li><b>A trusted front end.</b> Source to MIR is not proven; the threat model says it “silently miscompiles some programs”.</li>
+<li><b>Legible contracts.</b> An open question in the README: how to make them “legible to human readers that aren't familiar with AnTT”. Look at the <code>cat</code> proof and you will see why.</li>
+<li><b>Cheap proofs.</b> Six lines of proof per line of code for <code>cat</code>. Raw pointers need hand-written separation logic, “much more work”.</li>
+<li><b>Known holes.</b> The proof checker “has accepted false statements because of stale files”; verified programs can still die of stack overflow; FFI contracts are axioms.</li>
+<li><b>Maintainers, a package registry, and users.</b> It is a research preview, and says so three times.</li>
+</ul>
+</div>
+</div>
+
+<p class="note"><b>The honest summary:</b> Nimony's column is a list of things it chose not to do. Rattle's column is a list
+of things it has not got to yet. Neither column is embarrassing. They are just different sports.</p>
+
+<h2 id="before">Wasn't there formal verification in Nim before? <a class="up" href="#contents">↑ Contents</a></h2>
+
+<p>Yes, and it explains Nimony's taste. In 2020 Araq shipped <b>DrNim</b>, which, in its own docs' words, “combines the Nim frontend with the Z3
+proof engine”, with the same four words: <code>requires</code>, <code>ensures</code>, <code>invariant</code>,
+<code>assume</code>. Z3 is a general solver, far stronger than <code>a &lt;= b + c</code>. DrNim only checked code
+inside <code>staticBoundChecks</code> sections, its docs still say the insertion sort example “does not yet work”,
+and it never became part of everyday Nim.</p>
+
+<p>Nimony reads like the lesson learned. Out went the external solver that is powerful, slow and unpredictable. In
+came a small built-in prover that is weak, instant and explainable, wired into the thing everybody uses (indexing),
+with a run-time check as the safety net. The ambition shrank and the adoption went from nobody to every program.</p>
+
+<p>Around the compiler there is more formal work than the issue thread assumes:</p>
+<ul>
+<li>A <code>proofs/</code> folder with <b>TLA+ models</b> of the native backend's register binding and argument marshalling, checked by TLC, with bugs injected on purpose to show the invariants bite.</li>
+<li>The borrow-checking rules were modelled in <b>Lean</b>, which found bugs before Araq declared the checker complete.</li>
+<li>A <b>validator</b> that checks compiler passes and plugins against the grammar of each phase. Araq's own description: “Quite far away from formal verification, but it's much more than primitive linting.”</li>
+</ul>
+
+<p>That quote is the fairest one-line self-assessment in this whole story.</p>
+
+<h2 id="ai">AI-made versus hand-crafted? Not quite <a class="up" href="#contents">↑ Contents</a></h2>
+
+<p>It is tempting to file this under “human craftsman confronts machine-made language”. The facts refuse to cooperate.</p>
+
+<p>Asked on the Nim forum in March 2026 how much of Nimony is vibe-coded, Araq answered <b>“Close to 100% these
+days”</b>, adding that the architecture was in place “before AI got really good”, and later, “I care about the code,
+I read it.” When the compiler bootstrapped he credited his no-hacks policy with: “Claude loves NIF27 and my
+codebase.” Nimony's repository has an <code>AGENTS.md</code> with instructions like “NJVL is dead. Do not resurrect
+it.” He is not afraid of the robots; he is their tech lead.</p>
+
+<p>Rattle's README never says who typed what, but AnTT's says it is “designed for large-scale verification projects
+consisting primarily of agent-authored code”, and nobody writes nine and a half million lines of proof by hand.</p>
+
+<p>So both are largely machine-written. The real difference is <b>who checks the machine</b>:</p>
+
+<div class="two">
+<div><h4>Nimony's answer: taste</h4>
+<p>One very experienced human owns the architecture, keeps it small enough to hold in a head, and reads what the
+model writes. Trust comes from a person. It scales as far as that person does, and 300,000 lines is roughly how far.</p></div>
+<div class="r"><h4>Rattle's answer: a kernel</h4>
+<p>Let the models write as much as they like and trust none of it; a small proof checker accepts or rejects. Trust
+comes from mathematics. It scales to 13 million lines, and then somebody must still read the specifications.</p></div>
+</div>
+
+<p>Rattle's README says the quiet part out loud: formal verification is critical “when LLMs write most code”, and the
+design is meant to scale “with increasing model intelligence”. Nimony is a bet that a good human in the loop is
+enough. Rattle is a bet that soon there will not be enough good humans for all the loops. Both bets can pay.</p>
+
+<h2 id="hire">So, should Anthropic hire him? <a class="up" href="#contents">↑ Contents</a></h2>
+
+<p>Pietro's opinion, on the record: yes, it would be a great choice. He also wonders whether Andreas would be easy to
+work with, and adds that he does not know. Let us be fair to all parties.</p>
+
+<div class="two">
+<div><h4>For</h4>
+<ul>
+<li>He has shipped a real language for nearly twenty years and written its compiler twice.</li>
+<li>He already works the way Rattle assumes: models write, he directs. Few language designers of his generation can say that.</li>
+<li>Rattle's open questions (targets, packaging, legible contracts, a specified front end, incremental adoption) are a language designer's to-do list, not a prover's.</li>
+<li>He builds small. A project that takes six hours to bootstrap could use one person who winces at that.</li>
+</ul></div>
+<div class="r"><h4>Against, or at least “hmm”</h4>
+<ul>
+<li>Rattle is “not maintained”. There may be no team to hire into; a research preview is not a job opening.</li>
+<li>His prover and theirs disagree on principle. Araq's design says “I don't know” is fine; Rattle's says it is a build error.</li>
+<li>Rattle follows Rust on purpose (syntax, MIR, standard library). Araq has opinions about Rust. Several.</li>
+<li>He has a language to finish. Nim 3 needs him more than a snake does.</li>
+<li>Someone who opens with “if you want to do this properly” will probably also say it in code review. Whether that is a bug or a feature depends on the team.</li>
+</ul></div>
+</div>
+
+<p>The best reading of the issue is neither a job application nor an insult. It is a peer saying: <i>you spent
+thirteen million lines; here is how far three hundred thousand go; are you sure about the ratio?</i> That is a
+useful question to be asked the day after a launch, and 24 thumbs up against 2 down suggests the audience agreed.</p>
+
+<h2 id="verdict">The scorecard <a class="up" href="#contents">↑ Contents</a></h2>
+
+<div class="scroll"><table class="score">
+<thead><tr><th>Claim</th><th>Ruling</th></tr></thead>
+<tbody>
+<tr><td>“300,000 loc, not 13 millions” (Araq)</td><td><b>True as counted</b>, but half of the 13 million is a translated maths library. Compiler against compiler it is about 1 to 4.</td></tr>
+<tr><td>“I did the same” (Araq)</td><td><b>Half true.</b> The same self-hosting, native-code, memory-safe systems language with contracts, on more platforms. Not the same in the part Rattle was built for.</td></tr>
+<tr><td>“2% of the feature set” (GalladeGuy)</td><td><b>Unfair.</b> As a language to write programs in today, Nimony does more, on more machines.</td></tr>
+<tr><td>“300% of the feature set” (Araq)</td><td><b>Fair if you count features, unfair if you weigh them.</b> One of Rattle's features is “the compiler is proven correct”.</td></tr>
+<tr><td>“incapable of proving nontrivial theorems” (GalladeGuy)</td><td><b>True, and by design.</b> Nimony proves small facts for free. It cannot state zlib's correctness, let alone prove it.</td></tr>
+<tr><td>“Hire me if you want to do this properly ;-)”</td><td><b>A provocation, a good one.</b> Rattle's own list of open questions is mostly about what Araq is good at.</td></tr>
+</tbody></table></div>
+
+<p>If there is a moral, it is that the two projects are answers to different questions. Nimony asks: how small can a
+serious compiler be, if one person with taste steers the machines? Rattle asks: how big can a system get, if nobody
+has to trust the machines at all? The funny thing about issue #36 is that each project is evidence for the other's
+question being worth asking.</p>
+
+<footer>
+<h2 id="sources">Sources and how the numbers were made <a class="up" href="#contents">↑ Contents</a></h2>
+<ul>
+<li><a href="https://github.com/anthropics/rattle/issues/36">anthropics/rattle issue #36</a>, read on 19 Dec 2026 (five comments at the time; reaction counts as shown then).</li>
+<li>Rattle at commit <code>3237c149</code> (17 Dec 2026): <a href="https://github.com/anthropics/rattle">README</a>, <code>rattle/README.md</code>, <code>rattle/docs/GUIDE.md</code>, <code>rattle/docs/THREAT_MODEL.md</code>, <code>antt/README.md</code>, <code>rattle/tests/programs/cat</code>, <code>rattle/examples/zlib/README.md</code>.</li>
+<li>Nimony at commit <code>351eb04</code> (19 Dec 2026): <a href="https://github.com/nim-lang/nimony/blob/master/doc/language.md#contracts">the manual's Contracts chapter</a>, <code>src/nimony/inferle.nim</code>, <code>contracts_fir.nim</code>, <code>doc/internals/contracts_elim_rtchecks.md</code>, <code>proofs/README.md</code>, <code>AGENTS.md</code>.</li>
+<li><a href="https://nim-lang.org/docs/drnim.html">DrNim's documentation</a>.</li>
+<li>Araq's forum quotes and Nimony's dates: collected with links in <a href="../nimony-evolution/index.html">Nimony, explained</a> on this site.</li>
+<li><b>Line counts</b> are mine. Rattle: every line of every file in the tree (59,151 files), grouped by folder and by extension (<code>.rt</code> for Rattle code, <code>.antt</code> for specifications and proofs, <code>.rs</code> for Rust). Nimony: <code>.nim</code> files in <code>src/</code> (237,000) and <code>lib/</code> (81,000); its tests add 79,000. Blank lines and comments are included in both, so treat everything as rounded.</li>
+<li>Not read: nimony.org (blocked from where this page was built) and the Hacker News thread beyond its first part.</li>
+<li>Stars, commits and reactions are as GitHub showed them on 19 Dec 2026.</li>
+</ul>
+</footer>
+</main>
+
+<script>
+// --- the bar chart: lines by part, in thousands (measured, see Sources) ---
+(function () {
+  var max = 6588;
+  var rows = [
+    ['h', 'Rattle: 13.3 million lines'],
+    ['math', 'Mathlib translated to AnTT (antt/mathlib)', 6588],
+    ['proof', 'Compiler: specifications and proofs (.antt)', 2175],
+    ['', 'Compiler: Rattle code (.rt)', 1017],
+    ['', 'AnTT, the proof assistant (Rust)', 1225],
+    ['', 'Standard library, code and proofs', 591],
+    ['proof', 'Program logic (rattle/logic)', 389],
+    ['', 'x86 and Linux model', 234],
+    ['other', 'Tests, examples, fixtures, the rest', 1062],
+    ['h', 'Nimony: 0.32 million lines'],
+    ['nim', 'Compiler and tools (src/)', 237],
+    ['nim', 'Standard library (lib/)', 81]
+  ];
+  var el = document.getElementById('bars'), html = '';
+  rows.forEach(function (r) {
+    if (r[0] === 'h') { html += '<h4>' + r[1] + '</h4>'; return; }
+    var n = r[2] >= 1000 ? (r[2] / 1000).toFixed(1) + 'M' : r[2] + 'k';
+    html += '<div class="bar"><div class="bar-label"><span>' + r[1] + '</span><span>' + n +
+      '</span></div><div class="track"><div class="fill ' + r[0] + '" style="width:' +
+      (100 * r[2] / max).toFixed(2) + '%"></div></div></div>';
+  });
+  el.innerHTML = html;
+})();
+
+// --- a toy prover for facts of the shape a <= b + c (difference constraints) ---
+// A fact "a - b <= c" is an edge; the tightest bound on a - b is a shortest path.
+var Toy = (function () {
+  var TERM = /^\s*(?:(-?\d+)|([A-Za-z_][\w.]*)(?:\s*([+-])\s*(\d+))?|(\d+)\s*\+\s*([A-Za-z_][\w.]*))\s*$/;
+  function term(s) {                       // -> {v: name or '0', c: constant}
+    var m = TERM.exec(s);
+    if (!m) return null;
+    if (m[1] !== undefined) return { v: '0', c: +m[1] };
+    if (m[2] !== undefined) return { v: m[2], c: m[4] ? (m[3] === '-' ? -m[4] : +m[4]) : 0 };
+    return { v: m[6], c: +m[5] };
+  }
+  function parse(line) {                   // -> list of {a, b, c} meaning a - b <= c, or null
+    var m = /^(.*?)(<=|>=|==|<|>)(.*)$/.exec(line);
+    if (!m) return null;
+    var l = term(m[1]), r = term(m[3]), op = m[2];
+    if (!l || !r) return null;
+    var le = function (x, y, k) { return { a: x.v, b: y.v, c: y.c - x.c - k }; };  // x <= y - k
+    if (op === '<=') return [le(l, r, 0)];
+    if (op === '<') return [le(l, r, 1)];
+    if (op === '>=') return [le(r, l, 0)];
+    if (op === '>') return [le(r, l, 1)];
+    return [le(l, r, 0), le(r, l, 0)];
+  }
+  function show(a, b, c) {                 // a - b <= c, written the way a person would
+    if (a === b) return '0 <= ' + c;
+    if (b === '0') return a + ' <= ' + c;
+    if (a === '0') return b + ' >= ' + (-c);
+    return a + ' <= ' + b + (c === 0 ? '' : c > 0 ? ' + ' + c : ' - ' + (-c));
+  }
+  function run(factsText, goalText) {
+    var facts = [], bad = [];
+    factsText.split('\n').forEach(function (line) {
+      line = line.replace(/#.*$/, '').trim();
+      if (!line) return;
+      var p = parse(line);
+      if (p) facts = facts.concat(p); else bad.push(line);
+    });
+    var goal = parse(goalText.trim());
+    if (!goal) return { kind: 'outside', bad: bad };
+    var names = { '0': 0 }, list = ['0'];
+    facts.concat(goal).forEach(function (f) {
+      [f.a, f.b].forEach(function (v) { if (!(v in names)) { names[v] = list.length; list.push(v); } });
+    });
+    var n = list.length, D = [], i, j, k;
+    for (i = 0; i < n; i++) { D.push([]); for (j = 0; j < n; j++) D[i].push(i === j ? 0 : Infinity); }
+    facts.forEach(function (f) { var x = names[f.a], y = names[f.b]; if (f.c < D[x][y]) D[x][y] = f.c; });
+    for (k = 0; k < n; k++) for (i = 0; i < n; i++) for (j = 0; j < n; j++)
+      if (D[i][k] + D[k][j] < D[i][j]) D[i][j] = D[i][k] + D[k][j];
+    for (i = 0; i < n; i++) if (D[i][i] < 0) return { kind: 'bad', bad: bad };
+    var parts = goal.map(function (g) {
+      var x = names[g.a], y = names[g.b];
+      return { g: g, known: D[x][y], proven: D[x][y] <= g.c, violated: D[y][x] <= -g.c - 1, back: D[y][x] };
+    });
+    var kind = parts.every(function (p) { return p.proven; }) ? 'proven'
+      : parts.some(function (p) { return p.violated; }) ? 'violated' : 'undecided';
+    return { kind: kind, parts: parts, bad: bad, show: show };
+  }
+  return { run: run, show: show };
+})();
+
+(function () {
+  var presets = [
+    ['Guarded index', 'i >= 0\ni < s.len', 'i + 1 <= s.len'],
+    ['A chain of facts', '0 <= i\ni < n\nn <= s.len', 'i < s.len'],
+    ['Fresh seq', '# var s = newSeq[int](4)\n# (the prover does not track the 4)', '0 < s.len'],
+    ['needsPositive(0)', 'x == 0', 'x > 0'],
+    ['Off by one', 'i >= 0\ni <= s.len', 'i < s.len'],
+    ['Binary search', 'lo >= 0\nlo < hi\nhi <= s.len', '(lo + hi) / 2 < s.len']
+  ];
+  var facts = document.getElementById('facts'), goal = document.getElementById('goal');
+  var out = document.getElementById('verdict'), box = document.getElementById('presets');
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function update() {
+    var r = Toy.run(facts.value, goal.value), h = '';
+    if (r.kind === 'proven') {
+      h = '<b class="tag">proven</b>No run-time check is emitted.';
+      r.parts.forEach(function (p) {
+        h += '<p>The facts give <code>' + esc(Toy.show(p.g.a, p.g.b, p.known)) + '</code>, and the goal only needs <code>' +
+          esc(Toy.show(p.g.a, p.g.b, p.g.c)) + '</code>.</p>';
+      });
+    } else if (r.kind === 'violated') {
+      h = '<b class="tag">violated</b>Compile-time error: the facts imply the opposite.';
+      r.parts.forEach(function (p) {
+        if (p.violated) h += '<p>The facts give <code>' + esc(Toy.show(p.g.b, p.g.a, p.back)) + '</code>, which rules out <code>' +
+          esc(Toy.show(p.g.a, p.g.b, p.g.c)) + '</code>.</p>';
+      });
+    } else if (r.kind === 'undecided') {
+      h = '<b class="tag">undecided</b>The run-time check stays in. Under <code>staticContracts</code> this is an error.';
+      r.parts.forEach(function (p) {
+        if (p.proven) return;
+        h += '<p>Needed <code>' + esc(Toy.show(p.g.a, p.g.b, p.g.c)) + '</code>; ' +
+          (p.known === Infinity ? 'the facts say nothing that links the two sides.'
+            : 'the best the facts give is <code>' + esc(Toy.show(p.g.a, p.g.b, p.known)) + '</code>.') + '</p>';
+      });
+      h += '<p>Rattle has no such verdict: with no run-time check to fall back on, this is an open goal and the build fails until it is proven.</p>';
+    } else if (r.kind === 'bad') {
+      h = '<b class="tag">contradiction</b>These facts cannot all be true, so this path is dead code and anything follows.';
+    } else {
+      h = '<b class="tag">not my shape</b>The goal is not of the form <code>a &lt;= b + c</code> (one variable on each side, plus a constant), ' +
+        'so the toy cannot even look at it: undecided, the check stays. This is the kind of goal Rattle would hand to an arithmetic tactic, or to you.';
+    }
+    if (r.bad && r.bad.length) h += '<p>Ignored (not of the shape <code>a &lt;= b + c</code>): <code>' + r.bad.map(esc).join('</code>, <code>') + '</code></p>';
+    out.className = 'verdict ' + (r.kind === 'bad' ? 'bad' : r.kind);
+    out.innerHTML = h;
+  }
+  presets.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = p[0]; b.setAttribute('aria-pressed', i === 0);
+    b.onclick = function () {
+      facts.value = p[1]; goal.value = p[2];
+      Array.prototype.forEach.call(box.children, function (c) { c.setAttribute('aria-pressed', c === b); });
+      update();
+    };
+    box.appendChild(b);
+  });
+  function typed() { Array.prototype.forEach.call(box.children, function (c) { c.setAttribute('aria-pressed', false); }); update(); }
+  facts.oninput = typed; goal.oninput = typed;
+  facts.value = presets[0][1]; goal.value = presets[0][2]; update();
+})();
+
+// --- the ladder of claims ---
+(function () {
+  var rungs = [
+    ['This index is in bounds, inside <code>for i in 0 ..&lt; s.len</code>',
+      'Proven, free', 'The iterator\'s own <code>ensures</code> gives the range, the check disappears. You wrote nothing.',
+      'An obligation, like every index', '<code>a[i]</code> always creates a goal. The default tactic exists for routine ones like this, so you would hope to write nothing here either.'],
+    ['<code>s[0]</code> right after <code>newSeq[int](4)</code>',
+      'Undecided: run-time check', 'The manual\'s own example: the prover “cannot yet track a container\'s length through its construction”. An error under <code>staticContracts</code>.',
+      'Proven, or no build', 'There is no run-time check to keep. (In the Rust dialect, for getting started, it panics like Rust.)'],
+    ['<code>a + b</code> does not overflow',
+      'Proven where it can', 'Since Nov 2026 the prover reasons about overflow. Where it cannot show the result fits, the manual says the operation wraps.',
+      'Proven, always', 'Every arithmetic operator is an obligation. Want wrapping? Say <code>wrapping_add</code>.'],
+    ['This function never panics, and it terminates',
+      'Cannot be said', 'The Contracts chapter has no clause for it.',
+      'Statable: <code>#[total]</code>', 'You give each loop a measure, “a number that always decreases”. Total code does no IO, because a system call may block.'],
+    ['<code>sort</code> returns the same elements, in order',
+      'Cannot be said', 'Facts are “never about an element”, and there are no quantifiers to say “for every i”.',
+      'Statable; you prove it', 'Contracts see a <code>Vec</code> as a mathematical list, so “is a sorted permutation of” is an ordinary definition in <code>specs/</code>.'],
+    ['<code>cat</code>\'s output is always a prefix of its input, at most 4096 bytes behind',
+      'Cannot be said', 'There is no model of the program\'s system calls to talk about.',
+      'Proved, in the repo', '50 lines of code, 51 of specification, 301 of proof. The contract speaks about <code>io.log</code>, the list of system calls made so far.'],
+    ['<code>decode(stream)</code> equals the 500-line reference decoder of zlib',
+      'Cannot be said', 'You would test it and fuzz it, like almost everybody else.',
+      'Proved, in the repo', 'Three implementations meet the same specification, including one with inline AVX-512 assembly.'],
+    ['The bytes the CPU runs mean what the source means',
+      'Trusted, and tested', 'Bootstraps on three OSes, a validator for every pass, TLA+ models of the backend\'s register binding. Evidence, not a theorem.',
+      'Half proved', 'Each backend pass proves it preserves meaning, down to an x86 model. The front end is trusted, and the model\'s match with real silicon is “tested, not proved”.'],
+    ['The specification says what I actually meant',
+      'Nobody checks', 'A wrong <code>requires</code> is yours to keep.',
+      'Nobody checks', 'The threat model lists “misleading contracts” as a known hole: a pattern <code>Some LIMIT</code> binds a new variable and matches any <code>Some</code>. A proof of the wrong statement is still a proof.']
+  ];
+  var ol = document.getElementById('rungs');
+  rungs.forEach(function (r, i) {
+    var li = document.createElement('li');
+    li.innerHTML = '<button type="button" aria-expanded="' + (i === 0) + '"><span>' + r[0] + '</span></button>' +
+      '<div class="corners"' + (i === 0 ? '' : ' hidden') + '>' +
+      '<div class="corner n"><b>Nimony</b><span class="v">' + r[1] + '</span><br>' + r[2] + '</div>' +
+      '<div class="corner r"><b>Rattle</b><span class="v">' + r[3] + '</span><br>' + r[4] + '</div></div>';
+    var btn = li.firstChild, panel = li.lastChild;
+    btn.onclick = function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !open); panel.hidden = open;
+    };
+    ol.appendChild(li);
+  });
+})();
+</script>
+<!-- claude-artifacts:backlink -->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#ca-backlink{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1a22;background:rgba(251,250,252,.96);
+border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12);
+-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#ca-backlink:hover,#ca-backlink:focus-visible{text-decoration:underline}
+@media (prefers-color-scheme:dark){#ca-backlink{color:#ece6ef;background:rgba(23,19,26,.94);border-color:rgba(255,255,255,.18)}}
+@media print{#ca-backlink{display:none}}
+body.rv-on #ca-backlink{display:none}
+</style>
+<a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a>
+<!-- /claude-artifacts:backlink -->
+</body>
+</html>

@@ -1,0 +1,364 @@
+<main>
+<header class="poster">
+  <div class="kicker">anthropics/rattle · issue #36 · 18 December 2026</div>
+  <h1>“Hire me <span class="wink">;-)</span>”</h1>
+  <div class="vs"><span class="n">Nimony · 0.3M lines</span><i>vs</i><span class="r">Rattle · 13M lines</span></div>
+  <p class="sub">Nim's creator walked into Anthropic's new verified language and said he had done the same with 2% of the code. A fair scoring of that claim, with a prover you can poke.</p>
+</header>
+
+<p>On 17 December 2026 Anthropic published <a href="https://github.com/anthropics/rattle">Rattle</a>, a Rust-like
+language where programs ship with machine-checked proofs, all the way down to the bytes an x86 processor runs. One day
+and several thousand GitHub stars later, issue #36 arrived. Its author is <b>Araq</b>, which is Andreas Rumpf, who
+designed Nim and has spent the last two years on <a href="https://github.com/nim-lang/nimony">Nimony</a>, the compiler
+that is meant to become Nim 3.</p>
+
+<p>Pietro asked for a fair evaluation, kept light: what each project is, what the claim gets right, what it skips, and
+what is missing on both sides, especially about formal verification. Everything below comes from the two repositories
+as they stood on 19 December, the issue itself, and Araq's own forum posts. Numbers I measured are marked as such.</p>
+
+<!--TOC-->
+
+<h2 id="issue">The issue, in full</h2>
+
+<p>The title is <i>“I did the same in 300,000 loc, not in 13 millions of lines of code”</i>. The body is two links and a job
+application:</p>
+
+<blockquote class="araq"><p>Here you go: https://nimony.org/ and https://github.com/nim-lang/nimony ; it can bootstrap on all major OSes. Hire me if you want to do this properly. ;-)</p>
+<cite>Araq, 18 Dec 2026 · 👍 24 · 🚀 11 · ❤️ 5 · 😄 4 · 👎 2</cite></blockquote>
+
+<p>Then the thread does what threads do:</p>
+
+<blockquote class="them"><p>2% of the LOC and 2% of the feature set lol</p><cite>GalladeGuy</cite></blockquote>
+<blockquote class="araq"><p>more like 300% of the feature set...</p><cite>Araq</cite></blockquote>
+<blockquote class="them"><p>@Araq, formal verification is the interesting part. The scope is more ambitious IMHO</p><cite>ritmos</cite></blockquote>
+<blockquote class="them"><p>Yeah, I don't know how you can claim to have “300% of the feature set” when your language is incapable of proving nontrivial theorems about its programs. Nimony looks cool, but dependently-typed languages like Rattle solve a significantly more difficult problem, way beyond just memory safety and static bounds checking. You cannot verify the correctness of zlib or prove the Riemann hypothesis using Nimony, for example.</p><cite>GalladeGuy</cite></blockquote>
+
+<p>So there are three claims to score: <b>“the same”</b>, <b>“2% of the code”</b> and <b>“300% of the feature set”</b>,
+plus one counterclaim: <b>“incapable of proving nontrivial theorems”</b>. The short version is that everybody in the
+thread is right about a different thing, which is the best kind of GitHub argument.</p>
+
+<h2 id="tape">Tale of the tape</h2>
+
+<div class="scroll"><table class="tape">
+<thead><tr><th></th><th>Nimony</th><th>Rattle</th></tr></thead>
+<tbody>
+<tr><td>From</td><td>Andreas Rumpf and the Nim community</td><td>Anthropic</td></tr>
+<tr><td>Is</td><td>A new Nim compiler, the road to Nim 3</td><td>A Rust-like, dependently-typed language with a proof assistant (AnTT) and a formal x86 model</td></tr>
+<tr><td>Public since</td><td>2024, developed in the open</td><td>17 Dec 2026, one commit</td></tr>
+<tr><td>Commits</td><td>3,096</td><td>1</td></tr>
+<tr><td>Stars (19 Dec)</td><td>507</td><td>15,800</td></tr>
+<tr><td>Size, measured</td><td>319,000 lines of Nim (compiler, tools, standard library)</td><td>13.3 million lines, all files</td></tr>
+<tr><td>Compiles itself</td><td>Yes, since April 2026</td><td>Yes; two optimized builds must match byte for byte</td></tr>
+<tr><td>Runs on</td><td>Linux, Windows, macOS; x86-64 and arm64 natively, anything via C</td><td>x86-64 Linux only</td></tr>
+<tr><td>Own native backend</td><td>Arkham (no C compiler, no LLVM)</td><td>Yes, “fully verified, self-hosted O3 backend”</td></tr>
+<tr><td>Build from source</td><td>An ordinary compile</td><td>Four to six hours, 12 cores, 32 GiB</td></tr>
+<tr><td>Status, in its own words</td><td>“in heavy development”, aiming at production</td><td>“Research preview. Not maintained and not accepting contributions.”</td></tr>
+<tr><td>Signature move</td><td>Small, sharp tools; says “I don't know” and inserts a check</td><td>Proves it, or refuses to build</td></tr>
+</tbody></table></div>
+
+<h2 id="count">Counting the 13 million</h2>
+
+<p>The first thing a fair referee does is weigh the fighters. I cloned both repositories and counted lines
+(<a href="#sources">method at the end</a>). Araq's numbers hold up: Rattle's tree is <b>13.3 million</b> lines and
+Nimony's compiler plus standard library is <b>319,000</b> lines of Nim, which is 2.4% of it. GalladeGuy's “2% of the
+LOC” is spot on too.</p>
+
+<p>But look at what the 13 million is made of:</p>
+
+<div class="bars" id="bars" role="img" aria-label="Bar chart of lines by part: Rattle 13.3 million in total, of which 6.6 million is the translated Mathlib; Nimony 0.32 million."></div>
+
+<p>Half of it is not a compiler at all. <code>antt/mathlib</code> is Lean's mathematics library, more than 230,000
+theorems, translated into AnTT and checked, as a stress test for the proof checker (the Generalized Riemann Hypothesis
+proof that came up in the thread lives there too). Another 1.2 million is the proof assistant itself, written in Rust.
+The compiler folder holds about <b>1.0 million lines of Rattle code</b> and <b>2.2 million lines of specifications and
+proofs about that code</b>.</p>
+
+<p>So the like-for-like number is roughly 1.2 million lines of language (compiler and library) against 0.32 million:
+Nimony is about a quarter of the size, where the issue title suggests a fortieth. The other eleven million lines are
+proofs and mathematics, which Nimony does not have a small version of. It simply does not have them. Whether that is a
+weakness or the whole point is the rest of this article.</p>
+
+<h2 id="same"><span class="round">Round 1</span>“I did the same”</h2>
+
+<p>Rattle's README states three goals: correctness (“end-to-end verification … down to the executable's bytes”), fast
+compilation, and fast binaries. Read as a list of compiler features, Araq has a real case:</p>
+
+<div class="scroll"><table class="score">
+<thead><tr><th>Thing</th><th>Nimony</th><th>Rattle</th></tr></thead>
+<tbody>
+<tr><td>Systems language, memory safe by default</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td>Borrow checking</td><td class="y">yes, “considered complete” Oct 2026</td><td class="y">yes, after Rust's Polonius</td></tr>
+<tr><td>Self-hosting compiler</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td>Native code without LLVM or a C compiler</td><td class="y">yes (Arkham)</td><td class="y">yes</td></tr>
+<tr><td><code>requires</code> / <code>ensures</code> contracts</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td>Bounds checks removed by proof</td><td class="y">where it can prove them</td><td class="y">everywhere, or no build</td></tr>
+<tr><td>More than one OS or CPU</td><td class="y">three OSes, two native CPUs</td><td class="no">x86-64 Linux</td></tr>
+<tr><td>Incremental and parallel builds</td><td class="y">yes</td><td class="y">yes, under 100 ms claimed</td></tr>
+<tr><td>Metaprogramming</td><td class="y">macros, compiler plugins</td><td class="y">macros, no procedural macros</td></tr>
+<tr><td>Package manager</td><td class="y">yes (pnak)</td><td class="no">none, Bazel monorepo assumed</td></tr>
+<tr><td>Maintained</td><td class="y">daily commits</td><td class="no">“not maintained”</td></tr>
+<tr><td>Proofs of what a program computes</td><td class="no">no</td><td class="y">yes</td></tr>
+<tr><td>Proof that the compiler preserves meaning</td><td class="no">no</td><td class="y">backend yes, front end trusted</td></tr>
+<tr><td>A proof assistant that also checks research maths</td><td class="no">no</td><td class="y">yes</td></tr>
+</tbody></table></div>
+
+<p>Count the rows and “300% of the feature set” is cheeky but not crazy, if features are things a programmer uses on a
+Tuesday. And “it can bootstrap on all major OSes” is a quiet jab that lands: the README's own open questions list
+“More targets”, “Toolchain and packaging” and “Incremental adoption”.</p>
+
+<p>The last three rows are the catch. They are the reason Rattle exists and the reason it weighs 13 million lines.
+Saying “I did the same” while skipping them is a bit like saying you built the same cathedral, minus the roof, in a
+much shorter time. It is a very good building. It is also a provocation, and Araq knows it: that is what the
+<code>;-)</code> is for.</p>
+
+<h2 id="verify"><span class="round">Round 2</span>What “verified” means in each corner</h2>
+
+<p>Both languages let you write <code>requires</code> and <code>ensures</code>. The words are the same and almost
+nothing else is.</p>
+
+<h3 id="nimony-prover">Nimony: a small prover that is allowed to say “I don't know”</h3>
+
+<p>In Nimony, indexing a <code>seq</code> is a function with a precondition:</p>
+
+<p class="cap n">Nimony manual, “Contracts”</p>
+<pre><code class="language-nim">func `[]`*[T](s: seq[T]; i: int): var T {.requires: (i &lt; s.len and i &gt;= 0).} =
+  s.data[i]</code></pre>
+
+<p>At every call the compiler asks whether what it knows on that path implies the condition. The manual gives three
+answers: <b>proven</b> (the check costs nothing), <b>violated</b> (a compile error), and <b>undecided</b>, where
+the run-time check simply stays in. A module can opt into <code>{.feature: "staticContracts".}</code>, where
+undecided becomes an error; the manual calls that “where the language is headed”.</p>
+
+<p class="cap n">Nimony manual</p>
+<pre><code class="language-nim">var i = 0
+while i &lt; s.len:
+  use s[i]                # proven: `i &lt; s.len` is the guard, `0 &lt;= i` is an
+  inc i                   # invariant, because the body only ever raises `i`
+
+proc pass(x: int): int {.ensures: result &gt;= 0.} =
+  result = x                # Error: cannot prove postcondition: 0 &lt;= result</code></pre>
+
+<p>What can it reason about? The heart of it is a 580-line file, <code>inferle.nim</code>, whose header says it infers
+“less or equal” properties “for compile-time array index checking and also for ‘not nil’ checking”. Every fact has one
+shape:</p>
+
+<p class="cap n">src/nimony/inferle.nim</p>
+<pre><code class="language-nim">type
+  LeXplusC* = object    # semantics: a &lt;= b + c
+    a*, b*: VarId
+    c*: xint</code></pre>
+
+<p>Two variables and a constant. That is a deliberately tiny logic: fast, predictable, never needs a hint, and plenty
+for indices, lengths, nil checks and (since November) integer overflow. The manual is honest about the edges. Facts
+are “never about what lies behind a pointer or a <code>ref</code>, and never about an element”, and the prover “cannot
+yet track a container's length through its construction”. The escape hatch is <code>{.assume: cond.}</code>:
+“the programmer's word”.</p>
+
+<p>All in, the contract machinery is about 9,000 lines. It is a linter with a law degree, and it never asks you to
+write a proof.</p>
+
+<h3 id="rattle-prover">Rattle: prove it, or it does not build</h3>
+
+<p>Rattle has no run-time checks to fall back on. The guide's table is blunt: write <code>a + b</code> and you prove
+it does not overflow; write <code>a[i]</code> and you prove <code>i</code> is in bounds. Contracts are written in
+AnTT, a full dependent type theory, so they can say anything mathematics can say:</p>
+
+<p class="cap r">Rattle guide</p>
+<pre><code class="language-rust">#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}</code></pre>
+
+<p>The compiler handles memory reasoning and hands you the remaining goals. A default tactic tries the routine ones.
+The rest you write, as a value in AnTT. Here is the whole proof that <code>max</code> meets its contract:</p>
+
+<p class="cap r">Rattle guide: the proof of max</p>
+<pre><code class="language-text">pub max {𝓁} : needs.max-needs {𝓁}
+max = record { returns = λ known. elim known.if-x-y.branch
+                 [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }</code></pre>
+
+<p>Seven lines of code, a few of proof. It scales less gently. The repository's <code>cat</code> (copy input to
+output) promises that its output is always a prefix of its input, never more than one 4096-byte buffer behind, and
+that it exits 0 only when everything was copied. I counted the files: <b>50 lines of code, 51 of specification, 301
+of proof</b>. The verified zlib is specified by a 500-line reference decoder, and its contract is one line:</p>
+
+<p class="cap r">rattle/examples/zlib</p>
+<pre><code class="language-rust">pub fn decode(stream: &amp;[u8]) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    ensures { result ≡ twin.decode stream.now }</code></pre>
+
+<p>Then the second half of the trick: proofs are about the compiler's intermediate representation, and each backend
+pass proves it preserves meaning, down to a formal model of x86 and Linux that is good enough to boot Linux and run
+Doom. That is where the millions of lines went.</p>
+
+<h3 id="toy">Try it: be Nimony's prover</h3>
+
+<p>To feel how much a logic of <code>a &lt;= b + c</code> can do, here is a toy of it in a few dozen lines of JavaScript.
+It is <b>my sketch of the idea, not Nimony's code</b>: the real prover also tracks nil, loops, aliasing and overflow.
+Give it facts and a goal; it answers with Nimony's three verdicts.</p>
+
+<div class="widget" id="prover">
+  <div class="chips" id="presets" role="group" aria-label="Examples"></div>
+  <label class="lab" for="facts">Known facts, one per line</label>
+  <textarea id="facts" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+  <label class="lab" for="goal">Goal (the <code>requires</code> at the call)</label>
+  <input type="text" id="goal" spellcheck="false" autocapitalize="off" autocomplete="off">
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</div>
+
+<p>Try the binary search example. Any programmer can see the midpoint is in range, but <code>(lo + hi) / 2</code> is
+not two variables and a constant, so the toy shrugs. In Nimony that shrug costs one run-time check. In Rattle there is
+no shrug: you reach for an arithmetic tactic (<code>omega</code> and <code>grind</code> show up all over the
+<code>cat</code> proof) or you write the argument yourself.</p>
+
+<h3 id="ladder">The ladder of claims</h3>
+
+<p>Now climb. Each rung is something you might want to be true of a program. Tap one to see what each corner does
+with it.</p>
+
+<div class="widget">
+  <ol class="rungs" id="rungs"></ol>
+</div>
+
+<p>Rungs 1 to 3 are where Nimony lives, and it is arguably nicer there: no proofs to write, no four-hour bootstrap,
+and a wrong guess costs a check, not a build. From rung 5 up Nimony cannot even <i>write down</i> the claim, which is
+GalladeGuy's point. And on the top rung both stand next to each other and look at their shoes.</p>
+
+<h2 id="missing">What is missing, in each corner</h2>
+
+<div class="two">
+<div>
+<h4>Missing in Nimony (if it wanted to be Rattle)</h4>
+<ul>
+<li><b>A language for specifications.</b> Contracts are boolean Nim expressions over parameters and <code>result</code>. No quantifiers (“for every element”), no ghost state, no models of data structures.</li>
+<li><b>Facts about the heap.</b> By design nothing is known behind a <code>ref</code> or about an element, so “sorted”, “a permutation” or “equal to the reference decoder” cannot be said.</li>
+<li><b>Proofs as things you can write.</b> When the prover is stuck there are two moves: restructure the code, or <code>{.assume.}</code>. Nothing in between.</li>
+<li><b>Termination, panics, IO.</b> The Contracts chapter has no clause for “never panics” or “only reads fd 0 and writes fd 1”.</li>
+<li><b>Formal semantics and a verified compiler.</b> Nimony's correctness rests on tests, bootstrapping on three OSes, a validator for passes, and a few TLA+ models. Solid engineering, not a theorem.</li>
+</ul>
+</div>
+<div class="r">
+<h4>Missing in Rattle (by its own README)</h4>
+<ul>
+<li><b>Anything but x86-64 Linux.</b> No Windows, macOS, arm64, no freestanding target, no glibc.</li>
+<li><b>A trusted front end.</b> Source to MIR is not proven; the threat model says it “silently miscompiles some programs”.</li>
+<li><b>Legible contracts.</b> An open question in the README: how to make them “legible to human readers that aren't familiar with AnTT”. Look at the <code>cat</code> proof and you will see why.</li>
+<li><b>Cheap proofs.</b> Six lines of proof per line of code for <code>cat</code>. Raw pointers need hand-written separation logic, “much more work”.</li>
+<li><b>Known holes.</b> The proof checker “has accepted false statements because of stale files”; verified programs can still die of stack overflow; FFI contracts are axioms.</li>
+<li><b>Maintainers, a package registry, and users.</b> It is a research preview, and says so three times.</li>
+</ul>
+</div>
+</div>
+
+<p class="note"><b>The honest summary:</b> Nimony's column is a list of things it chose not to do. Rattle's column is a list
+of things it has not got to yet. Neither column is embarrassing. They are just different sports.</p>
+
+<h2 id="before">Wasn't there formal verification in Nim before?</h2>
+
+<p>Yes, and it explains Nimony's taste. In 2020 Araq shipped <b>DrNim</b>, which, in its own docs' words, “combines the Nim frontend with the Z3
+proof engine”, with the same four words: <code>requires</code>, <code>ensures</code>, <code>invariant</code>,
+<code>assume</code>. Z3 is a general solver, far stronger than <code>a &lt;= b + c</code>. DrNim only checked code
+inside <code>staticBoundChecks</code> sections, its docs still say the insertion sort example “does not yet work”,
+and it never became part of everyday Nim.</p>
+
+<p>Nimony reads like the lesson learned. Out went the external solver that is powerful, slow and unpredictable. In
+came a small built-in prover that is weak, instant and explainable, wired into the thing everybody uses (indexing),
+with a run-time check as the safety net. The ambition shrank and the adoption went from nobody to every program.</p>
+
+<p>Around the compiler there is more formal work than the issue thread assumes:</p>
+<ul>
+<li>A <code>proofs/</code> folder with <b>TLA+ models</b> of the native backend's register binding and argument marshalling, checked by TLC, with bugs injected on purpose to show the invariants bite.</li>
+<li>The borrow-checking rules were modelled in <b>Lean</b>, which found bugs before Araq declared the checker complete.</li>
+<li>A <b>validator</b> that checks compiler passes and plugins against the grammar of each phase. Araq's own description: “Quite far away from formal verification, but it's much more than primitive linting.”</li>
+</ul>
+
+<p>That quote is the fairest one-line self-assessment in this whole story.</p>
+
+<h2 id="ai">AI-made versus hand-crafted? Not quite</h2>
+
+<p>It is tempting to file this under “human craftsman confronts machine-made language”. The facts refuse to cooperate.</p>
+
+<p>Asked on the Nim forum in March 2026 how much of Nimony is vibe-coded, Araq answered <b>“Close to 100% these
+days”</b>, adding that the architecture was in place “before AI got really good”, and later, “I care about the code,
+I read it.” When the compiler bootstrapped he credited his no-hacks policy with: “Claude loves NIF27 and my
+codebase.” Nimony's repository has an <code>AGENTS.md</code> with instructions like “NJVL is dead. Do not resurrect
+it.” He is not afraid of the robots; he is their tech lead.</p>
+
+<p>Rattle's README never says who typed what, but AnTT's says it is “designed for large-scale verification projects
+consisting primarily of agent-authored code”, and nobody writes nine and a half million lines of proof by hand.</p>
+
+<p>So both are largely machine-written. The real difference is <b>who checks the machine</b>:</p>
+
+<div class="two">
+<div><h4>Nimony's answer: taste</h4>
+<p>One very experienced human owns the architecture, keeps it small enough to hold in a head, and reads what the
+model writes. Trust comes from a person. It scales as far as that person does, and 300,000 lines is roughly how far.</p></div>
+<div class="r"><h4>Rattle's answer: a kernel</h4>
+<p>Let the models write as much as they like and trust none of it; a small proof checker accepts or rejects. Trust
+comes from mathematics. It scales to 13 million lines, and then somebody must still read the specifications.</p></div>
+</div>
+
+<p>Rattle's README says the quiet part out loud: formal verification is critical “when LLMs write most code”, and the
+design is meant to scale “with increasing model intelligence”. Nimony is a bet that a good human in the loop is
+enough. Rattle is a bet that soon there will not be enough good humans for all the loops. Both bets can pay.</p>
+
+<h2 id="hire">So, should Anthropic hire him?</h2>
+
+<p>Pietro's opinion, on the record: yes, it would be a great choice. He also wonders whether Andreas would be easy to
+work with, and adds that he does not know. Let us be fair to all parties.</p>
+
+<div class="two">
+<div><h4>For</h4>
+<ul>
+<li>He has shipped a real language for nearly twenty years and written its compiler twice.</li>
+<li>He already works the way Rattle assumes: models write, he directs. Few language designers of his generation can say that.</li>
+<li>Rattle's open questions (targets, packaging, legible contracts, a specified front end, incremental adoption) are a language designer's to-do list, not a prover's.</li>
+<li>He builds small. A project that takes six hours to bootstrap could use one person who winces at that.</li>
+</ul></div>
+<div class="r"><h4>Against, or at least “hmm”</h4>
+<ul>
+<li>Rattle is “not maintained”. There may be no team to hire into; a research preview is not a job opening.</li>
+<li>His prover and theirs disagree on principle. Araq's design says “I don't know” is fine; Rattle's says it is a build error.</li>
+<li>Rattle follows Rust on purpose (syntax, MIR, standard library). Araq has opinions about Rust. Several.</li>
+<li>He has a language to finish. Nim 3 needs him more than a snake does.</li>
+<li>Someone who opens with “if you want to do this properly” will probably also say it in code review. Whether that is a bug or a feature depends on the team.</li>
+</ul></div>
+</div>
+
+<p>The best reading of the issue is neither a job application nor an insult. It is a peer saying: <i>you spent
+thirteen million lines; here is how far three hundred thousand go; are you sure about the ratio?</i> That is a
+useful question to be asked the day after a launch, and 24 thumbs up against 2 down suggests the audience agreed.</p>
+
+<h2 id="verdict">The scorecard</h2>
+
+<div class="scroll"><table class="score">
+<thead><tr><th>Claim</th><th>Ruling</th></tr></thead>
+<tbody>
+<tr><td>“300,000 loc, not 13 millions” (Araq)</td><td><b>True as counted</b>, but half of the 13 million is a translated maths library. Compiler against compiler it is about 1 to 4.</td></tr>
+<tr><td>“I did the same” (Araq)</td><td><b>Half true.</b> The same self-hosting, native-code, memory-safe systems language with contracts, on more platforms. Not the same in the part Rattle was built for.</td></tr>
+<tr><td>“2% of the feature set” (GalladeGuy)</td><td><b>Unfair.</b> As a language to write programs in today, Nimony does more, on more machines.</td></tr>
+<tr><td>“300% of the feature set” (Araq)</td><td><b>Fair if you count features, unfair if you weigh them.</b> One of Rattle's features is “the compiler is proven correct”.</td></tr>
+<tr><td>“incapable of proving nontrivial theorems” (GalladeGuy)</td><td><b>True, and by design.</b> Nimony proves small facts for free. It cannot state zlib's correctness, let alone prove it.</td></tr>
+<tr><td>“Hire me if you want to do this properly ;-)”</td><td><b>A provocation, a good one.</b> Rattle's own list of open questions is mostly about what Araq is good at.</td></tr>
+</tbody></table></div>
+
+<p>If there is a moral, it is that the two projects are answers to different questions. Nimony asks: how small can a
+serious compiler be, if one person with taste steers the machines? Rattle asks: how big can a system get, if nobody
+has to trust the machines at all? The funny thing about issue #36 is that each project is evidence for the other's
+question being worth asking.</p>
+
+<footer>
+<h2 id="sources">Sources and how the numbers were made</h2>
+<ul>
+<li><a href="https://github.com/anthropics/rattle/issues/36">anthropics/rattle issue #36</a>, read on 19 Dec 2026 (five comments at the time; reaction counts as shown then).</li>
+<li>Rattle at commit <code>3237c149</code> (17 Dec 2026): <a href="https://github.com/anthropics/rattle">README</a>, <code>rattle/README.md</code>, <code>rattle/docs/GUIDE.md</code>, <code>rattle/docs/THREAT_MODEL.md</code>, <code>antt/README.md</code>, <code>rattle/tests/programs/cat</code>, <code>rattle/examples/zlib/README.md</code>.</li>
+<li>Nimony at commit <code>351eb04</code> (19 Dec 2026): <a href="https://github.com/nim-lang/nimony/blob/master/doc/language.md#contracts">the manual's Contracts chapter</a>, <code>src/nimony/inferle.nim</code>, <code>contracts_fir.nim</code>, <code>doc/internals/contracts_elim_rtchecks.md</code>, <code>proofs/README.md</code>, <code>AGENTS.md</code>.</li>
+<li><a href="https://nim-lang.org/docs/drnim.html">DrNim's documentation</a>.</li>
+<li>Araq's forum quotes and Nimony's dates: collected with links in <a href="../nimony-evolution/index.html">Nimony, explained</a> on this site.</li>
+<li><b>Line counts</b> are mine. Rattle: every line of every file in the tree (59,151 files), grouped by folder and by extension (<code>.rt</code> for Rattle code, <code>.antt</code> for specifications and proofs, <code>.rs</code> for Rust). Nimony: <code>.nim</code> files in <code>src/</code> (237,000) and <code>lib/</code> (81,000); its tests add 79,000. Blank lines and comments are included in both, so treat everything as rounded.</li>
+<li>Not read: nimony.org (blocked from where this page was built) and the Hacker News thread beyond its first part.</li>
+<li>Stars, commits and reactions are as GitHub showed them on 19 Dec 2026.</li>
+</ul>
+</footer>
+</main>
