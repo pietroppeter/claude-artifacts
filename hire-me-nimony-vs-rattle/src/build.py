@@ -35,12 +35,16 @@ assert "<!--TOC-->" in body
 body = body.replace("<!--TOC-->", "\n".join(toc))
 
 title = "“Hire me ;-)” Araq, Nimony and Anthropic's Rattle"
+search = ("An article that evaluates GitHub issue 36 on anthropics/rattle, where Araq says Nimony does the same as Rattle in 300,000 lines instead of 13 million. "
+          "It compares the two languages and their formal verification, with a line-count bar chart, a toy prover for facts of the shape a <= b + c, and a ladder of claims to tap. "
+          "Styled as a fight poster in cream, yellow and green. Also: Nim 3, AnTT, contracts, requires and ensures.")
 page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(title)}</title>
+<meta name="claude:search" content="{html.escape(search)}">
 <style>
 {css}</style>
 </head>
