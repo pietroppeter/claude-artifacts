@@ -1,0 +1,20 @@
+# .github/workflows/pages.yml in the wiki repo: client-only mode.
+# Every push to main rebuilds the static site and deploys it to Pages.
+name: pages
+on: {push: {branches: [main]}}
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with: {nim-version: '2.2.4'}
+      - run: |
+          git clone --depth 1 https://github.com/OWNER/quaderno /tmp/q
+          cd /tmp/q && nimble install -y markdown && sh build.sh
+          /tmp/q/build/qbuild "$GITHUB_WORKSPACE" _site "${GITHUB_REPOSITORY%/*}" "${GITHUB_REPOSITORY#*/}" main
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: /tmp/q/_site}
+      - uses: actions/deploy-pages@v4
