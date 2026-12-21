@@ -1,4 +1,4 @@
-## yamly, a sweet little yaml: where Pietro's yamly library stands (21 Dec 2026), what
+## yammy, a sweet little yaml: where Pietro's yamly library stands (21 Dec 2026), what
 ## strictyaml teaches, every YAML library of the Nim ecosystem, the same nine documents read
 ## by three of them, front matter and error messages sketched, and what "finished" could mean.
 ## Build: sh deps.sh && nim r -d:release index.nim   (from this folder; writes ../index.html)
@@ -14,7 +14,7 @@ let here = currentSourcePath().parentDir
 
 nbInit
 nb.doc.filename = here.parentDir / "index.html"
-nb.title = "yamly, a sweet little yaml"
+nb.title = "yammy, a sweet little yaml"
 nb.useCandyStyle
 nbReview(tpage = "yamly", tsource = "yamly/src/index.nim")
 
@@ -51,11 +51,11 @@ proc tsv(rel: string): Table[string, string] =
 
 # ====================================================================== title
 nbText: """
-# yamly, a <em>sweet</em> little yaml
+# yammy, a <em>sweet</em> little yaml
 """
 
 nbLede: """
-**yamly** reads YAML straight into Nim types, the way [jsony](""" & jsony & """) reads JSON,
+**yammy** (still called yamly on GitHub, for now) reads YAML straight into Nim types, the way [jsony](""" & jsony & """) reads JSON,
 and only a sensible part of YAML: no anchors, no tags, no `yes` meaning true. Is it finished?
 This page takes stock, looks at its Python cousin strictyaml, lines up every YAML library in
 the Nim ecosystem, and sketches what is missing.
