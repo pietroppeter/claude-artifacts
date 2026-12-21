@@ -123,6 +123,38 @@ figure.yamldoc pre{border-color:var(--mint-hi);background:#fbfffd}
 .checklist li::before{position:absolute;left:0;top:0}
 .checklist li.done::before{content:"🍬"}
 .checklist li.todo::before{content:"○";color:var(--pink);font-weight:700;left:.2rem}
+/* the playground: yamly compiled to JS */
+figure.pg{margin:1.2rem 0;background:var(--card);border:2px solid var(--pink-hi);border-radius:18px;padding:.7rem .8rem;box-shadow:6px 6px 0 var(--lilac-soft)}
+.pg-bar{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;margin:0 0 .5rem}
+.pg-bar label{font:600 .85rem/1.3 var(--round);color:var(--muted)}
+.pg-bar select{font:16px/1.2 var(--font);color:var(--ink);background:var(--pink-soft);border:2px solid var(--line);border-radius:10px;padding:.45rem .5rem;min-height:44px;max-width:100%}
+.pg-badge{font:600 .9rem/1 var(--round);padding:.4rem .7rem;border-radius:999px;margin-left:auto}
+.pg-badge.ok{color:var(--mint);background:var(--mint-soft)}
+.pg-badge.bad{color:var(--pink);background:var(--pink-soft)}
+figure.pg textarea{box-sizing:border-box;width:100%;min-height:10rem;font:16px/1.45 var(--mono);font-variant-ligatures:none;color:var(--ink);background:#fbfffd;
+  border:2px solid var(--mint-hi);border-radius:12px;padding:.5rem .6rem;resize:vertical}
+figure.pg textarea:focus,.pg-bar select:focus{outline:3px solid var(--lilac-hi);outline-offset:1px}
+body pre.pg-out{font:12.5px/1.45 var(--mono);white-space:pre;overflow-x:auto;margin:.5rem 0 0;border-style:dashed;min-height:3rem}
+body pre.pg-out.ok{background:var(--mint-soft);border-color:var(--mint-hi)}
+body pre.pg-out.bad{background:var(--pink-soft);border-color:var(--pink-hi)}
+.fe-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}
+@media (min-width:640px){.fe-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fe-form fieldset{border:2px solid var(--line);border-radius:14px;margin:0 0 .5rem;padding:.3rem .7rem .5rem;min-width:0}
+.fe-form legend{font:600 .95rem/1.3 var(--round);color:var(--lilac);padding:0 .3rem}
+.ff{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:center;gap:.2rem .5rem;margin:.35rem 0}
+.ff label{font:600 .85rem/1.3 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.ff small{grid-column:2;font-size:.72rem;color:var(--muted);margin-top:-.15rem}
+.ff input[type=text],.ff input[type=number],.ff select,.ff textarea{box-sizing:border-box;width:100%;font:16px/1.3 var(--font);color:var(--ink);
+  background:var(--pink-soft);border:2px solid var(--line);border-radius:10px;padding:.4rem .5rem;min-height:44px}
+.ff textarea{font-family:var(--mono);resize:vertical}
+.ff-check{grid-template-columns:auto minmax(0,1fr)}
+.ff-check input{width:24px;height:24px;accent-color:var(--pink);margin:0}
+.ff input:focus,.ff select:focus,.ff textarea:focus{outline:3px solid var(--lilac-hi);outline-offset:1px}
+.fe-side{display:flex;flex-direction:column;gap:.4rem;align-items:flex-start}
+.fe-side textarea{box-sizing:border-box;width:100%;flex:1;min-height:18rem;font:16px/1.45 var(--mono);font-variant-ligatures:none;color:var(--ink);background:#fbfffd;
+  border:2px solid var(--mint-hi);border-radius:12px;padding:.5rem .6rem;resize:vertical}
+.fe .pg-badge{margin-left:0}
+figure.pg figcaption{font-size:.85rem;color:var(--muted);margin-top:.4rem}
 """
 
 proc useCandyStyle*(nb: var Nb) =

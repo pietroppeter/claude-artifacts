@@ -2,7 +2,7 @@
 ## strictyaml teaches, every YAML library of the Nim ecosystem, the same nine documents read
 ## by three of them, front matter and error messages sketched, and what "finished" could mean.
 ## Build: sh deps.sh && nim r -d:release index.nim   (from this folder; writes ../index.html)
-import std/[os, strutils, strformat, options, tables]
+import std/[os, strutils, strformat, options, tables, osproc]
 import nimib
 import tabelline, tabelline/nimib
 import yamly
@@ -88,6 +88,9 @@ nbTldr: """
   are still ignored and a duplicated key silently wins, where strictyaml (and NimYAML) refuse both.
 - **Errors: line and column, nothing else.** No snippet, no caret, no field path, and the column is
   0-based and points past the bad value.
+- **New in this page: two live POCs.** yamly compiled to JavaScript checks YAML as you type, and a
+  form generated from a Nim type (enums as selects, bools as checkboxes) edits YAML both ways.
+  Plus a design for round trips with comments, through NIF.
 - **There is room for it.** The shelf has a full-spec library (NimYAML), a big multi-format one
   (openparser), a Nimony-only one (yurt), bindings to native libraries, and dead or deprecated ones.
   None is a zero-dependency, small, jsony-style subset that also runs on Nim 1.6 and JS.
@@ -195,6 +198,74 @@ nbCode:
     s.port = 8080
 
   echo "port: 9000".fromYaml(Server)
+
+# ====================================================================== try it
+nbText: """
+## Try it: a YAML checker in the page
+
+yamly is plain Nim with no C dependencies, so `nim js` compiles it to JavaScript as it is. This
+box is that: type YAML, pick the Nim type it must fit, and it is checked as you type, entirely
+in your browser. The *Server config* sample starts broken on purpose: fix `eighty` and `no`.
+"""
+
+nbPlayground("A proof of concept: yamly at `0964dfd` compiled with `nim js` (the whole page's " &
+  "script is about 360 KB, inlined). Valid YAML is shown back as `toYaml` writes it; an error gets " &
+  "the bad line and a caret. Source: [playground.nim](" & srcDir & "/playground.nim).")
+
+nbNote(nkIdea, """
+This is what the docs could have on every page: each example editable, checked live by the real
+parser. Two things would make it nicer inside yamly itself: errors as data (`line`, `column`,
+`path` fields instead of text to parse back), and a small exported API for JavaScript
+(`validate(yaml, schema) → {ok, errors}`), so the same checker could also run in an editor or a
+form on any web page.
+""")
+
+nbText: """
+### A form from a Nim type
+
+And since the type is the schema, it can also be the **form**. Below, the form is generated at
+compile time from the type `AppConfig` (with `fieldPairs`): an `enum` becomes a select, a `bool` a
+checkbox, an `int` a number field, an `Option` a field that may stay empty, a nested object a
+group, a `seq[string]` one line per entry. Edit either side: the form writes YAML with `toYaml`,
+and YAML typed on the right is parsed with `fromYaml` and fills the form, or says what is wrong
+(try `mode: prod`).
+"""
+
+nbCode:
+  type
+    Mode = enum development, staging, production
+    LogLevel = enum debug, info, warning, error
+    Database = object
+      host: string
+      port: int
+      ssl: bool
+    AppConfig = object
+      name: string
+      mode: Mode
+      logLevel: LogLevel
+      workers: int
+      timeout: float
+      maintenance: bool
+      contact: Option[string]
+      database: Database
+      allowedHosts: seq[string]
+
+nbFormEditor("The type above, as a form and as YAML, kept in sync both ways. Three small generic " &
+  "procs walk the type: `render` (HTML), `fill` (object → form), `read` (form → object); " &
+  "about 70 lines in [playground.nim](" & srcDir & "/playground.nim).")
+
+block:
+  let js = "/tmp/yamly-playground.js"
+  let (output, code) = execCmdEx("nim js -d:release --hints:off -o:" & js & " " & (here / "playground.nim"))
+  doAssert code == 0, output
+  nbScript(readFile(js).replace("</script", "<\\/script"))
+
+nbNote(nkIdea, """
+A typed YAML editor: each field gets the right control and can't hold a wrong value, and the YAML
+stays the file you commit. A real version would add lists of objects (add and remove rows), doc
+comments as help text, and keep the user's comments in the YAML (which needs a round-trip mode).
+""")
+
 
 # ====================================================================== dialect
 nbText: """
@@ -577,6 +648,74 @@ needs a small stack in `YamlParseContext`: push the key in `parseFieldsImpl` and
 *error: expected an int for `port`, found `eighty`*.
 """
 
+# ====================================================================== round trip
+nbText: """
+## Round trip with comments, through NIF
+
+`fromYaml` then `toYaml` keeps your data and loses everything else: comments, blank lines, how
+each string was quoted, the order of keys the type doesn't know. That's right for the typed API,
+which should stay as simple as jsony's. For a config file a person edits, or the form editor above
+writing back into a file with comments, you want a **second, separate API** that keeps all of it.
+
+The idea: parse the YAML into a lossless tree first, and make that tree **NIF**, Nimony's
+intermediate format. NIF is plain text, has line information built into every node
+(`@column,line` suffixes), and takes any tag, so comments, quoting styles and blank lines can be
+nodes of their own. The typed API reads from the tree; the round-trip API patches the tree and
+prints it back.
+"""
+
+nbYaml("server.yaml, with comments", """host: 0.0.0.0
+port: 80      # try 8080 locally
+
+# who may connect
+allowed:
+  - NO        # Norway, not false
+  - SE
+""")
+
+nbText: """
+Hand-written, to show the shape (no code produces this yet), the same file as NIF could be:
+"""
+
+nbRawHtml """<pre><code class="language-text">(.nif27)
+(.dialect "yammy")
+(map
+ (kv (key "host") (plain "0.0.0.0"))
+ (kv@,1 (key "port") (plain "80") (comment "try 8080 locally"))
+ (blank@,2)
+ (comment@,3 "who may connect")
+ (kv@,4 (key "allowed")
+  (seq@2,1
+   (item (plain "NO") (comment "Norway, not false"))
+   (item@,1 (plain "SE")))))</code></pre>"""
+
+nbText: """
+And the API, in a module of its own so the plain parser stays small:
+"""
+
+nbRawHtml """<pre><code class="language-nim">import yammy/roundtrip
+
+var doc = loadDoc(readFile("server.yaml"))   # the lossless tree (NIF inside)
+var cfg = doc.to(Server)                     # typed view, same rules as fromYaml
+cfg.port = 8080
+doc.update(cfg)                              # patches only the scalars that changed
+writeFile("server.yaml", doc.toYaml)         # comments, blanks, quoting kept
+writeFile("server.nif", doc.toNif)           # or hand the tree to other tools</code></pre>"""
+
+nbNote(nkNim, """
+Why NIF and not a private tree type: it is already a stable text format with line info and
+tooling in the Nimony world (the faretto and nimib-on-nimony pages read it), so tools in any
+language can consume a `.nif` of a config; errors get exact positions for free; and the same tree
+is a natural place for a future front matter or `.yam` spec to live. Python's ruamel.yaml (and
+strictyaml, built on it) do round trips the classic way, with comment-carrying maps and lists.
+""")
+
+nbNote(nkCareful, """
+This is the biggest item on the list: a second parser path (concrete syntax, not values), patching
+rules (a new key goes where? a deleted one takes its comment with it?), and tests that a file
+comes back byte for byte when nothing changed. Worth a POC on its own before deciding.
+""")
+
 # ====================================================================== finished
 nbText: """
 ## What "finished" could mean
@@ -599,13 +738,14 @@ nbChecklist("Jar 2: sweeter", @[
   Todo(done: false, text: "**strict mode**: unknown keys are an error (a flag or a `{.strict.}` style switch; the default stays jsony-lenient?)"),
   Todo(done: false, text: "**errors**: `line`/`column`/`path` fields, 1-based column at the token, snippet and caret"),
   Todo(done: false, text: "**docs site**: a nimib (or nimibook) page per topic: tour, the dialect, hooks, front matter, errors, vs other libraries; API docs with `nim doc`"),
-  Todo(done: false, text: "JS backend in CI")])
+  Todo(done: false, text: "**JavaScript**: the live checker of this page in the docs, every example editable; JS backend in CI; errors as data and a small exported `validate` API for web pages and editors")])
 
 nbChecklist("Jar 3: maybe never", @[
   Todo(done: false, text: "multiple documents (`fromYamlDocs`)"),
   Todo(done: false, text: "dump short sequences in flow style"),
   Todo(done: false, text: "a file extension `.yam` for files in the dialect (the other half of issue #1)"),
-  Todo(done: false, text: "a Nimony version")])
+  Todo(done: false, text: "a Nimony version"),
+  Todo(done: false, text: "**round trip with comments**: `yammy/roundtrip` over a lossless YAML ↔ NIF tree (a POC first)")])
 
 nbNote(nkIdea, """
 Jar 1 is a day or two of work, mostly README and tests. If you want, the next thread can open one
