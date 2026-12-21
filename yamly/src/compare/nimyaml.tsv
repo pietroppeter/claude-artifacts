@@ -1,0 +1,9 @@
+norway	ok: name="NO", version="1.10", countries=@["GB", "NO"]
+yes	error: Cannot construct to bool: "yes"
+unknown	error: While constructing Pkg: Unknown field: "nmae"
+missing	error: While constructing Pkg: Missing field: "version"
+duplicate	error: While constructing Pkg: Duplicate field: "name"
+anchor	error: Anchor on non-ref type
+indent	ok: countries=@["x - y"]
+badint	error: Cannot construct to int32: eighty; error: invalid integer: eighty
+frontmatter	error: stream contains multiple documents

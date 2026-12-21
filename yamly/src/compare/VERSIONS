@@ -1,0 +1,5 @@
+yamly       pietroppeter/yamly     0964dfdedd6d7e31c0165c91d8234279408842e7  2026-10-24
+NimYAML     flyx/NimYAML           dca6ab750e947e6de7d112830759e6bbeef10467  2026-12-01 (2.3.0)
+openparser  openpeeps/openparser   404440ed9091ef3e9181e584200eb7103b4fd0a5  2026-12-17 (0.4.10; nimsimd for -p)
+Nim 2.2.4 (openparser asks for >= 2.2.10 in its nimble file; its yaml module compiled and ran with 2.2.4)
+Run from this folder: nim r -p:<repo>/src run_<lib>.nim > <lib>.tsv   (and err_<lib>.nim > err_<lib>.txt)

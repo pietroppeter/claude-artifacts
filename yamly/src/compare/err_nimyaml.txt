@@ -1,0 +1,8 @@
+Cannot construct to int32: eighty; error: invalid integer: eighty
+mark: (line: 2, column: 7)
+
+
+Compact notation not allowed after implicit key
+mark: (line: 2, column: 7)
+  port: [1, 2
+
