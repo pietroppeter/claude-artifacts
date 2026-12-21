@@ -110,3 +110,39 @@ newNbBlock(NbFold):
 template nbFold*(ttitle, tbody: string) =
   ## Something long, folded.
   nb.add newNbFold(title = ttitle, body = tbody)
+
+newNbBlock(NbPlayground):
+  caption: string
+  toHtml:
+    &"""<figure class="pg" id="playground"><div class="pg-bar"><label for="pg-type">Must fit the Nim type</label>
+<select id="pg-type"><option value="package">Package (the nimble-like one)</option><option value="server">Server config</option>
+<option value="post">Post front matter</option><option value="json">JsonNode (any YAML in the dialect)</option></select>
+<span class="pg-badge" id="pg-badge"></span></div>
+<textarea id="pg-yaml" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="YAML to check"></textarea>
+<pre class="pg-out" id="pg-result"></pre>
+<figcaption>{inlineMd(blk.caption)}</figcaption></figure>"""
+
+template nbPlayground*(tcaption: string) =
+  ## The live YAML checker (playground.nim, inlined later with nbScript, wires it up).
+  nb.add newNbPlayground(caption = tcaption)
+
+newNbBlock(NbFormEditor):
+  caption: string
+  toHtml:
+    &"""<figure class="pg fe" id="form-editor"><div class="fe-cols"><div class="fe-form" id="fe-form"></div>
+<div class="fe-side"><span class="pg-badge" id="fe-state"></span>
+<textarea id="fe-yaml" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The same config as YAML"></textarea></div></div>
+<figcaption>{inlineMd(blk.caption)}</figcaption></figure>"""
+
+template nbFormEditor*(tcaption: string) =
+  ## The form generated from a Nim type, beside its YAML (playground.nim wires it up).
+  nb.add newNbFormEditor(caption = tcaption)
+
+newNbBlock(NbScript):
+  js: string
+  toHtml:
+    "<script>" & blk.js & "</script>"
+
+template nbScript*(tjs: string) =
+  ## Inline JavaScript at this point of the page (the playgrounds, compiled from Nim).
+  nb.add newNbScript(js = tjs)
