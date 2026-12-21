@@ -1,0 +1,9 @@
+norway	ok: name="NO", version="1.10", countries=@["GB", "NO"]
+yes	ok: debug=true
+unknown	ok
+missing	ok: version=""
+duplicate	ok: name="bull"
+anchor	ok: version="a"
+indent	ok: countries=@["x"]
+badint	error: invalid integer: eighty
+frontmatter	error: --- ^ Error (1:1) Got `---`, expected mapping/object

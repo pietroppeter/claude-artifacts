@@ -1,0 +1,9 @@
+norway	ok: name="NO", version="1.10", countries=@["GB", "NO"]
+yes	error: Invalid bool (expected true or false): yes At line 4, column 10 (offset: 37)
+unknown	ok
+missing	ok: version=""
+duplicate	ok: name="bull"
+anchor	error: Invalid start of a plain string: '&' (anchors, aliases, tags and directives are not supported). At line 1, column 6 (offset: 6)
+indent	ok: countries=@["x - y"]
+badint	error: Invalid integer: eighty At line 3, column 12 (offset: 31)
+frontmatter	error: Multiple documents are not supported. At line 7, column 0 (offset: 58)
