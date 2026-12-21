@@ -910,6 +910,8 @@ are not supported</em>. A 15-line <code>fromFrontMatter</code>, sketched below, 
 are still ignored and a duplicated key silently wins, where strictyaml (and NimYAML) refuse both.</li>
 <li><strong>Errors: line and column, nothing else.</strong> No snippet, no caret, no field path, and the column is
 0-based and points past the bad value.</li>
+<li><strong>Nimony: yes, from the same code.</strong> A POC compiles yamly with Nimony through one
+compatibility module; JsonNode, tables, tuples, variants and hooks stay Nim-only for now.</li>
 <li><strong>New in this page: two live POCs.</strong> yamly compiled to JavaScript checks YAML as you type, and a
 form generated from a Nim type (enums as selects, bools as checkboxes) edits YAML both ways.
 Plus a design for round trips with comments, through NIF.</li>
@@ -918,7 +920,7 @@ Plus a design for round trips with comments, through NIF.</li>
 None is a zero-dependency, small, jsony-style subset that also runs on Nim 1.6 and JS.</li>
 </ul>
 </div>
-<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#is-it-finished">Is it finished?</a></li><li><a href="#yamly-in-one-bite">yamly in one bite</a></li><li><a href="#try-it-a-yaml-checker-in-the-page">Try it: a YAML checker in the page</a><ol><li><a href="#a-form-from-a-nim-type">A form from a Nim type</a></li></ol></li><li><a href="#yaml-without-hell">Yaml without hell</a></li><li><a href="#strictyaml-the-python-cousin">strictyaml, the Python cousin</a></li><li><a href="#every-yaml-library-in-nim">Every YAML library in Nim</a><ol><li><a href="#the-same-nine-documents-three-parsers">The same nine documents, three parsers</a></li><li><a href="#is-there-still-room-for-yamly">Is there still room for yamly?</a></li></ol></li><li><a href="#front-matter">Front matter</a></li><li><a href="#error-messages">Error messages</a></li><li><a href="#round-trip-with-comments-through-nif">Round trip with comments, through NIF</a></li><li><a href="#what-quot-finished-quot-could-mean">What &quot;finished&quot; could mean</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="is-it-finished">Is it finished? <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#is-it-finished">Is it finished?</a></li><li><a href="#yamly-in-one-bite">yamly in one bite</a></li><li><a href="#try-it-a-yaml-checker-in-the-page">Try it: a YAML checker in the page</a><ol><li><a href="#a-form-from-a-nim-type">A form from a Nim type</a></li></ol></li><li><a href="#yaml-without-hell">Yaml without hell</a></li><li><a href="#strictyaml-the-python-cousin">strictyaml, the Python cousin</a></li><li><a href="#every-yaml-library-in-nim">Every YAML library in Nim</a><ol><li><a href="#the-same-nine-documents-three-parsers">The same nine documents, three parsers</a></li><li><a href="#is-there-still-room-for-yamly">Is there still room for yamly?</a></li></ol></li><li><a href="#yammy-on-nimony">yammy on Nimony</a></li><li><a href="#front-matter">Front matter</a></li><li><a href="#error-messages">Error messages</a></li><li><a href="#round-trip-with-comments-through-nif">Round trip with comments, through NIF</a></li><li><a href="#what-quot-finished-quot-could-mean">What &quot;finished&quot; could mean</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="is-it-finished">Is it finished? <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>yamly started on 2 Jan 2023: 21 commits that month and 4 more in March, all yours, porting
 jsony's design to YAML. Then nothing until October 2026, when a Claude thread in another project
 finished the todo list in one pull request, <a href="https://github.com/pietroppeter/yamly/pull/2">#2</a>, which you merged on 24 Oct.
@@ -10060,9 +10062,103 @@ two where a typo in a config file goes unnoticed. That's the strongest argument 
 <p>Not supporting anchors is a feature here, as you said: a config file or front matter with <code>&amp;</code> and
 <code>*</code> is harder to read, and anchors are where YAML bombs come from. The pitch for a README could be
 <em>&quot;jsony for YAML: your types are the schema, and the YAML from hell is an error, not a surprise.&quot;</em></p>
-<aside class="note nim"><span class="note-label">In Nim</span><p>A thought for later: yurt shows someone wants a YAML subset on <strong>Nimony</strong>. yamly is small and
-uses no macros beyond jsony-style generic <code>parseHook</code>s, so a Nimony port (or a dual Nim 2/Nimony
-codebase, as with nimiboth) would be a lot smaller than porting NimYAML.</p>
+<aside class="note nim"><span class="note-label">In Nim</span><p>yurt shows someone wants a YAML subset on <strong>Nimony</strong>. yamly is small enough that one codebase can
+serve both compilers: see <a href="#yammy-on-nimony">yammy on Nimony</a> below.</p>
+</aside><h2 id="yammy-on-nimony">yammy on Nimony <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Does yamly compile with <a href="https://github.com/nim-lang/nimony">Nimony</a>, the compiler that becomes
+Nim 3? <strong>Not as it was</strong>: on Nimony <code>ba5b376</code> (21 Dec 2026) the merge commit stops at 127 errors.
+<strong>But from the same code, yes</strong>: <a href="https://github.com/pietroppeter/yamly/pull/3">PR #3</a> is a proof of concept where
+<code>parse.nim</code> and <code>dump.nim</code> import one compatibility module, <code>nimony.nim</code>, under
+<code>when defined(nimony)</code>, and a shared test file gives the same output on both compilers.</p>
+<pre><code class="language-nim"><span class="hljs-comment"># top of parse.nim</span>
+<span class="hljs-keyword">when</span> defined(nimony):
+  <span class="hljs-comment"># Nimony: the compatibility layer, and every proc may raise (see nimony.nim)</span>
+  <span class="hljs-keyword">import</span> std / [options, typetraits, assertions, unicode]
+  <span class="hljs-keyword">import</span> nimony
+  <span class="hljs-string">{.</span><span class="hljs-string">feature</span>: <span class="hljs-string">"</span><span class="hljs-string">v2</span><span class="hljs-string">".}   # </span><span class="hljs-string">Nim</span> <span class="hljs-string">2</span> <span class="hljs-string">compatibility</span>: <span class="hljs-string">untyped</span> <span class="hljs-string">generics</span> <span class="hljs-string">and</span> <span class="hljs-string">templates</span>, <span class="hljs-string">and</span> <span class="hljs-string">more</span>
+  <span class="hljs-string">{.</span><span class="hljs-string">push</span> <span class="hljs-string">raises</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">else</span>:
+  <span class="hljs-keyword">import</span> std / [strutils, options, typetraits, tables, sets, json, macros]
+  <span class="hljs-keyword">from</span> std / unicode <span class="hljs-keyword">import</span> Rune, toUTF8</code></pre>
+<div id="tabella-81d0db24" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-81d0db24-title">
+<thead>
+<tr class="tb_heading"><th colspan="2" id="tabella-81d0db24-title" class="tb_title">What it took</th></tr>
+<tr class="tb_heading"><th colspan="2" class="tb_subtitle tb_heading_last">the diff: parse.nim and dump.nim reshuffled, +42 lines of nimony.nim, +145 of tests</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="what"></th><th class="tb_col_heading tb_left" scope="col" id="how">How</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left"><strong>Generics checked before use</strong></td><td class="tb_row tb_left">Nimony type-checks a generic body once, so <code>y.parseHook(x)</code> with <code>x: T</code> found no overload. <code>{.feature: &quot;v2&quot;.}</code> restores Nim 2's late checking for the module (the <a href="https://github.com/nim-lang/nimony/blob/master/doc/porting.md">porting guide</a> lists it)</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><strong>Errors are codes</strong></td><td class="tb_row tb_left tb_striped">no <code>object of ValueError</code>: the message goes into the context (<code>y.err</code>) and <code>ValueError</code> (an <code>ErrorCode</code>) is raised. New <code>fromYaml(s, T, err)</code> returns the message, on both compilers</td></tr>
+<tr><td class="tb_row tb_left"><strong>Every raise is declared</strong></td><td class="tb_row tb_left"><code>{.push raises.}</code> over the module, on Nimony only</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><strong>Missing in std</strong></td><td class="tb_row tb_left tb_striped"><code>parseEnum</code>, <code>parseFloat(string)</code>, <code>nimIdentNormalize</code>: 30 lines in <code>nimony.nim</code></td></tr>
+<tr><td class="tb_row tb_left"><strong>Stricter definitions</strong></td><td class="tb_row tb_left"><code>result</code>, <code>var s: string</code>, <code>var e: T</code> must be initialised: <code>result = &quot;&quot;</code>, <code>default(T)</code>. Fine on Nim too</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><strong>Small things</strong></td><td class="tb_row tb_left tb_striped"><code>s[^1]</code> on a <code>let</code> string, <code>classify</code> for NaN/Inf, <code>openarray</code> spelling, bare <code>except</code> (a two-line <code>attempt</code>/<code>do</code> template picks the right one)</td></tr>
+<tr><td class="tb_row tb_left"><strong>A when-else inside a generic</strong></td><td class="tb_row tb_left">the Nim-only branch (object variants) still reached a Nimony validator: the object hook is now two procs under one top-level <code>when</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="checklist"><span class="checklist-title">On Nimony today (PR #3)</span><ul><li class="done">integers (hex, octal, binary, ranges), floats (<code>.inf</code>, <code>.nan</code>), bool, enum, char</li><li class="done">strings in every style, and the document from hell stays strings</li><li class="done">objects, nested; seq, array, set, <code>Option</code>, <code>ref</code>; flow style; unknown keys skipped</li><li class="done">the same error messages, with line and column</li><li class="done"><code>toYaml</code> for all of the above, and the round trip</li><li class="todo">JsonNode (Nimony's <code>std/json</code> is a read-only NIF view, no <code>newJString</code>)</li><li class="todo">tables, hash sets, tuples (<code>isNamedTuple</code>, <code>tupleLen</code>)</li><li class="todo">object variants (macros that read types: <code>getTypeInst</code>), <code>distinct</code> (<code>distinctBase</code> in a generic)</li><li class="todo">hooks: <code>newHook</code>, <code>renameHook</code>, <code>postHook</code>, <code>skipHook</code> (they rely on <code>compiles</code>)</li></ul></div>
+<details class="fold"><summary>The compatibility module, <code>nimony.nim</code></summary><pre><code class="language-nim"><span class="hljs-string">## The Nimony compatibility layer of yamly: what yamly needs that Nimony's standard library</span>
+<span class="hljs-string">## doesn't have yet, or has differently. Imported by parse.nim and dump.nim only under</span>
+<span class="hljs-string">## `when defined(nimony)`; the rest of yamly is the same code for both compilers.</span>
+<span class="hljs-string">##</span>
+<span class="hljs-string">## What is different in Nimony, and how yamly deals with it:</span>
+<span class="hljs-string">## - Exceptions are `ErrorCode` values, no exception objects: yamly keeps the message in its</span>
+<span class="hljs-string">##   context (`YamlParseContext.err`) and raises `ValueError` (see `error` in parse.nim).</span>
+<span class="hljs-string">##   `fromYaml(s, T, err)` returns the message on both compilers.</span>
+<span class="hljs-string">## - Every proc that can raise says so (`{.raises.}`): parse.nim pushes it on all its procs.</span>
+<span class="hljs-string">## - Generic bodies are checked before instantiation, so `when T is object` doesn't make</span>
+<span class="hljs-string">##   `fieldPairs` available: that needs an overload constrained to `object` (yamly has it).</span>
+<span class="hljs-string">## - Not yet in Nimony's std, so not in yamly-on-Nimony (yet): JsonNode values (Nimony's</span>
+<span class="hljs-string">##   `std/json` is a read-only NIF view), macros that read types (`getTypeInst`, used for</span>
+<span class="hljs-string">##   object variants), `isNamedTuple`/`tupleLen` (tuples), `HashSet`/`Table` overloads.</span>
+<span class="hljs-keyword">import</span> std/[strutils, parseutils]
+<span class="hljs-keyword">export</span> strutils
+
+<span class="hljs-keyword">func</span> <span class="hljs-title function_">nimIdentNormalize</span>*(s: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">string</span> =
+  <span class="hljs-string">## like Nim 2's strutils.nimIdentNormalize: first char kept, then lowercase, no `_`</span>
+  <span class="hljs-keyword">if</span> s.len == <span class="hljs-number">0</span>: <span class="hljs-keyword">return</span> <span class="hljs-string">"</span><span class="hljs-string">"</span>
+  result = newStringOfCap(s.len)
+  result.add s[<span class="hljs-number">0</span>]
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">1</span> ..&lt; s.len:
+    <span class="hljs-keyword">let</span> c = s[i]
+    <span class="hljs-keyword">if</span> c == <span class="hljs-string">'</span><span class="hljs-string">_</span><span class="hljs-string">'</span>: <span class="hljs-keyword">continue</span>
+    result.add toLowerAscii(c)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">parseEnum</span>*[T: <span class="hljs-keyword">enum</span>](s: <span class="hljs-built_in">string</span>): T <span class="hljs-string">{.</span><span class="hljs-string">raises</span><span class="hljs-string">.}</span> =
+  <span class="hljs-string">## like Nim 2's strutils.parseEnum: the name, style insensitive (first char exact)</span>
+  <span class="hljs-keyword">let</span> n = nimIdentNormalize(s)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> ord(low(T)) .. ord(high(T)):
+    <span class="hljs-keyword">let</span> e = T(i)
+    <span class="hljs-keyword">if</span> nimIdentNormalize($e) == n:
+      <span class="hljs-keyword">return</span> e
+  <span class="hljs-keyword">raise</span> ValueError
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">parseFloat</span>*(s: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">float</span> <span class="hljs-string">{.</span><span class="hljs-string">raises</span><span class="hljs-string">.}</span> =
+  <span class="hljs-string">## like Nim 2's strutils.parseFloat</span>
+  <span class="hljs-keyword">var</span> f = <span class="hljs-number">0</span><span class="hljs-number">.0</span>
+  <span class="hljs-keyword">if</span> s.len == <span class="hljs-number">0</span> <span class="hljs-keyword">or</span> parseutils.parseFloat(s, f) != s.len:
+    <span class="hljs-keyword">raise</span> ValueError
+  f
+</code></pre>
+</details>
+<p><code>tests/tboth.nim</code> (about 50 checks, plain asserts since Nimony has no <code>unittest</code>) printed the same
+on Nim 2.2.4 (C and JS) and on Nimony:</p>
+<pre class="out">scalars
+strings
+containers
+errors
+dump
+ok</pre>
+<aside class="note idea"><span class="note-label">The idea</span><p>Your idea holds: most of the compatibility belongs <strong>in Nimony</strong> (or a shared <code>compat</code> package),
+not in each library. Everything in <code>nimony.nim</code> is a Nim 2 std proc that Nimony's std could just
+have, and the Nim-only list is mostly Nimony's std catching up (JsonNode, tables, typetraits).
+Two things are real design choices for yammy: errors as messages in the context (which also fits
+the &quot;errors as data&quot; item above), and object variants without type-reading macros.</p>
+</aside>
+<aside class="note careful"><span class="note-label">Careful</span><p>A POC, pinned to one Nimony commit, which moves fast. PR #3 adds a CI job that builds Nimony at
+that commit and runs <code>tboth</code>, so it shows when a bump breaks something.</p>
 </aside><h2 id="front-matter">Front matter <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>Front matter is the YAML block at the top of a Markdown file, between two <code>---</code> lines (Jekyll,
 Hugo, Obsidian, nimibook could use it too). yamly can't read it today: the second <code>---</code> looks like
@@ -10231,7 +10327,7 @@ comes back byte for byte when nothing changed. Worth a POC on its own before dec
 the second makes it pleasant; the third is optional.</p>
 <div class="checklist"><span class="checklist-title">Jar 1: release 0.1.0</span><ul><li class="done">the dialect parses and dumps every type in the README (PR #2)</li><li class="done">CI on Nim 1.6 and stable, Linux and Windows</li><li class="todo"><strong>strictness that can't be argued with:</strong> duplicate keys are an error, always</li><li class="todo"><strong>front matter:</strong> <code>fromFrontMatter</code> (and <code>splitFrontMatter</code>), with tests</li><li class="todo"><strong>the dialect written down</strong> as a short spec (issue #1's argument: <em>yaml without hell</em> deserves a name and a definition), from the README's dialect section</li><li class="todo"><strong>rename to yammy</strong> (<a href="https://github.com/pietroppeter/yamly/issues/1">issue #1</a>): the repository (GitHub redirects the old URL), the nimble file and <code>src/yamly</code> modules, the README; the first release under the new name</li><li class="todo">README: drop <em>work in progress</em>, a one-line pitch, the comparison with NimYAML, openparser and strictyaml</li><li class="todo">tag <code>v0.1.0</code>, GitHub release, add to the Nimble package list</li></ul></div>
 <div class="checklist"><span class="checklist-title">Jar 2: sweeter</span><ul><li class="todo"><strong>strict mode</strong>: unknown keys are an error (a flag or a <code>{.strict.}</code> style switch; the default stays jsony-lenient?)</li><li class="todo"><strong>errors</strong>: <code>line</code>/<code>column</code>/<code>path</code> fields, 1-based column at the token, snippet and caret</li><li class="todo"><strong>docs site</strong>: a nimib (or nimibook) page per topic: tour, the dialect, hooks, front matter, errors, vs other libraries; API docs with <code>nim doc</code></li><li class="todo"><strong>JavaScript</strong>: the live checker of this page in the docs, every example editable; JS backend in CI; errors as data and a small exported <code>validate</code> API for web pages and editors</li></ul></div>
-<div class="checklist"><span class="checklist-title">Jar 3: maybe never</span><ul><li class="todo">multiple documents (<code>fromYamlDocs</code>)</li><li class="todo">dump short sequences in flow style</li><li class="todo">a file extension <code>.yam</code> for files in the dialect (the other half of issue #1)</li><li class="todo">a Nimony version</li><li class="todo"><strong>round trip with comments</strong>: <code>yammy/roundtrip</code> over a lossless YAML ↔ NIF tree (a POC first)</li></ul></div>
+<div class="checklist"><span class="checklist-title">Jar 3: maybe never</span><ul><li class="todo">multiple documents (<code>fromYamlDocs</code>)</li><li class="todo">dump short sequences in flow style</li><li class="todo">a file extension <code>.yam</code> for files in the dialect (the other half of issue #1)</li><li class="todo"><strong>Nimony</strong>: the POC of PR #3 (same code, one compatibility module) merged, then the Nim-only features one by one</li><li class="todo"><strong>round trip with comments</strong>: <code>yammy/roundtrip</code> over a lossless YAML ↔ NIF tree (a POC first)</li></ul></div>
 <aside class="note idea"><span class="note-label">The idea</span><p>Jar 1 is a day or two of work, mostly README and tests. If you want, the next thread can open one
 PR per item on the yamly repository, starting with duplicate keys and front matter.</p>
 </aside><h2 id="sources">Sources <a class="toc-up" href="#contents">↑ Contents</a></h2>
@@ -10349,6 +10445,8 @@ nbTldr: <span class="hljs-string">&quot;&quot;&quot;
   are still ignored and a duplicated key silently wins, where strictyaml (and NimYAML) refuse both.
 - **Errors: line and column, nothing else.** No snippet, no caret, no field path, and the column is
   0-based and points past the bad value.
+- **Nimony: yes, from the same code.** A POC compiles yamly with Nimony through one
+  compatibility module; JsonNode, tables, tuples, variants and hooks stay Nim-only for now.
 - **New in this page: two live POCs.** yamly compiled to JavaScript checks YAML as you type, and a
   form generated from a Nim type (enums as selects, bools as checkboxes) edits YAML both ways.
   Plus a design for round trips with comments, through NIF.
@@ -10763,9 +10861,82 @@ Not supporting anchors is a feature here, as you said: a config file or front ma
 &quot;&quot;&quot;</span>
 
 nbNote(nkNim, <span class="hljs-string">&quot;&quot;&quot;
-A thought for later: yurt shows someone wants a YAML subset on **Nimony**. yamly is small and
-uses no macros beyond jsony-style generic `parseHook`s, so a Nimony port (or a dual Nim 2/Nimony
-codebase, as with nimiboth) would be a lot smaller than porting NimYAML.
+yurt shows someone wants a YAML subset on **Nimony**. yamly is small enough that one codebase can
+serve both compilers: see [yammy on Nimony](#yammy-on-nimony) below.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== nimony</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## yammy on Nimony
+
+Does yamly compile with [Nimony](https://github.com/nim-lang/nimony), the compiler that becomes
+Nim 3? **Not as it was**: on Nimony `ba5b376` (21 Dec 2026) the merge commit stops at 127 errors.
+**But from the same code, yes**: [PR #3](&quot;&quot;&quot;</span> &amp; repo &amp; <span class="hljs-string">&quot;&quot;&quot;/pull/3) is a proof of concept where
+`parse.nim` and `dump.nim` import one compatibility module, `nimony.nim`, under
+`when defined(nimony)`, and a shared test file gives the same output on both compilers.
+&quot;&quot;&quot;</span>
+
+nbRawHtml <span class="hljs-string">&quot;&quot;&quot;&lt;pre&gt;&lt;code class=&quot;language-nim&quot;&gt;# top of parse.nim
+when defined(nimony):
+  # Nimony: the compatibility layer, and every proc may raise (see nimony.nim)
+  import std / [options, typetraits, assertions, unicode]
+  import nimony
+  {.feature: &quot;v2&quot;.}   # Nim 2 compatibility: untyped generics and templates, and more
+  {.push raises.}
+else:
+  import std / [strutils, options, typetraits, tables, sets, json, macros]
+  from std / unicode import Rune, toUTF8&lt;/code&gt;&lt;/pre&gt;&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> nimonyTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[what, how: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;**Generics checked before use**&quot;</span>, <span class="hljs-string">&quot;Nimony type-checks a generic body once, so `y.parseHook(x)` with `x: T` found no overload. `{.feature: </span><span class="hljs-meta">\&quot;</span><span class="hljs-string">v2</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">.}` restores Nim 2's late checking for the module (the [porting guide](https://github.com/nim-lang/nimony/blob/master/doc/porting.md) lists it)&quot;</span>),
+    (<span class="hljs-string">&quot;**Errors are codes**&quot;</span>, <span class="hljs-string">&quot;no `object of ValueError`: the message goes into the context (`y.err`) and `ValueError` (an `ErrorCode`) is raised. New `fromYaml(s, T, err)` returns the message, on both compilers&quot;</span>),
+    (<span class="hljs-string">&quot;**Every raise is declared**&quot;</span>, <span class="hljs-string">&quot;`{.push raises.}` over the module, on Nimony only&quot;</span>),
+    (<span class="hljs-string">&quot;**Missing in std**&quot;</span>, <span class="hljs-string">&quot;`parseEnum`, `parseFloat(string)`, `nimIdentNormalize`: 30 lines in `nimony.nim`&quot;</span>),
+    (<span class="hljs-string">&quot;**Stricter definitions**&quot;</span>, <span class="hljs-string">&quot;`result`, `var s: string`, `var e: T` must be initialised: `result = </span><span class="hljs-meta">\&quot;</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">`, `default(T)`. Fine on Nim too&quot;</span>),
+    (<span class="hljs-string">&quot;**Small things**&quot;</span>, <span class="hljs-string">&quot;`s[^1]` on a `let` string, `classify` for NaN/Inf, `openarray` spelling, bare `except` (a two-line `attempt`/`do` template picks the right one)&quot;</span>),
+    (<span class="hljs-string">&quot;**A when-else inside a generic**&quot;</span>, <span class="hljs-string">&quot;the Nim-only branch (object variants) still reached a Nimony validator: the object hook is now two procs under one top-level `when`&quot;</span>)]
+  tabella(rows):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;What it took&quot;</span>, <span class="hljs-string">&quot;the diff: parse.nim and dump.nim reshuffled, +42 lines of nimony.nim, +145 of tests&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;what&quot;</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;how&quot;</span>: <span class="hljs-string">&quot;How&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;what&quot;</span>, <span class="hljs-string">&quot;how&quot;</span>)
+
+nbTable nimonyTable()
+
+nbChecklist(<span class="hljs-string">&quot;On Nimony today (PR #3)&quot;</span>, @[
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">true</span>, text: <span class="hljs-string">&quot;integers (hex, octal, binary, ranges), floats (`.inf`, `.nan`), bool, enum, char&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">true</span>, text: <span class="hljs-string">&quot;strings in every style, and the document from hell stays strings&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">true</span>, text: <span class="hljs-string">&quot;objects, nested; seq, array, set, `Option`, `ref`; flow style; unknown keys skipped&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">true</span>, text: <span class="hljs-string">&quot;the same error messages, with line and column&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">true</span>, text: <span class="hljs-string">&quot;`toYaml` for all of the above, and the round trip&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;JsonNode (Nimony's `std/json` is a read-only NIF view, no `newJString`)&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;tables, hash sets, tuples (`isNamedTuple`, `tupleLen`)&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;object variants (macros that read types: `getTypeInst`), `distinct` (`distinctBase` in a generic)&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;hooks: `newHook`, `renameHook`, `postHook`, `skipHook` (they rely on `compiles`)&quot;</span>)])
+
+nbFold(<span class="hljs-string">&quot;The compatibility module, `nimony.nim`&quot;</span>, <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; readData(<span class="hljs-string">&quot;nimony/nimony.nim&quot;</span>).strip &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+`tests/tboth.nim` (about 50 checks, plain asserts since Nimony has no `unittest`) printed the same
+on Nim 2.2.4 (C and JS) and on Nimony:
+&quot;&quot;&quot;</span>
+
+nbRawHtml <span class="hljs-string">&quot;&lt;pre class=</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">out</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">&gt;&quot;</span> &amp; esc(readData(<span class="hljs-string">&quot;nimony/tboth_nimony.txt&quot;</span>).strip) &amp; <span class="hljs-string">&quot;&lt;/pre&gt;&quot;</span>
+
+nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
+Your idea holds: most of the compatibility belongs **in Nimony** (or a shared `compat` package),
+not in each library. Everything in `nimony.nim` is a Nim 2 std proc that Nimony's std could just
+have, and the Nim-only list is mostly Nimony's std catching up (JsonNode, tables, typetraits).
+Two things are real design choices for yammy: errors as messages in the context (which also fits
+the &quot;errors as data&quot; item above), and object variants without type-reading macros.
+&quot;&quot;&quot;</span>)
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+A POC, pinned to one Nimony commit, which moves fast. PR #3 adds a CI job that builds Nimony at
+that commit and runs `tboth`, so it shows when a bump breaks something.
 &quot;&quot;&quot;</span>)
 
 <span class="hljs-comment"># ====================================================================== front matter</span>
@@ -11005,7 +11176,7 @@ nbChecklist(<span class="hljs-string">&quot;Jar 3: maybe never&quot;</span>, @[
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;multiple documents (`fromYamlDocs`)&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;dump short sequences in flow style&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;a file extension `.yam` for files in the dialect (the other half of issue #1)&quot;</span>),
-  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;a Nimony version&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;**Nimony**: the POC of PR #3 (same code, one compatibility module) merged, then the Nim-only features one by one&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;**round trip with comments**: `yammy/roundtrip` over a lossless YAML ↔ NIF tree (a POC first)&quot;</span>)])
 
 nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
