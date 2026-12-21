@@ -88,6 +88,8 @@ nbTldr: """
   are still ignored and a duplicated key silently wins, where strictyaml (and NimYAML) refuse both.
 - **Errors: line and column, nothing else.** No snippet, no caret, no field path, and the column is
   0-based and points past the bad value.
+- **Nimony: yes, from the same code.** A POC compiles yamly with Nimony through one
+  compatibility module; JsonNode, tables, tuples, variants and hooks stay Nim-only for now.
 - **New in this page: two live POCs.** yamly compiled to JavaScript checks YAML as you type, and a
   form generated from a Nim type (enums as selects, bools as checkboxes) edits YAML both ways.
   Plus a design for round trips with comments, through NIF.
@@ -502,9 +504,82 @@ Not supporting anchors is a feature here, as you said: a config file or front ma
 """
 
 nbNote(nkNim, """
-A thought for later: yurt shows someone wants a YAML subset on **Nimony**. yamly is small and
-uses no macros beyond jsony-style generic `parseHook`s, so a Nimony port (or a dual Nim 2/Nimony
-codebase, as with nimiboth) would be a lot smaller than porting NimYAML.
+yurt shows someone wants a YAML subset on **Nimony**. yamly is small enough that one codebase can
+serve both compilers: see [yammy on Nimony](#yammy-on-nimony) below.
+""")
+
+# ====================================================================== nimony
+nbText: """
+## yammy on Nimony
+
+Does yamly compile with [Nimony](https://github.com/nim-lang/nimony), the compiler that becomes
+Nim 3? **Not as it was**: on Nimony `ba5b376` (21 Dec 2026) the merge commit stops at 127 errors.
+**But from the same code, yes**: [PR #3](""" & repo & """/pull/3) is a proof of concept where
+`parse.nim` and `dump.nim` import one compatibility module, `nimony.nim`, under
+`when defined(nimony)`, and a shared test file gives the same output on both compilers.
+"""
+
+nbRawHtml """<pre><code class="language-nim"># top of parse.nim
+when defined(nimony):
+  # Nimony: the compatibility layer, and every proc may raise (see nimony.nim)
+  import std / [options, typetraits, assertions, unicode]
+  import nimony
+  {.feature: "v2".}   # Nim 2 compatibility: untyped generics and templates, and more
+  {.push raises.}
+else:
+  import std / [strutils, options, typetraits, tables, sets, json, macros]
+  from std / unicode import Rune, toUTF8</code></pre>"""
+
+proc nimonyTable(): Tabella =
+  type Row = tuple[what, how: string]
+  let rows: seq[Row] = @[
+    ("**Generics checked before use**", "Nimony type-checks a generic body once, so `y.parseHook(x)` with `x: T` found no overload. `{.feature: \"v2\".}` restores Nim 2's late checking for the module (the [porting guide](https://github.com/nim-lang/nimony/blob/master/doc/porting.md) lists it)"),
+    ("**Errors are codes**", "no `object of ValueError`: the message goes into the context (`y.err`) and `ValueError` (an `ErrorCode`) is raised. New `fromYaml(s, T, err)` returns the message, on both compilers"),
+    ("**Every raise is declared**", "`{.push raises.}` over the module, on Nimony only"),
+    ("**Missing in std**", "`parseEnum`, `parseFloat(string)`, `nimIdentNormalize`: 30 lines in `nimony.nim`"),
+    ("**Stricter definitions**", "`result`, `var s: string`, `var e: T` must be initialised: `result = \"\"`, `default(T)`. Fine on Nim too"),
+    ("**Small things**", "`s[^1]` on a `let` string, `classify` for NaN/Inf, `openarray` spelling, bare `except` (a two-line `attempt`/`do` template picks the right one)"),
+    ("**A when-else inside a generic**", "the Nim-only branch (object variants) still reached a Nimony validator: the object hook is now two procs under one top-level `when`")]
+  tabella(rows):
+    optCssTheme()
+    optRowStriping()
+    tabHeader "What it took", "the diff: parse.nim and dump.nim reshuffled, +42 lines of nimony.nim, +145 of tests"
+    colsLabel {"what": "", "how": "How"}
+    fmtMarkdown cols("what", "how")
+
+nbTable nimonyTable()
+
+nbChecklist("On Nimony today (PR #3)", @[
+  Todo(done: true, text: "integers (hex, octal, binary, ranges), floats (`.inf`, `.nan`), bool, enum, char"),
+  Todo(done: true, text: "strings in every style, and the document from hell stays strings"),
+  Todo(done: true, text: "objects, nested; seq, array, set, `Option`, `ref`; flow style; unknown keys skipped"),
+  Todo(done: true, text: "the same error messages, with line and column"),
+  Todo(done: true, text: "`toYaml` for all of the above, and the round trip"),
+  Todo(done: false, text: "JsonNode (Nimony's `std/json` is a read-only NIF view, no `newJString`)"),
+  Todo(done: false, text: "tables, hash sets, tuples (`isNamedTuple`, `tupleLen`)"),
+  Todo(done: false, text: "object variants (macros that read types: `getTypeInst`), `distinct` (`distinctBase` in a generic)"),
+  Todo(done: false, text: "hooks: `newHook`, `renameHook`, `postHook`, `skipHook` (they rely on `compiles`)")])
+
+nbFold("The compatibility module, `nimony.nim`", "```nim\n" & readData("nimony/nimony.nim").strip & "\n```")
+
+nbText: """
+`tests/tboth.nim` (about 50 checks, plain asserts since Nimony has no `unittest`) printed the same
+on Nim 2.2.4 (C and JS) and on Nimony:
+"""
+
+nbRawHtml "<pre class=\"out\">" & esc(readData("nimony/tboth_nimony.txt").strip) & "</pre>"
+
+nbNote(nkIdea, """
+Your idea holds: most of the compatibility belongs **in Nimony** (or a shared `compat` package),
+not in each library. Everything in `nimony.nim` is a Nim 2 std proc that Nimony's std could just
+have, and the Nim-only list is mostly Nimony's std catching up (JsonNode, tables, typetraits).
+Two things are real design choices for yammy: errors as messages in the context (which also fits
+the "errors as data" item above), and object variants without type-reading macros.
+""")
+
+nbNote(nkCareful, """
+A POC, pinned to one Nimony commit, which moves fast. PR #3 adds a CI job that builds Nimony at
+that commit and runs `tboth`, so it shows when a bump breaks something.
 """)
 
 # ====================================================================== front matter
@@ -744,7 +819,7 @@ nbChecklist("Jar 3: maybe never", @[
   Todo(done: false, text: "multiple documents (`fromYamlDocs`)"),
   Todo(done: false, text: "dump short sequences in flow style"),
   Todo(done: false, text: "a file extension `.yam` for files in the dialect (the other half of issue #1)"),
-  Todo(done: false, text: "a Nimony version"),
+  Todo(done: false, text: "**Nimony**: the POC of PR #3 (same code, one compatibility module) merged, then the Nim-only features one by one"),
   Todo(done: false, text: "**round trip with comments**: `yammy/roundtrip` over a lossless YAML ↔ NIF tree (a POC first)")])
 
 nbNote(nkIdea, """
