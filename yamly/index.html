@@ -870,8 +870,8 @@ it candy-like […]. <em>(and then:)</em> all YAML libraries in the NIM ecosyste
 <li><strong>The core is done.</strong> <a href="https://github.com/pietroppeter/yamly/pull/2">PR #2</a> (merged 24 Oct 2026) ticked every box of the
 README todo; CI is green on Nim 1.6 and stable, Linux and Windows. It also runs on the JS backend.</li>
 <li><strong>It is not released.</strong> The README still says <em>work in progress</em>, there is no tag, and
-<a href="https://github.com/pietroppeter/yamly/issues/1">issue #1</a> (rename to <em>yammy</em>) is still open. You've since said the rename
-isn't a good idea.</li>
+<a href="https://github.com/pietroppeter/yamly/issues/1">issue #1</a> is still open: rename to <strong>yammy</strong>, with a written spec of the
+&quot;yaml without hell&quot; dialect. You've decided to go with it, so the release is a good moment.</li>
 <li><strong>Front matter: not yet.</strong> A Markdown file with <code>---</code> front matter fails with <em>Multiple documents
 are not supported</em>. A 15-line <code>fromFrontMatter</code>, sketched below, would fix it.</li>
 <li><strong>Strictness: half way.</strong> Types already stop the Norway problem and <code>yes</code> as a bool. Unknown keys
@@ -1007,6 +1007,11 @@ That is the PR you remembered. There is no open PR now, and only one branch besi
 </tbody>
 </table>
 </div>
+<aside class="note nim"><span class="note-label">In Nim</span><p><strong>The name: yammy.</strong> Issue #1's argument: after the YAML document from hell, what this library
+really is is <em>yaml without hell</em>, a dialect that deserves a spec of its own, and a name to go
+with it. <code>yammy</code> is free on the Nimble package list (checked 21 Dec 2026). The rest of this page
+says <em>yamly</em>, because that is the name of the code today.</p>
+</aside>
 <aside class="note idea"><span class="note-label">The idea</span><p>So: the <strong>library</strong> is close to done; the <strong>project</strong> isn't (release, README, docs). The last
 section proposes a definition of finished.</p>
 </aside><h2 id="yamly-in-one-bite">yamly in one bite <a class="toc-up" href="#contents">↑ Contents</a></h2>
@@ -1327,9 +1332,9 @@ needs a small stack in <code>YamlParseContext</code>: push the key in <code>pars
 <em>error: expected an int for <code>port</code>, found <code>eighty</code></em>.</p><h2 id="what-quot-finished-quot-could-mean">What &quot;finished&quot; could mean <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>A proposal, in three jars. The first is a <strong>0.1.0 release</strong> that is honest about what yamly is;
 the second makes it pleasant; the third is optional.</p>
-<div class="checklist"><span class="checklist-title">Jar 1: release 0.1.0</span><ul><li class="done">the dialect parses and dumps every type in the README (PR #2)</li><li class="done">CI on Nim 1.6 and stable, Linux and Windows</li><li class="todo"><strong>strictness that can't be argued with:</strong> duplicate keys are an error, always</li><li class="todo"><strong>front matter:</strong> <code>fromFrontMatter</code> (and <code>splitFrontMatter</code>), with tests</li><li class="todo">close <a href="https://github.com/pietroppeter/yamly/issues/1">issue #1</a> (the name stays yamly)</li><li class="todo">README: drop <em>work in progress</em>, a one-line pitch, the comparison with NimYAML, openparser and strictyaml</li><li class="todo">tag <code>v0.1.0</code>, GitHub release, add to the Nimble package list</li></ul></div>
+<div class="checklist"><span class="checklist-title">Jar 1: release 0.1.0</span><ul><li class="done">the dialect parses and dumps every type in the README (PR #2)</li><li class="done">CI on Nim 1.6 and stable, Linux and Windows</li><li class="todo"><strong>strictness that can't be argued with:</strong> duplicate keys are an error, always</li><li class="todo"><strong>front matter:</strong> <code>fromFrontMatter</code> (and <code>splitFrontMatter</code>), with tests</li><li class="todo"><strong>the dialect written down</strong> as a short spec (issue #1's argument: <em>yaml without hell</em> deserves a name and a definition), from the README's dialect section</li><li class="todo"><strong>rename to yammy</strong> (<a href="https://github.com/pietroppeter/yamly/issues/1">issue #1</a>): the repository (GitHub redirects the old URL), the nimble file and <code>src/yamly</code> modules, the README; the first release under the new name</li><li class="todo">README: drop <em>work in progress</em>, a one-line pitch, the comparison with NimYAML, openparser and strictyaml</li><li class="todo">tag <code>v0.1.0</code>, GitHub release, add to the Nimble package list</li></ul></div>
 <div class="checklist"><span class="checklist-title">Jar 2: sweeter</span><ul><li class="todo"><strong>strict mode</strong>: unknown keys are an error (a flag or a <code>{.strict.}</code> style switch; the default stays jsony-lenient?)</li><li class="todo"><strong>errors</strong>: <code>line</code>/<code>column</code>/<code>path</code> fields, 1-based column at the token, snippet and caret</li><li class="todo"><strong>docs site</strong>: a nimib (or nimibook) page per topic: tour, the dialect, hooks, front matter, errors, vs other libraries; API docs with <code>nim doc</code></li><li class="todo">JS backend in CI</li></ul></div>
-<div class="checklist"><span class="checklist-title">Jar 3: maybe never</span><ul><li class="todo">multiple documents (<code>fromYamlDocs</code>)</li><li class="todo">dump short sequences in flow style</li><li class="todo">a written spec of the dialect (the <code>.yam</code> idea of issue #1)</li><li class="todo">a Nimony version</li></ul></div>
+<div class="checklist"><span class="checklist-title">Jar 3: maybe never</span><ul><li class="todo">multiple documents (<code>fromYamlDocs</code>)</li><li class="todo">dump short sequences in flow style</li><li class="todo">a file extension <code>.yam</code> for files in the dialect (the other half of issue #1)</li><li class="todo">a Nimony version</li></ul></div>
 <aside class="note idea"><span class="note-label">The idea</span><p>Jar 1 is a day or two of work, mostly README and tests. If you want, the next thread can open one
 PR per item on the yamly repository, starting with duplicate keys and front matter.</p>
 </aside><h2 id="sources">Sources <a class="toc-up" href="#contents">↑ Contents</a></h2>
@@ -1439,8 +1444,8 @@ nbTldr: <span class="hljs-string">&quot;&quot;&quot;
 - **The core is done.** [PR #2](&quot;&quot;&quot;</span> &amp; pr2 &amp; <span class="hljs-string">&quot;&quot;&quot;) (merged 24 Oct 2026) ticked every box of the
   README todo; CI is green on Nim 1.6 and stable, Linux and Windows. It also runs on the JS backend.
 - **It is not released.** The README still says *work in progress*, there is no tag, and
-  [issue #1](&quot;&quot;&quot;</span> &amp; issue1 &amp; <span class="hljs-string">&quot;&quot;&quot;) (rename to *yammy*) is still open. You've since said the rename
-  isn't a good idea.
+  [issue #1](&quot;&quot;&quot;</span> &amp; issue1 &amp; <span class="hljs-string">&quot;&quot;&quot;) is still open: rename to **yammy**, with a written spec of the
+  &quot;yaml without hell&quot; dialect. You've decided to go with it, so the release is a good moment.
 - **Front matter: not yet.** A Markdown file with `---` front matter fails with *Multiple documents
   are not supported*. A 15-line `fromFrontMatter`, sketched below, would fix it.
 - **Strictness: half way.** Types already stop the Norway problem and `yes` as a bool. Unknown keys
@@ -1494,6 +1499,13 @@ nbChecklist(<span class="hljs-string">&quot;The README todo list today&quot;</sp
     fmtMarkdown cols(<span class="hljs-string">&quot;now&quot;</span>)
 
 nbTable stateTable()
+
+nbNote(nkNim, <span class="hljs-string">&quot;&quot;&quot;
+**The name: yammy.** Issue #1's argument: after the YAML document from hell, what this library
+really is is *yaml without hell*, a dialect that deserves a spec of its own, and a name to go
+with it. `yammy` is free on the Nimble package list (checked 21 Dec 2026). The rest of this page
+says *yamly*, because that is the name of the code today.
+&quot;&quot;&quot;</span>)
 
 nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
 So: the **library** is close to done; the **project** isn't (release, README, docs). The last
@@ -1942,7 +1954,8 @@ nbChecklist(<span class="hljs-string">&quot;Jar 1: release 0.1.0&quot;</span>, @
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">true</span>, text: <span class="hljs-string">&quot;CI on Nim 1.6 and stable, Linux and Windows&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;**strictness that can't be argued with:** duplicate keys are an error, always&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;**front matter:** `fromFrontMatter` (and `splitFrontMatter`), with tests&quot;</span>),
-  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;close [issue #1](&quot;</span> &amp; issue1 &amp; <span class="hljs-string">&quot;) (the name stays yamly)&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;**the dialect written down** as a short spec (issue #1's argument: *yaml without hell* deserves a name and a definition), from the README's dialect section&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;**rename to yammy** ([issue #1](&quot;</span> &amp; issue1 &amp; <span class="hljs-string">&quot;)): the repository (GitHub redirects the old URL), the nimble file and `src/yamly` modules, the README; the first release under the new name&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;README: drop *work in progress*, a one-line pitch, the comparison with NimYAML, openparser and strictyaml&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;tag `v0.1.0`, GitHub release, add to the Nimble package list&quot;</span>)])
 
@@ -1955,7 +1968,7 @@ nbChecklist(<span class="hljs-string">&quot;Jar 2: sweeter&quot;</span>, @[
 nbChecklist(<span class="hljs-string">&quot;Jar 3: maybe never&quot;</span>, @[
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;multiple documents (`fromYamlDocs`)&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;dump short sequences in flow style&quot;</span>),
-  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;a written spec of the dialect (the `.yam` idea of issue #1)&quot;</span>),
+  <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;a file extension `.yam` for files in the dialect (the other half of issue #1)&quot;</span>),
   <span class="hljs-type">Todo</span>(done: <span class="hljs-literal">false</span>, text: <span class="hljs-string">&quot;a Nimony version&quot;</span>)])
 
 nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;

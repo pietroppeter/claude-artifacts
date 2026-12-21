@@ -80,8 +80,8 @@ nbTldr: """
 - **The core is done.** [PR #2](""" & pr2 & """) (merged 24 Oct 2026) ticked every box of the
   README todo; CI is green on Nim 1.6 and stable, Linux and Windows. It also runs on the JS backend.
 - **It is not released.** The README still says *work in progress*, there is no tag, and
-  [issue #1](""" & issue1 & """) (rename to *yammy*) is still open. You've since said the rename
-  isn't a good idea.
+  [issue #1](""" & issue1 & """) is still open: rename to **yammy**, with a written spec of the
+  "yaml without hell" dialect. You've decided to go with it, so the release is a good moment.
 - **Front matter: not yet.** A Markdown file with `---` front matter fails with *Multiple documents
   are not supported*. A 15-line `fromFrontMatter`, sketched below, would fix it.
 - **Strictness: half way.** Types already stop the Norway problem and `yes` as a bool. Unknown keys
@@ -135,6 +135,13 @@ proc stateTable(): Tabella =
     fmtMarkdown cols("now")
 
 nbTable stateTable()
+
+nbNote(nkNim, """
+**The name: yammy.** Issue #1's argument: after the YAML document from hell, what this library
+really is is *yaml without hell*, a dialect that deserves a spec of its own, and a name to go
+with it. `yammy` is free on the Nimble package list (checked 21 Dec 2026). The rest of this page
+says *yamly*, because that is the name of the code today.
+""")
 
 nbNote(nkIdea, """
 So: the **library** is close to done; the **project** isn't (release, README, docs). The last
@@ -583,7 +590,8 @@ nbChecklist("Jar 1: release 0.1.0", @[
   Todo(done: true, text: "CI on Nim 1.6 and stable, Linux and Windows"),
   Todo(done: false, text: "**strictness that can't be argued with:** duplicate keys are an error, always"),
   Todo(done: false, text: "**front matter:** `fromFrontMatter` (and `splitFrontMatter`), with tests"),
-  Todo(done: false, text: "close [issue #1](" & issue1 & ") (the name stays yamly)"),
+  Todo(done: false, text: "**the dialect written down** as a short spec (issue #1's argument: *yaml without hell* deserves a name and a definition), from the README's dialect section"),
+  Todo(done: false, text: "**rename to yammy** ([issue #1](" & issue1 & ")): the repository (GitHub redirects the old URL), the nimble file and `src/yamly` modules, the README; the first release under the new name"),
   Todo(done: false, text: "README: drop *work in progress*, a one-line pitch, the comparison with NimYAML, openparser and strictyaml"),
   Todo(done: false, text: "tag `v0.1.0`, GitHub release, add to the Nimble package list")])
 
@@ -596,7 +604,7 @@ nbChecklist("Jar 2: sweeter", @[
 nbChecklist("Jar 3: maybe never", @[
   Todo(done: false, text: "multiple documents (`fromYamlDocs`)"),
   Todo(done: false, text: "dump short sequences in flow style"),
-  Todo(done: false, text: "a written spec of the dialect (the `.yam` idea of issue #1)"),
+  Todo(done: false, text: "a file extension `.yam` for files in the dialect (the other half of issue #1)"),
   Todo(done: false, text: "a Nimony version")])
 
 nbNote(nkIdea, """
