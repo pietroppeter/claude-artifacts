@@ -857,9 +857,10 @@ think about protection from abuse options</p>
 <div class="tldr"><span class="tldr-label">The short version</span><ul>
 <li><strong>The Nim playground has not used ix.io since January 2024.</strong> On 11 Jan 2024 ix.io answered
 with a &quot;taking a break&quot; page; on 15 Jan PMunch switched the playground to <strong>pasty.ee</strong>
-(<code>#pasty=</code> links), and old <code>#ix=</code> links no longer load. The software behind pasty, by its
-author's own account, had its main instance taken offline in Feb 2026 after it was used to
-spread illegal material.</li>
+(<code>#pasty=</code> links), and old <code>#ix=</code> links no longer load. ix.io still shows the same page in
+Dec 2026. <strong>pasty.ee</strong> is a small paste service written in Nim for the playground, by the
+account <code>xx</code> on git.dog. It is not the Go project lus/pasty, whose own instance went offline in
+Feb 2026 after it was used to spread illegal material.</li>
 <li><strong>Free public services die, and take their links with them</strong>: ix.io, goo.gl (2025),
 MathB.in (2025), Ubuntu Pastebin (2026). That is the best argument for one of your own.</li>
 <li><strong>Plenty of good self-hostable software exists</strong> (YOURLS, Shlink, Kutt, Chhoto URL for links;
@@ -1795,11 +1796,14 @@ pasty.ee</strong>. <code>#ix=</code> links stop loading.</li>
 <li><strong>16 Jan 2024</strong>: the first <code>#pasty=</code> links appear on <a href="https://irclogs.nim-lang.org/16-01-2024.html">IRC</a>; they are still posted
 on the forum in 2026.</li>
 </ul>
-<aside class="note gone"><span class="note-label">Gone</span><p><strong>pasty</strong>, the software (<a href="https://github.com/lus/pasty">lus/pasty</a>, Go, MIT), has carried a notice since
-9 Feb 2026: its author's instance was misused to distribute illegal material, the hosting
-provider complained, and it stays offline until better report workflows exist. Whether
-<strong>pasty.ee</strong>, the instance the playground uses, is the same one I could not check: pasty.ee
-is blocked from the sandbox where this was written, and I found no page that says who runs it.</p>
+<aside class="note nim"><span class="note-label">In Nim</span><p><strong>Who runs pasty.ee</strong> (checked 22 Dec 2026): its <a href="https://pasty.ee/">home page</a> calls it a minimalist
+paste service written in Nim, made for the Nim playground and open to anyone, with its source at
+<a href="https://git.dog/xx/pasty">git.dog/xx/pasty</a>. The page names no person beyond that account. Its DNS is with
+zone.ee, an Estonian host. So it is <strong>not</strong> <a href="https://github.com/lus/pasty">lus/pasty</a> (Go, MIT), the similarly
+named project whose author took their own instance offline on 9 Feb 2026, after it was misused
+to distribute illegal material. That story is still the warning for this page's design, but it
+is not pasty.ee's. pasty.ee refuses connections from cloud machines (a TLS error), so I read its
+home page through a search engine's copy, not directly.</p>
 </aside>
 <aside class="note idea"><span class="note-label">The idea</span><p>Two lessons for an app that shares through someone else's service: the links are only as old
 as the service, and a proxy in your own server (as the playground does) is what lets you switch
@@ -1964,15 +1968,19 @@ these. Many RC projects are never announced outside RC, so a question in RC's Zu
 <p>Free public services are where most people meet these tools, and their history is the case for
 running your own:</p>
 <ul>
-<li><strong>ix.io</strong> (paste, used by the Nim playground): &quot;taking a break&quot; in Jan 2024, not back for the
-playground.</li>
+<li><strong>ix.io</strong> (paste, used by the Nim playground): &quot;taking a break&quot; since Jan 2024. On 22 Dec 2026
+it still answers with that same page (as an HTTP 404, the file unchanged since 10 Dec 2023):
+three years on, gone in all but name.</li>
 <li><strong>goo.gl</strong> (Google's shortener): links planned to stop on <a href="https://developers.googleblog.com/google-url-shortener-links-will-no-longer-be-available/">25 Aug 2025</a>; Google then
 kept the ones still in active use.</li>
 <li><strong>MathB.in</strong> (a math pastebin): <a href="https://susam.net/mathbin-is-shutting-down.html">shut down</a> in March 2025.</li>
 <li><strong>Ubuntu Pastebin</strong>: <a href="https://tech.slashdot.org/story/26/05/24/2042245/">decommissioned</a> at the end of May 2026.</li>
-<li><strong>pasty</strong> (the author's instance): offline since Feb 2026, over abuse.</li>
-<li><strong>0x0.st</strong> and <strong>termbin.com</strong> still run; 0x0.st stopped offering short links to the public
-at some point (a 2024 forum post; I could not read its own page to confirm).</li>
+<li><strong>lus/pasty</strong> (the Go project's own instance, not pasty.ee): offline since Feb 2026, over abuse.</li>
+<li><strong>0x0.st</strong> and <strong>termbin.com</strong> still run. 0x0.st's page text in its source says files stay at
+least 30 days and up to a year, shorter the bigger they are (512 MiB at most), and that
+shortened URLs do not expire. A 2024 forum post says it stopped offering short links to the
+public. I could not confirm that: 0x0.st and its git server reset every connection from cloud
+machines, so I read the text through search results.</li>
 </ul><h2 id="abuse-and-what-stops-it">Abuse, and what stops it <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>A service that stores what strangers send and serves it from your domain is a gift to three
 kinds of people. Each has its own defence; the strongest are the ones that make the service
@@ -1989,7 +1997,7 @@ can look clean to scanners and turn bad later, so a check at creation alone is n
 <li>An <strong>interstitial</strong> (&quot;you are leaving for example.com&quot;) on links nobody trusted yet.</li>
 <li>Refuse targets that are links to links, <code>user:password@</code> URLs, and anything but <code>https</code>.</li>
 </ol><h3 id="illegal-or-malicious-files-in-pastes">Illegal or malicious files in pastes <a class="toc-up" href="#contents">↑ Contents</a></h3>
-<p>What took pasty down. If your domain serves the bytes, your domain is where they are reported,
+<p>What took lus/pasty down. If your domain serves the bytes, your domain is where they are reported,
 and your hosting provider (or Cloudflare) is who writes to you. The defences:</p>
 <ol>
 <li><strong>Never render.</strong> Serve stored content as <code>application/octet-stream</code>, <code>Content-Disposition: attachment</code>, <code>nosniff</code>, with a CSP <code>sandbox</code>: a stored HTML page cannot become a phishing
@@ -1997,7 +2005,7 @@ page on your domain, and a stored executable is not a convenient download link. 
 app, from its own origin, fetches and shows it, as text.</li>
 <li><strong>Small</strong>: a size cap that fits the use (64 KiB here) makes the service useless for
 files, video, dumps.</li>
-<li><strong>Expire</strong> anonymous content (90 days here; pasty's default auto-delete is 30). Owner
+<li><strong>Expire</strong> anonymous content (90 days here; lus/pasty's default auto-delete is 30). Owner
 content stays.</li>
 <li><strong>Encrypt in the browser</strong> (PrivateBin's way): the server only ever holds ciphertext, so it
 cannot host readable material for anyone without the key. Abuse can still use it as storage,
@@ -2098,7 +2106,7 @@ Cache-Control: public, max-age=31536000, immutable
 <span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{idAlphabet.len}^{idLen} = {space:.2e} ids&quot;</span>
 <span class="hljs-comment"># after a million blobs, the chance a random guess hits one:</span>
 <span class="hljs-keyword">echo</span> &amp;<span class="hljs-string">&quot;{1e6 / space:.1e}&quot;</span></code></pre>
-<pre class="nb-output">Tk4rvMdw mgkgXnvE xthhk3JY
+<pre class="nb-output">Hxu836d4 u6fyHDqb 7JktWE4m
 56^8 = 9.67e+13 ids
 1.0e-08
 </pre><h3 id="what-a-cloudflare-worker-is">What a Cloudflare Worker is <a class="toc-up" href="#contents">↑ Contents</a></h3>
@@ -2390,7 +2398,10 @@ Cloudflare expects. The same <code>linkcore</code> could sit behind a Mummy serv
 </code></pre>
 </details><h3 id="steps-if-you-want-it">Steps, if you want it <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <ol>
-<li>Move <code>pietroppeter.xyz</code>'s DNS to Cloudflare (free plan), if it is not there already.</li>
+<li>Move <code>pietroppeter.xyz</code>'s DNS to Cloudflare (free plan). Today it is on <strong>Porkbun's</strong>
+nameservers (checked 22 Dec 2026), and <code>link.pietroppeter.xyz</code> does not exist yet. The move
+is: add the domain in Cloudflare, copy its records, then switch the nameservers in Porkbun.
+On the VPS route nothing moves: one <code>A</code> record for <code>link</code> in Porkbun is enough.</li>
 <li>A repository (<code>link</code> or inside an existing one) with <code>linkcore.nim</code>, <code>worker.nim</code>,
 <code>wrangler.toml</code> (KV namespace <code>LINKS</code>, rate limit <code>WRITES</code> at 10 per minute, secret
 <code>OWNER_TOKEN</code>), and a GitHub Action that builds with <code>nim js</code> and deploys with wrangler,
@@ -2407,6 +2418,9 @@ origin, with the same limits.</li>
 <a href="https://irclogs.nim-lang.org/16-01-2024.html">IRC, 16 Jan 2024</a>; forum threads with <code>#pasty=</code> links (July 2026).</li>
 <li>Each tool's README and default branch, cloned 4 Dec 2026; 0x0's settings from the
 <code>tildeverse/0x0</code> fork (2022), as git.0x0.st was not reachable.</li>
+<li>Checked again on 22 Dec 2026: ix.io (fetched), <code>pietroppeter.xyz</code> nameservers (dns.google),
+pasty.ee's and 0x0.st's home page text (through search results, since both refuse cloud
+machines).</li>
 <li>Cloudflare's docs from the <code>cloudflare/cloudflare-docs</code> repository: KV limits, Workers
 pricing, D1 pricing, the rate-limiting binding, custom domains.</li>
 <li><a href="https://cloud.google.com/customers/bitly">Bitly and Web Risk</a>, <a href="https://developers.googleblog.com/google-url-shortener-links-will-no-longer-be-available/">goo.gl</a>, <a href="https://susam.net/mathbin-is-shutting-down.html">MathB.in</a>,
@@ -2414,8 +2428,8 @@ pricing, D1 pricing, the rate-limiting binding, custom domains.</li>
 <li>The AoC app: <a href="https://github.com/pietroppeter/aoc-nimony">aoc-nimony</a> (<code>app/app.nim</code>, <code>tools/puzzleurl.nim</code>).</li>
 <li>This page's code: <a href="https://github.com/pietroppeter/claude-artifacts/tree/main/link-shortener/src">link-shortener/src</a>.</li>
 </ul>
-<p>Not read (blocked from the sandbox where this was written): <code>pasty.ee</code>, <code>ix.io</code>, <code>0x0.st</code>,
-<code>git.0x0.st</code>, <code>termbin.com</code>, <code>paste.rs</code>, <code>dpaste.org</code>, <code>pastebin.com</code>, <code>pietroppeter.xyz</code>,
+<p>Not read directly: <code>pasty.ee</code>, <code>0x0.st</code> and <code>git.0x0.st</code> (they refuse connections from cloud
+machines); <code>termbin.com</code>, <code>paste.rs</code>, <code>dpaste.org</code>, <code>pastebin.com</code>,
 <code>developers.cloudflare.com</code> (read from its repository instead).</p>
 </main>
 <footer>
@@ -2454,6 +2468,8 @@ nbReview(tpage = <span class="hljs-string">&quot;link-shortener&quot;</span>, ts
   playBack = <span class="hljs-string">&quot;https://github.com/PMunch/nim-playground&quot;</span>
   playFront = <span class="hljs-string">&quot;https://github.com/PMunch/nim-playground-frontend&quot;</span>
   pastyRepo = <span class="hljs-string">&quot;https://github.com/lus/pasty&quot;</span>
+  pastyEe = <span class="hljs-string">&quot;https://pasty.ee/&quot;</span>
+  pastyEeSrc = <span class="hljs-string">&quot;https://git.dog/xx/pasty&quot;</span>
   srcDir = <span class="hljs-string">&quot;https://github.com/pietroppeter/claude-artifacts/tree/main/link-shortener/src&quot;</span>
   ircJan11 = <span class="hljs-string">&quot;https://irclogs.nim-lang.org/11-01-2024.html&quot;</span>
   ircJan16 = <span class="hljs-string">&quot;https://irclogs.nim-lang.org/16-01-2024.html&quot;</span>
@@ -2520,9 +2536,10 @@ think about protection from abuse options
 nbTldr(&amp;<span class="hljs-string">&quot;&quot;&quot;
 - **The Nim playground has not used ix.io since January 2024.** On 11 Jan 2024 ix.io answered
   with a &quot;taking a break&quot; page; on 15 Jan PMunch switched the playground to **pasty.ee**
-  (`#pasty=` links), and old `#ix=` links no longer load. The software behind pasty, by its
-  author's own account, had its main instance taken offline in Feb 2026 after it was used to
-  spread illegal material.
+  (`#pasty=` links), and old `#ix=` links no longer load. ix.io still shows the same page in
+  Dec 2026. **pasty.ee** is a small paste service written in Nim for the playground, by the
+  account `xx` on git.dog. It is not the Go project lus/pasty, whose own instance went offline in
+  Feb 2026 after it was used to spread illegal material.
 - **Free public services die, and take their links with them**: ix.io, goo.gl (2025),
   MathB.in (2025), Ubuntu Pastebin (2026). That is the best argument for one of your own.
 - **Plenty of good self-hostable software exists** (YOURLS, Shlink, Kutt, Chhoto URL for links;
@@ -2619,12 +2636,15 @@ timeline, from the repositories and the [#nim IRC logs]({ircJan11}):
   on the forum in 2026.
 &quot;&quot;&quot;</span>
 
-nbNote(nkGone, &amp;<span class="hljs-string">&quot;&quot;&quot;
-**pasty**, the software ([lus/pasty]({pastyRepo}), Go, MIT), has carried a notice since
-9 Feb 2026: its author's instance was misused to distribute illegal material, the hosting
-provider complained, and it stays offline until better report workflows exist. Whether
-**pasty.ee**, the instance the playground uses, is the same one I could not check: pasty.ee
-is blocked from the sandbox where this was written, and I found no page that says who runs it.
+nbNote(nkNim, &amp;<span class="hljs-string">&quot;&quot;&quot;
+**Who runs pasty.ee** (checked 22 Dec 2026): its [home page]({pastyEe}) calls it a minimalist
+paste service written in Nim, made for the Nim playground and open to anyone, with its source at
+[git.dog/xx/pasty]({pastyEeSrc}). The page names no person beyond that account. Its DNS is with
+zone.ee, an Estonian host. So it is **not** [lus/pasty]({pastyRepo}) (Go, MIT), the similarly
+named project whose author took their own instance offline on 9 Feb 2026, after it was misused
+to distribute illegal material. That story is still the warning for this page's design, but it
+is not pasty.ee's. pasty.ee refuses connections from cloud machines (a TLS error), so I read its
+home page through a search engine's copy, not directly.
 &quot;&quot;&quot;</span>)
 
 nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
@@ -2683,15 +2703,19 @@ running your own:
 &quot;&quot;&quot;</span>
 
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
-- **ix.io** (paste, used by the Nim playground): &quot;taking a break&quot; in Jan 2024, not back for the
-  playground.
+- **ix.io** (paste, used by the Nim playground): &quot;taking a break&quot; since Jan 2024. On 22 Dec 2026
+  it still answers with that same page (as an HTTP 404, the file unchanged since 10 Dec 2023):
+  three years on, gone in all but name.
 - **goo.gl** (Google's shortener): links planned to stop on [25 Aug 2025]({googl}); Google then
   kept the ones still in active use.
 - **MathB.in** (a math pastebin): [shut down]({mathbin}) in March 2025.
 - **Ubuntu Pastebin**: [decommissioned]({ubuntuPaste}) at the end of May 2026.
-- **pasty** (the author's instance): offline since Feb 2026, over abuse.
-- **0x0.st** and **termbin.com** still run; 0x0.st stopped offering short links to the public
-  at some point (a 2024 forum post; I could not read its own page to confirm).
+- **lus/pasty** (the Go project's own instance, not pasty.ee): offline since Feb 2026, over abuse.
+- **0x0.st** and **termbin.com** still run. 0x0.st's page text in its source says files stay at
+  least 30 days and up to a year, shorter the bigger they are (512 MiB at most), and that
+  shortened URLs do not expire. A 2024 forum post says it stopped offering short links to the
+  public. I could not confirm that: 0x0.st and its git server reset every connection from cloud
+  machines, so I read the text through search results.
 &quot;&quot;&quot;</span>
 
 <span class="hljs-comment"># ====================================================================== abuse</span>
@@ -2722,7 +2746,7 @@ including the links you made. The defences, strongest first:
 nbText: <span class="hljs-string">&quot;&quot;&quot;
 ### Illegal or malicious files in pastes
 
-What took pasty down. If your domain serves the bytes, your domain is where they are reported,
+What took lus/pasty down. If your domain serves the bytes, your domain is where they are reported,
 and your hosting provider (or Cloudflare) is who writes to you. The defences:
 
 1. **Never render.** Serve stored content as `application/octet-stream`, `Content-Disposition:
@@ -2731,7 +2755,7 @@ and your hosting provider (or Cloudflare) is who writes to you. The defences:
    app, from its own origin, fetches and shows it, as text.
 2. **Small**: a size cap that fits the use (64 KiB here) makes the service useless for
    files, video, dumps.
-3. **Expire** anonymous content (90 days here; pasty's default auto-delete is 30). Owner
+3. **Expire** anonymous content (90 days here; lus/pasty's default auto-delete is 30). Owner
    content stays.
 4. **Encrypt in the browser** (PrivateBin's way): the server only ever holds ciphertext, so it
    cannot host readable material for anyone without the key. Abuse can still use it as storage,
@@ -2932,7 +2956,10 @@ nbFold(&amp;<span class="hljs-string">&quot;`linkcore.nim`, the rules ({readFile
 nbText: <span class="hljs-string">&quot;&quot;&quot;
 ### Steps, if you want it
 
-1. Move `pietroppeter.xyz`'s DNS to Cloudflare (free plan), if it is not there already.
+1. Move `pietroppeter.xyz`'s DNS to Cloudflare (free plan). Today it is on **Porkbun's**
+   nameservers (checked 22 Dec 2026), and `link.pietroppeter.xyz` does not exist yet. The move
+   is: add the domain in Cloudflare, copy its records, then switch the nameservers in Porkbun.
+   On the VPS route nothing moves: one `A` record for `link` in Porkbun is enough.
 2. A repository (`link` or inside an existing one) with `linkcore.nim`, `worker.nim`,
    `wrangler.toml` (KV namespace `LINKS`, rate limit `WRITES` at 10 per minute, secret
    `OWNER_TOKEN`), and a GitHub Action that builds with `nim js` and deploys with wrangler,
@@ -2953,6 +2980,9 @@ nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
   [IRC, 16 Jan 2024]({ircJan16}); forum threads with `#pasty=` links (July 2026).
 - Each tool's README and default branch, cloned 4 Dec 2026; 0x0's settings from the
   `tildeverse/0x0` fork (2022), as git.0x0.st was not reachable.
+- Checked again on 22 Dec 2026: ix.io (fetched), `pietroppeter.xyz` nameservers (dns.google),
+  pasty.ee's and 0x0.st's home page text (through search results, since both refuse cloud
+  machines).
 - Cloudflare's docs from the `cloudflare/cloudflare-docs` repository: KV limits, Workers
   pricing, D1 pricing, the rate-limiting binding, custom domains.
 - [Bitly and Web Risk]({webRisk}), [goo.gl]({googl}), [MathB.in]({mathbin}),
@@ -2960,8 +2990,8 @@ nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 - The AoC app: [aoc-nimony]({aocRepo}) (`app/app.nim`, `tools/puzzleurl.nim`).
 - This page's code: [link-shortener/src]({srcDir}).
 
-Not read (blocked from the sandbox where this was written): `pasty.ee`, `ix.io`, `0x0.st`,
-`git.0x0.st`, `termbin.com`, `paste.rs`, `dpaste.org`, `pastebin.com`, `pietroppeter.xyz`,
+Not read directly: `pasty.ee`, `0x0.st` and `git.0x0.st` (they refuse connections from cloud
+machines); `termbin.com`, `paste.rs`, `dpaste.org`, `pastebin.com`,
 `developers.cloudflare.com` (read from its repository instead).
 &quot;&quot;&quot;</span>
 
