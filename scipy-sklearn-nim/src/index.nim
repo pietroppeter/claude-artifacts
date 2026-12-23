@@ -44,6 +44,7 @@ const
   naffprop = "https://github.com/pietroppeter/naffprop"
   scinim = "https://github.com/SciNim"
   nimiboth = "https://claude.ai/artifact/1BBThfFikSxrg5Pk9KPEJc"
+  arrayDeepDive = "https://pietroppeter.github.io/claude-artifacts/nim-array-api/"
 
 func thousands(n: int): string = insertSep($n, ',')
 
@@ -97,8 +98,9 @@ nbTldr &"""
   scikit-learn are already in it. Both libraries now write generic code against it, which is what
   Nim generics constrained by concepts are for.
 - **Checked generics exist only in Nimony**: a generic body is type-checked against its concepts
-  when it is declared. The spike below runs on Nimony today (two backends, int and float); Nim 2.4
-  accepts the same mistake silently until instantiation.
+  when it is declared. The spike below is one source that runs on both Nim 2.4 and Nimony (two
+  backends, int and float); only Nimony rejects a mistake in a generic body that nothing calls.
+  More in the [array deep dive]({arrayDeepDive}).
 - Port everything: **~400k lines of Nim**, very roughly **120–160 thread-days**. A first milestone,
   "scikit-learn's core estimators on a Nim array", is **~35–50 thread-days**. Wrap the big C/C++
   libraries instead of porting them.
@@ -393,23 +395,24 @@ but the body is only checked when it is instantiated with a concrete type. In Ni
 use only what the concepts promise ([concepts]({nimonyConcepts})): the generic is checked once,
 for every type that will ever satisfy it.
 
-### A spike that runs on Nimony
+### A spike that runs on Nim 2.4 and on Nimony
 
 A tiny array API: a `Number` concept for the element, an `NdArray[T]` container concept, three
 generic functions, and two backends that know nothing of each other: a dense array that owns its
-data, and a strided view on a buffer (every other element). Built with Nimony at commit
-{readFile(here / "spike" / "VERSIONS.txt").splitLines[0].split(' ')[1]} of today:
+data, and a strided view on a buffer (every other element). One source file, built with Nim 2.4.2
+and with Nimony at commit {readFile(here / "spike" / "VERSIONS.txt").splitLines[0].split(' ')[1]} of today
+(the [array deep dive]({arrayDeepDive}) has more spikes, and what each compiler checks):
 """
 
 nbFile("src/spike/arrayapi.nim", "nim", readFile(here / "spike" / "arrayapi.nim").strip)
-nbFile("Its output, with Nimony", "text", readFile(here / "spike" / "arrayapi.nimony.txt").strip)
+nbFile("Its output, the same with both compilers", "text", readFile(here / "spike" / "arrayapi.nimony.txt").strip)
 
 nbText: """
-Two things the compiler made me write, which show what "checked" means:
-
-- `default(T)` needs `T` to satisfy `HasDefault`, Nimony's concept for types with a default
-  value. So `Number` inherits it (`concept of HasDefault`): zero is a capability too.
-- `newSeq[T](n)` needs the same, so the dense backend's `emptyLike` is `[T: HasDefault]`.
+What the checked compiler made me write: `default(T)` and `newSeq[T](n)` need `T` to satisfy
+`HasDefault`, Nimony's concept for types with a default value. So `Number` asks for `default`
+(zero is a capability too), the dense backend's `emptyLike` is `[T: HasDefault]`, and for Nim 2
+the file spells out `HasDefault` itself. Nim 2.2.4 cannot compile it (`cannot instantiate: 'T'`):
+the shared code needs Nim 2.4.
 
 And here is a generic with a mistake: it adds and divides `T` values, but its concept only
 promises `size` and `at`. Nothing ever calls it.

@@ -1,0 +1,7 @@
+notraced.nim(2, 13) Error: type mismatch
+Expression: loopMax(x)
+  [1] x: Traced
+
+Expected one of (first mismatch at [position]):
+[1] proc loopMax[T: Ordered; A: Indexed[T]](a: A): T
+

@@ -1,0 +1,7 @@
+callsite.nim(7, 9) Error: type mismatch
+Expression: sum(Plain(data: @[1.0, 2.0]))
+  [1] Plain(data: @[1.0, 2.0]): Plain
+
+Expected one of (first mismatch at [position]):
+[1] proc sum[T: Number; A: NdArray[T]](a: A): T
+

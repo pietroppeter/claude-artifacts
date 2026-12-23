@@ -868,14 +868,15 @@ optimizers, ARPACK, twenty special functions and some distributions. About <stro
 scikit-learn are already in it. Both libraries now write generic code against it, which is what
 Nim generics constrained by concepts are for.</li>
 <li><strong>Checked generics exist only in Nimony</strong>: a generic body is type-checked against its concepts
-when it is declared. The spike below runs on Nimony today (two backends, int and float); Nim 2.4
-accepts the same mistake silently until instantiation.</li>
+when it is declared. The spike below is one source that runs on both Nim 2.4 and Nimony (two
+backends, int and float); only Nimony rejects a mistake in a generic body that nothing calls.
+More in the <a href="https://pietroppeter.github.io/claude-artifacts/nim-array-api/">array deep dive</a>.</li>
 <li>Port everything: <strong>~400k lines of Nim</strong>, very roughly <strong>120–160 thread-days</strong>. A first milestone,
 &quot;scikit-learn's core estimators on a Nim array&quot;, is <strong>~35–50 thread-days</strong>. Wrap the big C/C++
 libraries instead of porting them.</li>
 </ul>
 </div>
-<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#scipy-2-0-in-a-paragraph">SciPy 2.0, in a paragraph</a></li><li><a href="#how-big-is-scipy">How big is SciPy</a><ol><li><a href="#what-scipy-stands-on">What SciPy stands on</a></li><li><a href="#one-block-not-fifteen">One block, not fifteen</a></li></ol></li><li><a href="#how-big-is-scikit-learn">How big is scikit-learn</a></li><li><a href="#the-part-of-scipy-scikit-learn-needs">The part of SciPy scikit-learn needs</a></li><li><a href="#the-array-the-array-api-standard-and-nim-concepts">The array: the array API standard and Nim concepts</a><ol><li><a href="#what-the-standard-asks-for">What the standard asks for</a></li><li><a href="#how-python-does-generic-code-and-how-nim-would">How Python does generic code, and how Nim would</a></li><li><a href="#a-spike-that-runs-on-nimony">A spike that runs on Nimony</a></li><li><a href="#a-design-that-keeps-the-bet-small">A design that keeps the bet small</a></li></ol></li><li><a href="#what-nim-already-has">What Nim already has</a></li><li><a href="#a-split-into-repositories">A split into repositories</a></li><li><a href="#how-much-work">How much work</a></li><li><a href="#what-i-would-do-first">What I would do first</a></li><li><a href="#how-this-was-measured">How this was measured</a></li></ol></nav><h2 id="scipy-2-0-in-a-paragraph">SciPy 2.0, in a paragraph <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#scipy-2-0-in-a-paragraph">SciPy 2.0, in a paragraph</a></li><li><a href="#how-big-is-scipy">How big is SciPy</a><ol><li><a href="#what-scipy-stands-on">What SciPy stands on</a></li><li><a href="#one-block-not-fifteen">One block, not fifteen</a></li></ol></li><li><a href="#how-big-is-scikit-learn">How big is scikit-learn</a></li><li><a href="#the-part-of-scipy-scikit-learn-needs">The part of SciPy scikit-learn needs</a></li><li><a href="#the-array-the-array-api-standard-and-nim-concepts">The array: the array API standard and Nim concepts</a><ol><li><a href="#what-the-standard-asks-for">What the standard asks for</a></li><li><a href="#how-python-does-generic-code-and-how-nim-would">How Python does generic code, and how Nim would</a></li><li><a href="#a-spike-that-runs-on-nim-2-4-and-on-nimony">A spike that runs on Nim 2.4 and on Nimony</a></li><li><a href="#a-design-that-keeps-the-bet-small">A design that keeps the bet small</a></li></ol></li><li><a href="#what-nim-already-has">What Nim already has</a></li><li><a href="#a-split-into-repositories">A split into repositories</a></li><li><a href="#how-much-work">How much work</a></li><li><a href="#what-i-would-do-first">What I would do first</a></li><li><a href="#how-this-was-measured">How this was measured</a></li></ol></nav><h2 id="scipy-2-0-in-a-paragraph">SciPy 2.0, in a paragraph <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>SciPy 2.0 is not out yet, but close: <strong>2.0.0rc1</strong> was uploaded to <a href="https://pypi.org/project/scipy/#history">PyPI</a> on
 20 December 2026 (the last stable release is 1.18.1) and <code>main</code> already says <code>2.1.0.dev0</code>. The
 <a href="https://github.com/scipy/scipy/blob/main/doc/source/release/2.0.0-notes.rst">release notes</a> explain why it is a major version:</p>
@@ -1215,17 +1216,25 @@ declaration. Benefit: increased compile-time checking.</p>
 <p>In Nim 2 (2.2.4 and 2.4.2, tried today) a concept constrains which types a generic <em>accepts</em>,
 but the body is only checked when it is instantiated with a concrete type. In Nimony the body must
 use only what the concepts promise (<a href="https://github.com/nim-lang/nimony/blob/main/doc/language.md#concepts">concepts</a>): the generic is checked once,
-for every type that will ever satisfy it.</p><h3 id="a-spike-that-runs-on-nimony">A spike that runs on Nimony <a class="toc-up" href="#contents">↑ Contents</a></h3>
+for every type that will ever satisfy it.</p><h3 id="a-spike-that-runs-on-nim-2-4-and-on-nimony">A spike that runs on Nim 2.4 and on Nimony <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <p>A tiny array API: a <code>Number</code> concept for the element, an <code>NdArray[T]</code> container concept, three
 generic functions, and two backends that know nothing of each other: a dense array that owns its
-data, and a strided view on a buffer (every other element). Built with Nimony at commit
-26f2211 of today:</p>
-<figure class="file"><figcaption>src/spike/arrayapi.nim</figcaption><pre><code class="language-nim"><span class="hljs-string">## A tiny array API in Nimony: concepts for the element type and for the</span>
-<span class="hljs-string">## array, generic functions checked when they are declared, two backends.</span>
-<span class="hljs-keyword">import</span> std / [syncio, math]
+data, and a strided view on a buffer (every other element). One source file, built with Nim 2.4.2
+and with Nimony at commit 26f2211 of today
+(the <a href="https://pietroppeter.github.io/claude-artifacts/nim-array-api/">array deep dive</a> has more spikes, and what each compiler checks):</p>
+<figure class="file"><figcaption>src/spike/arrayapi.nim</figcaption><pre><code class="language-nim"><span class="hljs-string">## A tiny array API that compiles with Nim 2 and with Nimony: concepts for the element</span>
+<span class="hljs-string">## type and for the array, generic functions over them, two backends.</span>
+<span class="hljs-keyword">import</span> std / syncio
+
+<span class="hljs-keyword">when</span> defined(nimony):
+  <span class="hljs-keyword">type</span> HasDefault* = system.HasDefault
+<span class="hljs-keyword">else</span>:
+  <span class="hljs-keyword">type</span> HasDefault* = <span class="hljs-keyword">concept</span>   <span class="hljs-comment"># Nimony's system concept, spelled out for Nim 2</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">default</span>(_: typedesc[Self]): Self
 
 <span class="hljs-keyword">type</span>
-  Number* = <span class="hljs-keyword">concept</span> <span class="hljs-keyword">of</span> HasDefault   <span class="hljs-comment"># default(T) is a capability too</span>
+  Number* = <span class="hljs-keyword">concept</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">default</span>(_: typedesc[Self]): Self   # zero is a capability too
     <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`+`</span>(a, b: Self): Self
     <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`*`</span>(a, b: Self): Self
     <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`&lt;`</span>(a, b: Self): <span class="hljs-built_in">bool</span>
@@ -1281,21 +1290,20 @@ data, and a strided view on a buffer (every other element). Built with Nimony at
 echo <span class="hljs-string">"</span><span class="hljs-string">sum(m) = </span><span class="hljs-string">"</span>, sum(m)
 echo <span class="hljs-string">"</span><span class="hljs-string">dot(m, m) = </span><span class="hljs-string">"</span>, dot(m, m)
 echo <span class="hljs-string">"</span><span class="hljs-string">relu(m).sum = </span><span class="hljs-string">"</span>, sum(relu(m))
-<span class="hljs-keyword">let</span> k = dense(@[<span class="hljs-number">4</span>], @[<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>])           <span class="hljs-comment"># int64 elements: same generic code</span>
+<span class="hljs-keyword">let</span> k = dense(@[<span class="hljs-number">4</span>], @[<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>])           <span class="hljs-comment"># int elements: same generic code</span>
 echo <span class="hljs-string">"</span><span class="hljs-string">sum(k) = </span><span class="hljs-string">"</span>, sum(k)
 <span class="hljs-keyword">let</span> s = Strided(buf: @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">10</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">20</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, <span class="hljs-number">30</span><span class="hljs-number">.0</span>], start: <span class="hljs-number">0</span>, step: <span class="hljs-number">2</span>, n: <span class="hljs-number">3</span>)
 echo <span class="hljs-string">"</span><span class="hljs-string">sum(every other) = </span><span class="hljs-string">"</span>, sum(s)</code></pre></figure>
-<figure class="file"><figcaption>Its output, with Nimony</figcaption><pre><code class="language-text">sum(m) = -3.0
+<figure class="file"><figcaption>Its output, the same with both compilers</figcaption><pre><code class="language-text">sum(m) = -3.0
 dot(m, m) = 91.0
 relu(m).sum = 9.0
 sum(k) = 10
 sum(every other) = 6.0</code></pre></figure>
-<p>Two things the compiler made me write, which show what &quot;checked&quot; means:</p>
-<ul>
-<li><code>default(T)</code> needs <code>T</code> to satisfy <code>HasDefault</code>, Nimony's concept for types with a default
-value. So <code>Number</code> inherits it (<code>concept of HasDefault</code>): zero is a capability too.</li>
-<li><code>newSeq[T](n)</code> needs the same, so the dense backend's <code>emptyLike</code> is <code>[T: HasDefault]</code>.</li>
-</ul>
+<p>What the checked compiler made me write: <code>default(T)</code> and <code>newSeq[T](n)</code> need <code>T</code> to satisfy
+<code>HasDefault</code>, Nimony's concept for types with a default value. So <code>Number</code> asks for <code>default</code>
+(zero is a capability too), the dense backend's <code>emptyLike</code> is <code>[T: HasDefault]</code>, and for Nim 2
+the file spells out <code>HasDefault</code> itself. Nim 2.2.4 cannot compile it (<code>cannot instantiate: 'T'</code>):
+the shared code needs Nim 2.4.</p>
 <p>And here is a generic with a mistake: it adds and divides <code>T</code> values, but its concept only
 promises <code>size</code> and <code>at</code>. Nothing ever calls it.</p>
 <figure class="file"><figcaption>src/spike/checked.nim</figcaption><pre><code class="language-nim"><span class="hljs-keyword">import</span> std / syncio
@@ -1502,6 +1510,7 @@ nbReview(tpage = <span class="hljs-string">&quot;scipy-sklearn-nim&quot;</span>,
   naffprop = <span class="hljs-string">&quot;https://github.com/pietroppeter/naffprop&quot;</span>
   scinim = <span class="hljs-string">&quot;https://github.com/SciNim&quot;</span>
   nimiboth = <span class="hljs-string">&quot;https://claude.ai/artifact/1BBThfFikSxrg5Pk9KPEJc&quot;</span>
+  arrayDeepDive = <span class="hljs-string">&quot;https://pietroppeter.github.io/claude-artifacts/nim-array-api/&quot;</span>
 
 <span class="hljs-keyword">func</span> thousands(n: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">string</span> = insertSep($n, <span class="hljs-string">','</span>)
 
@@ -1555,8 +1564,9 @@ nbTldr &amp;<span class="hljs-string">&quot;&quot;&quot;
   scikit-learn are already in it. Both libraries now write generic code against it, which is what
   Nim generics constrained by concepts are for.
 - **Checked generics exist only in Nimony**: a generic body is type-checked against its concepts
-  when it is declared. The spike below runs on Nimony today (two backends, int and float); Nim 2.4
-  accepts the same mistake silently until instantiation.
+  when it is declared. The spike below is one source that runs on both Nim 2.4 and Nimony (two
+  backends, int and float); only Nimony rejects a mistake in a generic body that nothing calls.
+  More in the [array deep dive]({arrayDeepDive}).
 - Port everything: **~400k lines of Nim**, very roughly **120–160 thread-days**. A first milestone,
   &quot;scikit-learn's core estimators on a Nim array&quot;, is **~35–50 thread-days**. Wrap the big C/C++
   libraries instead of porting them.
@@ -1851,23 +1861,24 @@ but the body is only checked when it is instantiated with a concrete type. In Ni
 use only what the concepts promise ([concepts]({nimonyConcepts})): the generic is checked once,
 for every type that will ever satisfy it.
 
-### A spike that runs on Nimony
+### A spike that runs on Nim 2.4 and on Nimony
 
 A tiny array API: a `Number` concept for the element, an `NdArray[T]` container concept, three
 generic functions, and two backends that know nothing of each other: a dense array that owns its
-data, and a strided view on a buffer (every other element). Built with Nimony at commit
-{readFile(here / &quot;spike&quot; / &quot;VERSIONS.txt&quot;).splitLines[0].split(' ')[1]} of today:
+data, and a strided view on a buffer (every other element). One source file, built with Nim 2.4.2
+and with Nimony at commit {readFile(here / &quot;spike&quot; / &quot;VERSIONS.txt&quot;).splitLines[0].split(' ')[1]} of today
+(the [array deep dive]({arrayDeepDive}) has more spikes, and what each compiler checks):
 &quot;&quot;&quot;</span>
 
 nbFile(<span class="hljs-string">&quot;src/spike/arrayapi.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;arrayapi.nim&quot;</span>).strip)
-nbFile(<span class="hljs-string">&quot;Its output, with Nimony&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;arrayapi.nimony.txt&quot;</span>).strip)
+nbFile(<span class="hljs-string">&quot;Its output, the same with both compilers&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;arrayapi.nimony.txt&quot;</span>).strip)
 
 nbText: <span class="hljs-string">&quot;&quot;&quot;
-Two things the compiler made me write, which show what &quot;checked&quot; means:
-
-- `default(T)` needs `T` to satisfy `HasDefault`, Nimony's concept for types with a default
-  value. So `Number` inherits it (`concept of HasDefault`): zero is a capability too.
-- `newSeq[T](n)` needs the same, so the dense backend's `emptyLike` is `[T: HasDefault]`.
+What the checked compiler made me write: `default(T)` and `newSeq[T](n)` need `T` to satisfy
+`HasDefault`, Nimony's concept for types with a default value. So `Number` asks for `default`
+(zero is a capability too), the dense backend's `emptyLike` is `[T: HasDefault]`, and for Nim 2
+the file spells out `HasDefault` itself. Nim 2.2.4 cannot compile it (`cannot instantiate: 'T'`):
+the shared code needs Nim 2.4.
 
 And here is a generic with a mistake: it adds and divides `T` values, but its concept only
 promises `size` and `at`. Nothing ever calls it.

@@ -1,9 +1,16 @@
-## A tiny array API in Nimony: concepts for the element type and for the
-## array, generic functions checked when they are declared, two backends.
-import std / [syncio, math]
+## A tiny array API that compiles with Nim 2 and with Nimony: concepts for the element
+## type and for the array, generic functions over them, two backends.
+import std / syncio
+
+when defined(nimony):
+  type HasDefault* = system.HasDefault
+else:
+  type HasDefault* = concept   # Nimony's system concept, spelled out for Nim 2
+    proc default(_: typedesc[Self]): Self
 
 type
-  Number* = concept of HasDefault   # default(T) is a capability too
+  Number* = concept
+    proc default(_: typedesc[Self]): Self   # zero is a capability too
     proc `+`(a, b: Self): Self
     proc `*`(a, b: Self): Self
     proc `<`(a, b: Self): bool
@@ -59,7 +66,7 @@ let m = dense(@[2, 3], @[1.0, -2.0, 3.0, -4.0, 5.0, -6.0])
 echo "sum(m) = ", sum(m)
 echo "dot(m, m) = ", dot(m, m)
 echo "relu(m).sum = ", sum(relu(m))
-let k = dense(@[4], @[1, 2, 3, 4])           # int64 elements: same generic code
+let k = dense(@[4], @[1, 2, 3, 4])           # int elements: same generic code
 echo "sum(k) = ", sum(k)
 let s = Strided(buf: @[1.0, 10.0, 2.0, 20.0, 3.0, 30.0], start: 0, step: 2, n: 3)
 echo "sum(every other) = ", sum(s)

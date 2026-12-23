@@ -1,0 +1,3 @@
+callsite.nim(7, 1) Trace: instantiation from here
+callsite.nim(7, 9) Error: Type mismatch at [position]
+sum(Plain(data: @([1.0, 2.0])))

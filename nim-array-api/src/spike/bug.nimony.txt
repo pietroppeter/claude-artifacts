@@ -1,0 +1,2 @@
+bug.nim(11, 15) Error: Type mismatch at [position]
+result < at(a, i)
