@@ -1,0 +1,16 @@
+found|la foto com'è|77|81|75|81
+found|luce più calda|33|45|29|22
+found|luce più fredda|68|80|65|81
+found|più buia|55|81|70|81
+found|più chiara|74|81|76|81
+found|mossa|71|81|74|81
+found|rumore|62|63|46|51
+found|buia, mossa e rumorosa|54|77|71|81
+fixed|la foto com'è|77|81|75|81
+fixed|luce più calda|62|81|72|81
+fixed|luce più fredda|79|81|71|81
+fixed|più buia|55|81|70|81
+fixed|più chiara|75|81|75|81
+fixed|mossa|77|81|75|81
+fixed|rumore|77|81|75|81
+fixed|buia, mossa e rumorosa|56|81|72|81
