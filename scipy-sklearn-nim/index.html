@@ -2,6 +2,7 @@
 <html lang="en-us">
 <head>
   <title>SciPy and scikit-learn in Nim: how much work?</title>
+<meta name="claude:search" content="An explainer that sizes a port of SciPy and scikit-learn to the Nim programming language: lines of code by module, vendored libraries, the part of SciPy scikit-learn uses, the Python array API standard, and Nimony checked concepts in a runnable spike. Tables and bars on graph paper, a proposed repository split and an effort estimate.">
   <meta content="text/html; charset=utf-8" http-equiv="content-type">
   <meta content="width=device-width, initial-scale=1" name="viewport">
   <meta content="nimib 0.4.3" name="generator">
@@ -2075,6 +2076,12 @@ nbText: <span class="hljs-string">&quot;&quot;&quot;
 
 nbSave
 addToc(nb.doc.filename)
+
+<span class="hljs-comment"># a one-paragraph description for the artifact gallery's search (claude:search), after &lt;title&gt;</span>
+<span class="hljs-keyword">block</span>:
+  <span class="hljs-keyword">let</span> path = nb.doc.filename
+  <span class="hljs-keyword">const</span> search = <span class="hljs-string">&quot;&quot;&quot;&lt;meta name=&quot;claude:search&quot; content=&quot;An explainer that sizes a port of SciPy and scikit-learn to the Nim programming language: lines of code by module, vendored libraries, the part of SciPy scikit-learn uses, the Python array API standard, and Nimony checked concepts in a runnable spike. Tables and bars on graph paper, a proposed repository split and an effort estimate.&quot;&gt;&quot;&quot;&quot;</span>
+  writeFile(path, readFile(path).replace(<span class="hljs-string">&quot;&lt;/title&gt;&quot;</span>, <span class="hljs-string">&quot;&lt;/title&gt;</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; search))
 </code></pre>
 </section>
   

@@ -618,3 +618,9 @@ nbText: """
 
 nbSave
 addToc(nb.doc.filename)
+
+# a one-paragraph description for the artifact gallery's search (claude:search), after <title>
+block:
+  let path = nb.doc.filename
+  const search = """<meta name="claude:search" content="An explainer that sizes a port of SciPy and scikit-learn to the Nim programming language: lines of code by module, vendored libraries, the part of SciPy scikit-learn uses, the Python array API standard, and Nimony checked concepts in a runnable spike. Tables and bars on graph paper, a proposed repository split and an effort estimate.">"""
+  writeFile(path, readFile(path).replace("</title>", "</title>\n" & search))
