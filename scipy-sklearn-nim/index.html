@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <title>SciPy and scikit-learn in Nim: how much work?</title>
+  <meta content="text/html; charset=utf-8" http-equiv="content-type">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <meta content="nimib 0.4.3" name="generator">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"><style>:root{--bg:#fbfcfd;--grid:#e4edf5;--grid-major:#d3e1ee;--ink:#18263a;--muted:#5b6b7f;--line:#cfdae6;--card:#ffffff;--blue:#0f5d94;--blue-hi:#3c8dc8;--blue-soft:#e3f0fa;--orange:#b25300;--orange-hi:#f89939;--orange-soft:#fff0e0;--green:#1d7a4a;--green-hi:#4bb37a;--green-soft:#e2f5ea;--red:#b3261e;--red-hi:#e0655e;--red-soft:#fdeceb;--violet:#5a3fa0;--violet-hi:#9a83d8;--violet-soft:#efeafb;--code-bg:#ffffff;--out-bg:#f3f7fb;--kw:#0f5d94;--str:#1d7a4a;--num:#b25300;--com:#7d8a99;--type:#5a3fa0;--surface:#ffffff;--shade:#f3f7fb;--secondary:#f89939;--secondary-soft:#fff0e0;--primary-text:#0f5d94;--neutral-1:#f3f7fb;--serif:"IBM Plex Serif", Georgia, serif;--font:"IBM Plex Sans", system-ui, sans-serif;--mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;}html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:46rem;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));
+  color:var(--ink);font:400 17px/1.62 var(--font);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-attachment:local}
+[hidden]{display:none!important}
+h1{font:700 2.3rem/1.12 var(--serif);color:var(--ink);margin:1.2rem 0 .4rem;letter-spacing:-.01em}
+h1 .sp{color:var(--blue)} h1 .sk{color:var(--orange)}
+h2{font:600 1.55rem/1.25 var(--serif);color:var(--ink);margin:2.8rem 0 .7rem;padding-bottom:.35rem;
+  border-bottom:3px solid var(--ink);box-shadow:0 4px 0 -1px var(--orange-hi)}
+h3{font:600 1.18rem/1.3 var(--serif);color:var(--blue);margin:1.8rem 0 .3rem}
+a{color:var(--blue);text-underline-offset:2px}
+code,pre{font-variant-ligatures:none}
+code{font:13px/1.45 var(--mono);background:var(--blue-soft);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere}
+header,footer{font-size:.85rem;color:var(--muted)}
+header a,footer a{color:var(--muted)}
+header code{background:none;font:inherit;padding:0}
+hr{border:0;border-top:1px dashed var(--line)}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:4px solid var(--blue-hi);background:var(--blue-soft)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.8rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem .35rem 0;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+td code,th code{font-size:12px}
+.tabella{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.2rem .5rem;box-shadow:3px 3px 0 var(--grid-major)}
+.tabella table{display:table;width:auto;min-width:100%}
+.tabella td,.tabella th{min-width:4.5rem}
+.tabella td:first-child{min-width:7rem}
+/* code: small, scrolling inside its box, highlighted at build time (nimib-theme) */
+body pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:.6rem .75rem;margin:.6rem 0}
+body pre > code{display:block;overflow-x:auto;font:13px/1.45 var(--mono);background:transparent;padding:0;white-space:pre;overflow-wrap:normal}
+body pre.nb-output,body pre.out{font:12.5px/1.45 var(--mono);background:var(--out-bg);color:var(--ink);white-space:pre;overflow-x:auto;border-style:dashed}
+.hljs-keyword,.hljs-selector-tag{color:var(--kw);font-weight:600}
+.hljs-string,.hljs-template-string{color:var(--str)}
+.hljs-number,.hljs-literal{color:var(--num)}
+.hljs-comment,.hljs-meta{color:var(--com);font-style:italic}
+.hljs-type,.hljs-built_in,.hljs-title,.hljs-attr{color:var(--type)}
+/* blocks (blocks.nim) */
+.lede{font-size:1.1rem;color:var(--muted);margin:.2rem 0 1rem}
+.tldr{background:var(--card);border:2px solid var(--ink);padding:.4rem 1rem;margin:1.2rem 0;border-radius:3px;box-shadow:6px 6px 0 var(--orange-soft)}
+.tldr-label,.toc-label{display:block;font:600 .78rem/1.4 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-top:.4rem}
+.tldr ul{padding-left:1.1rem;margin:.4rem 0}
+.tldr li{margin:.35rem 0}
+.toc{margin:1rem 0;padding:.3rem 1rem;border:1px solid var(--line);background:var(--card);border-radius:3px}
+.toc ol{margin:.4rem 0;padding-left:1.3rem}
+.toc li{margin:.2rem 0}
+.toc ol ol{margin:.1rem 0 .3rem;padding-left:1.1rem;font-size:.92rem}
+.toc-up{font:600 .72rem/1.4 var(--font);color:var(--orange);text-decoration:none;margin-left:.4em;white-space:nowrap;vertical-align:middle}
+.prompt{margin:1.4rem 0 1.6rem}
+.prompt figcaption{font-size:.78rem;color:var(--muted);margin:0 0 .35rem .2rem}
+.prompt .prompt-who{font-weight:600;color:var(--ink)}
+.prompt blockquote{margin:0;padding:.8rem 1rem;background:var(--blue);color:#fff;border:0;border-radius:16px 16px 16px 4px;font-size:.95rem;line-height:1.55;max-width:38rem}
+.prompt blockquote p{margin:0}
+aside.note{background:var(--card);border:1px solid var(--line);border-left-width:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.95rem;border-radius:2px}
+aside.note.idea{border-color:var(--green-hi);background:var(--green-soft)}
+aside.note.rock{border-color:var(--red-hi);background:var(--red-soft)}
+aside.note.nim{border-color:var(--orange-hi);background:var(--orange-soft)}
+aside.note.careful{border-color:var(--violet-hi);background:var(--violet-soft)}
+aside.note .note-label{display:block;font:600 .76rem/1.4 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+aside.note p{margin:.3rem 0}
+aside.note ul{margin:.3rem 0;padding-left:1.1rem}
+figure.file{margin:1rem 0}
+figure.file figcaption{font:600 .82rem/1.4 var(--font);color:var(--muted);margin:0 0 .2rem .2rem}
+/* the proposed repositories */
+.repos{display:grid;grid-template-columns:1fr;gap:.7rem;margin:1rem 0}
+@media (min-width:600px){.repos{grid-template-columns:1fr 1fr}}
+.repo{background:var(--card);border:1px solid var(--line);border-top:8px solid var(--line);border-radius:3px;padding:.5rem .8rem .7rem}
+.repo.base{border-top-color:var(--violet-hi)}
+.repo.wrap{border-top-color:var(--green-hi)}
+.repo.scipy{border-top-color:var(--blue-hi)}
+.repo.sklearn{border-top-color:var(--orange-hi)}
+.repo-name{display:block;font:600 1.05rem/1.3 var(--mono);color:var(--ink)}
+.repo-size{display:block;font-size:.8rem;color:var(--muted)}
+.repo-what{display:block;font-size:.9rem;margin-top:.3rem}
+/* bars */
+figure.bars{margin:1.2rem 0;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:.6rem .8rem}
+figure.bars figcaption{font:600 .9rem/1.4 var(--font);margin-bottom:.5rem}
+.bar-row{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 3rem;align-items:center;gap:.5rem;margin:.3rem 0;font-size:.85rem}
+.bar-label{font-family:var(--mono);font-size:.8rem;overflow-wrap:anywhere}
+.bar-track{display:flex;height:.9rem;background:var(--out-bg);border-radius:2px;overflow:hidden}
+.bar{display:block;height:100%}
+.bar.port{background:var(--blue-hi)}
+.bar.wrap{background:var(--green-hi)}
+.bar-num{text-align:right;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin-right:.3rem;vertical-align:-1px}
+.legend .port::before{background:var(--blue-hi)}
+.legend .wrap::before{background:var(--green-hi)}
+</style>
+<style>
+/* the colours and fonts the review mode uses, for a page that has none of its own (a plain nimib
+   page): `:where` weighs nothing, so a page's own tokens (tabelline's, on :root) win */
+:where(html) { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec; --line: #c9c4ba; --shade: #e7e2d8;
+  --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --primary-text: #8a3550;
+  --neutral-1: #ece8df; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+/* the review mode (review.nim, nbReview): a Review button, then marks on the text, a bar at
+   the bottom, the comment's sheet at the top, export and history */
+.rv-only { display: none; }
+body.rv-on .rv-only { display: block; }
+.rv-bar[hidden], .rv-panel[hidden] { display: none; }
+.rv-enter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .8rem 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.rv-enter .rv-version { font-weight: 700; color: var(--ink); }
+.rv-toggle { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 0;
+  min-height: 44px; padding: 0 .8rem; cursor: pointer; }
+.rv-toggle[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--secondary); }
+body.rv-on { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
+mark.rv-mark { background: var(--secondary-soft); color: inherit; box-shadow: 0 2px 0 var(--secondary); cursor: pointer; }
+mark.rv-mark.rv-current { background: var(--secondary); }
+.rv-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: .3rem;
+  justify-content: center; padding: .45rem max(.5rem, env(safe-area-inset-right, 0px)) calc(.45rem + env(safe-area-inset-bottom, 0px)) max(.5rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 3px solid var(--ink); font: 400 15px/1.2 var(--font); }
+.rv-bar button, .rv-sheet button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; }
+.rv-bar button { padding: 0 .55rem; }
+.rv-bar button[data-do="delete"] { color: var(--primary-text); }
+.rv-bar button:disabled { color: var(--muted); border-color: var(--shade); cursor: default; }
+.rv-bar button[data-do="prev"], .rv-bar button[data-do="next"] { font-size: 1.4rem; padding: 0; }
+.rv-bar .rv-count { min-width: 3.2rem; text-align: center; color: var(--muted); font-size: .85rem; }
+.rv-bar .rv-add, .rv-sheet .rv-save { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.rv-bar .rv-add.rv-selected { background: var(--secondary); color: var(--ink); border-color: var(--ink); }
+dialog.rv-sheet { width: 100%; max-width: 40rem; margin: 0 auto auto; padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 3px solid var(--ink); background: var(--surface); color: var(--ink); font: 400 16px/1.45 var(--font);
+  max-height: 90vh; overflow-y: auto; }
+dialog.rv-sheet::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); }
+.rv-sheet .rv-where { margin: 0 0 .4rem; font-weight: 700; }
+.rv-sheet textarea { display: block; width: 100%; margin-top: .2rem; font: 16px/1.4 var(--font); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: .5rem; }
+.rv-export textarea { font: 16px/1.45 var(--mono); white-space: pre-wrap; }   /* 16px: a phone zooms on smaller fields */
+.rv-sheet .rv-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.rv-sheet .rv-left { margin-right: auto; }
+.rv-sheet .rv-danger { color: var(--primary-text); }
+/* the comment's sheet: at the top, small, not modal: the bar and the page stay in reach */
+.rv-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 60; max-width: 40rem; margin: 0 auto;
+  padding: .5rem max(.6rem, env(safe-area-inset-right, 0px)) .6rem max(.6rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-bottom: 3px solid var(--ink); color: var(--ink); font: 400 16px/1.45 var(--font);
+  animation: rv-down .2s ease-out; }
+.rv-panel .rv-whole { margin: 0 0 .3rem; color: var(--muted); font-size: .85rem; }
+.rv-panel .rv-note { margin: 0; }
+.rv-panel .rv-thumbs { margin-top: .45rem; }
+.rv-panel button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; cursor: pointer; }
+/* history: one line per version */
+.rv-versions { list-style: none; margin: 0 0 .8rem; padding: 0; }
+.rv-versions li { display: flex; align-items: center; gap: .5rem; min-height: 48px; border-bottom: 1px solid var(--shade); }
+.rv-versions a { color: var(--ink); }
+.rv-versions .rv-date { flex: 1; color: var(--muted); font-size: .9rem; }
+.rv-versions .rv-n { font-size: .85rem; }
+/* a screenshot, as large as the screen allows */
+dialog.rv-zoom { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; }
+dialog.rv-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.rv-zoom::backdrop { background: color-mix(in oklab, var(--ink) 88%, transparent); }
+dialog.rv-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+dialog.rv-zoom button { position: fixed; top: max(.5rem, env(safe-area-inset-top, 0px)); right: .5rem; min-width: 44px; min-height: 44px;
+  font-size: 1.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.rv-thumb img, .rv-shot img { cursor: zoom-in; }
+dialog.rv-sheet[open] { animation: rv-down .2s ease-out; }
+@keyframes rv-down { from { transform: translateY(-100%); } }
+/* the note: an editable box, so a phone offers to paste a screenshot in it */
+.rv-note { min-height: 3.2rem; max-height: 9rem; overflow-y: auto; padding: .5rem; font: 16px/1.4 var(--font);
+  background: var(--paper); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-note:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.rv-note:focus { outline: 2px solid var(--secondary); outline-offset: -1px; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-thumb { position: relative; }
+.rv-thumb img { display: block; height: 4.5rem; width: auto; border: 1px solid var(--line); }
+.rv-thumb button { position: absolute; top: 0; right: 0; min-height: 32px; min-width: 32px; padding: 0; font-size: 1.1rem; }
+/* the export: each screenshot with its own Copy */
+.rv-shotlist { display: flex; flex-direction: column; gap: .35rem; margin: 0 0 .6rem; }
+.rv-shot { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.rv-shot img { height: 2.75rem; width: auto; border: 1px solid var(--line); }
+.rv-shot span { flex: 1; overflow-wrap: anywhere; }
+/* the strip of versions of the older versions of the post Review mode (nbVersions) */
+.versioni { margin: 1rem 0 1.4rem; font-size: .92rem; }
+.versioni ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.versioni li { border: 1px solid var(--line); background: var(--surface); }
+.versioni li > a, .versioni li > .voce { display: flex; align-items: center; min-height: 44px; padding: 0 .7rem; color: var(--ink); text-decoration: none; }
+.versioni li > a:hover b { text-decoration: underline; }
+.versioni li[aria-current] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
+.versioni .titolo { font-weight: 700; margin-right: .5rem; }
+.versioni li span span, .versioni li a span { color: var(--muted); margin-left: .35rem; }
+/* moving between versions: a short slide, the bar stays where it is */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: versione-out .22s ease-in both; }
+::view-transition-new(root) { animation: versione-in .26s ease-out both; }
+@keyframes versione-out { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes versione-in { from { opacity: 0; transform: translateX(1.5rem); } }
+.rv-bar { view-transition-name: rv-bar; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+html[data-tema="quaderno"] mark.rv-mark { background: var(--highlight); box-shadow: 0 2px 0 var(--red-pen); }
+html[data-tema="quaderno"] mark.rv-mark.rv-current { background: var(--postit); box-shadow: 0 2px 0 var(--red-pen), 0 0 0 2px var(--red-pen); }
+html[data-tema="quaderno"] .rv-bar { font-family: var(--font); }
+</style>
+  
+  <style>
+.nb-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nb-small {
+  font-size: 0.8rem;
+}
+button.nb-small {
+  float: right;
+  padding: 2px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+section#source {
+  display:none
+}
+pre > code {
+  font-size: 1.2em;
+}
+.nb-output {
+  line-height: 1.15;
+}
+figure {
+  margin: 2rem 0;
+}
+figcaption {
+  text-align: center;
+}
+  
+</style>
+  
+    
+<!-- claude-artifacts:codeblocks -->
+<style>pre{overflow-x:auto}pre>code{overflow-x:auto}</style>
+<!-- /claude-artifacts:codeblocks -->
+</head>
+<body>
+<header>
+<div class="nb-box">
+ <span><a href=".">🏡</a></span>
+ <span><code>SciPy and scikit-learn in Nim: how much work?</code></span>
+ <span><a href="https://github.com/pietroppeter/claude-artifacts"><svg aria-hidden="true" width="1.2em" height="1.2em" style="vertical-align: middle;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59c.4.07.55-.17.55-.38c0-.19-.01-.82-.01-1.49c-2.01.37-2.53-.49-2.69-.94c-.09-.23-.48-.94-.82-1.13c-.28-.15-.68-.52-.01-.53c.63-.01 1.08.58 1.23.82c.72 1.21 1.87.87 2.33.66c.07-.52.28-.87.51-1.07c-1.78-.2-3.64-.89-3.64-3.95c0-.87.31-1.59.82-2.15c-.08-.2-.36-1.02.08-2.12c0 0 .67-.21 2.2.82c.64-.18 1.32-.27 2-.27c.68 0 1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82c.44 1.1.16 1.92.08 2.12c.51.56.82 1.27.82 2.15c0 3.07-1.87 3.75-3.65 3.95c.29.25.54.73.54 1.48c0 1.07-.01 1.93-.01 2.2c0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="#000"></path></svg></a></span>
+</div>
+<hr>
+</header>
+<main>
+<div id="review" hidden data-page="scipy-sklearn-nim" data-version="1" data-title="SciPy and scikit-learn in Nim: how much work?" data-source="scipy-sklearn-nim/src/index.nim" data-versions=""></div><script>
+document.addEventListener('DOMContentLoaded', function () {
+// Review mode for a nimib page: open it with the Review button, select text, comment on it, keep
+// the comments in this browser, export them as Markdown with a YAML block for a coding agent.
+// No dependencies. The page gives its settings on
+// <div id="review" data-page data-version data-title data-source data-versions>.
+// Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
+(function () {
+  var cfg = document.getElementById('review');
+  var root = document.querySelector('main');
+  if (!cfg || !root) return;
+  var page = cfg.dataset;
+
+  // part: anchor
+  // A comment points at the text it quotes, with a few words around it (as a W3C text quote
+  // selector does), and the heading it is under. Not at an element: the page is rebuilt from its
+  // source, and the text is what stays. The text of the page is its text nodes, in order.
+  var CONTEXT = 32;
+  var BLOCKS = 'p, li, h1, h2, h3, h4, pre, td, th, caption, blockquote, summary, dt, dd, div, nav';
+  function textIndex() {
+    // a line break between blocks, so the words around a quote read "page Select", not "pageSelect"
+    var nodes = [], text = '', last = null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode.closest('script, style, #review');
+        return p ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+      var block = n.parentNode.closest(BLOCKS);
+      if (nodes.length && block !== last) text += '\n';
+      last = block;
+      nodes.push({ node: n, start: text.length });
+      text += n.data;
+    }
+    return { nodes: nodes, text: text };
+  }
+  function pointToIndex(idx, container, offset) {
+    if (container.nodeType === 3) {
+      for (var i = 0; i < idx.nodes.length; i++)
+        if (idx.nodes[i].node === container) return idx.nodes[i].start + offset;
+    }
+    var at = document.createRange();
+    at.setStart(container, offset);
+    for (var j = 0; j < idx.nodes.length; j++)   // the first text node after the point
+      if (at.comparePoint(idx.nodes[j].node, 0) >= 0) return idx.nodes[j].start;
+    return idx.text.length;
+  }
+  function sectionOf(node) {
+    var found = { title: '', id: '' };
+    root.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+        found = { title: h.textContent.trim(), id: h.id || '' };
+    });
+    return found;
+  }
+  function describe(range) {
+    var idx = textIndex();
+    var s = pointToIndex(idx, range.startContainer, range.startOffset);
+    var e = pointToIndex(idx, range.endContainer, range.endOffset);
+    var quote = idx.text.slice(s, e);
+    if (!quote.trim()) return null;
+    return { quote: quote, prefix: idx.text.slice(Math.max(0, s - CONTEXT), s),
+             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer) };
+  }
+  function locate(note, idx) {
+    // every place the quote is, scored by how much of its context matches; the best wins
+    var best = null, bestScore = -1;
+    for (var at = idx.text.indexOf(note.quote); at >= 0; at = idx.text.indexOf(note.quote, at + 1)) {
+      var before = idx.text.slice(Math.max(0, at - note.prefix.length), at);
+      var after = idx.text.slice(at + note.quote.length, at + note.quote.length + note.suffix.length);
+      var score = common(before, note.prefix, true) + common(after, note.suffix, false);
+      if (score > bestScore) { best = at; bestScore = score; }
+    }
+    return best === null ? null : { start: best, end: best + note.quote.length };
+  }
+  function common(a, b, fromEnd) {
+    var n = 0;
+    while (n < a.length && n < b.length &&
+           (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])) n++;
+    return n;
+  }
+
+  // part: mark
+  // A located comment is drawn with <mark> around each piece of text it covers (a quote can
+  // cross a link or a paragraph). Marks only wrap text, so the text of the page stays the same.
+  function mark(note) {
+    if (!note.quote) return;   // a comment on the whole page has nothing to mark
+    var idx = textIndex(), at = locate(note, idx);
+    note.found = !!at;
+    if (!at) return;
+    idx.nodes.forEach(function (n) {
+      var a = Math.max(at.start, n.start) - n.start;
+      var b = Math.min(at.end, n.start + n.node.data.length) - n.start;
+      if (b <= a || !n.node.data.slice(a, b).trim()) return;
+      if (n.node.parentNode.closest('table') && !n.node.parentNode.closest('td, th, caption')) return;
+      var t = n.node;
+      if (b < t.data.length) t.splitText(b);
+      if (a > 0) t = t.splitText(a);
+      var m = document.createElement('mark');
+      m.className = 'rv-mark';
+      m.dataset.id = note.id;
+      t.parentNode.replaceChild(m, t);
+      m.appendChild(t);
+    });
+  }
+  function unmarkAll() {
+    root.querySelectorAll('mark.rv-mark').forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function drawAll() {
+    unmarkAll();
+    notes.forEach(mark);
+    var idx = textIndex();
+    function place(note) {   // the page's order: a comment on the whole page first, one not found last
+      if (!note.quote) return -1;
+      var m = root.querySelector('mark.rv-mark[data-id="' + note.id + '"]');
+      return m ? pointToIndex(idx, m.firstChild, 0) : Infinity;
+    }
+    notes.sort(function (a, b) { return place(a) - place(b); });
+  }
+
+  // part: store
+  // The comments of a page live in this browser's localStorage, one key per page and version,
+  // so a new version starts with no comments and the old ones stay with the version they are on.
+  // Whether the review mode is open is kept too, so a page opens the way it was left.
+  var PREFIX = 'nimib-review:', KEY = PREFIX + page.page + '@v' + page.version;
+  var MODE = 'nimib-review-mode:' + page.page;
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(notes.map(function (n) {
+        return { id: n.id, kind: n.kind, quote: n.quote, prefix: n.prefix, suffix: n.suffix,
+                 section: n.section, text: n.text, replacement: n.replacement, at: n.at, images: n.images };
+      })));
+      full = false;
+    } catch (e) { full = true; }   // the browser's storage is full: screenshots take the most
+  }
+  function remember(on) {
+    try { if (on) localStorage.setItem(MODE, '1'); else localStorage.removeItem(MODE); } catch (e) {}
+  }
+  var notes = read(KEY);
+  var current = -1, full = false, on = false;
+
+  // part: mode
+  // Reading is the default: no bar, no marks, nothing of the review mode but one button, Review,
+  // beside the version (in `.rv-enter`, or under the title). It opens the review mode, and closes
+  // it. Blocks that only matter while reviewing (`.rv-only`) show only then.
+  var slot = document.querySelector('.rv-enter');
+  if (!slot) {
+    slot = document.createElement('p');
+    slot.className = 'rv-enter';
+    var after = root.querySelector('.lede') || root.querySelector('h1');
+    if (after) after.insertAdjacentElement('afterend', slot); else root.prepend(slot);
+  }
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'rv-toggle';
+  slot.appendChild(toggle);
+  toggle.addEventListener('click', function () { setMode(!on); });
+  function setMode(open) {
+    on = open;
+    remember(on);
+    document.body.classList.toggle('rv-on', on);
+    toggle.textContent = on ? 'Close review' : '✎ Review';
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bar.hidden = !on;
+    if (on) drawAll(); else { leave(); unmarkAll(); pending = null; }
+    show();
+  }
+
+  // part: bar
+  // While reviewing, a bar stays at the bottom of the screen, where a thumb reaches on a phone:
+  // the previous and next comment and which one this is, delete it, a new one (*Page note* when
+  // nothing is selected, a note on the whole page; *Comment ✓* on the words selected), and
+  // export. A selection is kept as soon as it is made, because tapping a button can clear it.
+  var bar = document.createElement('div');
+  bar.className = 'rv-bar';
+  bar.hidden = true;
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'Review mode');
+  bar.innerHTML =
+    '<button type="button" data-do="prev" aria-label="Previous comment">‹</button>' +
+    '<span class="rv-count" aria-live="polite"></span>' +
+    '<button type="button" data-do="next" aria-label="Next comment">›</button>' +
+    '<button type="button" data-do="delete" aria-label="Delete this comment">Delete</button>' +
+    '<button type="button" data-do="add" class="rv-add">Page note</button>' +
+    '<button type="button" data-do="export">Export</button>';
+  document.body.appendChild(bar);
+  var pending = null;
+  document.addEventListener('selectionchange', function () {
+    if (!on) return;
+    var sel = document.getSelection();
+    if (sel.rangeCount && !sel.isCollapsed && root.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      pending = describe(sel.getRangeAt(0));
+    } else {
+      setTimeout(function () { if (document.getSelection().isCollapsed) { pending = null; show(); } }, 400);
+    }
+    show();
+  });
+  bar.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the selection
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var act = b.dataset.do;
+    if (act === 'prev' || act === 'next') step(act === 'next' ? 1 : -1);
+    if (act === 'delete' && notes[current]) remove(notes[current]);
+    if (act === 'add') add();
+    if (act === 'export') openExport();
+  });
+  root.addEventListener('click', function (e) {   // a tap on marked words opens them, anywhere else closes
+    if (!on || !document.getSelection().isCollapsed) return;
+    var m = e.target.closest('mark.rv-mark');
+    if (m) {
+      var n = notes.find(function (x) { return x.id === m.dataset.id; });
+      if (n) select(n);
+    } else if (current >= 0 && !e.target.closest('a, button')) leave();
+  });
+  function show() {
+    var c = bar.querySelector('.rv-count');
+    c.textContent = full ? 'storage full: export'
+                  : notes.length ? (current >= 0 ? (current + 1) + '/' : '') + notes.length : 'none';
+    bar.querySelector('[data-do="prev"]').disabled = !notes.length;
+    bar.querySelector('[data-do="next"]').disabled = !notes.length;
+    bar.querySelector('[data-do="delete"]').disabled = current < 0;
+    var add = bar.querySelector('.rv-add');
+    add.textContent = pending ? 'Comment ✓' : 'Page note';   // says what it will do: on the words, or on the page
+    add.classList.toggle('rv-selected', !!pending);
+    add.setAttribute('aria-label', pending ? 'Comment on the selected text' : 'Comment on the whole page');
+  }
+
+  // part: sheet
+  // The comment that ‹ and › stop on is open in a sheet at the top of the screen: there is no
+  // Edit, no Save and no Cancel. What is typed is kept as it is typed; ‹ and › keep working and
+  // take the sheet to the next comment; a tap on the page closes it. A comment left empty is
+  // dropped. The sheet is small, so the words it is about stay in view under it, marked. There
+  // are no kinds: to replace the words, the note says so ("Replace with: ..."), or "Remove". A
+  // screenshot is pasted in the note, like text: the note is an editable box, so a phone offers
+  // to paste an image there. While the sheet is open the page may not zoom.
+  var viewport = document.querySelector('meta[name="viewport"]');
+  var looseViewport = viewport ? viewport.content : '';
+  function noZoom(yes) {
+    if (viewport) viewport.content = yes ? looseViewport + ', maximum-scale=1' : looseViewport;
+  }
+  var sheet = document.createElement('div');
+  sheet.className = 'rv-panel';
+  sheet.hidden = true;
+  sheet.innerHTML =
+    '<p class="rv-whole">On the whole page</p>' +
+    '<div class="rv-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Comment"' +
+    ' data-placeholder="What should change, and why. To replace the words: Replace with: and the new text; ' +
+    'to drop them: Remove. Paste a screenshot here too."></div>' +
+    '<div class="rv-thumbs"></div>';
+  document.body.appendChild(sheet);
+  var noteBox = sheet.querySelector('.rv-note');
+  function add() {
+    var n = Object.assign({ text: '', quote: '', prefix: '', suffix: '', section: { title: '', id: '' } }, pending || {});
+    n.id = 'c' + Date.now().toString(36);
+    n.at = new Date().toISOString();
+    notes.push(n);
+    document.getSelection().removeAllRanges();
+    pending = null;
+    select(n);
+    noteBox.focus();
+  }
+  function select(n) {
+    var was = notes[current];
+    if (was && was !== n) drop(was);
+    drawAll();
+    current = notes.indexOf(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    var ms = root.querySelectorAll('mark.rv-mark[data-id="' + n.id + '"]');
+    ms.forEach(function (m) { m.classList.add('rv-current'); });
+    sheet.querySelector('.rv-whole').hidden = !!n.quote;
+    noteBox.textContent = n.text || '';
+    thumbs();
+    sheet.hidden = false;
+    noZoom(true);
+    keepInView();
+    show();
+  }
+  function step(d) {
+    if (!notes.length) return;
+    var target = notes[((current < 0 ? (d > 0 ? -1 : 0) : current) + d + notes.length) % notes.length];
+    if (target !== notes[current]) select(target);
+  }
+  function leave() {   // close the sheet; an empty comment goes
+    var n = notes[current];
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    if (n) drop(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    show();
+  }
+  function empty(n) { return !(n.text || '').trim() && !(n.images || []).length && n.replacement == null; }
+  function drop(n) { if (empty(n)) { notes = notes.filter(function (x) { return x !== n; }); save(); drawAll(); } }
+  function remove(n) {
+    notes = notes.filter(function (x) { return x !== n; });
+    save();
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    drawAll();
+    show();
+  }
+  function keepInView() {   // the marked words, just under the sheet
+    var m = root.querySelector('mark.rv-current');
+    if (!m) return;
+    var under = sheet.offsetHeight + 24;
+    window.scrollBy({ top: m.getBoundingClientRect().top - under, behavior: 'smooth' });
+  }
+  noteBox.addEventListener('input', function () {
+    var n = notes[current];
+    if (!n) return;
+    n.text = noteBox.innerText.trim();
+    save();
+    show();
+  });
+  function thumbs() {
+    var n = notes[current], shots = (n && n.images) || [];
+    var box = sheet.querySelector('.rv-thumbs');
+    box.innerHTML = '';
+    box.hidden = !shots.length;
+    shots.forEach(function (src, i) {
+      var t = document.createElement('div');
+      t.className = 'rv-thumb';
+      t.innerHTML = '<img alt="screenshot ' + (i + 1) + '"><button type="button" aria-label="Remove screenshot ' + (i + 1) + '">×</button>';
+      t.querySelector('img').src = src;
+      t.querySelector('img').addEventListener('click', function () { zoom(src); });
+      t.querySelector('button').addEventListener('click', function () {
+        shots.splice(i, 1);
+        n.images = shots.length ? shots : undefined;
+        save(); thumbs();
+      });
+      box.appendChild(t);
+    });
+  }
+  function shrink(blob, width, quality) {   // an image as a JPEG at most `width` pixels wide
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(blob);
+      img.onload = function () {
+        var k = Math.min(1, width / img.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ko;
+      img.src = url;
+    });
+  }
+  noteBox.addEventListener('paste', function (e) {   // an image goes to the screenshots, text stays plain text
+    e.preventDefault();
+    var n = notes[current];
+    var files = [].filter.call(e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); });
+    Promise.all(files.map(function (b) { return shrink(b, 900, 0.72); })).then(function (srcs) {
+      if (!srcs.length || !n) return;
+      n.images = (n.images || []).concat(srcs);
+      save(); thumbs(); keepInView(); show();
+    });
+    var text = e.clipboardData.getData('text/plain');
+    if (text) document.execCommand('insertText', false, text);
+  });
+  noteBox.addEventListener('drop', function (e) { e.preventDefault(); });   // no images inside the text
+
+  // part: zoom
+  // A tap on a screenshot, in the sheet or in the export, shows it as large as the screen allows.
+  var lens = document.createElement('dialog');
+  lens.className = 'rv-zoom';
+  lens.innerHTML = '<button type="button" aria-label="Close">×</button><img alt="screenshot">';
+  document.body.appendChild(lens);
+  lens.addEventListener('click', function () { lens.close(); });
+  function zoom(src) { lens.querySelector('img').src = src; lens.showModal(); }
+
+  // part: export
+  // The comments as one text, for a person and for an agent: a title, a YAML block that says which
+  // page, version and source they are on, then one Markdown section per comment, in page order.
+  // The text can be edited before it is copied. Copy copies the text only, short enough for a
+  // chat message; each screenshot has a Copy of its own, to paste after it. Close review ends the
+  // review here too, so a long page need not be scrolled back to its top.
+  function yaml(s) { return JSON.stringify(String(s)); }   // a JSON string is a YAML string
+  function flat(s) { return s.replace(/\s+/g, ' '); }
+  function quoted(s) { return flat(s).trim(); }
+  function fence(s) {
+    var f = '~~~';
+    while (s.indexOf(f) >= 0) f += '~';
+    return f + 'text\n' + s.trim() + '\n' + f;
+  }
+  function shotName(i, k) { return 'review-v' + page.version + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
+  function exportText() {
+    // a chat shows a pasted text as Markdown: a yaml fence is a tidy box under the title
+    var out = ['# Review of “' + page.title + '”, version ' + page.version, '',
+      '```yaml',
+      'format: nimib-review/3',
+      'title: ' + yaml(page.title),
+      'page: ' + yaml(location.origin + location.pathname),
+      'source: ' + yaml(page.source),
+      'version: ' + page.version,
+      'exported: ' + yaml(new Date().toISOString()),
+      'comments: ' + notes.length,
+      '```', ''];
+    notes.forEach(function (n, i) {
+      var where = !n.quote ? 'On the whole page'
+                : n.section && n.section.title ? 'In “' + n.section.title + '”' + (n.section.id ? ' (#' + n.section.id + ')' : '')
+                : 'At the top';
+      out.push('## ' + (i + 1) + '. ' + where, '');
+      if (n.quote) {
+        out.push('> ' + quoted(n.quote), '');
+        out.push('Around it: “…' + flat(n.prefix) + '⟦' + flat(n.quote) + '⟧' + flat(n.suffix) + '…”', '');
+        if (n.found === false) out.push('(Not found on the page any more.)', '');
+      }
+      // a comment kept from version 6 or before may still have a kind of its own
+      if (n.kind === 'cut' || (n.kind === 'replace' && !(n.replacement || '').trim())) out.push('Remove these words.', '');
+      else if (n.kind === 'replace') out.push('Replace with:', '', fence(n.replacement), '');
+      if (n.text) out.push(n.text, '');
+      if (n.images) out.push('Screenshots: ' + n.images.map(function (src, k) { return shotName(i, k); }).join(', '), '');
+    });
+    return out.join('\n');
+  }
+  var box = document.createElement('dialog');
+  box.className = 'rv-sheet rv-export';
+  box.innerHTML =
+    '<form method="dialog"><p class="rv-where">Export: edit it if you like, then copy it</p>' +
+    '<textarea rows="12" spellcheck="false"></textarea><div class="rv-shotlist"></div>' +
+    '<div class="rv-actions"><button value="history" class="rv-left">History</button>' +
+    '<button value="leave">Close review</button><button value="close">Close</button>' +
+    '<button value="copy" class="rv-save" autofocus>Copy</button></div></form>';
+  document.body.appendChild(box);
+  var area = box.querySelector('textarea');
+  function openExport() {
+    if (current >= 0) leave();
+    area.value = exportText();
+    shotList();
+    noZoom(true);
+    box.showModal();
+  }
+  box.addEventListener('close', function () { noZoom(false); });
+  function allShots() {
+    var all = [];
+    notes.forEach(function (n, i) { (n.images || []).forEach(function (src, k) { all.push({ name: shotName(i, k), src: src }); }); });
+    return all;
+  }
+  function shotList() {   // each screenshot, with its own Copy: paste it in the chat after the text
+    var list = box.querySelector('.rv-shotlist');
+    var canCopy = !!(navigator.clipboard && window.ClipboardItem);
+    list.innerHTML = '';
+    var all = allShots();
+    list.hidden = !all.length;
+    all.forEach(function (shot) {
+      var row = document.createElement('div');
+      row.className = 'rv-shot';
+      row.innerHTML = '<img alt=""><span></span><button type="button">Copy image</button>';
+      row.querySelector('img').src = shot.src;
+      row.querySelector('img').addEventListener('click', function () { zoom(shot.src); });
+      row.querySelector('span').textContent = shot.name;
+      var b = row.querySelector('button');
+      b.hidden = !canCopy;
+      b.addEventListener('click', function () {
+        copied(b, navigator.clipboard.write([new ClipboardItem({ 'image/png': png(shot.src) })]));
+      });
+      list.appendChild(row);
+    });
+  }
+  function png(src) {   // the clipboard takes PNG images everywhere, JPEG not always
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(ok, 'image/png');
+      };
+      img.onerror = ko;
+      img.src = src;
+    });
+  }
+  function copied(button, promise) {
+    var label = button.textContent;
+    return promise.then(function () {
+      button.textContent = 'Copied ✓';
+      setTimeout(function () { button.textContent = label; }, 1500);
+    }, function () { button.textContent = 'Blocked'; });
+  }
+  box.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'copy') {
+      e.preventDefault();
+      var button = e.submitter;
+      var fallback = function () { area.select(); document.execCommand('copy'); };
+      copied(button, navigator.clipboard ? navigator.clipboard.writeText(area.value).catch(fallback)
+                                         : Promise.resolve().then(fallback));
+    } else if (act === 'history') {
+      e.preventDefault();
+      box.close();
+      openHistory();
+    } else if (act === 'leave') {   // the end of a review: back to reading, from the bottom of the page too
+      setMode(false);
+    }
+  });
+
+  // part: history
+  // The versions of the page, each with the comments this browser keeps on it: open one, clear
+  // its comments, or clear every comment of the review mode in this browser. Back to Export from
+  // here. Clearing asks twice, with a second tap (confirm() is blocked inside an artifact).
+  var versions = [];
+  try { versions = JSON.parse(page.versions || '[]'); } catch (e) {}
+  var hist = document.createElement('dialog');
+  hist.className = 'rv-sheet rv-history';
+  hist.innerHTML =
+    '<form method="dialog"><p class="rv-where">History: the versions of this page</p>' +
+    '<ol class="rv-versions"></ol>' +
+    '<div class="rv-actions"><button value="wipe" class="rv-left rv-danger">Clear everything</button>' +
+    '<button value="export">Export</button><button value="close" class="rv-save" autofocus>Close</button></div></form>';
+  document.body.appendChild(hist);
+  function stored() {   // the versions of this page that have comments in this browser
+    var found = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), m = k.match(/@v(\d+)$/);
+        if (m && k.indexOf(PREFIX + page.page + '@v') === 0) found[m[1]] = read(k).length;
+      }
+    } catch (e) {}
+    return found;
+  }
+  function twice(button, label, act) {   // the first tap asks, the second does
+    if (button.dataset.sure === 'yes') { act(); return; }
+    button.dataset.sure = 'yes';
+    button.textContent = label;
+  }
+  function openHistory() {
+    var list = hist.querySelector('.rv-versions'), counts = stored();
+    var all = versions.slice();
+    if (!all.some(function (v) { return v.n == page.version; })) all.push({ n: +page.version, date: '', href: '' });
+    Object.keys(counts).forEach(function (n) {
+      if (!all.some(function (v) { return v.n == n; })) all.push({ n: +n, date: '', href: '' });
+    });
+    all.sort(function (a, b) { return b.n - a.n; });   // the newest first
+    list.innerHTML = '';
+    all.forEach(function (v) {
+      var li = document.createElement('li'), n = counts[v.n] || 0, here = v.n == page.version;
+      var name = here || !v.href ? '<b>v' + v.n + '</b>' : '<a href="' + v.href + '"><b>v' + v.n + '</b></a>';
+      li.innerHTML = name + ' <span class="rv-date"></span> <span class="rv-n"></span>' +
+        '<button type="button" class="rv-danger">Clear</button>';
+      li.querySelector('.rv-date').textContent = (v.date || '') + (here ? ' · this one' : '');
+      li.querySelector('.rv-n').textContent = n ? n + (n === 1 ? ' comment' : ' comments') : '';
+      var b = li.querySelector('button');
+      b.hidden = !n;
+      b.addEventListener('click', function () {
+        twice(b, 'Delete ' + n + '?', function () {
+          try { localStorage.removeItem(PREFIX + page.page + '@v' + v.n); } catch (e) {}
+          if (here) { notes = []; leave(); drawAll(); show(); }
+          openHistory();
+        });
+      });
+      list.appendChild(li);
+    });
+    var wipe = hist.querySelector('[value="wipe"]');
+    wipe.dataset.sure = ''; wipe.textContent = 'Clear everything';
+    if (!hist.open) hist.showModal();
+  }
+  hist.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'wipe') {
+      e.preventDefault();
+      twice(e.submitter, 'Delete every comment?', function () {
+        try {
+          Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) localStorage.removeItem(k); });
+        } catch (err) {}
+        notes = []; leave(); drawAll(); show();
+        openHistory();
+      });
+    } else if (act === 'export') {
+      e.preventDefault();
+      hist.close();
+      openExport();
+    }
+  });
+
+  var wasOn = false;
+  try { wasOn = localStorage.getItem(MODE) === '1'; } catch (e) {}
+  setMode(wasOn);
+})();
+});
+</script>
+<h1><span class="sp">SciPy</span> and <span class="sk">scikit-learn</span> in Nim: how much work?</h1>
+<div class="lede"><p>Before porting two of the biggest libraries of scientific Python, a measuring tape: how big they
+are (counted on their sources, 23 December 2026), what they stand on, which part of SciPy
+scikit-learn actually needs, what an array API with Nimony's checked concepts looks like
+(a small spike that runs), what Nim already has, and a first split into repositories with an estimate.</p>
+</div>
+<figure class="prompt"><figcaption><span class="prompt-who">Pietro</span> asked, 23 Dec 2026</figcaption><blockquote><p>Qualcosa che voglio provare a fare, visto che avrò un sacco di token, è portare SciPy e
+scikit-learn a NIM. […] entrambe saranno basate su un qualche tipo di tensore o su un qualche
+tipo di data frame. Ecco, vorrei avere anche da quel punto di vista una libreria che ti dà una API
+generica per l'array, tipo la NumPy array, però per questo sarebbe bello avere gli statically
+checked generics, i concept new style […]. Potrebbe essere anche una cosa che non è su un solo
+repository […]. Quali sono le altre dipendenze? Cioè, vediamo un attimo di capire quanta veramente
+roba, quanto lavoro è.</p>
+</blockquote></figure>
+<div class="tldr"><span class="tldr-label">The short version</span><ul>
+<li><strong>SciPy</strong> (main, just after 2.0.0rc1) has about <strong>126k lines of Python code</strong> (no
+docstrings, comments or tests) and <strong>195k lines of its own C, C++ and Cython</strong>, plus
+about <strong>430k lines of vendored libraries</strong> (HiGHS, UNU.RAN, xsf, SuperLU, Qhull, …) and BLAS/LAPACK.
+Fortran is gone. Its submodules import each other in circles: it is one block, not fifteen.</li>
+<li><strong>scikit-learn</strong> 1.10 has <strong>94k lines of Python</strong> and <strong>38k of Cython and
+C++</strong>. It needs NumPy, SciPy, joblib, threadpoolctl and, new, <strong>narwhals</strong> (the dataframe part).</li>
+<li>scikit-learn uses a <strong>small slice of SciPy</strong>: sparse arrays, a dozen LAPACK calls, a few
+optimizers, ARPACK, twenty special functions and some distributions. About <strong>60k lines</strong>, a fifth of SciPy.</li>
+<li>The <strong>array API standard</strong> (2025.12) is about 180 functions; ~70% of the NumPy calls in SciPy and
+scikit-learn are already in it. Both libraries now write generic code against it, which is what
+Nim generics constrained by concepts are for.</li>
+<li><strong>Checked generics exist only in Nimony</strong>: a generic body is type-checked against its concepts
+when it is declared. The spike below runs on Nimony today (two backends, int and float); Nim 2.4
+accepts the same mistake silently until instantiation.</li>
+<li>Port everything: <strong>~400k lines of Nim</strong>, very roughly <strong>120–160 thread-days</strong>. A first milestone,
+&quot;scikit-learn's core estimators on a Nim array&quot;, is <strong>~35–50 thread-days</strong>. Wrap the big C/C++
+libraries instead of porting them.</li>
+</ul>
+</div>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#scipy-2-0-in-a-paragraph">SciPy 2.0, in a paragraph</a></li><li><a href="#how-big-is-scipy">How big is SciPy</a><ol><li><a href="#what-scipy-stands-on">What SciPy stands on</a></li><li><a href="#one-block-not-fifteen">One block, not fifteen</a></li></ol></li><li><a href="#how-big-is-scikit-learn">How big is scikit-learn</a></li><li><a href="#the-part-of-scipy-scikit-learn-needs">The part of SciPy scikit-learn needs</a></li><li><a href="#the-array-the-array-api-standard-and-nim-concepts">The array: the array API standard and Nim concepts</a><ol><li><a href="#what-the-standard-asks-for">What the standard asks for</a></li><li><a href="#how-python-does-generic-code-and-how-nim-would">How Python does generic code, and how Nim would</a></li><li><a href="#a-spike-that-runs-on-nimony">A spike that runs on Nimony</a></li><li><a href="#a-design-that-keeps-the-bet-small">A design that keeps the bet small</a></li></ol></li><li><a href="#what-nim-already-has">What Nim already has</a></li><li><a href="#a-split-into-repositories">A split into repositories</a></li><li><a href="#how-much-work">How much work</a></li><li><a href="#what-i-would-do-first">What I would do first</a></li><li><a href="#how-this-was-measured">How this was measured</a></li></ol></nav><h2 id="scipy-2-0-in-a-paragraph">SciPy 2.0, in a paragraph <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>SciPy 2.0 is not out yet, but close: <strong>2.0.0rc1</strong> was uploaded to <a href="https://pypi.org/project/scipy/#history">PyPI</a> on
+20 December 2026 (the last stable release is 1.18.1) and <code>main</code> already says <code>2.1.0.dev0</code>. The
+<a href="https://github.com/scipy/scipy/blob/main/doc/source/release/2.0.0-notes.rst">release notes</a> explain why it is a major version:</p>
+<ul>
+<li><strong>Array API support is on by default</strong> (no more <code>SCIPY_ARRAY_API=1</code>): nearly all of <code>linalg</code> and
+<code>spatial.distance</code> and every <code>special</code> ufunc accept arrays from other libraries (PyTorch, CuPy,
+JAX…), and functions that support it are now <strong>stricter</strong> about their inputs. That strictness is
+the backwards-incompatible change.</li>
+<li><strong>No Fortran</strong>: the last Fortran (ARPACK, PROPACK, QUADPACK, MINPACK, ODEPACK, FITPACK…) was
+translated to C over the 1.x series, and the BLAS/LAPACK wrappers are now C++ instead of f2py.
+This matters for a port: what is left is C, C++, Cython and Python, and C reads well into Nim.</li>
+<li>The sparse <code>*_matrix</code> classes are deprecated in favour of sparse <strong>arrays</strong>; <code>scipy.misc</code> and
+<code>scipy.odr</code> are gone; <code>stats.mstats</code> is deprecated.</li>
+</ul>
+<p>The <a href="https://pretalx.com/compute-paris-2026/talk/RUCENH/">Compute Paris 2026 talk</a> on the road to 2.0 (the same conference as your
+talk) says the same two headlines: alternative array types out of experimental, and no Fortran
+compiler needed.</p><h2 id="how-big-is-scipy">How big is SciPy <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Counted with a small Nim tool (<code>src/count/loc.nim</code>) on a shallow clone of <code>main</code> from today.
+<em>Python</em> is code lines only: no blank lines, comments, docstrings or tests (it agrees with
+Python's own tokenizer to 0.1%). <em>Compiled</em> is non-blank C, C++, Cython and Fortran lines that
+SciPy keeps in its own tree. <em>Tests</em> are Python lines under <code>tests/</code>.</p>
+<div id="tabella-e6d1e2cf" class="tabella tb_css_theme">
+<style>
+:where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
+  height: var(--tb-container-height, auto); padding: var(--tb-container-padding-y, 0px) var(--tb-container-padding-x, 0px); }
+:where(.tabella):not(#_) table, :where(.tabella):not(#_) thead, :where(.tabella):not(#_) tbody, :where(.tabella):not(#_) tfoot, :where(.tabella):not(#_) tr, :where(.tabella):not(#_) td, :where(.tabella):not(#_) th { border-style: none; }
+:where(.tabella):not(#_) .tb_table { display: table; border-collapse: collapse; line-height: normal;
+  margin-left: var(--tb-table-margin-left, auto); margin-right: var(--tb-table-margin-right, auto); width: var(--tb-table-width, auto);
+  color: var(--tb-table-font-color, #333333); font-family: var(--tb-table-font-names, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif); font-size: var(--tb-table-font-size, 16px);
+  background-color: var(--tb-table-background-color, #FFFFFF); table-layout: var(--tb-table-layout, auto);
+  font-weight: var(--tb-table-font-weight, normal); font-style: var(--tb-table-font-style, normal);
+  border-top: var(--tb-table-border-top-width, 2px) var(--tb-table-border-top-style, solid) var(--tb-table-border-top-color, #A8A8A8);
+  border-bottom: var(--tb-table-border-bottom-width, 2px) var(--tb-table-border-bottom-style, solid) var(--tb-table-border-bottom-color, #A8A8A8);
+  border-left: var(--tb-table-border-left-width, 2px) var(--tb-table-border-left-style, none) var(--tb-table-border-left-color, #D3D3D3);
+  border-right: var(--tb-table-border-right-width, 2px) var(--tb-table-border-right-style, none) var(--tb-table-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_caption { caption-side: top; padding: 4px 5px; color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) .tb_heading { background-color: var(--tb-heading-background-color, var(--tb-table-background-color, #FFFFFF)); text-align: var(--tb-heading-align, center); color: var(--tb-heading-color, var(--tb-table-font-color, #333333)); }
+:where(.tabella):not(#_) .tb_heading th { border-left: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3);
+  border-right: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_title { font-size: var(--tb-heading-title-font-size, 125%); font-weight: var(--tb-heading-title-font-weight, initial);
+  padding: var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_subtitle { font-size: var(--tb-heading-subtitle-font-size, 85%); font-weight: var(--tb-heading-subtitle-font-weight, normal); padding: 0 var(--tb-heading-padding-horizontal, 5px) var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_heading_last { border-bottom: var(--tb-heading-border-bottom-width, 2px) var(--tb-heading-border-bottom-style, solid) var(--tb-heading-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th { background-color: var(--tb-column-labels-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-column-labels-color, var(--tb-table-font-color, #333333));
+  font-size: var(--tb-column-labels-font-size, 100%); font-weight: var(--tb-column-labels-font-weight, normal);
+  text-transform: var(--tb-column-labels-text-transform, inherit); vertical-align: bottom;
+  padding: var(--tb-column-labels-padding, 5px) var(--tb-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+:where(.tabella):not(#_) .tb_col_headings_last th { border-bottom: var(--tb-column-labels-border-bottom-width, 2px) var(--tb-column-labels-border-bottom-style, solid) var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_heading + .tb_col_headings th, :where(.tabella):not(#_) thead > .tb_col_headings:first-child th {
+  border-top: var(--tb-column-labels-border-top-width, 2px) var(--tb-column-labels-border-top-style, none) var(--tb-column-labels-border-top-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:first-child { border-left: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:last-child { border-right: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th + th { border-left: var(--tb-column-labels-vlines-width, 1px) var(--tb-column-labels-vlines-style, none) var(--tb-column-labels-vlines-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner { display: inline-block; width: 100%; padding-bottom: 4px;
+  border-bottom: 2px solid var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner_empty { border-bottom: none; }
+:where(.tabella):not(#_) .tb_group_heading { background-color: var(--tb-row-group-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-row-group-color, inherit); font-weight: var(--tb-row-group-font-weight, initial);
+  font-size: var(--tb-row-group-font-size, 100%); text-transform: var(--tb-row-group-text-transform, inherit);
+  padding: var(--tb-row-group-padding, 8px) var(--tb-row-group-padding-horizontal, 5px); text-align: left;
+  border-top: var(--tb-row-group-border-top-width, 2px) var(--tb-row-group-border-top-style, solid) var(--tb-row-group-border-top-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-bottom: var(--tb-row-group-border-bottom-width, 2px) var(--tb-row-group-border-bottom-style, solid) var(--tb-row-group-border-bottom-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-left: var(--tb-row-group-border-left-width, 1px) var(--tb-row-group-border-left-style, none) var(--tb-row-group-border-left-color, #D3D3D3);
+  border-right: var(--tb-row-group-border-right-width, 1px) var(--tb-row-group-border-right-style, none) var(--tb-row-group-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_row { padding: var(--tb-data-row-padding, 8px) var(--tb-data-row-padding-horizontal, 5px); margin: 10px;
+  border-top: var(--tb-table-body-hlines-width, 1px) var(--tb-table-body-hlines-style, solid) var(--tb-table-body-hlines-color, #D3D3D3); vertical-align: middle; overflow-x: hidden; }
+:where(.tabella):not(#_) tbody { border-top: var(--tb-table-body-border-top-width, 2px) var(--tb-table-body-border-top-style, none) var(--tb-table-body-border-top-color, #D3D3D3);
+  border-bottom: var(--tb-table-body-border-bottom-width, 2px) var(--tb-table-body-border-bottom-style, none) var(--tb-table-body-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_stub { background-color: var(--tb-stub-background-color, transparent); color: var(--tb-stub-color, inherit); font-weight: var(--tb-stub-font-weight, initial); text-align: left;
+  font-size: var(--tb-stub-font-size, 100%); text-transform: var(--tb-stub-text-transform, inherit);
+  border-right: var(--tb-stub-border-width, 2px) var(--tb-stub-border-style, solid) var(--tb-stub-border-color, var(--tb-table-body-hlines-color, #D3D3D3)); }
+:where(.tabella):not(#_) tbody tr:first-child .tb_row { border-top: none; }
+:where(.tabella):not(#_) .tb_indent_1 { text-indent: var(--tb-stub-indent-length, 1em); } :where(.tabella):not(#_) .tb_indent_2 { text-indent: calc(2 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_3 { text-indent: calc(3 * var(--tb-stub-indent-length, 1em)); } :where(.tabella):not(#_) .tb_indent_4 { text-indent: calc(4 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_5 { text-indent: calc(5 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_stub.tb_stub_level { border-right: none; vertical-align: top; }
+:where(.tabella):not(#_) .tb_stub_row_group { font-size: var(--tb-stub-row-group-font-size, 100%); font-weight: var(--tb-stub-row-group-font-weight, initial);
+  text-transform: var(--tb-stub-row-group-text-transform, inherit); vertical-align: top;
+  border-right: var(--tb-stub-row-group-border-width, 2px) var(--tb-stub-row-group-border-style, solid) var(--tb-stub-row-group-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_no_data { color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) sup, :where(.tabella):not(#_) sub { line-height: 0; }
+:where(.tabella):not(#_) .tb_supsub { display: inline-flex; flex-direction: column; font-size: 70%; line-height: 1.05;
+  vertical-align: -0.4em; text-align: left; }
+:where(.tabella):not(#_) .tb_supsub sup, :where(.tabella):not(#_) .tb_supsub sub { font-size: inherit; vertical-align: baseline; line-height: inherit; }
+:where(.tabella):not(#_) .tb_frac { white-space: nowrap; } :where(.tabella):not(#_) .tb_frac sup, :where(.tabella):not(#_) .tb_frac sub { font-size: 70%; }
+:where(.tabella):not(#_) .tb_striped { background-color: var(--tb-row-striping-background-color, rgba(128,128,128,0.05)); }
+:where(.tabella):not(#_) .tb_summary_row { background-color: var(--tb-summary-row-background-color, transparent); color: var(--tb-summary-row-color, inherit); text-transform: var(--tb-summary-row-text-transform, inherit);
+  padding: var(--tb-summary-row-padding, 8px) var(--tb-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_summary_row { border-top: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_summary_row_top { border-bottom: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_grand_summary_row { background-color: var(--tb-grand-summary-row-background-color, transparent); color: var(--tb-grand-summary-row-color, inherit); text-transform: var(--tb-grand-summary-row-text-transform, inherit);
+  padding: var(--tb-grand-summary-row-padding, 8px) var(--tb-grand-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_grand_summary_row { border-top: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_grand_summary_row_top { border-bottom: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_left { text-align: left; } :where(.tabella):not(#_) .tb_center { text-align: center; } :where(.tabella):not(#_) .tb_right { text-align: right; font-variant-numeric: tabular-nums; }
+:where(.tabella):not(#_) td.tb_right { white-space: nowrap; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { position: sticky; left: 0; z-index: 1; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level):not(.tb_striped), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { background-color: var(--tb-stub-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-footnotes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_sourcenotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-source-notes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnote { font-size: var(--tb-footnotes-font-size, 90%); padding: var(--tb-footnotes-padding, 4px) var(--tb-footnotes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_footnotes:not(:has(+ .tb_footnotes)) .tb_footnote { border-bottom: var(--tb-footnotes-border-bottom-width, 2px) var(--tb-footnotes-border-bottom-style, none) var(--tb-footnotes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenote { font-size: var(--tb-source-notes-font-size, 90%); padding: var(--tb-source-notes-padding, 4px) var(--tb-source-notes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenotes:last-child .tb_sourcenote { border-bottom: var(--tb-source-notes-border-bottom-width, 2px) var(--tb-source-notes-border-bottom-style, none) var(--tb-source-notes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) tfoot tr:first-child td { padding-top: 8px; }
+:where(.tabella):not(#_) .tb_footnote_marks { font-size: 75%; vertical-align: 0.4em; font-weight: normal; font-style: normal; }
+:where(.tabella):not(#_) .tb_nanoplot text { font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace; stroke-width: 0.15em; paint-order: stroke; stroke-linejoin: round; cursor: default; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover rect { fill: var(--tb-guide); fill-opacity: 40%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .horizontal-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .ref-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .boxplot-line:hover text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover rect { stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover line { stroke: #FF0000; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover rect { fill: #EDEDED; fill-opacity: 60%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella):not(#_) .tb_nanoplot_static .vert-line text, :where(.tabella):not(#_) .tb_nanoplot_static .horizontal-line text, :where(.tabella):not(#_) .tb_nanoplot_static .ref-line text, :where(.tabella):not(#_) .tb_nanoplot_static .boxplot-line text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line rect { fill: #EDEDED; fill-opacity: 60%; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella.tb_css_theme) { --tb-table-font-color: var(--ink, #1C1C1C); --tb-table-font-names: var(--font, system-ui, sans-serif); --tb-table-background-color: var(--paper, #FFFFFF); --tb-table-border-top-width: 3px; --tb-table-border-top-color: var(--ink, #1C1C1C); --tb-table-border-bottom-width: 3px; --tb-table-border-bottom-color: var(--ink, #1C1C1C); --tb-heading-border-bottom-color: var(--primary, var(--ink, #1C1C1C)); --tb-column-labels-font-weight: bold; --tb-column-labels-border-bottom-color: var(--ink, #1C1C1C); --tb-row-group-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-row-group-border-color: var(--ink, #1C1C1C); --tb-table-body-hlines-color: var(--line, color-mix(in oklab, var(--ink, #1C1C1C) 14%, var(--paper, #FFFFFF))); --tb-row-striping-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-summary-row-border-width: 1px; --tb-summary-row-border-color: var(--ink, #1C1C1C); --tb-grand-summary-row-border-width: 4px; --tb-grand-summary-row-border-color: var(--ink, #1C1C1C); }
+</style>
+<table class="tb_table" aria-labelledby="tabella-e6d1e2cf-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-e6d1e2cf-title" class="tb_title">SciPy, by submodule</th></tr>
+<tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">lines of code on main, 23 Dec 2026 (2.1.0.dev0, after 2.0.0rc1)</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col">scipy.</th><th class="tb_col_heading tb_right" scope="col" id="python">Python</th><th class="tb_col_heading tb_right" scope="col" id="compiled">C/C++/Cython</th><th class="tb_col_heading tb_right" scope="col" id="tests">Tests (Python)</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><th scope="row" class="tb_row tb_left tb_stub">sparse</th><td class="tb_row tb_right">13,022</td><td class="tb_row tb_right">29,425</td><td class="tb_row tb_right">18,912</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">stats</th><td class="tb_row tb_right tb_striped">30,665</td><td class="tb_row tb_right tb_striped">11,668</td><td class="tb_row tb_right tb_striped">40,966</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">optimize</th><td class="tb_row tb_right">17,974</td><td class="tb_row tb_right">20,844</td><td class="tb_row tb_right">20,642</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">special</th><td class="tb_row tb_right tb_striped">11,068</td><td class="tb_row tb_right tb_striped">25,435</td><td class="tb_row tb_right tb_striped">18,006</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">linalg</th><td class="tb_row tb_right">5,407</td><td class="tb_row tb_right">29,348</td><td class="tb_row tb_right">17,788</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">integrate</th><td class="tb_row tb_right tb_striped">10,341</td><td class="tb_row tb_right tb_striped">17,880</td><td class="tb_row tb_right tb_striped">5,637</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">interpolate</th><td class="tb_row tb_right">7,944</td><td class="tb_row tb_right">16,448</td><td class="tb_row tb_right">12,347</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">io</th><td class="tb_row tb_right tb_striped">4,803</td><td class="tb_row tb_right tb_striped">15,855</td><td class="tb_row tb_right tb_striped">4,186</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">spatial</th><td class="tb_row tb_right">3,640</td><td class="tb_row tb_right">10,804</td><td class="tb_row tb_right">9,433</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">signal</th><td class="tb_row tb_right tb_striped">8,746</td><td class="tb_row tb_right tb_striped">3,838</td><td class="tb_row tb_right tb_striped">17,348</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">ndimage</th><td class="tb_row tb_right">2,790</td><td class="tb_row tb_right">8,127</td><td class="tb_row tb_right">9,477</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">_lib</th><td class="tb_row tb_right tb_striped">3,739</td><td class="tb_row tb_right tb_striped">2,763</td><td class="tb_row tb_right tb_striped">2,051</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">cluster</th><td class="tb_row tb_right">1,352</td><td class="tb_row tb_right">1,816</td><td class="tb_row tb_right">1,630</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">constants</th><td class="tb_row tb_right tb_striped">2,237</td><td class="tb_row tb_right tb_striped">0</td><td class="tb_row tb_right tb_striped">131</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">fft</th><td class="tb_row tb_right">940</td><td class="tb_row tb_right">871</td><td class="tb_row tb_right">2,637</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">(eight small ones)</th><td class="tb_row tb_right tb_striped">2,313</td><td class="tb_row tb_right tb_striped">629</td><td class="tb_row tb_right tb_striped">2,358</td></tr>
+<tr class="tb_grand_summary_row_tr"><th scope="row" class="tb_stub tb_left tb_grand_summary_row tb_first_grand_summary_row">Total</th><td class="tb_right tb_grand_summary_row tb_first_grand_summary_row">126,981</td><td class="tb_right tb_grand_summary_row tb_first_grand_summary_row">195,751</td><td class="tb_right tb_grand_summary_row tb_first_grand_summary_row">183,549</td></tr>
+</tbody>
+<tfoot>
+<tr class="tb_sourcenotes"><td class="tb_sourcenote" colspan="4">Small ones: constants, fft, _external, conftest, fftpack, differentiate, datasets, build utils.</td></tr>
+</tfoot>
+</table>
+</div>
+<aside class="note careful"><span class="note-label">Careful</span><p>The compiled column overstates the work. It includes ~16k lines of docstrings kept in C++
+(<code>_special_ufuncs_docs.cpp</code>, <code>lapack_docs.cpp</code>), four copies of ARPACK (single, double and
+their complex versions, which one Nim generic would cover) and generated wrappers. A fair guess
+is that about <strong>130k</strong> of the 196k are code you would write by hand.</p>
+</aside><h3 id="what-scipy-stands-on">What SciPy stands on <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>Under <code>subprojects/</code> SciPy vendors whole libraries. These are the real &quot;other dependencies&quot;:</p>
+<div id="tabella-fba47471" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-fba47471-title">
+<thead>
+<tr class="tb_heading"><th colspan="5" id="tabella-fba47471-title" class="tb_title">Vendored libraries and external dependencies</th></tr>
+<tr class="tb_heading"><th colspan="5" class="tb_subtitle tb_heading_last">non-blank lines; 0 means not counted (headers used in part, or external)</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="lib">Library</th><th class="tb_col_heading tb_left" scope="col" id="lang">Language</th><th class="tb_col_heading tb_right" scope="col" id="lines">Lines</th><th class="tb_col_heading tb_left" scope="col" id="used">Used by</th><th class="tb_col_heading tb_left" scope="col" id="plan">Port or wrap</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">HiGHS</td><td class="tb_row tb_left">C++</td><td class="tb_row tb_right">177,877</td><td class="tb_row tb_left"><code>optimize.linprog</code>, <code>milp</code>: LP and MIP solver</td><td class="tb_row tb_left"><strong>wrap</strong> (it has a C API)</td></tr>
+<tr><td class="tb_row tb_left tb_striped">UNU.RAN</td><td class="tb_row tb_left tb_striped">C</td><td class="tb_row tb_right tb_striped">103,508</td><td class="tb_row tb_left tb_striped"><code>stats.sampling</code>: non-uniform random variates</td><td class="tb_row tb_left tb_striped"><strong>wrap</strong>, or skip for a long time</td></tr>
+<tr><td class="tb_row tb_left">xsf</td><td class="tb_row tb_left">C++ (headers)</td><td class="tb_row tb_right">53,042</td><td class="tb_row tb_left"><code>special</code>: SciPy's special functions, split out as its own repo</td><td class="tb_row tb_left"><strong>port</strong>: the core of <code>special</code> and <code>stats</code></td></tr>
+<tr><td class="tb_row tb_left tb_striped">SuperLU</td><td class="tb_row tb_left tb_striped">C</td><td class="tb_row tb_right tb_striped">51,730</td><td class="tb_row tb_left tb_striped"><code>sparse.linalg.spsolve</code>, <code>splu</code></td><td class="tb_row tb_left tb_striped"><strong>wrap</strong></td></tr>
+<tr><td class="tb_row tb_left">Qhull</td><td class="tb_row tb_left">C</td><td class="tb_row tb_right">28,623</td><td class="tb_row tb_left"><code>spatial.ConvexHull</code>, <code>Delaunay</code>, <code>Voronoi</code></td><td class="tb_row tb_left"><strong>wrap</strong></td></tr>
+<tr><td class="tb_row tb_left tb_striped">ducc (FFT)</td><td class="tb_row tb_left tb_striped">C++</td><td class="tb_row tb_right tb_striped">10,949</td><td class="tb_row tb_left tb_striped"><code>fft</code></td><td class="tb_row tb_left tb_striped">wrap, or port pocketfft-style code</td></tr>
+<tr><td class="tb_row tb_left">biteopt</td><td class="tb_row tb_left">C++</td><td class="tb_row tb_right">4,500</td><td class="tb_row tb_left"><code>optimize.biteopt</code> (new in 2.0)</td><td class="tb_row tb_left">port or wrap</td></tr>
+<tr><td class="tb_row tb_left tb_striped">COBYQA, PRIMA</td><td class="tb_row tb_left tb_striped">Python</td><td class="tb_row tb_right tb_striped">6,530</td><td class="tb_row tb_left tb_striped"><code>optimize.minimize</code> methods</td><td class="tb_row tb_left tb_striped">port</td></tr>
+<tr><td class="tb_row tb_left">Boost.Math</td><td class="tb_row tb_left">C++ (headers)</td><td class="tb_row tb_right">0</td><td class="tb_row tb_left">distributions and a few special functions used by <code>stats</code></td><td class="tb_row tb_left">port what is used</td></tr>
+<tr><td class="tb_row tb_left tb_striped">BLAS / LAPACK</td><td class="tb_row tb_left tb_striped">external</td><td class="tb_row tb_right tb_striped">0</td><td class="tb_row tb_left tb_striped">everything in <code>linalg</code> (OpenBLAS in the wheels)</td><td class="tb_row tb_left tb_striped"><strong>bind</strong> (nimblas/nimlapack exist)</td></tr>
+<tr><td class="tb_row tb_left">array-api-compat/-extra</td><td class="tb_row tb_left">Python</td><td class="tb_row tb_right">0</td><td class="tb_row tb_left">the array API shims</td><td class="tb_row tb_left">replaced by the Nim array library</td></tr>
+</tbody>
+</table>
+</div>
+<p>The in-tree classics (ARPACK, PROPACK, QUADPACK, MINPACK, ODEPACK and LSODA, FITPACK, L-BFGS-B,
+TNC, DIRECT, cdflib) are already counted in SciPy's own compiled lines above: they are C
+translations of Fortran now, a few thousand lines each.</p><h3 id="one-block-not-fifteen">One block, not fifteen <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>I listed the <code>import</code>s between submodules (outside tests and docstrings). Almost every
+submodule imports four to eight others, and there are cycles (<code>linalg</code> ↔ <code>sparse</code>, <code>special</code> ↔
+<code>optimize</code>, <code>stats</code> → nearly everything), mostly through lazy imports inside functions:</p>
+<figure class="file"><figcaption>Who imports whom inside SciPy (lazy imports included)</figcaption><pre><code class="language-text">cluster:       linalg spatial
+constants:     -
+differentiate: optimize special stats
+fft:           special
+integrate:     interpolate linalg optimize sparse special stats
+interpolate:   integrate linalg optimize sparse spatial special stats
+io:            sparse
+linalg:        fft optimize sparse special stats
+ndimage:       special
+optimize:      linalg sparse spatial special stats
+signal:        fft interpolate linalg ndimage optimize spatial special stats
+sparse:        io linalg special
+spatial:       constants interpolate linalg optimize sparse special stats
+special:       integrate linalg optimize
+stats:         differentiate fft integrate interpolate linalg ndimage optimize sparse spatial special</code></pre></figure>
+<aside class="note idea"><span class="note-label">The idea</span><p>SciPy's submodules are not separable libraries: splitting them into fifteen Nim repositories
+would mean fifteen repos that all depend on each other. One repository for SciPy, with one Nim
+module per submodule, fits it. The pieces that <em>are</em> separable are below it (the array, special
+functions, BLAS/LAPACK, the vendored C libraries), and SciPy itself already split one out: <a href="https://github.com/scipy/xsf">xsf</a>.</p>
+</aside><h2 id="how-big-is-scikit-learn">How big is scikit-learn <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p><a href="https://pypi.org/project/scikit-learn/">scikit-learn</a> 1.10.0 is the current release; counted the same way on <code>main</code>:</p>
+<div id="tabella-09d21d6e" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-09d21d6e-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-09d21d6e-title" class="tb_title">scikit-learn, by subpackage</th></tr>
+<tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">lines of code on main, 23 Dec 2026 (after 1.10.0)</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col">sklearn.</th><th class="tb_col_heading tb_right" scope="col" id="python">Python</th><th class="tb_col_heading tb_right" scope="col" id="compiled">Cython/C++</th><th class="tb_col_heading tb_right" scope="col" id="tests">Tests (Python)</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><th scope="row" class="tb_row tb_left tb_stub">utils</th><td class="tb_row tb_right">14,591</td><td class="tb_row tb_right">3,076</td><td class="tb_row tb_right">14,309</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">linear_model</th><td class="tb_row tb_right tb_striped">10,579</td><td class="tb_row tb_right tb_striped">3,913</td><td class="tb_row tb_right tb_striped">13,872</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">metrics</th><td class="tb_row tb_right">6,818</td><td class="tb_row tb_right">5,626</td><td class="tb_row tb_right">15,307</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">svm</th><td class="tb_row tb_right tb_striped">1,275</td><td class="tb_row tb_right tb_striped">8,547</td><td class="tb_row tb_right tb_striped">1,554</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">ensemble</th><td class="tb_row tb_right">5,967</td><td class="tb_row tb_right">2,267</td><td class="tb_row tb_right">10,315</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">externals</th><td class="tb_row tb_right tb_striped">7,694</td><td class="tb_row tb_right tb_striped">0</td><td class="tb_row tb_right tb_striped">448</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">cluster</th><td class="tb_row tb_right">4,221</td><td class="tb_row tb_right">3,231</td><td class="tb_row tb_right">4,323</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">tree</th><td class="tb_row tb_right tb_striped">1,672</td><td class="tb_row tb_right tb_striped">5,474</td><td class="tb_row tb_right tb_striped">3,979</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">neighbors</th><td class="tb_row tb_right">2,299</td><td class="tb_row tb_right">3,380</td><td class="tb_row tb_right">3,644</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">preprocessing</th><td class="tb_row tb_right tb_striped">4,086</td><td class="tb_row tb_right tb_striped">394</td><td class="tb_row tb_right tb_striped">7,437</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">datasets</th><td class="tb_row tb_right">4,181</td><td class="tb_row tb_right">209</td><td class="tb_row tb_right">3,718</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">decomposition</th><td class="tb_row tb_right tb_striped">3,975</td><td class="tb_row tb_right tb_striped">109</td><td class="tb_row tb_right tb_striped">4,238</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">model_selection</th><td class="tb_row tb_right">3,965</td><td class="tb_row tb_right">0</td><td class="tb_row tb_right">7,835</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">_loss</th><td class="tb_row tb_right tb_striped">915</td><td class="tb_row tb_right tb_striped">1,350</td><td class="tb_row tb_right tb_striped">1,342</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">manifold</th><td class="tb_row tb_right">1,736</td><td class="tb_row tb_right">356</td><td class="tb_row tb_right">1,889</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">feature_extraction</th><td class="tb_row tb_right tb_striped">1,733</td><td class="tb_row tb_right tb_striped">70</td><td class="tb_row tb_right tb_striped">1,783</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">inspection</th><td class="tb_row tb_right">1,508</td><td class="tb_row tb_right">0</td><td class="tb_row tb_right">3,243</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">feature_selection</th><td class="tb_row tb_right tb_striped">1,507</td><td class="tb_row tb_right tb_striped">0</td><td class="tb_row tb_right tb_striped">2,436</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">(the other 34)</th><td class="tb_row tb_right">15,499</td><td class="tb_row tb_right">2</td><td class="tb_row tb_right">25,453</td></tr>
+<tr class="tb_grand_summary_row_tr"><th scope="row" class="tb_stub tb_left tb_grand_summary_row tb_first_grand_summary_row">Total</th><td class="tb_right tb_grand_summary_row tb_first_grand_summary_row">94,221</td><td class="tb_right tb_grand_summary_row tb_first_grand_summary_row">38,004</td><td class="tb_right tb_grand_summary_row tb_first_grand_summary_row">127,125</td></tr>
+</tbody>
+<tfoot>
+<tr class="tb_sourcenotes"><td class="tb_sourcenote" colspan="4">externals is vendored code (array-api-compat and -extra, packaging): it would not be ported. svm's C++ is libsvm and liblinear: wrap them.</td></tr>
+</tfoot>
+</table>
+</div>
+<p>Its runtime dependencies (<code>pyproject.toml</code>) are five:</p>
+<ul>
+<li><strong>NumPy</strong> and <strong>SciPy</strong>: the arrays and the numerics.</li>
+<li><strong>joblib</strong>: parallel loops and caching. In Nim, threads (malebolgia, or Nimony's own
+<code>std/parfor</code>) and OpenMP for the hot loops.</li>
+<li><strong>threadpoolctl</strong>: limits the BLAS threads while joblib runs its own. A setting of the BLAS
+binding.</li>
+<li><strong>narwhals</strong> (new): a thin, dataframe-agnostic layer, so that estimators accept pandas, Polars,
+PyArrow… without depending on any. <a href="https://narwhals-dev.github.io/narwhals/">narwhals</a> is used in a handful of places (column
+transformer, function transformer, feature names, trees and forests). This is your <em>data frame</em>:
+a small Nim concept for &quot;a table of named columns&quot;, with adapters for nanuq and Datamancer.</li>
+</ul>
+<p>The hot loops are Cython: trees (<code>tree/_tree.pyx</code>, <code>_splitter.pyx</code>), histogram gradient boosting,
+coordinate descent and SAG for linear models, k-means and DBSCAN helpers, the pairwise distance
+reductions in <code>metrics</code>, k-d and ball trees. They are a natural fit for Nim: typed loops over
+memory views, without the Python/Cython boundary.</p><h2 id="the-part-of-scipy-scikit-learn-needs">The part of SciPy scikit-learn needs <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>I collected every <code>from scipy… import …</code> and every call through <code>sp.</code>, <code>linalg.</code>, <code>sparse.</code>,
+<code>optimize.</code>, <code>special.</code>, <code>stats.</code> in scikit-learn outside its tests:</p>
+<div id="tabella-9744f451" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-9744f451-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-9744f451-title" class="tb_title">What scikit-learn imports from SciPy</th></tr>
+<tr class="tb_heading"><th colspan="3" class="tb_subtitle tb_heading_last">outside tests; imports = import statements naming that module</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="module">scipy.</th><th class="tb_col_heading tb_left" scope="col" id="uses">What</th><th class="tb_col_heading tb_right" scope="col" id="imports">Imports</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">sparse</td><td class="tb_row tb_left"><code>csr_array</code>, <code>csc_array</code>, <code>coo_array</code>, <code>dia_array</code>, <code>lil_array</code>, <code>issparse</code>, <code>hstack</code>/<code>vstack</code> (and the old <code>*_matrix</code>)</td><td class="tb_row tb_right">97</td></tr>
+<tr><td class="tb_row tb_left tb_striped">special</td><td class="tb_row tb_left tb_striped"><code>expit</code>, <code>logit</code>, <code>logsumexp</code>, <code>xlogy</code>, <code>gammaln</code>, <code>digamma</code>, <code>betaln</code>, <code>gammainc</code>, <code>erf</code>, <code>kv</code>, <code>gamma</code>, <code>binom</code>, <code>comb</code>, <code>factorial</code>, <code>boxcox</code>, <code>inv_boxcox</code></td><td class="tb_row tb_right tb_striped">30</td></tr>
+<tr><td class="tb_row tb_left">linalg</td><td class="tb_row tb_left"><code>svd</code>, <code>eigh</code>, <code>qr</code>, <code>cholesky</code>, <code>cho_solve</code>, <code>solve</code>, <code>solve_triangular</code>, <code>lstsq</code>, <code>pinv</code>, <code>pinvh</code>, <code>norm</code>, <code>block_diag</code>, <code>get_lapack_funcs</code>, <code>cython_blas</code></td><td class="tb_row tb_right">32</td></tr>
+<tr><td class="tb_row tb_left tb_striped">optimize</td><td class="tb_row tb_left tb_striped"><code>minimize</code> (L-BFGS-B, Newton-CG, BFGS, trust-ncg), <code>minimize_scalar</code>, <code>root</code>, <code>linprog</code> (HiGHS), <code>linear_sum_assignment</code>, <code>approx_fprime</code>, line search</td><td class="tb_row tb_right tb_striped">22</td></tr>
+<tr><td class="tb_row tb_left">stats</td><td class="tb_row tb_left"><code>norm</code>, <code>expon</code>, <code>uniform</code>, <code>randint</code>, <code>bernoulli</code>, <code>chi2</code>, <code>rankdata</code>, <code>mode</code>, <code>boxcox</code>, <code>yeojohnson</code>, <code>spearmanr</code>, <code>kstest</code>, <code>gmean</code>, <code>f_oneway</code>, <code>chisquare</code>, <code>entropy</code>, <code>gaussian_kde</code></td><td class="tb_row tb_right">16</td></tr>
+<tr><td class="tb_row tb_left tb_striped">sparse.linalg</td><td class="tb_row tb_left tb_striped"><code>eigsh</code>, <code>svds</code> (ARPACK, PROPACK), <code>lobpcg</code>, <code>lsqr</code>, <code>LinearOperator</code></td><td class="tb_row tb_right tb_striped">12</td></tr>
+<tr><td class="tb_row tb_left">spatial</td><td class="tb_row tb_left"><code>distance.cdist</code>, <code>pdist</code>, <code>squareform</code>, <code>hamming</code></td><td class="tb_row tb_right">10</td></tr>
+<tr><td class="tb_row tb_left tb_striped">sparse.csgraph</td><td class="tb_row tb_left tb_striped"><code>connected_components</code>, <code>shortest_path</code>, <code>minimum_spanning_tree</code>, <code>laplacian</code></td><td class="tb_row tb_right tb_striped">8</td></tr>
+<tr><td class="tb_row tb_left">cluster</td><td class="tb_row tb_left"><code>hierarchy</code> (agglomerative clustering, dendrograms)</td><td class="tb_row tb_right">3</td></tr>
+<tr><td class="tb_row tb_left tb_striped">interpolate, integrate, fft, io</td><td class="tb_row tb_left tb_striped"><code>BSpline</code>, <code>trapezoid</code>, <code>fft</code>/<code>ifft</code>, <code>loadmat</code> (datasets)</td><td class="tb_row tb_right tb_striped">5</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sized against the SciPy table: the sparse array classes and sparsetools (~18k lines of today's
+code), three csgraph algorithms (~3k), ARPACK in one precision plus <code>lsqr</code>, <code>lobpcg</code>, <code>svds</code>
+(~8k), the LAPACK-backed <code>linalg</code> functions (~3k on top of the binding), L-BFGS-B, MINPACK's
+<code>hybr</code>, the assignment problem and the line searches (~12k), twenty special functions out of
+xsf (~5k), a dozen distributions and tests without <code>stats</code>' full distribution machinery (~6k),
+the distance functions (~3k) and <code>cluster.hierarchy</code> (~3k). About <strong>60k lines, a fifth of SciPy</strong>,
+plus a wrapper for HiGHS.</p>
+<aside class="note idea"><span class="note-label">The idea</span><p>This is the order of work: <strong>the array, then the slice of SciPy scikit-learn needs, then
+scikit-learn's core, then the rest of SciPy</strong>. You get something usable early (a Nim scikit-learn
+that fits and predicts), and the parts of SciPy nobody asked for yet wait.</p>
+</aside><h2 id="the-array-the-array-api-standard-and-nim-concepts">The array: the array API standard and Nim concepts <a class="toc-up" href="#contents">↑ Contents</a></h2><h3 id="what-the-standard-asks-for">What the standard asks for <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>The <a href="https://data-apis.org/array-api/latest/">Python array API standard</a> is the common subset of NumPy, PyTorch, CuPy, JAX and
+Dask that SciPy 2.0 and scikit-learn now target. The <a href="https://data-apis.org/blog/array_api_v2025_release/">2025.12 revision</a> is the
+current one (it added <code>isin</code>, <code>broadcast_shapes</code>, <code>linalg.eig</code>, <code>linalg.eigvals</code>). Counting the
+functions in its stubs:</p>
+<div id="tabella-ee35e1b2" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-ee35e1b2-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-ee35e1b2-title" class="tb_title">The array API standard, 2025.12</th></tr>
+<tr class="tb_heading"><th colspan="3" class="tb_subtitle tb_heading_last">functions in data-apis/array-api's stubs, plus the array object's operators and attributes</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col">Group</th><th class="tb_col_heading tb_right" scope="col" id="n">Functions</th><th class="tb_col_heading tb_left" scope="col" id="examples">For example</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><th scope="row" class="tb_row tb_left tb_stub">Element-wise</th><td class="tb_row tb_right">67</td><td class="tb_row tb_left"><code>add</code>, <code>exp</code>, <code>log1p</code>, <code>atan2</code>, <code>isnan</code>, <code>where</code>-style ops, bitwise, comparisons</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Linear algebra extension</th><td class="tb_row tb_right tb_striped">25</td><td class="tb_row tb_left tb_striped"><code>cholesky</code>, <code>eigh</code>, <code>qr</code>, <code>svd</code>, <code>solve</code>, <code>inv</code>, <code>matrix_norm</code>, <code>eig</code> (new)</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Creation</th><td class="tb_row tb_right">16</td><td class="tb_row tb_left"><code>asarray</code>, <code>zeros</code>, <code>arange</code>, <code>linspace</code>, <code>eye</code>, <code>meshgrid</code>, <code>*_like</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Manipulation</th><td class="tb_row tb_right tb_striped">15</td><td class="tb_row tb_left tb_striped"><code>reshape</code>, <code>concat</code>, <code>stack</code>, <code>permute_dims</code>, <code>broadcast_to</code>, <code>flip</code>, <code>repeat</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">FFT extension</th><td class="tb_row tb_right">14</td><td class="tb_row tb_left"><code>fft</code>, <code>ifft</code>, <code>rfft</code>, <code>fftfreq</code>, …</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Statistical</th><td class="tb_row tb_right tb_striped">9</td><td class="tb_row tb_left tb_striped"><code>sum</code>, <code>mean</code>, <code>std</code>, <code>var</code>, <code>max</code>, <code>cumulative_sum</code>, <code>prod</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Data types, searching, sets, sorting, utility, indexing, info</th><td class="tb_row tb_right">30</td><td class="tb_row tb_left"><code>astype</code>, <code>result_type</code>, <code>argmax</code>, <code>nonzero</code>, <code>searchsorted</code>, <code>unique_*</code>, <code>sort</code>, <code>take</code>, <code>all</code>, <code>any</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Linear algebra (main)</th><td class="tb_row tb_right tb_striped">4</td><td class="tb_row tb_left tb_striped"><code>matmul</code>, <code>tensordot</code>, <code>vecdot</code>, <code>matrix_transpose</code></td></tr>
+<tr class="tb_grand_summary_row_tr"><th scope="row" class="tb_stub tb_left tb_grand_summary_row tb_first_grand_summary_row">Total</th><td class="tb_right tb_grand_summary_row tb_first_grand_summary_row">180</td><td class="tb_left tb_grand_summary_row tb_first_grand_summary_row">—</td></tr>
+</tbody>
+</table>
+</div>
+<p>SciPy and scikit-learn still call NumPy directly too. Of the NumPy calls outside tests and
+docstrings, about <strong>70%</strong> are to names in the standard (15,673 calls to 432 distinct names in
+SciPy, 6,475 to 284 in scikit-learn). Much of the rest has a standard spelling under another
+name (<code>concatenate</code> → <code>concat</code>, <code>unique</code> → <code>unique_values</code>, <code>linalg.norm</code> → <code>vector_norm</code>) or is
+small (<code>dot</code>, <code>hstack</code>, <code>atleast_2d</code>, <code>diag</code>, <code>bincount</code>). The real extras are <code>einsum</code>,
+<code>errstate</code>, <code>percentile</code>/<code>median</code>, NumPy's random generators, and Cython typed memory views.</p>
+<aside class="note nim"><span class="note-label">In Nim</span><p><strong>The random numbers.</strong> scikit-learn's <code>random_state</code> means NumPy's <code>RandomState</code> (Mersenne
+Twister) and SciPy's means <code>default_rng</code> (PCG64). To compare a Nim port with the real thing
+number for number, the Nim array library needs both generators bit-for-bit, with NumPy's
+algorithms for normal, uniform and permutation draws. Without them, tests can only compare
+statistics, not values.</p>
+</aside><h3 id="how-python-does-generic-code-and-how-nim-would">How Python does generic code, and how Nim would <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>In SciPy 2.0 a function starts with <code>xp = array_namespace(x, y)</code> and calls <code>xp.exp(x)</code>: the
+&quot;generic&quot; is a runtime lookup of a module, with the dtype and the device checked at run time.
+In Nim the same thing is a generic constrained by a <strong>concept</strong>: the functions an array type must
+have, checked by the compiler. Nim has had concepts for a long time; what you remember right is
+that only <strong>Nimony</strong> (the compiler that will become Nim 3) checks them properly
+(<a href="https://github.com/nim-lang/nimony/blob/main/doc/differences.md">differences</a>):</p>
+<blockquote>
+<p><code>proc mygeneric[T: &lt;ConceptHere&gt;](...) = ...</code>. Generic bodies are checked at their
+declaration. Benefit: increased compile-time checking.</p>
+</blockquote>
+<p>In Nim 2 (2.2.4 and 2.4.2, tried today) a concept constrains which types a generic <em>accepts</em>,
+but the body is only checked when it is instantiated with a concrete type. In Nimony the body must
+use only what the concepts promise (<a href="https://github.com/nim-lang/nimony/blob/main/doc/language.md#concepts">concepts</a>): the generic is checked once,
+for every type that will ever satisfy it.</p><h3 id="a-spike-that-runs-on-nimony">A spike that runs on Nimony <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>A tiny array API: a <code>Number</code> concept for the element, an <code>NdArray[T]</code> container concept, three
+generic functions, and two backends that know nothing of each other: a dense array that owns its
+data, and a strided view on a buffer (every other element). Built with Nimony at commit
+26f2211 of today:</p>
+<figure class="file"><figcaption>src/spike/arrayapi.nim</figcaption><pre><code class="language-nim"><span class="hljs-string">## A tiny array API in Nimony: concepts for the element type and for the</span>
+<span class="hljs-string">## array, generic functions checked when they are declared, two backends.</span>
+<span class="hljs-keyword">import</span> std / [syncio, math]
+
+<span class="hljs-keyword">type</span>
+  Number* = <span class="hljs-keyword">concept</span> <span class="hljs-keyword">of</span> HasDefault   <span class="hljs-comment"># default(T) is a capability too</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`+`</span>(a, b: Self): Self
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`*`</span>(a, b: Self): Self
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`&lt;`</span>(a, b: Self): <span class="hljs-built_in">bool</span>
+
+  NdArray*[T] = <span class="hljs-keyword">concept</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">shape</span>(a: Self): <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>]
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>(a: Self): <span class="hljs-built_in">int</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>(a: Self; i: <span class="hljs-built_in">int</span>): T              <span class="hljs-comment"># flat index, C order</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">put</span>(a: <span class="hljs-keyword">var</span> Self; i: <span class="hljs-built_in">int</span>; v: T)
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">emptyLike</span>(a: Self): Self
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">sum</span>*[T: Number; A: NdArray[T]](a: A): T =
+  result = default(T)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.size: result = result + a.at(i)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">dot</span>*[T: Number; A: NdArray[T]](a, b: A): T =
+  result = default(T)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.size: result = result + a.at(i) * b.at(i)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">relu</span>*[T: Number; A: NdArray[T]](a: A): A =
+  result = a.emptyLike
+  <span class="hljs-keyword">let</span> zero = default(T)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.size:
+    <span class="hljs-keyword">let</span> x = a.at(i)
+    result.put(i, <span class="hljs-keyword">if</span> zero &lt; x: x <span class="hljs-keyword">else</span>: zero)
+
+<span class="hljs-comment"># Backend 1: a dense array that owns its data</span>
+<span class="hljs-keyword">type</span> Dense*[T] = <span class="hljs-keyword">object</span>
+  shp: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>]
+  data: <span class="hljs-built_in">seq</span>[T]
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">dense</span>*[T](shp: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>]; data: <span class="hljs-built_in">seq</span>[T]): Dense[T] = Dense[T](shp: shp, data: data)
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">shape</span>*[T](a: Dense[T]): <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>] = a.shp
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>*[T](a: Dense[T]): <span class="hljs-built_in">int</span> = a.data.len
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>*[T](a: Dense[T]; i: <span class="hljs-built_in">int</span>): T = a.data[i]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">put</span>*[T](a: <span class="hljs-keyword">var</span> Dense[T]; i: <span class="hljs-built_in">int</span>; v: T) = a.data[i] = v
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">emptyLike</span>*[T: HasDefault](a: Dense[T]): Dense[T] =
+  result = Dense[T](shp: a.shp, data: newSeq[T](a.data.len))
+
+<span class="hljs-comment"># Backend 2: a strided view on a float64 buffer (every other element)</span>
+<span class="hljs-keyword">type</span> Strided* = <span class="hljs-keyword">object</span>
+  buf: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]
+  start, step, n: <span class="hljs-built_in">int</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">shape</span>*(a: Strided): <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>] = @[a.n]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>*(a: Strided): <span class="hljs-built_in">int</span> = a.n
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>*(a: Strided; i: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">float64</span> = a.buf[a.start + i*a.step]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">put</span>*(a: <span class="hljs-keyword">var</span> Strided; i: <span class="hljs-built_in">int</span>; v: <span class="hljs-built_in">float64</span>) = a.buf[a.start + i*a.step] = v
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">emptyLike</span>*(a: Strided): Strided =
+  result = Strided(buf: newSeq[<span class="hljs-built_in">float64</span>](a.n), start: <span class="hljs-number">0</span>, step: <span class="hljs-number">1</span>, n: a.n)
+
+<span class="hljs-keyword">let</span> m = dense(@[<span class="hljs-number">2</span>, <span class="hljs-number">3</span>], @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, -<span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, -<span class="hljs-number">4</span><span class="hljs-number">.0</span>, <span class="hljs-number">5</span><span class="hljs-number">.0</span>, -<span class="hljs-number">6</span><span class="hljs-number">.0</span>])
+echo <span class="hljs-string">"</span><span class="hljs-string">sum(m) = </span><span class="hljs-string">"</span>, sum(m)
+echo <span class="hljs-string">"</span><span class="hljs-string">dot(m, m) = </span><span class="hljs-string">"</span>, dot(m, m)
+echo <span class="hljs-string">"</span><span class="hljs-string">relu(m).sum = </span><span class="hljs-string">"</span>, sum(relu(m))
+<span class="hljs-keyword">let</span> k = dense(@[<span class="hljs-number">4</span>], @[<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>])           <span class="hljs-comment"># int64 elements: same generic code</span>
+echo <span class="hljs-string">"</span><span class="hljs-string">sum(k) = </span><span class="hljs-string">"</span>, sum(k)
+<span class="hljs-keyword">let</span> s = Strided(buf: @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">10</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">20</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, <span class="hljs-number">30</span><span class="hljs-number">.0</span>], start: <span class="hljs-number">0</span>, step: <span class="hljs-number">2</span>, n: <span class="hljs-number">3</span>)
+echo <span class="hljs-string">"</span><span class="hljs-string">sum(every other) = </span><span class="hljs-string">"</span>, sum(s)</code></pre></figure>
+<figure class="file"><figcaption>Its output, with Nimony</figcaption><pre><code class="language-text">sum(m) = -3.0
+dot(m, m) = 91.0
+relu(m).sum = 9.0
+sum(k) = 10
+sum(every other) = 6.0</code></pre></figure>
+<p>Two things the compiler made me write, which show what &quot;checked&quot; means:</p>
+<ul>
+<li><code>default(T)</code> needs <code>T</code> to satisfy <code>HasDefault</code>, Nimony's concept for types with a default
+value. So <code>Number</code> inherits it (<code>concept of HasDefault</code>): zero is a capability too.</li>
+<li><code>newSeq[T](n)</code> needs the same, so the dense backend's <code>emptyLike</code> is <code>[T: HasDefault]</code>.</li>
+</ul>
+<p>And here is a generic with a mistake: it adds and divides <code>T</code> values, but its concept only
+promises <code>size</code> and <code>at</code>. Nothing ever calls it.</p>
+<figure class="file"><figcaption>src/spike/checked.nim</figcaption><pre><code class="language-nim"><span class="hljs-keyword">import</span> std / syncio
+
+<span class="hljs-keyword">type</span>
+  NdArray*[T] = <span class="hljs-keyword">concept</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>(a: Self): <span class="hljs-built_in">int</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>(a: Self; i: <span class="hljs-built_in">int</span>): T
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">mean</span>*[T; A: NdArray[T]](a: A): T =
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.size: result = result + a.at(i)   <span class="hljs-comment"># `+` on T is not in any concept</span>
+  result = result / T(a.size)
+
+echo <span class="hljs-string">"</span><span class="hljs-string">never instantiated</span><span class="hljs-string">"</span></code></pre></figure>
+<figure class="file"><figcaption>Nimony: rejected at the declaration</figcaption><pre><code class="language-text">checked.nim(9, 42) Error: Type mismatch at [position]
+result + at(a, i)
+checked.nim(10, 19) Error: Type mismatch at [position]
+result / T(size(a))</code></pre></figure>
+<figure class="file"><figcaption>Nim 2.4.2: compiles and runs</figcaption><pre><code class="language-text">never instantiated</code></pre></figure>
+<aside class="note idea"><span class="note-label">The idea</span><p>This is the property you want for a library of 400k lines: every generic function of the array
+API, of special functions and of the estimators is checked against its concepts once, and an
+array type (a dense array, an Arraymancer tensor, an Arrow column, a GPU buffer) either satisfies
+the concept or is told exactly what it lacks.</p>
+</aside>
+<aside class="note rock"><span class="note-label">Rocks ahead</span><p>Nimony moves every day: the stdlib's own <code>concept of</code> syntax needs a Nim parser no release has
+(its install notes say so), the error messages list every overload they tried (the two errors
+above came with 19 lines of candidates), and there is no package ecosystem yet (no Arraymancer,
+nimpy or nimble packages built for it). A 400k-line port on a moving compiler is a bet. The
+<a href="https://claude.ai/artifact/1BBThfFikSxrg5Pk9KPEJc">nimiboth</a> experiment showed the other way: code in the subset that both Nim 2 and
+Nimony accept.</p>
+</aside><h3 id="a-design-that-keeps-the-bet-small">A design that keeps the bet small <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>Most of SciPy's and scikit-learn's numerical code is not generic over the array library: it is
+loops over <code>float64</code> (sometimes <code>float32</code> or complex) memory, in C or Cython. So:</p>
+<ol>
+<li><strong>Kernels</strong> take a concrete strided view: a pointer, a shape, strides and an element type
+<code>T</code> (like NumPy's C API, DLPack or Cython's typed memory views). Plain Nim, generic only over
+<code>T</code>, written in the subset Nim 2 and Nimony both accept. This is where 90% of the lines go.</li>
+<li><strong>The public API</strong> is generic over any array type that satisfies <code>NdArray[T]</code> (and can
+lend a strided view without copying): the array API functions, <code>scipy.special</code>'s ufuncs,
+the estimators' <code>fit</code>/<code>predict</code>. Checked by Nimony; on Nim 2 the same concepts still
+document and select overloads.</li>
+<li><strong>Backends</strong>: one reference dense array in the array repo; adapters for Arraymancer tensors
+and for Arrow columns (Polars, behind nanuq, keeps its data in Arrow's memory format); later GPU.</li>
+</ol>
+<p>The dtype rules of the standard (type promotion, <code>result_type</code>) become compile-time functions on
+types: <code>add(int8 array, float32 array)</code> has a known result type, which is checked at compile time
+instead of run time.</p>
+<aside class="note nim"><span class="note-label">In Nim</span><p><strong>The data frame</strong>, the same way: a <code>Frame</code> concept (column names, a column by name as an
+<code>NdArray</code> or a string column, number of rows), which is what scikit-learn asks of narwhals. nanuq
+and Datamancer each get an adapter. scikit-learn's own data stays arrays.</p>
+</aside><h2 id="what-nim-already-has">What Nim already has <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>From your talk <a href="https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/">Sailing Seas of Scientific Nim</a> (<a href="https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/blog.html">blog post</a>), its deep dives
+on <a href="https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/deepdive/penguins_data_stack.html">the data stack</a>, <a href="https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/deepdive/penguins_polars.html">nanuq and tabelline</a> and
+<a href="https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/deepdive/interoperability.html">interoperability</a>, and the Nimble package list today:</p>
+<div id="tabella-88f6826c" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-88f6826c-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-88f6826c-title" class="tb_title">The scientific Nim this would build on</th></tr>
+<tr class="tb_heading"><th colspan="3" class="tb_subtitle tb_heading_last">checked 23 Dec 2026</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="lib">Library</th><th class="tb_col_heading tb_left" scope="col" id="what">What it has</th><th class="tb_col_heading tb_left" scope="col" id="use">Role here</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left"><a href="https://github.com/mratsim/Arraymancer">Arraymancer</a></td><td class="tb_row tb_left">tensors up to rank 7, BLAS/LAPACK linear algebra, k-d tree, k-means, DBSCAN, PCA, deep learning; ~29k lines; last release Oct 2024, commits in Nov 2026</td><td class="tb_row tb_left">a backend (adapter), and a source for kernels; the array API layer would sit on top</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/SciNim/numericalnim">numericalnim</a></td><td class="tb_row tb_left tb_striped">integration, ODEs, optimization, interpolation, RBF; ~4k lines; last commit Sep 2024</td><td class="tb_row tb_left tb_striped">ideas and tests for <code>integrate</code>/<code>optimize</code>; too small to build on</td></tr>
+<tr><td class="tb_row tb_left"><a href="https://github.com/SciNim/Datamancer">Datamancer</a> and <a href="https://github.com/pietroppeter/nanuq">nanuq</a></td><td class="tb_row tb_left">dataframes: dplyr-like in Nim; Polars through a C ABI (116 of 128 feature groups)</td><td class="tb_row tb_left">the two <code>Frame</code> adapters</td></tr>
+<tr><td class="tb_row tb_left tb_striped"><a href="https://github.com/pietroppeter/tabelline">tabelline</a></td><td class="tb_row tb_left tb_striped">display tables after gt / Great Tables</td><td class="tb_row tb_left tb_striped">every table of the docs (as here)</td></tr>
+<tr><td class="tb_row tb_left"><a href="https://github.com/pietroppeter/naffprop">naffprop</a></td><td class="tb_row tb_left">affinity propagation in Nim, a scikit-learn estimator through nimpy; passes <code>check_estimator</code>, 1.1–2.9x faster than scikit-learn</td><td class="tb_row tb_left"><strong>the precedent</strong>: one estimator, tested against scikit-learn, shipped as wheels</td></tr>
+<tr><td class="tb_row tb_left tb_striped">nimblas, nimlapack (andreaferretti)</td><td class="tb_row tb_left tb_striped">BLAS and LAPACK bindings</td><td class="tb_row tb_left tb_striped">the start of the LAPACK binding, or replaced by a futhark-generated one</td></tr>
+<tr><td class="tb_row tb_left">impulse, fftw3, kissfft (SciNim and others)</td><td class="tb_row tb_left">FFT</td><td class="tb_row tb_left"><code>fft</code> until ducc is wrapped or ported</td></tr>
+<tr><td class="tb_row tb_left tb_striped">spfun (c-blake), gsl, nlopt, mpfit</td><td class="tb_row tb_left tb_striped">a few special functions; wrappers of GSL, NLopt, cMPFIT</td><td class="tb_row tb_left tb_striped">references, or quick wrappers to compare against</td></tr>
+<tr><td class="tb_row tb_left">nimpy, nimlang-pypi</td><td class="tb_row tb_left">Python ↔ Nim; wheels for Nim packages</td><td class="tb_row tb_left">the test oracle (call the real SciPy), and a way to ship the port back to Python</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="note rock"><span class="note-label">Rocks ahead</span><p>Your talk's rocks, still true: classic ML in Nim &quot;is only seeds: a few algorithms, no
+scikit-learn&quot;; there is more than one tensor library; and the stack rests on a few people
+(Vindaar, mratsim, Clonkk, HugoGranstrom). A port of this size would be the biggest thing in
+<a href="https://github.com/SciNim">SciNim</a>: worth telling them early, and deciding whether it lives there.</p>
+</aside><h2 id="a-split-into-repositories">A split into repositories <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Following the layers above. The names are placeholders: you will want better ones.</p>
+<div class="repos"><div class="repo base"><span class="repo-name">nimarray</span><span class="repo-size">new · ~15k lines</span><span class="repo-what">The array API: concepts (<code>Number</code>, <code>NdArray[T]</code>, <code>Frame</code>), dtype promotion, a reference strided array, the ~180 functions, NumPy-compatible RNGs, a conformance suite. Nim 2 + Nimony.</span></div><div class="repo wrap"><span class="repo-name">lapack bindings</span><span class="repo-size">bind · ~4k lines</span><span class="repo-what">BLAS and LAPACK (OpenBLAS), thread control (threadpoolctl). Adopt nimblas/nimlapack or regenerate with futhark.</span></div><div class="repo base"><span class="repo-name">xsf port</span><span class="repo-size">port · ~50k lines</span><span class="repo-what">Special functions, mirroring SciPy's own split: gamma, beta, Bessel, erf, elliptic, orthogonal polynomials, distributions' cdfs.</span></div><div class="repo wrap"><span class="repo-name">C library wrappers</span><span class="repo-size">wrap · ~1–2k each</span><span class="repo-what">HiGHS, SuperLU, Qhull, UNU.RAN, ducc: one small repo each (or one together), each with its library built from source.</span></div><div class="repo scipy"><span class="repo-name">scipy port</span><span class="repo-size">port · ~180k lines</span><span class="repo-what">One module per submodule: sparse, linalg, optimize, stats, spatial, cluster, interpolate, integrate, signal, ndimage, fft, io. The sklearn slice first.</span></div><div class="repo sklearn"><span class="repo-name">scikit-learn port</span><span class="repo-size">port · ~100k lines</span><span class="repo-what">Estimator concepts, pipelines, model selection, metrics, and the estimators; libsvm/liblinear wrapped. A nimpy layer can expose it to Python, as naffprop does.</span></div></div>
+<aside class="note careful"><span class="note-label">Careful</span><p>How the estimator API translates is the hardest design question on the scikit-learn side.
+<code>get_params</code>/<code>set_params</code>, <code>clone</code>, <code>Pipeline</code> of different steps and <code>GridSearchCV</code> over dicts
+of parameters are runtime reflection in Python. In Nim: parameters as plain objects (with
+<code>fieldPairs</code> for introspection), estimator concepts for the generic code, and an object
+hierarchy or sum type where a pipeline holds steps of different types.</p>
+</aside><h2 id="how-much-work">How much work <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Thread-days: one Claude thread working for a day with tests, which is how nanuq (18.6k Nim
+lines in 13 active days) and tabelline (54k lines in 9 active days) were made. Numerical ports
+need slower, careful checks against the reference, so I assume <strong>~3k lines of Nim a day</strong>,
+including the tests that compare with SciPy and scikit-learn. Your reviewing time is not
+included, and it will be the bottleneck.</p>
+<figure class="bars"><figcaption>Lines of code today, by piece of work</figcaption><div class="bar-row"><span class="bar-label">array + RNG</span><span class="bar-track"><span class="bar port" style="width:3.9%"></span><span class="bar wrap" style="width:0.0%"></span></span><span class="bar-num">15k</span></div><div class="bar-row"><span class="bar-label">BLAS/LAPACK</span><span class="bar-track"><span class="bar port" style="width:0.0%"></span><span class="bar wrap" style="width:1.0%"></span></span><span class="bar-num">4k</span></div><div class="bar-row"><span class="bar-label">sklearn slice</span><span class="bar-track"><span class="bar port" style="width:15.6%"></span><span class="bar wrap" style="width:46.2%"></span></span><span class="bar-num">238k</span></div><div class="bar-row"><span class="bar-label">rest of SciPy</span><span class="bar-track"><span class="bar port" style="width:49.4%"></span><span class="bar wrap" style="width:50.6%"></span></span><span class="bar-num">385k</span></div><div class="bar-row"><span class="bar-label">xsf (special)</span><span class="bar-track"><span class="bar port" style="width:13.8%"></span><span class="bar wrap" style="width:0.0%"></span></span><span class="bar-num">53k</span></div><div class="bar-row"><span class="bar-label">scikit-learn</span><span class="bar-track"><span class="bar port" style="width:32.2%"></span><span class="bar wrap" style="width:2.2%"></span></span><span class="bar-num">132k</span></div><div class="legend"><span class="port">to port (lines today)</span><span class="wrap">to wrap, not port</span></div></figure>
+<div id="tabella-a9b931c2" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-a9b931c2-title">
+<thead>
+<tr class="tb_heading"><th colspan="5" id="tabella-a9b931c2-title" class="tb_title">An estimate, in thread-days</th></tr>
+<tr class="tb_heading"><th colspan="5" class="tb_subtitle tb_heading_last">very rough: ±50%, more for the parts that need numerical care</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="piece">Piece</th><th class="tb_col_heading tb_left" scope="col" id="today">Source today</th><th class="tb_col_heading tb_left" scope="col" id="nim">Nim lines</th><th class="tb_col_heading tb_left" scope="col" id="days">Thread-days</th><th class="tb_col_heading tb_left" scope="col" id="depends">Needs</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">1. nimarray</td><td class="tb_row tb_left">a spec of ~180 functions</td><td class="tb_row tb_left">12–18k</td><td class="tb_row tb_left">6–10</td><td class="tb_row tb_left">-</td></tr>
+<tr><td class="tb_row tb_left tb_striped">2. BLAS/LAPACK binding</td><td class="tb_row tb_left tb_striped">external libraries</td><td class="tb_row tb_left tb_striped">3–5k</td><td class="tb_row tb_left tb_striped">2–3</td><td class="tb_row tb_left tb_striped">-</td></tr>
+<tr><td class="tb_row tb_left">3. SciPy slice for scikit-learn</td><td class="tb_row tb_left">~60k lines + HiGHS wrapper</td><td class="tb_row tb_left">45–55k</td><td class="tb_row tb_left">15–20</td><td class="tb_row tb_left">1, 2</td></tr>
+<tr><td class="tb_row tb_left tb_striped">4. scikit-learn core</td><td class="tb_row tb_left tb_striped">~45k of its 132k</td><td class="tb_row tb_left tb_striped">35–45k</td><td class="tb_row tb_left tb_striped">12–15</td><td class="tb_row tb_left tb_striped">3</td></tr>
+<tr><td class="tb_row tb_left"><strong>Milestone: scikit-learn core on a Nim array</strong></td><td class="tb_row tb_left"></td><td class="tb_row tb_left"><strong>~100k</strong></td><td class="tb_row tb_left"><strong>~35–50</strong></td><td class="tb_row tb_left"></td></tr>
+<tr><td class="tb_row tb_left tb_striped">5. the rest of scikit-learn</td><td class="tb_row tb_left tb_striped">~85k lines</td><td class="tb_row tb_left tb_striped">55–65k</td><td class="tb_row tb_left tb_striped">18–25</td><td class="tb_row tb_left tb_striped">4</td></tr>
+<tr><td class="tb_row tb_left">6. special functions (xsf + <code>special</code>)</td><td class="tb_row tb_left">~80k lines</td><td class="tb_row tb_left">50–60k</td><td class="tb_row tb_left">15–20</td><td class="tb_row tb_left">1</td></tr>
+<tr><td class="tb_row tb_left tb_striped">7. the rest of SciPy</td><td class="tb_row tb_left tb_striped">~190k lines + 4 C wrappers</td><td class="tb_row tb_left tb_striped">150–180k</td><td class="tb_row tb_left tb_striped">50–65</td><td class="tb_row tb_left tb_striped">3, 6</td></tr>
+<tr><td class="tb_row tb_left"><strong>Everything</strong></td><td class="tb_row tb_left">~510k lines + wrappers</td><td class="tb_row tb_left"><strong>~400k</strong></td><td class="tb_row tb_left"><strong>~120–160</strong></td><td class="tb_row tb_left"></td></tr>
+</tbody>
+</table>
+</div>
+<p>Threads can run in parallel once the array exists: special functions, the C wrappers and the
+SciPy slice do not wait for each other. So the calendar time depends on how many threads you run
+and how fast you can review, not on the thread-days alone.</p>
+<p>The tests are the other half of the work and the reason it can be trusted. SciPy has 184k lines
+of tests and scikit-learn 127k: rather than porting them line by line, generate <strong>reference values
+from the real libraries</strong> (a Python script per module writes inputs and outputs to files; or call
+them through nimpy) and port the tests that check behaviour (edge cases, errors, invariants).
+scikit-learn's <code>check_estimator</code> is a ready conformance suite for every estimator, as naffprop shows.</p>
+<aside class="note rock"><span class="note-label">Rocks ahead</span><p>Where the estimate is most likely wrong:</p>
+<ul>
+<li><strong>Special functions and distributions</strong> are full of numerical subtleties (asymptotic
+expansions, cancellation, edge cases tested to the last ulp). They port slowly and need the
+reference values most.</li>
+<li><strong>NumPy behaviour</strong> hides everywhere: broadcasting corner cases, <code>nan</code> handling, integer
+overflow, sort stability, the exact random streams. The array library carries all of it.</li>
+<li><strong>Nimony</strong> may change under the code, and Nim 2 checks less than you want.</li>
+</ul>
+</aside><h2 id="what-i-would-do-first">What I would do first <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<ol>
+<li><strong>The array spike, for real</strong>: <code>nimarray</code> with the concepts, a strided reference array, 30
+functions of the standard, type promotion, and the Mersenne Twister of <code>RandomState</code>, compiled
+by both Nim 2.4 and Nimony in CI. A week of thread work; it decides the shape of everything else.</li>
+<li><strong>One vertical slice</strong>: <code>LogisticRegression</code> with L-BFGS-B, which needs <code>special.expit</code> and
+<code>logsumexp</code>, <code>optimize.minimize</code>, a few array functions and the estimator API. Checked against
+scikit-learn on the same data, number for number.</li>
+<li>Then decide, with numbers from those two, how many threads to run on the slice of SciPy.</li>
+</ol><h2 id="how-this-was-measured">How this was measured <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<ul>
+<li>Sources: shallow clones of <a href="https://github.com/scipy/scipy">scipy/scipy</a> and <a href="https://github.com/scikit-learn/scikit-learn">scikit-learn</a> <code>main</code>, xsf and unuran (git submodules of SciPy), data-apis/array-api, nim-lang/nimony,
+23 Dec 2026. PyPI for release dates.</li>
+<li>Lines: <code>src/count/loc.nim</code> (its outputs are <code>src/count/*.tsv</code>); the vendored libraries with the
+same tool.</li>
+<li>Imports between modules and from scikit-learn into SciPy: <code>grep</code> on import lines outside tests
+and docstring examples. NumPy names: every <code>np.name</code> outside tests and docstring examples,
+compared with the names in the 2025.12 stubs.</li>
+<li>The spike: <code>src/spike/run.sh</code> (Nimony built from source, Nim 2.4.2).</li>
+<li>The estimate is a judgement, not a measurement.</li>
+</ul>
+</main>
+<footer>
+<div class="nb-box">
+ <span><span class="nb-small">made with <a href="https://pietroppeter.github.io/nimib/">nimib 🐳</a></span></span>
+ <span></span>
+ <span><button class="nb-small" id="show" onclick="toggleSourceDisplay()">Show Source</button></span>
+</div>
+</footer>
+<section id="source">
+<pre><code class="nohighlight nim hljs"><span class="hljs-comment">## SciPy and scikit-learn in Nim, how much work is it? Sizes of SciPy 2.0 and scikit-learn 1.10</span>
+<span class="hljs-comment">## measured on their sources, what they stand on, the part of SciPy scikit-learn needs, the array</span>
+<span class="hljs-comment">## API and Nimony's checked concepts (a spike that runs), what Nim has, a repo split and an estimate.</span>
+<span class="hljs-comment">## Build: sh deps.sh &amp;&amp; nim r -d:release index.nim   (from this folder; writes ../index.html)</span>
+<span class="hljs-keyword">import</span> std/[os, strutils, strformat, sequtils, algorithm]
+<span class="hljs-keyword">import</span> nimib
+<span class="hljs-keyword">import</span> tabelline, tabelline/nimib
+<span class="hljs-keyword">import</span> lib/[blocks, toc]
+<span class="hljs-keyword">import</span> lib/style <span class="hljs-keyword">as</span> pagestyle   <span class="hljs-comment"># (as: tabelline exports a `style` too)</span>
+<span class="hljs-keyword">import</span> review   <span class="hljs-comment"># tabelline's review mode, from shared/review at the root of this repository (config.nims)</span>
+
+<span class="hljs-keyword">let</span> here = currentSourcePath().parentDir
+
+nbInit
+nb.doc.filename = here.parentDir / <span class="hljs-string">&quot;index.html&quot;</span>
+nb.title = <span class="hljs-string">&quot;SciPy and scikit-learn in Nim: how much work?&quot;</span>
+nb.useLabStyle
+nbReview(tpage = <span class="hljs-string">&quot;scipy-sklearn-nim&quot;</span>, tsource = <span class="hljs-string">&quot;scipy-sklearn-nim/src/index.nim&quot;</span>)
+
+<span class="hljs-keyword">const</span>
+  scipyGh = <span class="hljs-string">&quot;https://github.com/scipy/scipy&quot;</span>
+  sklearnGh = <span class="hljs-string">&quot;https://github.com/scikit-learn/scikit-learn&quot;</span>
+  notes20 = <span class="hljs-string">&quot;https://github.com/scipy/scipy/blob/main/doc/source/release/2.0.0-notes.rst&quot;</span>
+  pypiScipy = <span class="hljs-string">&quot;https://pypi.org/project/scipy/#history&quot;</span>
+  pypiSklearn = <span class="hljs-string">&quot;https://pypi.org/project/scikit-learn/&quot;</span>
+  roadmapTalk = <span class="hljs-string">&quot;https://pretalx.com/compute-paris-2026/talk/RUCENH/&quot;</span>
+  arrayApi = <span class="hljs-string">&quot;https://data-apis.org/array-api/latest/&quot;</span>
+  arrayApi2025 = <span class="hljs-string">&quot;https://data-apis.org/blog/array_api_v2025_release/&quot;</span>
+  narwhals = <span class="hljs-string">&quot;https://narwhals-dev.github.io/narwhals/&quot;</span>
+  xsf = <span class="hljs-string">&quot;https://github.com/scipy/xsf&quot;</span>
+  nimony = <span class="hljs-string">&quot;https://github.com/nim-lang/nimony&quot;</span>
+  nimonyConcepts = <span class="hljs-string">&quot;https://github.com/nim-lang/nimony/blob/main/doc/language.md#concepts&quot;</span>
+  nimonyDiff = <span class="hljs-string">&quot;https://github.com/nim-lang/nimony/blob/main/doc/differences.md&quot;</span>
+  talk = <span class="hljs-string">&quot;https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/&quot;</span>
+  talkBlog = <span class="hljs-string">&quot;https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/blog.html&quot;</span>
+  ddPenguins = <span class="hljs-string">&quot;https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/deepdive/penguins_data_stack.html&quot;</span>
+  ddPolars = <span class="hljs-string">&quot;https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/deepdive/penguins_polars.html&quot;</span>
+  ddInterop = <span class="hljs-string">&quot;https://pietroppeter.github.io/talk-sailing-seas-scientific-nim/deepdive/interoperability.html&quot;</span>
+  arraymancer = <span class="hljs-string">&quot;https://github.com/mratsim/Arraymancer&quot;</span>
+  numericalnim = <span class="hljs-string">&quot;https://github.com/SciNim/numericalnim&quot;</span>
+  datamancer = <span class="hljs-string">&quot;https://github.com/SciNim/Datamancer&quot;</span>
+  nanuq = <span class="hljs-string">&quot;https://github.com/pietroppeter/nanuq&quot;</span>
+  tabellineGh = <span class="hljs-string">&quot;https://github.com/pietroppeter/tabelline&quot;</span>
+  naffprop = <span class="hljs-string">&quot;https://github.com/pietroppeter/naffprop&quot;</span>
+  scinim = <span class="hljs-string">&quot;https://github.com/SciNim&quot;</span>
+  nimiboth = <span class="hljs-string">&quot;https://claude.ai/artifact/1BBThfFikSxrg5Pk9KPEJc&quot;</span>
+
+<span class="hljs-keyword">func</span> thousands(n: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">string</span> = insertSep($n, <span class="hljs-string">','</span>)
+
+<span class="hljs-keyword">type</span> <span class="hljs-type">ModRow</span> = <span class="hljs-keyword">tuple</span>[module: <span class="hljs-built_in">string</span>, python, compiled, tests: <span class="hljs-built_in">int</span>]
+
+<span class="hljs-keyword">proc</span> readCounts(file: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">seq</span>[<span class="hljs-type">ModRow</span>] =
+  <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> readFile(here / <span class="hljs-string">&quot;count&quot;</span> / file).splitLines:
+    <span class="hljs-keyword">if</span> line.len == <span class="hljs-number">0</span> <span class="hljs-keyword">or</span> line.startsWith(<span class="hljs-string">&quot;module&quot;</span>) <span class="hljs-keyword">or</span> line.startsWith(<span class="hljs-string">&quot;#&quot;</span>): <span class="hljs-keyword">continue</span>
+    <span class="hljs-keyword">let</span> f = line.split('\t<span class="hljs-string">')</span>
+    <span class="hljs-literal">result</span>.add (f[<span class="hljs-number">0</span>], parseInt(f[<span class="hljs-number">1</span>]), parseInt(f[<span class="hljs-number">2</span>]), parseInt(f[<span class="hljs-number">3</span>]))
+
+<span class="hljs-keyword">let</span> scipyRows = readCounts(<span class="hljs-string">&quot;scipy.tsv&quot;</span>)
+<span class="hljs-keyword">let</span> sklearnRows = readCounts(<span class="hljs-string">&quot;sklearn.tsv&quot;</span>)
+<span class="hljs-keyword">func</span> total(rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">ModRow</span>]): (<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>) =
+  <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows: <span class="hljs-literal">result</span> = (<span class="hljs-literal">result</span>[<span class="hljs-number">0</span>] + r.python, <span class="hljs-literal">result</span>[<span class="hljs-number">1</span>] + r.compiled, <span class="hljs-literal">result</span>[<span class="hljs-number">2</span>] + r.tests)
+<span class="hljs-keyword">let</span> (spPy, spC, spT) = total(scipyRows)
+<span class="hljs-keyword">let</span> (skPy, skC, skT) = total(sklearnRows)
+
+<span class="hljs-comment"># ====================================================================== top</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+# &lt;span class=&quot;sp&quot;&gt;SciPy&lt;/span&gt; and &lt;span class=&quot;sk&quot;&gt;scikit-learn&lt;/span&gt; in Nim: how much work?
+&quot;&quot;&quot;</span>
+
+nbLede <span class="hljs-string">&quot;&quot;&quot;
+Before porting two of the biggest libraries of scientific Python, a measuring tape: how big they
+are (counted on their sources, 23 December 2026), what they stand on, which part of SciPy
+scikit-learn actually needs, what an array API with Nimony's checked concepts looks like
+(a small spike that runs), what Nim already has, and a first split into repositories with an estimate.
+&quot;&quot;&quot;</span>
+
+nbPrompt(<span class="hljs-string">&quot;Pietro&quot;</span>, <span class="hljs-string">&quot;23 Dec 2026&quot;</span>, <span class="hljs-string">&quot;&quot;&quot;
+Qualcosa che voglio provare a fare, visto che avrò un sacco di token, è portare SciPy e
+scikit-learn a NIM. […] entrambe saranno basate su un qualche tipo di tensore o su un qualche
+tipo di data frame. Ecco, vorrei avere anche da quel punto di vista una libreria che ti dà una API
+generica per l'array, tipo la NumPy array, però per questo sarebbe bello avere gli statically
+checked generics, i concept new style […]. Potrebbe essere anche una cosa che non è su un solo
+repository […]. Quali sono le altre dipendenze? Cioè, vediamo un attimo di capire quanta veramente
+roba, quanto lavoro è.
+&quot;&quot;&quot;</span>)
+
+nbTldr &amp;<span class="hljs-string">&quot;&quot;&quot;
+- **SciPy** (main, just after 2.0.0rc1) has about **{spPy div 1000}k lines of Python code** (no
+  docstrings, comments or tests) and **{spC div 1000}k lines of its own C, C++ and Cython**, plus
+  about **430k lines of vendored libraries** (HiGHS, UNU.RAN, xsf, SuperLU, Qhull, …) and BLAS/LAPACK.
+  Fortran is gone. Its submodules import each other in circles: it is one block, not fifteen.
+- **scikit-learn** 1.10 has **{skPy div 1000}k lines of Python** and **{skC div 1000}k of Cython and
+  C++**. It needs NumPy, SciPy, joblib, threadpoolctl and, new, **narwhals** (the dataframe part).
+- scikit-learn uses a **small slice of SciPy**: sparse arrays, a dozen LAPACK calls, a few
+  optimizers, ARPACK, twenty special functions and some distributions. About **60k lines**, a fifth of SciPy.
+- The **array API standard** (2025.12) is about 180 functions; ~70% of the NumPy calls in SciPy and
+  scikit-learn are already in it. Both libraries now write generic code against it, which is what
+  Nim generics constrained by concepts are for.
+- **Checked generics exist only in Nimony**: a generic body is type-checked against its concepts
+  when it is declared. The spike below runs on Nimony today (two backends, int and float); Nim 2.4
+  accepts the same mistake silently until instantiation.
+- Port everything: **~400k lines of Nim**, very roughly **120–160 thread-days**. A first milestone,
+  &quot;scikit-learn's core estimators on a Nim array&quot;, is **~35–50 thread-days**. Wrap the big C/C++
+  libraries instead of porting them.
+&quot;&quot;&quot;</span>
+
+nbTocHere
+
+<span class="hljs-comment"># ====================================================================== scipy 2.0</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## SciPy 2.0, in a paragraph
+
+SciPy 2.0 is not out yet, but close: **2.0.0rc1** was uploaded to [PyPI]({pypiScipy}) on
+20 December 2026 (the last stable release is 1.18.1) and `main` already says `2.1.0.dev0`. The
+[release notes]({notes20}) explain why it is a major version:
+
+- **Array API support is on by default** (no more `SCIPY_ARRAY_API=1`): nearly all of `linalg` and
+  `spatial.distance` and every `special` ufunc accept arrays from other libraries (PyTorch, CuPy,
+  JAX…), and functions that support it are now **stricter** about their inputs. That strictness is
+  the backwards-incompatible change.
+- **No Fortran**: the last Fortran (ARPACK, PROPACK, QUADPACK, MINPACK, ODEPACK, FITPACK…) was
+  translated to C over the 1.x series, and the BLAS/LAPACK wrappers are now C++ instead of f2py.
+  This matters for a port: what is left is C, C++, Cython and Python, and C reads well into Nim.
+- The sparse `*_matrix` classes are deprecated in favour of sparse **arrays**; `scipy.misc` and
+  `scipy.odr` are gone; `stats.mstats` is deprecated.
+
+The [Compute Paris 2026 talk]({roadmapTalk}) on the road to 2.0 (the same conference as your
+talk) says the same two headlines: alternative array types out of experimental, and no Fortran
+compiler needed.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== scipy size</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## How big is SciPy
+
+Counted with a small Nim tool (`src/count/loc.nim`) on a shallow clone of `main` from today.
+*Python* is code lines only: no blank lines, comments, docstrings or tests (it agrees with
+Python's own tokenizer to 0.1%). *Compiled* is non-blank C, C++, Cython and Fortran lines that
+SciPy keeps in its own tree. *Tests* are Python lines under `tests/`.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> scipyTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">var</span> rows = scipyRows.filterIt(it.python + it.compiled &gt;= <span class="hljs-number">1000</span>)
+  <span class="hljs-keyword">var</span> small: <span class="hljs-type">ModRow</span> = (<span class="hljs-string">&quot;(eight small ones)&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)
+  <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> scipyRows:
+    <span class="hljs-keyword">if</span> r.python + r.compiled &lt; <span class="hljs-number">1000</span>:
+      small = (small.module, small.python + r.python, small.compiled + r.compiled, small.tests + r.tests)
+  rows.sort(<span class="hljs-keyword">proc</span> (a, b: <span class="hljs-type">ModRow</span>): <span class="hljs-built_in">int</span> = cmp(b.python + b.compiled, a.python + a.compiled))
+  rows.add small
+  tabella(rows, rownameCol = <span class="hljs-string">&quot;module&quot;</span>):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;SciPy, by submodule&quot;</span>, <span class="hljs-string">&quot;lines of code on main, 23 Dec 2026 (2.1.0.dev0, after 2.0.0rc1)&quot;</span>
+    tabStubhead <span class="hljs-string">&quot;scipy.&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;python&quot;</span>: <span class="hljs-string">&quot;Python&quot;</span>, <span class="hljs-string">&quot;compiled&quot;</span>: <span class="hljs-string">&quot;C/C++/Cython&quot;</span>, <span class="hljs-string">&quot;tests&quot;</span>: <span class="hljs-string">&quot;Tests (Python)&quot;</span>}
+    fmtInteger cols(<span class="hljs-string">&quot;python&quot;</span>, <span class="hljs-string">&quot;compiled&quot;</span>, <span class="hljs-string">&quot;tests&quot;</span>)
+    grandSummaryRows {<span class="hljs-string">&quot;Total&quot;</span>: agg.sum}, columns = cols(<span class="hljs-string">&quot;python&quot;</span>, <span class="hljs-string">&quot;compiled&quot;</span>, <span class="hljs-string">&quot;tests&quot;</span>)
+    tabSourceNote <span class="hljs-string">&quot;Small ones: constants, fft, _external, conftest, fftpack, differentiate, datasets, build utils.&quot;</span>
+
+nbTable scipyTable()
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+The compiled column overstates the work. It includes ~16k lines of docstrings kept in C++
+(`_special_ufuncs_docs.cpp`, `lapack_docs.cpp`), four copies of ARPACK (single, double and
+their complex versions, which one Nim generic would cover) and generated wrappers. A fair guess
+is that about **130k** of the 196k are code you would write by hand.
+&quot;&quot;&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### What SciPy stands on
+
+Under `subprojects/` SciPy vendors whole libraries. These are the real &quot;other dependencies&quot;:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> vendoredTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[lib, lang: <span class="hljs-built_in">string</span>, lines: <span class="hljs-built_in">int</span>, used, plan: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;HiGHS&quot;</span>, <span class="hljs-string">&quot;C++&quot;</span>, <span class="hljs-number">177_877</span>, <span class="hljs-string">&quot;`optimize.linprog`, `milp`: LP and MIP solver&quot;</span>, <span class="hljs-string">&quot;**wrap** (it has a C API)&quot;</span>),
+    (<span class="hljs-string">&quot;UNU.RAN&quot;</span>, <span class="hljs-string">&quot;C&quot;</span>, <span class="hljs-number">103_508</span>, <span class="hljs-string">&quot;`stats.sampling`: non-uniform random variates&quot;</span>, <span class="hljs-string">&quot;**wrap**, or skip for a long time&quot;</span>),
+    (<span class="hljs-string">&quot;xsf&quot;</span>, <span class="hljs-string">&quot;C++ (headers)&quot;</span>, <span class="hljs-number">53_042</span>, <span class="hljs-string">&quot;`special`: SciPy's special functions, split out as its own repo&quot;</span>, <span class="hljs-string">&quot;**port**: the core of `special` and `stats`&quot;</span>),
+    (<span class="hljs-string">&quot;SuperLU&quot;</span>, <span class="hljs-string">&quot;C&quot;</span>, <span class="hljs-number">51_730</span>, <span class="hljs-string">&quot;`sparse.linalg.spsolve`, `splu`&quot;</span>, <span class="hljs-string">&quot;**wrap**&quot;</span>),
+    (<span class="hljs-string">&quot;Qhull&quot;</span>, <span class="hljs-string">&quot;C&quot;</span>, <span class="hljs-number">28_623</span>, <span class="hljs-string">&quot;`spatial.ConvexHull`, `Delaunay`, `Voronoi`&quot;</span>, <span class="hljs-string">&quot;**wrap**&quot;</span>),
+    (<span class="hljs-string">&quot;ducc (FFT)&quot;</span>, <span class="hljs-string">&quot;C++&quot;</span>, <span class="hljs-number">10_949</span>, <span class="hljs-string">&quot;`fft`&quot;</span>, <span class="hljs-string">&quot;wrap, or port pocketfft-style code&quot;</span>),
+    (<span class="hljs-string">&quot;biteopt&quot;</span>, <span class="hljs-string">&quot;C++&quot;</span>, <span class="hljs-number">4_500</span>, <span class="hljs-string">&quot;`optimize.biteopt` (new in 2.0)&quot;</span>, <span class="hljs-string">&quot;port or wrap&quot;</span>),
+    (<span class="hljs-string">&quot;COBYQA, PRIMA&quot;</span>, <span class="hljs-string">&quot;Python&quot;</span>, <span class="hljs-number">6_530</span>, <span class="hljs-string">&quot;`optimize.minimize` methods&quot;</span>, <span class="hljs-string">&quot;port&quot;</span>),
+    (<span class="hljs-string">&quot;Boost.Math&quot;</span>, <span class="hljs-string">&quot;C++ (headers)&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-string">&quot;distributions and a few special functions used by `stats`&quot;</span>, <span class="hljs-string">&quot;port what is used&quot;</span>),
+    (<span class="hljs-string">&quot;BLAS / LAPACK&quot;</span>, <span class="hljs-string">&quot;external&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-string">&quot;everything in `linalg` (OpenBLAS in the wheels)&quot;</span>, <span class="hljs-string">&quot;**bind** (nimblas/nimlapack exist)&quot;</span>),
+    (<span class="hljs-string">&quot;array-api-compat/-extra&quot;</span>, <span class="hljs-string">&quot;Python&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-string">&quot;the array API shims&quot;</span>, <span class="hljs-string">&quot;replaced by the Nim array library&quot;</span>)]
+  tabella(rows):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;Vendored libraries and external dependencies&quot;</span>, <span class="hljs-string">&quot;non-blank lines; 0 means not counted (headers used in part, or external)&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;lib&quot;</span>: <span class="hljs-string">&quot;Library&quot;</span>, <span class="hljs-string">&quot;lang&quot;</span>: <span class="hljs-string">&quot;Language&quot;</span>, <span class="hljs-string">&quot;lines&quot;</span>: <span class="hljs-string">&quot;Lines&quot;</span>, <span class="hljs-string">&quot;used&quot;</span>: <span class="hljs-string">&quot;Used by&quot;</span>, <span class="hljs-string">&quot;plan&quot;</span>: <span class="hljs-string">&quot;Port or wrap&quot;</span>}
+    fmtInteger cols(<span class="hljs-string">&quot;lines&quot;</span>)
+    fmtMarkdown cols(<span class="hljs-string">&quot;used&quot;</span>, <span class="hljs-string">&quot;plan&quot;</span>)
+
+nbTable vendoredTable()
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The in-tree classics (ARPACK, PROPACK, QUADPACK, MINPACK, ODEPACK and LSODA, FITPACK, L-BFGS-B,
+TNC, DIRECT, cdflib) are already counted in SciPy's own compiled lines above: they are C
+translations of Fortran now, a few thousand lines each.
+
+### One block, not fifteen
+
+I listed the `import`s between submodules (outside tests and docstrings). Almost every
+submodule imports four to eight others, and there are cycles (`linalg` ↔ `sparse`, `special` ↔
+`optimize`, `stats` → nearly everything), mostly through lazy imports inside functions:
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;Who imports whom inside SciPy (lazy imports included)&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, <span class="hljs-string">&quot;&quot;&quot;
+cluster:       linalg spatial
+constants:     -
+differentiate: optimize special stats
+fft:           special
+integrate:     interpolate linalg optimize sparse special stats
+interpolate:   integrate linalg optimize sparse spatial special stats
+io:            sparse
+linalg:        fft optimize sparse special stats
+ndimage:       special
+optimize:      linalg sparse spatial special stats
+signal:        fft interpolate linalg ndimage optimize spatial special stats
+sparse:        io linalg special
+spatial:       constants interpolate linalg optimize sparse special stats
+special:       integrate linalg optimize
+stats:         differentiate fft integrate interpolate linalg ndimage optimize sparse spatial special&quot;&quot;&quot;</span>)
+
+nbNote(nkIdea, &amp;<span class="hljs-string">&quot;&quot;&quot;
+SciPy's submodules are not separable libraries: splitting them into fifteen Nim repositories
+would mean fifteen repos that all depend on each other. One repository for SciPy, with one Nim
+module per submodule, fits it. The pieces that *are* separable are below it (the array, special
+functions, BLAS/LAPACK, the vendored C libraries), and SciPy itself already split one out: [xsf]({xsf}).
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== sklearn</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## How big is scikit-learn
+
+[scikit-learn]({pypiSklearn}) 1.10.0 is the current release; counted the same way on `main`:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> sklearnTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">var</span> rows = sklearnRows.filterIt(it.python + it.compiled &gt;= <span class="hljs-number">1500</span> <span class="hljs-keyword">and</span> it.module != <span class="hljs-string">&quot;tests&quot;</span>)
+  <span class="hljs-keyword">var</span> rest: <span class="hljs-type">ModRow</span> = (<span class="hljs-string">&quot;(the other 34)&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)
+  <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> sklearnRows:
+    <span class="hljs-keyword">if</span> r.python + r.compiled &lt; <span class="hljs-number">1500</span> <span class="hljs-keyword">or</span> r.module == <span class="hljs-string">&quot;tests&quot;</span>:
+      rest = (rest.module, rest.python + r.python, rest.compiled + r.compiled, rest.tests + r.tests)
+  rows.sort(<span class="hljs-keyword">proc</span> (a, b: <span class="hljs-type">ModRow</span>): <span class="hljs-built_in">int</span> = cmp(b.python + b.compiled, a.python + a.compiled))
+  rows.add rest
+  tabella(rows, rownameCol = <span class="hljs-string">&quot;module&quot;</span>):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;scikit-learn, by subpackage&quot;</span>, <span class="hljs-string">&quot;lines of code on main, 23 Dec 2026 (after 1.10.0)&quot;</span>
+    tabStubhead <span class="hljs-string">&quot;sklearn.&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;python&quot;</span>: <span class="hljs-string">&quot;Python&quot;</span>, <span class="hljs-string">&quot;compiled&quot;</span>: <span class="hljs-string">&quot;Cython/C++&quot;</span>, <span class="hljs-string">&quot;tests&quot;</span>: <span class="hljs-string">&quot;Tests (Python)&quot;</span>}
+    fmtInteger cols(<span class="hljs-string">&quot;python&quot;</span>, <span class="hljs-string">&quot;compiled&quot;</span>, <span class="hljs-string">&quot;tests&quot;</span>)
+    grandSummaryRows {<span class="hljs-string">&quot;Total&quot;</span>: agg.sum}, columns = cols(<span class="hljs-string">&quot;python&quot;</span>, <span class="hljs-string">&quot;compiled&quot;</span>, <span class="hljs-string">&quot;tests&quot;</span>)
+    tabSourceNote <span class="hljs-string">&quot;externals is vendored code (array-api-compat and -extra, packaging): it would not be ported. svm's C++ is libsvm and liblinear: wrap them.&quot;</span>
+
+nbTable sklearnTable()
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+Its runtime dependencies (`pyproject.toml`) are five:
+
+- **NumPy** and **SciPy**: the arrays and the numerics.
+- **joblib**: parallel loops and caching. In Nim, threads (malebolgia, or Nimony's own
+  `std/parfor`) and OpenMP for the hot loops.
+- **threadpoolctl**: limits the BLAS threads while joblib runs its own. A setting of the BLAS
+  binding.
+- **narwhals** (new): a thin, dataframe-agnostic layer, so that estimators accept pandas, Polars,
+  PyArrow… without depending on any. [narwhals]({narwhals}) is used in a handful of places (column
+  transformer, function transformer, feature names, trees and forests). This is your *data frame*:
+  a small Nim concept for &quot;a table of named columns&quot;, with adapters for nanuq and Datamancer.
+
+The hot loops are Cython: trees (`tree/_tree.pyx`, `_splitter.pyx`), histogram gradient boosting,
+coordinate descent and SAG for linear models, k-means and DBSCAN helpers, the pairwise distance
+reductions in `metrics`, k-d and ball trees. They are a natural fit for Nim: typed loops over
+memory views, without the Python/Cython boundary.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== sklearn's scipy</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## The part of SciPy scikit-learn needs
+
+I collected every `from scipy… import …` and every call through `sp.`, `linalg.`, `sparse.`,
+`optimize.`, `special.`, `stats.` in scikit-learn outside its tests:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> sliceTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[module, uses: <span class="hljs-built_in">string</span>, imports: <span class="hljs-built_in">int</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;sparse&quot;</span>, <span class="hljs-string">&quot;`csr_array`, `csc_array`, `coo_array`, `dia_array`, `lil_array`, `issparse`, `hstack`/`vstack` (and the old `*_matrix`)&quot;</span>, <span class="hljs-number">97</span>),
+    (<span class="hljs-string">&quot;special&quot;</span>, <span class="hljs-string">&quot;`expit`, `logit`, `logsumexp`, `xlogy`, `gammaln`, `digamma`, `betaln`, `gammainc`, `erf`, `kv`, `gamma`, `binom`, `comb`, `factorial`, `boxcox`, `inv_boxcox`&quot;</span>, <span class="hljs-number">30</span>),
+    (<span class="hljs-string">&quot;linalg&quot;</span>, <span class="hljs-string">&quot;`svd`, `eigh`, `qr`, `cholesky`, `cho_solve`, `solve`, `solve_triangular`, `lstsq`, `pinv`, `pinvh`, `norm`, `block_diag`, `get_lapack_funcs`, `cython_blas`&quot;</span>, <span class="hljs-number">32</span>),
+    (<span class="hljs-string">&quot;optimize&quot;</span>, <span class="hljs-string">&quot;`minimize` (L-BFGS-B, Newton-CG, BFGS, trust-ncg), `minimize_scalar`, `root`, `linprog` (HiGHS), `linear_sum_assignment`, `approx_fprime`, line search&quot;</span>, <span class="hljs-number">22</span>),
+    (<span class="hljs-string">&quot;stats&quot;</span>, <span class="hljs-string">&quot;`norm`, `expon`, `uniform`, `randint`, `bernoulli`, `chi2`, `rankdata`, `mode`, `boxcox`, `yeojohnson`, `spearmanr`, `kstest`, `gmean`, `f_oneway`, `chisquare`, `entropy`, `gaussian_kde`&quot;</span>, <span class="hljs-number">16</span>),
+    (<span class="hljs-string">&quot;sparse.linalg&quot;</span>, <span class="hljs-string">&quot;`eigsh`, `svds` (ARPACK, PROPACK), `lobpcg`, `lsqr`, `LinearOperator`&quot;</span>, <span class="hljs-number">12</span>),
+    (<span class="hljs-string">&quot;spatial&quot;</span>, <span class="hljs-string">&quot;`distance.cdist`, `pdist`, `squareform`, `hamming`&quot;</span>, <span class="hljs-number">10</span>),
+    (<span class="hljs-string">&quot;sparse.csgraph&quot;</span>, <span class="hljs-string">&quot;`connected_components`, `shortest_path`, `minimum_spanning_tree`, `laplacian`&quot;</span>, <span class="hljs-number">8</span>),
+    (<span class="hljs-string">&quot;cluster&quot;</span>, <span class="hljs-string">&quot;`hierarchy` (agglomerative clustering, dendrograms)&quot;</span>, <span class="hljs-number">3</span>),
+    (<span class="hljs-string">&quot;interpolate, integrate, fft, io&quot;</span>, <span class="hljs-string">&quot;`BSpline`, `trapezoid`, `fft`/`ifft`, `loadmat` (datasets)&quot;</span>, <span class="hljs-number">5</span>)]
+  tabella(rows):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;What scikit-learn imports from SciPy&quot;</span>, <span class="hljs-string">&quot;outside tests; imports = import statements naming that module&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;module&quot;</span>: <span class="hljs-string">&quot;scipy.&quot;</span>, <span class="hljs-string">&quot;uses&quot;</span>: <span class="hljs-string">&quot;What&quot;</span>, <span class="hljs-string">&quot;imports&quot;</span>: <span class="hljs-string">&quot;Imports&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;uses&quot;</span>)
+
+nbTable sliceTable()
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Sized against the SciPy table: the sparse array classes and sparsetools (~18k lines of today's
+code), three csgraph algorithms (~3k), ARPACK in one precision plus `lsqr`, `lobpcg`, `svds`
+(~8k), the LAPACK-backed `linalg` functions (~3k on top of the binding), L-BFGS-B, MINPACK's
+`hybr`, the assignment problem and the line searches (~12k), twenty special functions out of
+xsf (~5k), a dozen distributions and tests without `stats`' full distribution machinery (~6k),
+the distance functions (~3k) and `cluster.hierarchy` (~3k). About **60k lines, a fifth of SciPy**,
+plus a wrapper for HiGHS.
+&quot;&quot;&quot;</span>
+
+nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
+This is the order of work: **the array, then the slice of SciPy scikit-learn needs, then
+scikit-learn's core, then the rest of SciPy**. You get something usable early (a Nim scikit-learn
+that fits and predicts), and the parts of SciPy nobody asked for yet wait.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== the array</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## The array: the array API standard and Nim concepts
+
+### What the standard asks for
+
+The [Python array API standard]({arrayApi}) is the common subset of NumPy, PyTorch, CuPy, JAX and
+Dask that SciPy 2.0 and scikit-learn now target. The [2025.12 revision]({arrayApi2025}) is the
+current one (it added `isin`, `broadcast_shapes`, `linalg.eig`, `linalg.eigvals`). Counting the
+functions in its stubs:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> apiTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[group: <span class="hljs-built_in">string</span>, n: <span class="hljs-built_in">int</span>, examples: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;Element-wise&quot;</span>, <span class="hljs-number">67</span>, <span class="hljs-string">&quot;`add`, `exp`, `log1p`, `atan2`, `isnan`, `where`-style ops, bitwise, comparisons&quot;</span>),
+    (<span class="hljs-string">&quot;Linear algebra extension&quot;</span>, <span class="hljs-number">25</span>, <span class="hljs-string">&quot;`cholesky`, `eigh`, `qr`, `svd`, `solve`, `inv`, `matrix_norm`, `eig` (new)&quot;</span>),
+    (<span class="hljs-string">&quot;Creation&quot;</span>, <span class="hljs-number">16</span>, <span class="hljs-string">&quot;`asarray`, `zeros`, `arange`, `linspace`, `eye`, `meshgrid`, `*_like`&quot;</span>),
+    (<span class="hljs-string">&quot;Manipulation&quot;</span>, <span class="hljs-number">15</span>, <span class="hljs-string">&quot;`reshape`, `concat`, `stack`, `permute_dims`, `broadcast_to`, `flip`, `repeat`&quot;</span>),
+    (<span class="hljs-string">&quot;FFT extension&quot;</span>, <span class="hljs-number">14</span>, <span class="hljs-string">&quot;`fft`, `ifft`, `rfft`, `fftfreq`, …&quot;</span>),
+    (<span class="hljs-string">&quot;Statistical&quot;</span>, <span class="hljs-number">9</span>, <span class="hljs-string">&quot;`sum`, `mean`, `std`, `var`, `max`, `cumulative_sum`, `prod`&quot;</span>),
+    (<span class="hljs-string">&quot;Data types, searching, sets, sorting, utility, indexing, info&quot;</span>, <span class="hljs-number">30</span>, <span class="hljs-string">&quot;`astype`, `result_type`, `argmax`, `nonzero`, `searchsorted`, `unique_*`, `sort`, `take`, `all`, `any`&quot;</span>),
+    (<span class="hljs-string">&quot;Linear algebra (main)&quot;</span>, <span class="hljs-number">4</span>, <span class="hljs-string">&quot;`matmul`, `tensordot`, `vecdot`, `matrix_transpose`&quot;</span>)]
+  tabella(rows, rownameCol = <span class="hljs-string">&quot;group&quot;</span>):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;The array API standard, 2025.12&quot;</span>, <span class="hljs-string">&quot;functions in data-apis/array-api's stubs, plus the array object's operators and attributes&quot;</span>
+    tabStubhead <span class="hljs-string">&quot;Group&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;n&quot;</span>: <span class="hljs-string">&quot;Functions&quot;</span>, <span class="hljs-string">&quot;examples&quot;</span>: <span class="hljs-string">&quot;For example&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;examples&quot;</span>)
+    grandSummaryRows {<span class="hljs-string">&quot;Total&quot;</span>: agg.sum}, columns = cols(<span class="hljs-string">&quot;n&quot;</span>)
+
+nbTable apiTable()
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+SciPy and scikit-learn still call NumPy directly too. Of the NumPy calls outside tests and
+docstrings, about **70%** are to names in the standard (15,673 calls to 432 distinct names in
+SciPy, 6,475 to 284 in scikit-learn). Much of the rest has a standard spelling under another
+name (`concatenate` → `concat`, `unique` → `unique_values`, `linalg.norm` → `vector_norm`) or is
+small (`dot`, `hstack`, `atleast_2d`, `diag`, `bincount`). The real extras are `einsum`,
+`errstate`, `percentile`/`median`, NumPy's random generators, and Cython typed memory views.
+&quot;&quot;&quot;</span>
+
+nbNote(nkNim, <span class="hljs-string">&quot;&quot;&quot;
+**The random numbers.** scikit-learn's `random_state` means NumPy's `RandomState` (Mersenne
+Twister) and SciPy's means `default_rng` (PCG64). To compare a Nim port with the real thing
+number for number, the Nim array library needs both generators bit-for-bit, with NumPy's
+algorithms for normal, uniform and permutation draws. Without them, tests can only compare
+statistics, not values.
+&quot;&quot;&quot;</span>)
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+### How Python does generic code, and how Nim would
+
+In SciPy 2.0 a function starts with `xp = array_namespace(x, y)` and calls `xp.exp(x)`: the
+&quot;generic&quot; is a runtime lookup of a module, with the dtype and the device checked at run time.
+In Nim the same thing is a generic constrained by a **concept**: the functions an array type must
+have, checked by the compiler. Nim has had concepts for a long time; what you remember right is
+that only **Nimony** (the compiler that will become Nim 3) checks them properly
+([differences]({nimonyDiff})):
+
+&gt; `proc mygeneric[T: &lt;ConceptHere&gt;](...) = ...`. Generic bodies are checked at their
+&gt; declaration. Benefit: increased compile-time checking.
+
+In Nim 2 (2.2.4 and 2.4.2, tried today) a concept constrains which types a generic *accepts*,
+but the body is only checked when it is instantiated with a concrete type. In Nimony the body must
+use only what the concepts promise ([concepts]({nimonyConcepts})): the generic is checked once,
+for every type that will ever satisfy it.
+
+### A spike that runs on Nimony
+
+A tiny array API: a `Number` concept for the element, an `NdArray[T]` container concept, three
+generic functions, and two backends that know nothing of each other: a dense array that owns its
+data, and a strided view on a buffer (every other element). Built with Nimony at commit
+{readFile(here / &quot;spike&quot; / &quot;VERSIONS.txt&quot;).splitLines[0].split(' ')[1]} of today:
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/spike/arrayapi.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;arrayapi.nim&quot;</span>).strip)
+nbFile(<span class="hljs-string">&quot;Its output, with Nimony&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;arrayapi.nimony.txt&quot;</span>).strip)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Two things the compiler made me write, which show what &quot;checked&quot; means:
+
+- `default(T)` needs `T` to satisfy `HasDefault`, Nimony's concept for types with a default
+  value. So `Number` inherits it (`concept of HasDefault`): zero is a capability too.
+- `newSeq[T](n)` needs the same, so the dense backend's `emptyLike` is `[T: HasDefault]`.
+
+And here is a generic with a mistake: it adds and divides `T` values, but its concept only
+promises `size` and `at`. Nothing ever calls it.
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/spike/checked.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;checked.nim&quot;</span>).strip)
+nbFile(<span class="hljs-string">&quot;Nimony: rejected at the declaration&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;checked.nimony.txt&quot;</span>).strip)
+nbFile(<span class="hljs-string">&quot;Nim 2.4.2: compiles and runs&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;checked.nim2.txt&quot;</span>).strip)
+
+nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
+This is the property you want for a library of 400k lines: every generic function of the array
+API, of special functions and of the estimators is checked against its concepts once, and an
+array type (a dense array, an Arraymancer tensor, an Arrow column, a GPU buffer) either satisfies
+the concept or is told exactly what it lacks.
+&quot;&quot;&quot;</span>)
+
+nbNote(nkRock, &amp;<span class="hljs-string">&quot;&quot;&quot;
+Nimony moves every day: the stdlib's own `concept of` syntax needs a Nim parser no release has
+(its install notes say so), the error messages list every overload they tried (the two errors
+above came with 19 lines of candidates), and there is no package ecosystem yet (no Arraymancer,
+nimpy or nimble packages built for it). A 400k-line port on a moving compiler is a bet. The
+[nimiboth]({nimiboth}) experiment showed the other way: code in the subset that both Nim 2 and
+Nimony accept.
+&quot;&quot;&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### A design that keeps the bet small
+
+Most of SciPy's and scikit-learn's numerical code is not generic over the array library: it is
+loops over `float64` (sometimes `float32` or complex) memory, in C or Cython. So:
+
+1. **Kernels** take a concrete strided view: a pointer, a shape, strides and an element type
+   `T` (like NumPy's C API, DLPack or Cython's typed memory views). Plain Nim, generic only over
+   `T`, written in the subset Nim 2 and Nimony both accept. This is where 90% of the lines go.
+2. **The public API** is generic over any array type that satisfies `NdArray[T]` (and can
+   lend a strided view without copying): the array API functions, `scipy.special`'s ufuncs,
+   the estimators' `fit`/`predict`. Checked by Nimony; on Nim 2 the same concepts still
+   document and select overloads.
+3. **Backends**: one reference dense array in the array repo; adapters for Arraymancer tensors
+   and for Arrow columns (Polars, behind nanuq, keeps its data in Arrow's memory format); later GPU.
+
+The dtype rules of the standard (type promotion, `result_type`) become compile-time functions on
+types: `add(int8 array, float32 array)` has a known result type, which is checked at compile time
+instead of run time.
+&quot;&quot;&quot;</span>
+
+nbNote(nkNim, <span class="hljs-string">&quot;&quot;&quot;
+**The data frame**, the same way: a `Frame` concept (column names, a column by name as an
+`NdArray` or a string column, number of rows), which is what scikit-learn asks of narwhals. nanuq
+and Datamancer each get an adapter. scikit-learn's own data stays arrays.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== what nim has</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## What Nim already has
+
+From your talk [Sailing Seas of Scientific Nim]({talk}) ([blog post]({talkBlog})), its deep dives
+on [the data stack]({ddPenguins}), [nanuq and tabelline]({ddPolars}) and
+[interoperability]({ddInterop}), and the Nimble package list today:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> nimTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[lib, what, use: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (&amp;<span class="hljs-string">&quot;[Arraymancer]({arraymancer})&quot;</span>, <span class="hljs-string">&quot;tensors up to rank 7, BLAS/LAPACK linear algebra, k-d tree, k-means, DBSCAN, PCA, deep learning; ~29k lines; last release Oct 2024, commits in Nov 2026&quot;</span>, <span class="hljs-string">&quot;a backend (adapter), and a source for kernels; the array API layer would sit on top&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[numericalnim]({numericalnim})&quot;</span>, <span class="hljs-string">&quot;integration, ODEs, optimization, interpolation, RBF; ~4k lines; last commit Sep 2024&quot;</span>, <span class="hljs-string">&quot;ideas and tests for `integrate`/`optimize`; too small to build on&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[Datamancer]({datamancer}) and [nanuq]({nanuq})&quot;</span>, <span class="hljs-string">&quot;dataframes: dplyr-like in Nim; Polars through a C ABI (116 of 128 feature groups)&quot;</span>, <span class="hljs-string">&quot;the two `Frame` adapters&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[tabelline]({tabellineGh})&quot;</span>, <span class="hljs-string">&quot;display tables after gt / Great Tables&quot;</span>, <span class="hljs-string">&quot;every table of the docs (as here)&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[naffprop]({naffprop})&quot;</span>, <span class="hljs-string">&quot;affinity propagation in Nim, a scikit-learn estimator through nimpy; passes `check_estimator`, 1.1–2.9x faster than scikit-learn&quot;</span>, <span class="hljs-string">&quot;**the precedent**: one estimator, tested against scikit-learn, shipped as wheels&quot;</span>),
+    (<span class="hljs-string">&quot;nimblas, nimlapack (andreaferretti)&quot;</span>, <span class="hljs-string">&quot;BLAS and LAPACK bindings&quot;</span>, <span class="hljs-string">&quot;the start of the LAPACK binding, or replaced by a futhark-generated one&quot;</span>),
+    (<span class="hljs-string">&quot;impulse, fftw3, kissfft (SciNim and others)&quot;</span>, <span class="hljs-string">&quot;FFT&quot;</span>, <span class="hljs-string">&quot;`fft` until ducc is wrapped or ported&quot;</span>),
+    (<span class="hljs-string">&quot;spfun (c-blake), gsl, nlopt, mpfit&quot;</span>, <span class="hljs-string">&quot;a few special functions; wrappers of GSL, NLopt, cMPFIT&quot;</span>, <span class="hljs-string">&quot;references, or quick wrappers to compare against&quot;</span>),
+    (<span class="hljs-string">&quot;nimpy, nimlang-pypi&quot;</span>, <span class="hljs-string">&quot;Python ↔ Nim; wheels for Nim packages&quot;</span>, <span class="hljs-string">&quot;the test oracle (call the real SciPy), and a way to ship the port back to Python&quot;</span>)]
+  tabella(rows):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;The scientific Nim this would build on&quot;</span>, <span class="hljs-string">&quot;checked 23 Dec 2026&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;lib&quot;</span>: <span class="hljs-string">&quot;Library&quot;</span>, <span class="hljs-string">&quot;what&quot;</span>: <span class="hljs-string">&quot;What it has&quot;</span>, <span class="hljs-string">&quot;use&quot;</span>: <span class="hljs-string">&quot;Role here&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;lib&quot;</span>, <span class="hljs-string">&quot;what&quot;</span>, <span class="hljs-string">&quot;use&quot;</span>)
+
+nbTable nimTable()
+
+nbNote(nkRock, &amp;<span class="hljs-string">&quot;&quot;&quot;
+Your talk's rocks, still true: classic ML in Nim &quot;is only seeds: a few algorithms, no
+scikit-learn&quot;; there is more than one tensor library; and the stack rests on a few people
+(Vindaar, mratsim, Clonkk, HugoGranstrom). A port of this size would be the biggest thing in
+[SciNim]({scinim}): worth telling them early, and deciding whether it lives there.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== repos</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## A split into repositories
+
+Following the layers above. The names are placeholders: you will want better ones.
+&quot;&quot;&quot;</span>
+
+nbRepos(@[
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;nimarray&quot;</span>, tag: <span class="hljs-string">&quot;base&quot;</span>, size: <span class="hljs-string">&quot;new · ~15k lines&quot;</span>,
+       what: <span class="hljs-string">&quot;The array API: concepts (`Number`, `NdArray[T]`, `Frame`), dtype promotion, a reference strided array, the ~180 functions, NumPy-compatible RNGs, a conformance suite. Nim 2 + Nimony.&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;lapack bindings&quot;</span>, tag: <span class="hljs-string">&quot;wrap&quot;</span>, size: <span class="hljs-string">&quot;bind · ~4k lines&quot;</span>,
+       what: <span class="hljs-string">&quot;BLAS and LAPACK (OpenBLAS), thread control (threadpoolctl). Adopt nimblas/nimlapack or regenerate with futhark.&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;xsf port&quot;</span>, tag: <span class="hljs-string">&quot;base&quot;</span>, size: <span class="hljs-string">&quot;port · ~50k lines&quot;</span>,
+       what: <span class="hljs-string">&quot;Special functions, mirroring SciPy's own split: gamma, beta, Bessel, erf, elliptic, orthogonal polynomials, distributions' cdfs.&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;C library wrappers&quot;</span>, tag: <span class="hljs-string">&quot;wrap&quot;</span>, size: <span class="hljs-string">&quot;wrap · ~1–2k each&quot;</span>,
+       what: <span class="hljs-string">&quot;HiGHS, SuperLU, Qhull, UNU.RAN, ducc: one small repo each (or one together), each with its library built from source.&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;scipy port&quot;</span>, tag: <span class="hljs-string">&quot;scipy&quot;</span>, size: <span class="hljs-string">&quot;port · ~180k lines&quot;</span>,
+       what: <span class="hljs-string">&quot;One module per submodule: sparse, linalg, optimize, stats, spatial, cluster, interpolate, integrate, signal, ndimage, fft, io. The sklearn slice first.&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;scikit-learn port&quot;</span>, tag: <span class="hljs-string">&quot;sklearn&quot;</span>, size: <span class="hljs-string">&quot;port · ~100k lines&quot;</span>,
+       what: <span class="hljs-string">&quot;Estimator concepts, pipelines, model selection, metrics, and the estimators; libsvm/liblinear wrapped. A nimpy layer can expose it to Python, as naffprop does.&quot;</span>)])
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+How the estimator API translates is the hardest design question on the scikit-learn side.
+`get_params`/`set_params`, `clone`, `Pipeline` of different steps and `GridSearchCV` over dicts
+of parameters are runtime reflection in Python. In Nim: parameters as plain objects (with
+`fieldPairs` for introspection), estimator concepts for the generic code, and an object
+hierarchy or sum type where a pipeline holds steps of different types.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== estimate</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## How much work
+
+Thread-days: one Claude thread working for a day with tests, which is how nanuq (18.6k Nim
+lines in 13 active days) and tabelline (54k lines in 9 active days) were made. Numerical ports
+need slower, careful checks against the reference, so I assume **~3k lines of Nim a day**,
+including the tests that compare with SciPy and scikit-learn. Your reviewing time is not
+included, and it will be the bottleneck.
+&quot;&quot;&quot;</span>
+
+nbBars(<span class="hljs-string">&quot;Lines of code today, by piece of work&quot;</span>, @[
+  (<span class="hljs-string">&quot;array + RNG&quot;</span>, <span class="hljs-number">15_000</span>, <span class="hljs-number">0</span>),
+  (<span class="hljs-string">&quot;BLAS/LAPACK&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-number">4_000</span>),
+  (<span class="hljs-string">&quot;sklearn slice&quot;</span>, <span class="hljs-number">60_000</span>, <span class="hljs-number">178_000</span>),
+  (<span class="hljs-string">&quot;rest of SciPy&quot;</span>, <span class="hljs-number">190_000</span>, <span class="hljs-number">195_000</span>),
+  (<span class="hljs-string">&quot;xsf (special)&quot;</span>, <span class="hljs-number">53_000</span>, <span class="hljs-number">0</span>),
+  (<span class="hljs-string">&quot;scikit-learn&quot;</span>, <span class="hljs-number">124_000</span>, <span class="hljs-number">8_500</span>)])
+
+<span class="hljs-keyword">proc</span> effortTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[piece, today, nim, days, depends: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;1. nimarray&quot;</span>, <span class="hljs-string">&quot;a spec of ~180 functions&quot;</span>, <span class="hljs-string">&quot;12–18k&quot;</span>, <span class="hljs-string">&quot;6–10&quot;</span>, <span class="hljs-string">&quot;-&quot;</span>),
+    (<span class="hljs-string">&quot;2. BLAS/LAPACK binding&quot;</span>, <span class="hljs-string">&quot;external libraries&quot;</span>, <span class="hljs-string">&quot;3–5k&quot;</span>, <span class="hljs-string">&quot;2–3&quot;</span>, <span class="hljs-string">&quot;-&quot;</span>),
+    (<span class="hljs-string">&quot;3. SciPy slice for scikit-learn&quot;</span>, <span class="hljs-string">&quot;~60k lines + HiGHS wrapper&quot;</span>, <span class="hljs-string">&quot;45–55k&quot;</span>, <span class="hljs-string">&quot;15–20&quot;</span>, <span class="hljs-string">&quot;1, 2&quot;</span>),
+    (<span class="hljs-string">&quot;4. scikit-learn core&quot;</span>, <span class="hljs-string">&quot;~45k of its 132k&quot;</span>, <span class="hljs-string">&quot;35–45k&quot;</span>, <span class="hljs-string">&quot;12–15&quot;</span>, <span class="hljs-string">&quot;3&quot;</span>),
+    (<span class="hljs-string">&quot;**Milestone: scikit-learn core on a Nim array**&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;**~100k**&quot;</span>, <span class="hljs-string">&quot;**~35–50**&quot;</span>, <span class="hljs-string">&quot;&quot;</span>),
+    (<span class="hljs-string">&quot;5. the rest of scikit-learn&quot;</span>, <span class="hljs-string">&quot;~85k lines&quot;</span>, <span class="hljs-string">&quot;55–65k&quot;</span>, <span class="hljs-string">&quot;18–25&quot;</span>, <span class="hljs-string">&quot;4&quot;</span>),
+    (<span class="hljs-string">&quot;6. special functions (xsf + `special`)&quot;</span>, <span class="hljs-string">&quot;~80k lines&quot;</span>, <span class="hljs-string">&quot;50–60k&quot;</span>, <span class="hljs-string">&quot;15–20&quot;</span>, <span class="hljs-string">&quot;1&quot;</span>),
+    (<span class="hljs-string">&quot;7. the rest of SciPy&quot;</span>, <span class="hljs-string">&quot;~190k lines + 4 C wrappers&quot;</span>, <span class="hljs-string">&quot;150–180k&quot;</span>, <span class="hljs-string">&quot;50–65&quot;</span>, <span class="hljs-string">&quot;3, 6&quot;</span>),
+    (<span class="hljs-string">&quot;**Everything**&quot;</span>, <span class="hljs-string">&quot;~510k lines + wrappers&quot;</span>, <span class="hljs-string">&quot;**~400k**&quot;</span>, <span class="hljs-string">&quot;**~120–160**&quot;</span>, <span class="hljs-string">&quot;&quot;</span>)]
+  tabella(rows):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;An estimate, in thread-days&quot;</span>, <span class="hljs-string">&quot;very rough: ±50%, more for the parts that need numerical care&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;piece&quot;</span>: <span class="hljs-string">&quot;Piece&quot;</span>, <span class="hljs-string">&quot;today&quot;</span>: <span class="hljs-string">&quot;Source today&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>: <span class="hljs-string">&quot;Nim lines&quot;</span>, <span class="hljs-string">&quot;days&quot;</span>: <span class="hljs-string">&quot;Thread-days&quot;</span>, <span class="hljs-string">&quot;depends&quot;</span>: <span class="hljs-string">&quot;Needs&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;piece&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, <span class="hljs-string">&quot;days&quot;</span>)
+
+nbTable effortTable()
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Threads can run in parallel once the array exists: special functions, the C wrappers and the
+SciPy slice do not wait for each other. So the calendar time depends on how many threads you run
+and how fast you can review, not on the thread-days alone.
+
+The tests are the other half of the work and the reason it can be trusted. SciPy has 184k lines
+of tests and scikit-learn 127k: rather than porting them line by line, generate **reference values
+from the real libraries** (a Python script per module writes inputs and outputs to files; or call
+them through nimpy) and port the tests that check behaviour (edge cases, errors, invariants).
+scikit-learn's `check_estimator` is a ready conformance suite for every estimator, as naffprop shows.
+&quot;&quot;&quot;</span>
+
+nbNote(nkRock, <span class="hljs-string">&quot;&quot;&quot;
+Where the estimate is most likely wrong:
+
+- **Special functions and distributions** are full of numerical subtleties (asymptotic
+  expansions, cancellation, edge cases tested to the last ulp). They port slowly and need the
+  reference values most.
+- **NumPy behaviour** hides everywhere: broadcasting corner cases, `nan` handling, integer
+  overflow, sort stability, the exact random streams. The array library carries all of it.
+- **Nimony** may change under the code, and Nim 2 checks less than you want.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== next</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## What I would do first
+
+1. **The array spike, for real**: `nimarray` with the concepts, a strided reference array, 30
+   functions of the standard, type promotion, and the Mersenne Twister of `RandomState`, compiled
+   by both Nim 2.4 and Nimony in CI. A week of thread work; it decides the shape of everything else.
+2. **One vertical slice**: `LogisticRegression` with L-BFGS-B, which needs `special.expit` and
+   `logsumexp`, `optimize.minimize`, a few array functions and the estimator API. Checked against
+   scikit-learn on the same data, number for number.
+3. Then decide, with numbers from those two, how many threads to run on the slice of SciPy.
+
+## How this was measured
+
+- Sources: shallow clones of [scipy/scipy](&quot;&quot;&quot;</span> &amp; scipyGh &amp; <span class="hljs-string">&quot;&quot;&quot;) and [scikit-learn](&quot;&quot;&quot;</span> &amp; sklearnGh &amp; <span class="hljs-string">&quot;&quot;&quot;) `main`, xsf and unuran (git submodules of SciPy), data-apis/array-api, nim-lang/nimony,
+  23 Dec 2026. PyPI for release dates.
+- Lines: `src/count/loc.nim` (its outputs are `src/count/*.tsv`); the vendored libraries with the
+  same tool.
+- Imports between modules and from scikit-learn into SciPy: `grep` on import lines outside tests
+  and docstring examples. NumPy names: every `np.name` outside tests and docstring examples,
+  compared with the names in the 2025.12 stubs.
+- The spike: `src/spike/run.sh` (Nimony built from source, Nim 2.4.2).
+- The estimate is a judgement, not a measurement.
+&quot;&quot;&quot;</span>
+
+nbSave
+addToc(nb.doc.filename)
+</code></pre>
+</section>
+  
+<script>
+  function toggleSourceDisplay() {
+    var btn = document.getElementById("show")
+    var source = document.getElementById("source");
+    if (btn.innerHTML=="Show Source") {
+      btn.innerHTML = "Hide Source";
+      source.style.display = "block";
+    } else {
+      btn.innerHTML = "Show Source";
+      source.style.display = "none";
+    }
+  }
+</script>
+  
+<!-- claude-artifacts:backlink -->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#ca-backlink{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1a22;background:rgba(251,250,252,.96);
+border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12);
+-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#ca-backlink:hover,#ca-backlink:focus-visible{text-decoration:underline}
+@media (prefers-color-scheme:dark){#ca-backlink{color:#ece6ef;background:rgba(23,19,26,.94);border-color:rgba(255,255,255,.18)}}
+@media print{#ca-backlink{display:none}}
+body.rv-on #ca-backlink{display:none}
+</style>
+<a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a>
+<!-- /claude-artifacts:backlink -->
+</body>
