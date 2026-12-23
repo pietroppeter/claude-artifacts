@@ -83,6 +83,10 @@ nbTldr &"""
 - JAX itself is Python; what you can wrap is **XLA through its C API, PJRT**: build a StableHLO
   program in Nim, let a PJRT plugin compile and run it on CPU, GPU or TPU. MLX (C API), libtorch
   (flambeau, C++) and ArrayFire (C API) are the other doors.
+- **Backends as static libraries work**, even Nim to Nim: Arraymancer's `float64` kernels built
+  once and linked are ~3x faster to compile against, and **Nimony links them too**, without
+  compiling any of Arraymancer. Two Nim runtimes collide at link time; hiding the library's
+  symbols fixes it.
 - **Concepts can say what a backend can do**: an `Elementwise` concept that a tracer satisfies,
   an `Indexed` one that only eager arrays do. SciPy writes this in a docs table per function; in
   Nim it is a compile error at the call.
@@ -292,6 +296,80 @@ libtorch through flambeau needs Nim's C++ code generator, and Nimony has no C++ 
 backends through **C APIs** (PJRT, mlx-c, ArrayFire, DLPack), and keep libtorch as a Nim 2 only
 adapter.
 """)
+
+# ====================================================================== static libraries
+nbText: """
+## Backends as static libraries
+
+Your proposal: ship a backend as a compiled static library, even when both sides are Nim, so a
+user links it instead of compiling its source every time. I tried it on Arraymancer: four of its
+`float64` operations (a BLAS matrix product, `exp`, `sum`, LAPACK's SVD) behind a C ABI, built once
+with `--app:staticlib`, then linked by a small Nim 2 program and by a Nimony one.
+"""
+
+nbFile("src/staticlib/amkernels.nim: the library", "nim", readFile(here / "staticlib" / "amkernels.nim").strip)
+nbFile("src/staticlib/client_lib.nim: a Nim 2 client, no Arraymancer source", "nim", readFile(here / "staticlib" / "client_lib.nim").strip)
+
+nbText: """
+The first link failed: a Nim static library carries its own copy of Nim's runtime (`system`), and
+the client has one too, so the linker found every runtime symbol twice (`multiple definition of
+'allocPages_u0__system'`). `--nimMainPrefix` renames only `NimMain`. The fix is three standard
+tools after the build: merge the library's objects into one (`ld -r`), make every symbol local
+except the five exported ones (`objcopy --keep-global-symbols`), and archive it again. Then each
+side has a private runtime and they never meet (`src/staticlib/build.sh` does all of it):
+"""
+
+nbFile("Build times on this container (src/staticlib/results.txt)", "text", readFile(here / "staticlib" / "results.txt").strip)
+nbFile("Output of the client that imports Arraymancer, and of the one that links it (the same)", "text", readFile(here / "staticlib" / "out_lib.txt").strip)
+
+nbText: """
+And the part I did not expect to work so easily: **Nimony links it too.** Arraymancer is a Nim 2
+library full of macros (I did not try to compile it with Nimony), but its compiled kernels are just
+C symbols:
+"""
+
+nbFile("src/staticlib/client_nimony.nim", "nim", readFile(here / "staticlib" / "client_nimony.nim").strip)
+nbFile("Its output, with Nimony", "text", readFile(here / "staticlib" / "out_nimony.txt").strip)
+
+nbText: """
+### My opinion: yes, for the leaves, with a generic layer on top
+
+I agree, and the spike makes the case stronger than compile times alone:
+
+- **Compile time.** For this four-line client, about 3x faster cold and warm, and 8k lines of
+  generated C instead of 65k. In a real program that instantiates many generics the gap grows,
+  because Nim 2 has no incremental compilation and re-instantiates every generic on every build.
+  (Nimony compiles modules separately and caches them, so the gap may shrink there.)
+- **The bridge between compilers.** A Nim 2 library (Arraymancer, flambeau with its C++ libtorch)
+  built as a static library with a C ABI is usable from Nimony today. This solves the C++ problem
+  above: libtorch stays behind a library built with `nim cpp`, and the Nimony side only sees C.
+- **No dependency resolution for users**: Arraymancer pulls nine other Nimble packages; the library is
+  one file plus BLAS and LAPACK.
+- **The same library serves C, Python and Rust**, as nanuq does for Polars in the other direction.
+
+What it costs, and how to pay it:
+
+- **Genericity, by monomorphization.** Every exported function exists for a fixed list of
+  types. That is how NumPy works too: its ufuncs are precompiled loops per dtype. Ship `float32`,
+  `float64`, `int32`, `int64`, `bool`, `complex64`, `complex128`, and keep the **generic Nim source
+  path** for everything else (units, dual numbers, intervals): the front end picks the compiled
+  kernel when `T` is a shipped type (`when T is float64`) and the generic one otherwise.
+- **No fusion across the boundary.** `exp(a) * b + c` becomes three calls and two temporaries;
+  Arraymancer's fused `map_inline` with a user's expression cannot cross a C ABI. Either export the
+  common fused kernels, or let the generic path (or a tracer for XLA) handle expressions.
+- **Two runtimes, two allocators.** Memory allocated inside the library must be freed inside it.
+  In the spike the caller owns every buffer, which is the clean rule (DLPack's deleter is the other
+  way). Exceptions cannot cross either: return error codes.
+- **Builds per platform**, and CPU features: build for a baseline and dispatch at run time (as
+  NumPy does) or ship variants (AVX2, AVX-512, NEON).
+- **The symbol step is a workaround.** Nim could do it itself: a `--app:staticlib` that keeps only
+  `exportc` symbols global would be a small, useful compiler or Nimble feature.
+
+So in the architecture of this page: the **backends are the static libraries** (an
+Arraymancer-based CPU kernel library, libtorch, and the C APIs of XLA and MLX), the **concepts and
+the generic front end are source**, compiled by Nim 2 and Nimony. I could not find what went wrong
+with earlier attempts to ship Arraymancer as a library, so I have not compared with them.
+"""
 
 # ====================================================================== capabilities
 nbText: &"""
