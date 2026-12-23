@@ -4,7 +4,7 @@
 import std/[strformat, os, random, strutils]
 import nimib
 import tabelline, tabelline/nimib
-import lib/[blocks, colorsudoku, vision, toc, neural, lab, modelRaw, modelWb]
+import lib/[blocks, colorsudoku, vision, toc, neural, lab, modelRaw, modelWb, digits, modelDigits]
 import tools/ppm
 import lib/style as pagestyle   # (as: tabelline exports a `style` too)
 import review   # tabelline's review mode (config.nims)
@@ -40,7 +40,7 @@ ognuno dei nove quadrati 3×3 ogni colore compare una volta sola. Qui sotto c'è
 scatola, pronta da giocare col dito. Sceglie il colore in basso, tocca un foro.
 """
 
-nbBoard("La scheda della foto della scatola: 29 pioli di partenza (quelli col puntino chiaro non si spostano). 💡 spiega la prossima mossa, ✓ dice se finora è tutto giusto, ▶ risolve una mossa alla volta, 🤖 mostra come la risolve un computer. In **Prepara** si costruisce o si controlla una scheda nuova.")
+nbBoard("La scheda della foto della scatola: 29 pioli di partenza (quelli col puntino chiaro non si spostano). I pioli si **trascinano**: dalla tavolozza a un foro, da un foro all'altro, o fuori dalla tavola per toglierli; mentre trascini, i puntini arancioni sono i fori dove quel colore può andare. Toccare funziona ancora: scegli un colore, tocca un foro. 💡 aiuta a gradini, ✓ dice se finora è tutto giusto, ▶ risolve una mossa alla volta, 🤖 mostra come la risolve un computer. In **Prepara** si costruisce o si controlla una scheda nuova.")
 
 nbText: """
 Tutto quello che succede sulla tavola (le regole, i suggerimenti, il controllo, le animazioni,
@@ -48,6 +48,16 @@ il generatore di schede nuove e la lettura delle foto più giù) è **Nim compil
 JavaScript**, dentro questa pagina. Niente server, niente WebAssembly, niente modelli da
 scaricare: funziona anche offline, e in tasca.
 """
+
+nbNote(nkNim, """
+Il trascinamento è **dichiarativo**, come nella pagina
+[Declarative Dragging, in Nim](https://pietroppeter.github.io/claude-artifacts/declarative-dragging-nim/)
+(dall'idea di Dragology di Horowitz, Blinn e Heer): nessun codice dice "se il dito è qui,
+sposta il piolo là". `lib/drag.nim` riceve l'elenco degli stati che il trascinamento può
+raggiungere (il piolo in ognuno dei fori vuoti) e mostra quello in cui il piolo atterra più
+vicino al dito, `closest(stati).within(raggio).orElse(aCasa)`. Fuori dal raggio di ogni foro, il
+piolo torna a casa: nella tavolozza, o nella gomma se veniva dalla tavola.
+""")
 
 nbTocHere
 
@@ -68,10 +78,43 @@ nbCode:
 
 nbText: """
 **Una soluzione sola**: è il primo controllo che conta, ed è anche la prova che ho letto bene
-la foto. Un piolo letto male quasi sempre dà zero soluzioni (due colori uguali che si vedono,
-o un vicolo cieco) oppure tante. `countSolutions` è un backtracking di una ventina di righe:
-cerca il foro con meno colori possibili, li prova uno per uno, e si ferma appena ne trova
-`limit`.
+la foto. Come funziona il conto è spiegato poco più giù.
+"""
+
+nbText: """
+### Come si controlla che la soluzione sia una sola
+
+L'idea è contare le soluzioni, ma senza contarle tutte: **basta arrivare a due**. Se la
+ricerca ne trova una e poi una seconda, la scheda è ambigua e ci si può fermare. Se finisce
+dopo averne trovata una sola, era unica. La ricerca è un backtracking, cioè un "prova e torna
+indietro" ordinato:
+
+1. Per ogni foro vuoto calcola i **colori ancora possibili**, togliendo quelli già presenti
+   nella sua riga, nella sua colonna e nel suo quadrato. Sono nove bit, uno per colore.
+2. Prende il foro con **meno possibilità**. Se un foro ne ha zero, questa strada è un vicolo
+   cieco e si torna indietro. Se ne ha una sola, è una mossa obbligata, non un tentativo.
+3. Prova i colori di quel foro uno alla volta e per ognuno **ricomincia dal punto 1** con la
+   tavola un po' più piena. Se la tavola si riempie, ha trovato una soluzione e la conta.
+
+Scegliere sempre il foro più vincolato è il trucco che rende tutto veloce: quasi sempre c'è un
+foro con una sola possibilità, e i veri tentativi sono pochissimi. Per la scheda della
+scatola:
+"""
+
+nbCode:
+  let st = searchStats(scatola)
+  echo st.solutions, " soluzione; posizioni visitate: ", st.nodes,
+    "; al massimo ", st.maxDepth, " tentativi aperti insieme"
+  var vuota: Grid
+  let sv = searchStats(vuota)
+  echo "tavola vuota: ", sv.solutions, " soluzioni trovate dopo ", sv.nodes, " posizioni (e si ferma lì)"
+
+nbText: """
+Gli zero, uno o due risultati sono proprio le tre risposte che servono: **zero**, la partenza è
+sbagliata; **due**, è ambigua e manca un piolo; **una**, è buona. In **Prepara** questo conto
+si rifà a ogni piolo che metti, e prende pochi millisecondi. È anche il motivo per cui ero
+sicuro della trascrizione della foto: un piolo letto male avrebbe quasi certamente dato zero
+o due.
 """
 
 nbNote(nkIdea, """
@@ -84,8 +127,17 @@ nbText: """
 ## Come ragiona l'aiuto
 
 Il computer potrebbe semplicemente dire il colore giusto, ma non è un bell'aiuto. Il bottone
-💡 cerca invece la mossa **più facile da vedere** e la spiega, come farebbe una persona.
-Le mosse sono di due tipi:
+💡 cerca invece la mossa **più facile da vedere** e la regala **a gradini**, un po' alla
+volta, così si può smettere di chiedere appena si è capito:
+
+1. ●○○ **Dove guardare**: illumina una riga, una colonna o un quadrato ("qui c'è un colore
+   che può andare in un posto solo").
+2. ●●○ **Che ragionamento**: dice il tipo di mossa e, se serve, il ragionamento preliminare,
+   con le caselle che esclude segnate da un trattino, ma non dice ancora il foro.
+3. ●●● **La mossa**: il foro e il colore, con il perché.
+4. Alla quarta pressione il piolo va al suo posto.
+
+Le mosse che cerca sono di due tipi:
 
 - **Un solo colore possibile in questo foro**: la sua riga, la sua colonna e il suo quadrato
   hanno già gli altri otto colori.
@@ -358,6 +410,63 @@ nbCode:
   echo "riga 1, colonna 2: ", colorName(argmax(p)), " al ", int(p[argmax(p)] * 100), "%"
 
 nbText: """
+## Un sudoku con le cifre, a colori
+
+Le schede della scatola finiscono, ma i sudoku con i numeri sono ovunque: app, giornali,
+libri. Qui sotto uno **screenshot o una foto** di un sudoku qualunque diventa una scheda a
+colori, e il colore di ogni cifra lo scegli tu. Gli esempi sono un'app finta e la sua foto
+storta, mossa e calda, scritti in Inter, un font che nessuno dei due lettori ha mai visto.
+"""
+
+nbDigits(dataUrl(here / "assets" / "digits-screen.png"), dataUrl(here / "assets" / "digits-photo.jpg"),
+  "Il cerchietto colorato accanto a ogni cifra è il colore che prenderà. **Usa come partenza** porta la scheda in Prepara, dove la riga in alto ricontrolla che la soluzione sia una sola.")
+
+nbText: """
+Sono gli stessi passi dei pioli, con due differenze:
+
+1. **Trovare la griglia.** Le linee del sudoku sono scure e tutte attaccate tra loro: la
+   macchia scura connessa più grande *che non tocca il bordo della foto* (quella che lo tocca
+   è il tavolo, o un'ombra) è la griglia. I suoi quattro punti estremi sono gli angoli.
+2. **Il ritaglio di ogni casella**, senza le sue linee, diventa una mappa di "inchiostro"
+   rispetto alla carta di quella casella. Poco inchiostro: casella vuota. Altrimenti il
+   riquadro dell'inchiostro viene ingrandito in un quadrato 16×16, così una cifra piccola,
+   grande o spostata diventa sempre la stessa.
+3. **Quale cifra.** Qui i due approcci sono più diversi che per i colori:
+   - **classico, confronto con i font**: il browser disegna le cifre 1-9 con i font che ha
+     (otto famiglie, normale e grassetto), le passa per gli stessi due passi, e ogni casella
+     prende la cifra a cui somiglia di più (*template matching*, somiglianza del coseno).
+     Niente addestramento, ma conosce solo i font del tuo telefono.
+   - **rete**: la stessa architettura da 9.880 pesi dei pioli, addestrata su 30 mila caselle
+     disegnate con 17 font (`tools/digitcells.js` le fa disegnare a Chromium; Nim non ha una
+     libreria per i font), con linee di griglia, sfocatura e rumore. Riconosce anche le
+     caselle vuote (classe 0).
+4. **Le regole del sudoku** come ultimo controllo: due cifre uguali che si vedono, o nessuna
+   soluzione, vogliono dire che qualcosa è letto male.
+
+Con i due esempi, mentre la pagina veniva costruita, la rete int8:
+"""
+
+nbCode:
+  let qd = decodeQ(modelDigitsB64)
+  for (nome, file, giusta) in [("screenshot", "digits-screen.ppm", "530070000600195000098000060800060003400803001700020006060000280000419005000080079"),
+                               ("foto", "digits-photo.ppm", "000260701680070090190004500820100040004602900050003028009300074040050036703018000")]:
+    let im = loadPpm(here / "assets" / file)
+    let letta = readDigits(im, findGrid(im), drNeural, @[], qd)
+    var ok = 0
+    for i in 0..80:
+      if letta[i] == parseGrid(giusta)[i]: inc ok
+    echo nome, ": ", ok, "/81 caselle giuste"
+
+nbText: """
+Il lettore classico si prova solo nel browser, perché i suoi modelli sono i font del browser
+stesso. Nel Chromium dove ho provato la pagina, sui due esempi legge giuste tutte le cifre
+anche lui (le schede risultano con una sola soluzione): per cifre stampate in un font
+normale il confronto basta. La differenza verrà con i font strani e, soprattutto, con le cifre
+**scritte a mano**: lì i modelli di un font non servono, e la strada è la rete, addestrata su
+MNIST (70 mila cifre scritte a mano), dove una rete come questa supera di solito il 98%.
+"""
+
+nbText: """
 ## I modelli piccoli, oggi
 
 La rete qui è piccola apposta, per vedere ogni pezzo. Ma per fare sul serio non serve
@@ -424,8 +533,10 @@ nbTable tabOpzioni
 nbText: """
 I progetti noti di "sudoku dalla fotocamera" ([Scott Logic]({scottlogic}),
 [sudoku-buster]({buster})) usano OpenCV.js per trovare la griglia più una rete per riconoscere
-le **cifre**. Qui il problema è più facile: niente cifre, solo colori in posti fissi, e la
-tavola è sempre la stessa.
+le **cifre**. Anche questa pagina adesso legge le cifre, nella sezione
+[Un sudoku con le cifre, a colori](#un-sudoku-con-le-cifre-a-colori): stessa omografia, una
+griglia di linee scure al posto della tavola di legno, e una rete da 10 KB al posto di quella
+per i colori.
 
 """.fmt
 
@@ -474,7 +585,7 @@ una foto in formato PPM e stampa la lettura: è così che l'ho provato sulla fot
 scatola prima di metterlo nella pagina.
 """)
 
-for f in ["lib/colorsudoku.nim", "lib/vision.nim", "lib/neural.nim", "lib/lab.nim", "tools/train.nim", "tools/compare.nim", "tools/ppm.nim", "lib/app.nim", "index.nim", "lib/blocks.nim", "lib/style.nim", "lib/toc.nim", "config.nims", "deps.sh"]:
+for f in ["lib/colorsudoku.nim", "lib/drag.nim", "lib/vision.nim", "lib/neural.nim", "lib/lab.nim", "lib/digits.nim", "tools/train.nim", "tools/nettrain.nim", "tools/train_digits.nim", "tools/digitcells.js", "tools/compare.nim", "tools/ppm.nim", "lib/app.nim", "index.nim", "lib/blocks.nim", "lib/style.nim", "lib/toc.nim", "config.nims", "deps.sh"]:
   nbFile f, folded = true
 
 nbScript compileApp(here / "lib" / "app.nim", getTempDir() / "sudoku-build")

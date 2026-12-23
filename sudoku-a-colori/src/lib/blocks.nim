@@ -87,6 +87,32 @@ template nbPicture*(turl, tcaption: string) =
   ## An image (a data: URL, so the page stays one file), drawn with sharp pixels.
   nb.add newNbPicture(url = turl, caption = tcaption)
 
+newNbBlock(NbDigits):
+  sample1: string   ## data: URLs of the two example pictures
+  sample2: string
+  caption: string
+  toHtml:
+    var pal = ""
+    for c in 1..9: pal.add &"""<button class="pick" id="pc-{c}" aria-label="colore {c}"><span class="peg c{c}"></span></button>"""
+    &"""<figure class="cam digits" id="dig-box">
+<div class="btns"><label class="file">📷 Scatta<input type="file" id="dig-shot" accept="image/*" capture="environment"></label>
+<label class="file">🖼 Screenshot o foto<input type="file" id="dig-file" accept="image/*"></label>
+<button id="dig-ex1">Esempio: screenshot</button><button id="dig-ex2">Esempio: foto</button></div>
+<div class="btns readers" role="radiogroup" aria-label="lettore"><button id="dr-0" aria-pressed="true">classico: confronto con i font</button><button id="dr-1" aria-pressed="false">rete</button></div>
+<canvas id="dig-c" role="img" aria-label="la foto del sudoku con le cifre lette"></canvas>
+<p class="hint">Se la griglia blu non è sul sudoku, trascina i quattro cerchi sui suoi angoli.</p>
+<p class="out" id="dig-out" aria-live="polite">Carica uno screenshot o una foto di un sudoku con le cifre, o prova un esempio.</p>
+<span class="cap">quale colore per ogni cifra: tocca una cifra, poi un colore</span>
+<div class="chips" id="dig-perm"></div>
+<div class="palette nine">{pal}</div>
+<div class="btns"><button id="dig-shuffle">🔀 Colori a caso</button><button id="dig-same">1 = viola, 2 = giallo…</button><button id="dig-use">🧩 Usa come partenza</button></div>
+<div class="mini-grid" id="dig-mini"></div>
+<img id="dig-s1" src="{blk.sample1}" alt="" hidden><img id="dig-s2" src="{blk.sample2}" alt="" hidden>
+<figcaption>{markdownToHtml(blk.caption).strip.replace("<p>", "").replace("</p>", "")}</figcaption></figure>"""
+
+template nbDigits*(ts1, ts2, tcaption: string) =
+  nb.add newNbDigits(sample1 = ts1, sample2 = ts2, caption = tcaption)
+
 proc dataUrl*(path: string): string =
   let kind = if path.endsWith(".png"): "png" else: "jpeg"
   "data:image/" & kind & ";base64," & encode(readFile(path))
