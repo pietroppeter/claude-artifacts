@@ -1,0 +1,1 @@
+alias.nim(7, 1) Error: mutable argument aliases with immutable parameter [pass --verbose for the Final IR]

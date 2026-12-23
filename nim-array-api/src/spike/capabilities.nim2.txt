@@ -1,0 +1,5 @@
+eager relu:      [1.0, 0.0, 3.0]
+eager sumSq:     [14.0]
+eager loopMax:   3.0
+traced relu:     max(x, 0.0)
+traced sumSq:    reduce_sum(mul(x, x))

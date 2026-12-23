@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <title>An array for scientific Nim</title>
+<meta name="claude:search" content="A deep dive on designing an array library for the Nim programming language that compiles with both Nim 2 and Nimony: layers of an array library, memory ownership and views, Python array backends compared (NumPy, CuPy, PyTorch, JAX, Dask, MLX), backends reachable from Nim such as XLA through PJRT, and concepts as backend capabilities, with spikes run by both compilers.">
+  <meta content="text/html; charset=utf-8" http-equiv="content-type">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <meta content="nimib 0.4.3" name="generator">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"><style>:root{--bg:#fbfcfd;--grid:#e4edf5;--grid-major:#d3e1ee;--ink:#18263a;--muted:#5b6b7f;--line:#cfdae6;--card:#ffffff;--blue:#0f5d94;--blue-hi:#3c8dc8;--blue-soft:#e3f0fa;--orange:#b25300;--orange-hi:#f89939;--orange-soft:#fff0e0;--green:#1d7a4a;--green-hi:#4bb37a;--green-soft:#e2f5ea;--red:#b3261e;--red-hi:#e0655e;--red-soft:#fdeceb;--violet:#5a3fa0;--violet-hi:#9a83d8;--violet-soft:#efeafb;--code-bg:#ffffff;--out-bg:#f3f7fb;--kw:#0f5d94;--str:#1d7a4a;--num:#b25300;--com:#7d8a99;--type:#5a3fa0;--surface:#ffffff;--shade:#f3f7fb;--secondary:#f89939;--secondary-soft:#fff0e0;--primary-text:#0f5d94;--neutral-1:#f3f7fb;--serif:"IBM Plex Serif", Georgia, serif;--font:"IBM Plex Sans", system-ui, sans-serif;--mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;}html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:46rem;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));
+  color:var(--ink);font:400 17px/1.62 var(--font);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-attachment:local}
+[hidden]{display:none!important}
+h1{font:700 2.3rem/1.12 var(--serif);color:var(--ink);margin:1.2rem 0 .4rem;letter-spacing:-.01em}
+h1 .sp{color:var(--blue)} h1 .sk{color:var(--orange)}
+h2{font:600 1.55rem/1.25 var(--serif);color:var(--ink);margin:2.8rem 0 .7rem;padding-bottom:.35rem;
+  border-bottom:3px solid var(--ink);box-shadow:0 4px 0 -1px var(--orange-hi)}
+h3{font:600 1.18rem/1.3 var(--serif);color:var(--blue);margin:1.8rem 0 .3rem}
+a{color:var(--blue);text-underline-offset:2px}
+code,pre{font-variant-ligatures:none}
+code{font:13px/1.45 var(--mono);background:var(--blue-soft);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere}
+header,footer{font-size:.85rem;color:var(--muted)}
+header a,footer a{color:var(--muted)}
+header code{background:none;font:inherit;padding:0}
+hr{border:0;border-top:1px dashed var(--line)}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:4px solid var(--blue-hi);background:var(--blue-soft)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.8rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem .35rem 0;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+td code,th code{font-size:12px}
+.tabella{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.2rem .5rem;box-shadow:3px 3px 0 var(--grid-major)}
+.tabella table{display:table;width:auto;min-width:100%}
+.tabella td,.tabella th{min-width:4.5rem}
+.tabella td:first-child{min-width:7rem}
+/* code: small, scrolling inside its box, highlighted at build time (nimib-theme) */
+body pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:.6rem .75rem;margin:.6rem 0}
+body pre > code{display:block;overflow-x:auto;font:13px/1.45 var(--mono);background:transparent;padding:0;white-space:pre;overflow-wrap:normal}
+body pre.nb-output,body pre.out{font:12.5px/1.45 var(--mono);background:var(--out-bg);color:var(--ink);white-space:pre;overflow-x:auto;border-style:dashed}
+.hljs-keyword,.hljs-selector-tag{color:var(--kw);font-weight:600}
+.hljs-string,.hljs-template-string{color:var(--str)}
+.hljs-number,.hljs-literal{color:var(--num)}
+.hljs-comment,.hljs-meta{color:var(--com);font-style:italic}
+.hljs-type,.hljs-built_in,.hljs-title,.hljs-attr{color:var(--type)}
+/* blocks (blocks.nim) */
+.lede{font-size:1.1rem;color:var(--muted);margin:.2rem 0 1rem}
+.tldr{background:var(--card);border:2px solid var(--ink);padding:.4rem 1rem;margin:1.2rem 0;border-radius:3px;box-shadow:6px 6px 0 var(--orange-soft)}
+.tldr-label,.toc-label{display:block;font:600 .78rem/1.4 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-top:.4rem}
+.tldr ul{padding-left:1.1rem;margin:.4rem 0}
+.tldr li{margin:.35rem 0}
+.toc{margin:1rem 0;padding:.3rem 1rem;border:1px solid var(--line);background:var(--card);border-radius:3px}
+.toc ol{margin:.4rem 0;padding-left:1.3rem}
+.toc li{margin:.2rem 0}
+.toc ol ol{margin:.1rem 0 .3rem;padding-left:1.1rem;font-size:.92rem}
+.toc-up{font:600 .72rem/1.4 var(--font);color:var(--orange);text-decoration:none;margin-left:.4em;white-space:nowrap;vertical-align:middle}
+.prompt{margin:1.4rem 0 1.6rem}
+.prompt figcaption{font-size:.78rem;color:var(--muted);margin:0 0 .35rem .2rem}
+.prompt .prompt-who{font-weight:600;color:var(--ink)}
+.prompt blockquote{margin:0;padding:.8rem 1rem;background:var(--blue);color:#fff;border:0;border-radius:16px 16px 16px 4px;font-size:.95rem;line-height:1.55;max-width:38rem}
+.prompt blockquote p{margin:0}
+aside.note{background:var(--card);border:1px solid var(--line);border-left-width:6px;padding:.5rem .9rem;margin:1rem 0;font-size:.95rem;border-radius:2px}
+aside.note.idea{border-color:var(--green-hi);background:var(--green-soft)}
+aside.note.rock{border-color:var(--red-hi);background:var(--red-soft)}
+aside.note.nim{border-color:var(--orange-hi);background:var(--orange-soft)}
+aside.note.careful{border-color:var(--violet-hi);background:var(--violet-soft)}
+aside.note .note-label{display:block;font:600 .76rem/1.4 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+aside.note p{margin:.3rem 0}
+aside.note ul{margin:.3rem 0;padding-left:1.1rem}
+figure.file{margin:1rem 0}
+figure.file figcaption{font:600 .82rem/1.4 var(--font);color:var(--muted);margin:0 0 .2rem .2rem}
+/* the proposed repositories */
+.repos{display:grid;grid-template-columns:1fr;gap:.7rem;margin:1rem 0}
+@media (min-width:600px){.repos{grid-template-columns:1fr 1fr}}
+.repo{background:var(--card);border:1px solid var(--line);border-top:8px solid var(--line);border-radius:3px;padding:.5rem .8rem .7rem}
+.repo.base{border-top-color:var(--violet-hi)}
+.repo.wrap{border-top-color:var(--green-hi)}
+.repo.scipy{border-top-color:var(--blue-hi)}
+.repo.sklearn{border-top-color:var(--orange-hi)}
+.repo-name{display:block;font:600 1.05rem/1.3 var(--mono);color:var(--ink)}
+.repo-size{display:block;font-size:.8rem;color:var(--muted)}
+.repo-what{display:block;font-size:.9rem;margin-top:.3rem}
+/* bars */
+figure.bars{margin:1.2rem 0;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:.6rem .8rem}
+figure.bars figcaption{font:600 .9rem/1.4 var(--font);margin-bottom:.5rem}
+.bar-row{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 3rem;align-items:center;gap:.5rem;margin:.3rem 0;font-size:.85rem}
+.bar-label{font-family:var(--mono);font-size:.8rem;overflow-wrap:anywhere}
+.bar-track{display:flex;height:.9rem;background:var(--out-bg);border-radius:2px;overflow:hidden}
+.bar{display:block;height:100%}
+.bar.port{background:var(--blue-hi)}
+.bar.wrap{background:var(--green-hi)}
+.bar-num{text-align:right;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin-right:.3rem;vertical-align:-1px}
+.legend .port::before{background:var(--blue-hi)}
+.legend .wrap::before{background:var(--green-hi)}
+</style>
+<style>
+/* the colours and fonts the review mode uses, for a page that has none of its own (a plain nimib
+   page): `:where` weighs nothing, so a page's own tokens (tabelline's, on :root) win */
+:where(html) { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec; --line: #c9c4ba; --shade: #e7e2d8;
+  --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --primary-text: #8a3550;
+  --neutral-1: #ece8df; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+/* the review mode (review.nim, nbReview): a Review button, then marks on the text, a bar at
+   the bottom, the comment's sheet at the top, export and history */
+.rv-only { display: none; }
+body.rv-on .rv-only { display: block; }
+.rv-bar[hidden], .rv-panel[hidden] { display: none; }
+.rv-enter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .8rem 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.rv-enter .rv-version { font-weight: 700; color: var(--ink); }
+.rv-toggle { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 0;
+  min-height: 44px; padding: 0 .8rem; cursor: pointer; }
+.rv-toggle[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--secondary); }
+body.rv-on { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
+mark.rv-mark { background: var(--secondary-soft); color: inherit; box-shadow: 0 2px 0 var(--secondary); cursor: pointer; }
+mark.rv-mark.rv-current { background: var(--secondary); }
+.rv-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: .3rem;
+  justify-content: center; padding: .45rem max(.5rem, env(safe-area-inset-right, 0px)) calc(.45rem + env(safe-area-inset-bottom, 0px)) max(.5rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 3px solid var(--ink); font: 400 15px/1.2 var(--font); }
+.rv-bar button, .rv-sheet button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; }
+.rv-bar button { padding: 0 .55rem; }
+.rv-bar button[data-do="delete"] { color: var(--primary-text); }
+.rv-bar button:disabled { color: var(--muted); border-color: var(--shade); cursor: default; }
+.rv-bar button[data-do="prev"], .rv-bar button[data-do="next"] { font-size: 1.4rem; padding: 0; }
+.rv-bar .rv-count { min-width: 3.2rem; text-align: center; color: var(--muted); font-size: .85rem; }
+.rv-bar .rv-add, .rv-sheet .rv-save { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.rv-bar .rv-add.rv-selected { background: var(--secondary); color: var(--ink); border-color: var(--ink); }
+dialog.rv-sheet { width: 100%; max-width: 40rem; margin: 0 auto auto; padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 3px solid var(--ink); background: var(--surface); color: var(--ink); font: 400 16px/1.45 var(--font);
+  max-height: 90vh; overflow-y: auto; }
+dialog.rv-sheet::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); }
+.rv-sheet .rv-where { margin: 0 0 .4rem; font-weight: 700; }
+.rv-sheet textarea { display: block; width: 100%; margin-top: .2rem; font: 16px/1.4 var(--font); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: .5rem; }
+.rv-export textarea { font: 16px/1.45 var(--mono); white-space: pre-wrap; }   /* 16px: a phone zooms on smaller fields */
+.rv-sheet .rv-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.rv-sheet .rv-left { margin-right: auto; }
+.rv-sheet .rv-danger { color: var(--primary-text); }
+/* the comment's sheet: at the top, small, not modal: the bar and the page stay in reach */
+.rv-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 60; max-width: 40rem; margin: 0 auto;
+  padding: .5rem max(.6rem, env(safe-area-inset-right, 0px)) .6rem max(.6rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-bottom: 3px solid var(--ink); color: var(--ink); font: 400 16px/1.45 var(--font);
+  animation: rv-down .2s ease-out; }
+.rv-panel .rv-whole { margin: 0 0 .3rem; color: var(--muted); font-size: .85rem; }
+.rv-panel .rv-note { margin: 0; }
+.rv-panel .rv-thumbs { margin-top: .45rem; }
+.rv-panel button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; cursor: pointer; }
+/* history: one line per version */
+.rv-versions { list-style: none; margin: 0 0 .8rem; padding: 0; }
+.rv-versions li { display: flex; align-items: center; gap: .5rem; min-height: 48px; border-bottom: 1px solid var(--shade); }
+.rv-versions a { color: var(--ink); }
+.rv-versions .rv-date { flex: 1; color: var(--muted); font-size: .9rem; }
+.rv-versions .rv-n { font-size: .85rem; }
+/* a screenshot, as large as the screen allows */
+dialog.rv-zoom { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; }
+dialog.rv-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.rv-zoom::backdrop { background: color-mix(in oklab, var(--ink) 88%, transparent); }
+dialog.rv-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+dialog.rv-zoom button { position: fixed; top: max(.5rem, env(safe-area-inset-top, 0px)); right: .5rem; min-width: 44px; min-height: 44px;
+  font-size: 1.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.rv-thumb img, .rv-shot img { cursor: zoom-in; }
+dialog.rv-sheet[open] { animation: rv-down .2s ease-out; }
+@keyframes rv-down { from { transform: translateY(-100%); } }
+/* the note: an editable box, so a phone offers to paste a screenshot in it */
+.rv-note { min-height: 3.2rem; max-height: 9rem; overflow-y: auto; padding: .5rem; font: 16px/1.4 var(--font);
+  background: var(--paper); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-note:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.rv-note:focus { outline: 2px solid var(--secondary); outline-offset: -1px; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-thumb { position: relative; }
+.rv-thumb img { display: block; height: 4.5rem; width: auto; border: 1px solid var(--line); }
+.rv-thumb button { position: absolute; top: 0; right: 0; min-height: 32px; min-width: 32px; padding: 0; font-size: 1.1rem; }
+/* the export: each screenshot with its own Copy */
+.rv-shotlist { display: flex; flex-direction: column; gap: .35rem; margin: 0 0 .6rem; }
+.rv-shot { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.rv-shot img { height: 2.75rem; width: auto; border: 1px solid var(--line); }
+.rv-shot span { flex: 1; overflow-wrap: anywhere; }
+/* the strip of versions of the older versions of the post Review mode (nbVersions) */
+.versioni { margin: 1rem 0 1.4rem; font-size: .92rem; }
+.versioni ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.versioni li { border: 1px solid var(--line); background: var(--surface); }
+.versioni li > a, .versioni li > .voce { display: flex; align-items: center; min-height: 44px; padding: 0 .7rem; color: var(--ink); text-decoration: none; }
+.versioni li > a:hover b { text-decoration: underline; }
+.versioni li[aria-current] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
+.versioni .titolo { font-weight: 700; margin-right: .5rem; }
+.versioni li span span, .versioni li a span { color: var(--muted); margin-left: .35rem; }
+/* moving between versions: a short slide, the bar stays where it is */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: versione-out .22s ease-in both; }
+::view-transition-new(root) { animation: versione-in .26s ease-out both; }
+@keyframes versione-out { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes versione-in { from { opacity: 0; transform: translateX(1.5rem); } }
+.rv-bar { view-transition-name: rv-bar; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+html[data-tema="quaderno"] mark.rv-mark { background: var(--highlight); box-shadow: 0 2px 0 var(--red-pen); }
+html[data-tema="quaderno"] mark.rv-mark.rv-current { background: var(--postit); box-shadow: 0 2px 0 var(--red-pen), 0 0 0 2px var(--red-pen); }
+html[data-tema="quaderno"] .rv-bar { font-family: var(--font); }
+</style>
+  
+  <style>
+.nb-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nb-small {
+  font-size: 0.8rem;
+}
+button.nb-small {
+  float: right;
+  padding: 2px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+section#source {
+  display:none
+}
+pre > code {
+  font-size: 1.2em;
+}
+.nb-output {
+  line-height: 1.15;
+}
+figure {
+  margin: 2rem 0;
+}
+figcaption {
+  text-align: center;
+}
+  
+</style>
+  
+    
+<!-- claude-artifacts:codeblocks -->
+<style>pre{overflow-x:auto}pre>code{overflow-x:auto}</style>
+<!-- /claude-artifacts:codeblocks -->
+</head>
+<body>
+<header>
+<div class="nb-box">
+ <span><a href=".">🏡</a></span>
+ <span><code>An array for scientific Nim</code></span>
+ <span><a href="https://github.com/pietroppeter/claude-artifacts"><svg aria-hidden="true" width="1.2em" height="1.2em" style="vertical-align: middle;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59c.4.07.55-.17.55-.38c0-.19-.01-.82-.01-1.49c-2.01.37-2.53-.49-2.69-.94c-.09-.23-.48-.94-.82-1.13c-.28-.15-.68-.52-.01-.53c.63-.01 1.08.58 1.23.82c.72 1.21 1.87.87 2.33.66c.07-.52.28-.87.51-1.07c-1.78-.2-3.64-.89-3.64-3.95c0-.87.31-1.59.82-2.15c-.08-.2-.36-1.02.08-2.12c0 0 .67-.21 2.2.82c.64-.18 1.32-.27 2-.27c.68 0 1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82c.44 1.1.16 1.92.08 2.12c.51.56.82 1.27.82 2.15c0 3.07-1.87 3.75-3.65 3.95c.29.25.54.73.54 1.48c0 1.07-.01 1.93-.01 2.2c0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="#000"></path></svg></a></span>
+</div>
+<hr>
+</header>
+<main>
+<div id="review" hidden data-page="nim-array-api" data-version="1" data-title="An array for scientific Nim" data-source="nim-array-api/src/index.nim" data-versions=""></div><script>
+document.addEventListener('DOMContentLoaded', function () {
+// Review mode for a nimib page: open it with the Review button, select text, comment on it, keep
+// the comments in this browser, export them as Markdown with a YAML block for a coding agent.
+// No dependencies. The page gives its settings on
+// <div id="review" data-page data-version data-title data-source data-versions>.
+// Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
+(function () {
+  var cfg = document.getElementById('review');
+  var root = document.querySelector('main');
+  if (!cfg || !root) return;
+  var page = cfg.dataset;
+
+  // part: anchor
+  // A comment points at the text it quotes, with a few words around it (as a W3C text quote
+  // selector does), and the heading it is under. Not at an element: the page is rebuilt from its
+  // source, and the text is what stays. The text of the page is its text nodes, in order.
+  var CONTEXT = 32;
+  var BLOCKS = 'p, li, h1, h2, h3, h4, pre, td, th, caption, blockquote, summary, dt, dd, div, nav';
+  function textIndex() {
+    // a line break between blocks, so the words around a quote read "page Select", not "pageSelect"
+    var nodes = [], text = '', last = null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode.closest('script, style, #review');
+        return p ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+      var block = n.parentNode.closest(BLOCKS);
+      if (nodes.length && block !== last) text += '\n';
+      last = block;
+      nodes.push({ node: n, start: text.length });
+      text += n.data;
+    }
+    return { nodes: nodes, text: text };
+  }
+  function pointToIndex(idx, container, offset) {
+    if (container.nodeType === 3) {
+      for (var i = 0; i < idx.nodes.length; i++)
+        if (idx.nodes[i].node === container) return idx.nodes[i].start + offset;
+    }
+    var at = document.createRange();
+    at.setStart(container, offset);
+    for (var j = 0; j < idx.nodes.length; j++)   // the first text node after the point
+      if (at.comparePoint(idx.nodes[j].node, 0) >= 0) return idx.nodes[j].start;
+    return idx.text.length;
+  }
+  function sectionOf(node) {
+    var found = { title: '', id: '' };
+    root.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+        found = { title: h.textContent.trim(), id: h.id || '' };
+    });
+    return found;
+  }
+  function describe(range) {
+    var idx = textIndex();
+    var s = pointToIndex(idx, range.startContainer, range.startOffset);
+    var e = pointToIndex(idx, range.endContainer, range.endOffset);
+    var quote = idx.text.slice(s, e);
+    if (!quote.trim()) return null;
+    return { quote: quote, prefix: idx.text.slice(Math.max(0, s - CONTEXT), s),
+             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer) };
+  }
+  function locate(note, idx) {
+    // every place the quote is, scored by how much of its context matches; the best wins
+    var best = null, bestScore = -1;
+    for (var at = idx.text.indexOf(note.quote); at >= 0; at = idx.text.indexOf(note.quote, at + 1)) {
+      var before = idx.text.slice(Math.max(0, at - note.prefix.length), at);
+      var after = idx.text.slice(at + note.quote.length, at + note.quote.length + note.suffix.length);
+      var score = common(before, note.prefix, true) + common(after, note.suffix, false);
+      if (score > bestScore) { best = at; bestScore = score; }
+    }
+    return best === null ? null : { start: best, end: best + note.quote.length };
+  }
+  function common(a, b, fromEnd) {
+    var n = 0;
+    while (n < a.length && n < b.length &&
+           (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])) n++;
+    return n;
+  }
+
+  // part: mark
+  // A located comment is drawn with <mark> around each piece of text it covers (a quote can
+  // cross a link or a paragraph). Marks only wrap text, so the text of the page stays the same.
+  function mark(note) {
+    if (!note.quote) return;   // a comment on the whole page has nothing to mark
+    var idx = textIndex(), at = locate(note, idx);
+    note.found = !!at;
+    if (!at) return;
+    idx.nodes.forEach(function (n) {
+      var a = Math.max(at.start, n.start) - n.start;
+      var b = Math.min(at.end, n.start + n.node.data.length) - n.start;
+      if (b <= a || !n.node.data.slice(a, b).trim()) return;
+      if (n.node.parentNode.closest('table') && !n.node.parentNode.closest('td, th, caption')) return;
+      var t = n.node;
+      if (b < t.data.length) t.splitText(b);
+      if (a > 0) t = t.splitText(a);
+      var m = document.createElement('mark');
+      m.className = 'rv-mark';
+      m.dataset.id = note.id;
+      t.parentNode.replaceChild(m, t);
+      m.appendChild(t);
+    });
+  }
+  function unmarkAll() {
+    root.querySelectorAll('mark.rv-mark').forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function drawAll() {
+    unmarkAll();
+    notes.forEach(mark);
+    var idx = textIndex();
+    function place(note) {   // the page's order: a comment on the whole page first, one not found last
+      if (!note.quote) return -1;
+      var m = root.querySelector('mark.rv-mark[data-id="' + note.id + '"]');
+      return m ? pointToIndex(idx, m.firstChild, 0) : Infinity;
+    }
+    notes.sort(function (a, b) { return place(a) - place(b); });
+  }
+
+  // part: store
+  // The comments of a page live in this browser's localStorage, one key per page and version,
+  // so a new version starts with no comments and the old ones stay with the version they are on.
+  // Whether the review mode is open is kept too, so a page opens the way it was left.
+  var PREFIX = 'nimib-review:', KEY = PREFIX + page.page + '@v' + page.version;
+  var MODE = 'nimib-review-mode:' + page.page;
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(notes.map(function (n) {
+        return { id: n.id, kind: n.kind, quote: n.quote, prefix: n.prefix, suffix: n.suffix,
+                 section: n.section, text: n.text, replacement: n.replacement, at: n.at, images: n.images };
+      })));
+      full = false;
+    } catch (e) { full = true; }   // the browser's storage is full: screenshots take the most
+  }
+  function remember(on) {
+    try { if (on) localStorage.setItem(MODE, '1'); else localStorage.removeItem(MODE); } catch (e) {}
+  }
+  var notes = read(KEY);
+  var current = -1, full = false, on = false;
+
+  // part: mode
+  // Reading is the default: no bar, no marks, nothing of the review mode but one button, Review,
+  // beside the version (in `.rv-enter`, or under the title). It opens the review mode, and closes
+  // it. Blocks that only matter while reviewing (`.rv-only`) show only then.
+  var slot = document.querySelector('.rv-enter');
+  if (!slot) {
+    slot = document.createElement('p');
+    slot.className = 'rv-enter';
+    var after = root.querySelector('.lede') || root.querySelector('h1');
+    if (after) after.insertAdjacentElement('afterend', slot); else root.prepend(slot);
+  }
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'rv-toggle';
+  slot.appendChild(toggle);
+  toggle.addEventListener('click', function () { setMode(!on); });
+  function setMode(open) {
+    on = open;
+    remember(on);
+    document.body.classList.toggle('rv-on', on);
+    toggle.textContent = on ? 'Close review' : '✎ Review';
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bar.hidden = !on;
+    if (on) drawAll(); else { leave(); unmarkAll(); pending = null; }
+    show();
+  }
+
+  // part: bar
+  // While reviewing, a bar stays at the bottom of the screen, where a thumb reaches on a phone:
+  // the previous and next comment and which one this is, delete it, a new one (*Page note* when
+  // nothing is selected, a note on the whole page; *Comment ✓* on the words selected), and
+  // export. A selection is kept as soon as it is made, because tapping a button can clear it.
+  var bar = document.createElement('div');
+  bar.className = 'rv-bar';
+  bar.hidden = true;
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'Review mode');
+  bar.innerHTML =
+    '<button type="button" data-do="prev" aria-label="Previous comment">‹</button>' +
+    '<span class="rv-count" aria-live="polite"></span>' +
+    '<button type="button" data-do="next" aria-label="Next comment">›</button>' +
+    '<button type="button" data-do="delete" aria-label="Delete this comment">Delete</button>' +
+    '<button type="button" data-do="add" class="rv-add">Page note</button>' +
+    '<button type="button" data-do="export">Export</button>';
+  document.body.appendChild(bar);
+  var pending = null;
+  document.addEventListener('selectionchange', function () {
+    if (!on) return;
+    var sel = document.getSelection();
+    if (sel.rangeCount && !sel.isCollapsed && root.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      pending = describe(sel.getRangeAt(0));
+    } else {
+      setTimeout(function () { if (document.getSelection().isCollapsed) { pending = null; show(); } }, 400);
+    }
+    show();
+  });
+  bar.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the selection
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var act = b.dataset.do;
+    if (act === 'prev' || act === 'next') step(act === 'next' ? 1 : -1);
+    if (act === 'delete' && notes[current]) remove(notes[current]);
+    if (act === 'add') add();
+    if (act === 'export') openExport();
+  });
+  root.addEventListener('click', function (e) {   // a tap on marked words opens them, anywhere else closes
+    if (!on || !document.getSelection().isCollapsed) return;
+    var m = e.target.closest('mark.rv-mark');
+    if (m) {
+      var n = notes.find(function (x) { return x.id === m.dataset.id; });
+      if (n) select(n);
+    } else if (current >= 0 && !e.target.closest('a, button')) leave();
+  });
+  function show() {
+    var c = bar.querySelector('.rv-count');
+    c.textContent = full ? 'storage full: export'
+                  : notes.length ? (current >= 0 ? (current + 1) + '/' : '') + notes.length : 'none';
+    bar.querySelector('[data-do="prev"]').disabled = !notes.length;
+    bar.querySelector('[data-do="next"]').disabled = !notes.length;
+    bar.querySelector('[data-do="delete"]').disabled = current < 0;
+    var add = bar.querySelector('.rv-add');
+    add.textContent = pending ? 'Comment ✓' : 'Page note';   // says what it will do: on the words, or on the page
+    add.classList.toggle('rv-selected', !!pending);
+    add.setAttribute('aria-label', pending ? 'Comment on the selected text' : 'Comment on the whole page');
+  }
+
+  // part: sheet
+  // The comment that ‹ and › stop on is open in a sheet at the top of the screen: there is no
+  // Edit, no Save and no Cancel. What is typed is kept as it is typed; ‹ and › keep working and
+  // take the sheet to the next comment; a tap on the page closes it. A comment left empty is
+  // dropped. The sheet is small, so the words it is about stay in view under it, marked. There
+  // are no kinds: to replace the words, the note says so ("Replace with: ..."), or "Remove". A
+  // screenshot is pasted in the note, like text: the note is an editable box, so a phone offers
+  // to paste an image there. While the sheet is open the page may not zoom.
+  var viewport = document.querySelector('meta[name="viewport"]');
+  var looseViewport = viewport ? viewport.content : '';
+  function noZoom(yes) {
+    if (viewport) viewport.content = yes ? looseViewport + ', maximum-scale=1' : looseViewport;
+  }
+  var sheet = document.createElement('div');
+  sheet.className = 'rv-panel';
+  sheet.hidden = true;
+  sheet.innerHTML =
+    '<p class="rv-whole">On the whole page</p>' +
+    '<div class="rv-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Comment"' +
+    ' data-placeholder="What should change, and why. To replace the words: Replace with: and the new text; ' +
+    'to drop them: Remove. Paste a screenshot here too."></div>' +
+    '<div class="rv-thumbs"></div>';
+  document.body.appendChild(sheet);
+  var noteBox = sheet.querySelector('.rv-note');
+  function add() {
+    var n = Object.assign({ text: '', quote: '', prefix: '', suffix: '', section: { title: '', id: '' } }, pending || {});
+    n.id = 'c' + Date.now().toString(36);
+    n.at = new Date().toISOString();
+    notes.push(n);
+    document.getSelection().removeAllRanges();
+    pending = null;
+    select(n);
+    noteBox.focus();
+  }
+  function select(n) {
+    var was = notes[current];
+    if (was && was !== n) drop(was);
+    drawAll();
+    current = notes.indexOf(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    var ms = root.querySelectorAll('mark.rv-mark[data-id="' + n.id + '"]');
+    ms.forEach(function (m) { m.classList.add('rv-current'); });
+    sheet.querySelector('.rv-whole').hidden = !!n.quote;
+    noteBox.textContent = n.text || '';
+    thumbs();
+    sheet.hidden = false;
+    noZoom(true);
+    keepInView();
+    show();
+  }
+  function step(d) {
+    if (!notes.length) return;
+    var target = notes[((current < 0 ? (d > 0 ? -1 : 0) : current) + d + notes.length) % notes.length];
+    if (target !== notes[current]) select(target);
+  }
+  function leave() {   // close the sheet; an empty comment goes
+    var n = notes[current];
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    if (n) drop(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    show();
+  }
+  function empty(n) { return !(n.text || '').trim() && !(n.images || []).length && n.replacement == null; }
+  function drop(n) { if (empty(n)) { notes = notes.filter(function (x) { return x !== n; }); save(); drawAll(); } }
+  function remove(n) {
+    notes = notes.filter(function (x) { return x !== n; });
+    save();
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    drawAll();
+    show();
+  }
+  function keepInView() {   // the marked words, just under the sheet
+    var m = root.querySelector('mark.rv-current');
+    if (!m) return;
+    var under = sheet.offsetHeight + 24;
+    window.scrollBy({ top: m.getBoundingClientRect().top - under, behavior: 'smooth' });
+  }
+  noteBox.addEventListener('input', function () {
+    var n = notes[current];
+    if (!n) return;
+    n.text = noteBox.innerText.trim();
+    save();
+    show();
+  });
+  function thumbs() {
+    var n = notes[current], shots = (n && n.images) || [];
+    var box = sheet.querySelector('.rv-thumbs');
+    box.innerHTML = '';
+    box.hidden = !shots.length;
+    shots.forEach(function (src, i) {
+      var t = document.createElement('div');
+      t.className = 'rv-thumb';
+      t.innerHTML = '<img alt="screenshot ' + (i + 1) + '"><button type="button" aria-label="Remove screenshot ' + (i + 1) + '">×</button>';
+      t.querySelector('img').src = src;
+      t.querySelector('img').addEventListener('click', function () { zoom(src); });
+      t.querySelector('button').addEventListener('click', function () {
+        shots.splice(i, 1);
+        n.images = shots.length ? shots : undefined;
+        save(); thumbs();
+      });
+      box.appendChild(t);
+    });
+  }
+  function shrink(blob, width, quality) {   // an image as a JPEG at most `width` pixels wide
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(blob);
+      img.onload = function () {
+        var k = Math.min(1, width / img.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ko;
+      img.src = url;
+    });
+  }
+  noteBox.addEventListener('paste', function (e) {   // an image goes to the screenshots, text stays plain text
+    e.preventDefault();
+    var n = notes[current];
+    var files = [].filter.call(e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); });
+    Promise.all(files.map(function (b) { return shrink(b, 900, 0.72); })).then(function (srcs) {
+      if (!srcs.length || !n) return;
+      n.images = (n.images || []).concat(srcs);
+      save(); thumbs(); keepInView(); show();
+    });
+    var text = e.clipboardData.getData('text/plain');
+    if (text) document.execCommand('insertText', false, text);
+  });
+  noteBox.addEventListener('drop', function (e) { e.preventDefault(); });   // no images inside the text
+
+  // part: zoom
+  // A tap on a screenshot, in the sheet or in the export, shows it as large as the screen allows.
+  var lens = document.createElement('dialog');
+  lens.className = 'rv-zoom';
+  lens.innerHTML = '<button type="button" aria-label="Close">×</button><img alt="screenshot">';
+  document.body.appendChild(lens);
+  lens.addEventListener('click', function () { lens.close(); });
+  function zoom(src) { lens.querySelector('img').src = src; lens.showModal(); }
+
+  // part: export
+  // The comments as one text, for a person and for an agent: a title, a YAML block that says which
+  // page, version and source they are on, then one Markdown section per comment, in page order.
+  // The text can be edited before it is copied. Copy copies the text only, short enough for a
+  // chat message; each screenshot has a Copy of its own, to paste after it. Close review ends the
+  // review here too, so a long page need not be scrolled back to its top.
+  function yaml(s) { return JSON.stringify(String(s)); }   // a JSON string is a YAML string
+  function flat(s) { return s.replace(/\s+/g, ' '); }
+  function quoted(s) { return flat(s).trim(); }
+  function fence(s) {
+    var f = '~~~';
+    while (s.indexOf(f) >= 0) f += '~';
+    return f + 'text\n' + s.trim() + '\n' + f;
+  }
+  function shotName(i, k) { return 'review-v' + page.version + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
+  function exportText() {
+    // a chat shows a pasted text as Markdown: a yaml fence is a tidy box under the title
+    var out = ['# Review of “' + page.title + '”, version ' + page.version, '',
+      '```yaml',
+      'format: nimib-review/3',
+      'title: ' + yaml(page.title),
+      'page: ' + yaml(location.origin + location.pathname),
+      'source: ' + yaml(page.source),
+      'version: ' + page.version,
+      'exported: ' + yaml(new Date().toISOString()),
+      'comments: ' + notes.length,
+      '```', ''];
+    notes.forEach(function (n, i) {
+      var where = !n.quote ? 'On the whole page'
+                : n.section && n.section.title ? 'In “' + n.section.title + '”' + (n.section.id ? ' (#' + n.section.id + ')' : '')
+                : 'At the top';
+      out.push('## ' + (i + 1) + '. ' + where, '');
+      if (n.quote) {
+        out.push('> ' + quoted(n.quote), '');
+        out.push('Around it: “…' + flat(n.prefix) + '⟦' + flat(n.quote) + '⟧' + flat(n.suffix) + '…”', '');
+        if (n.found === false) out.push('(Not found on the page any more.)', '');
+      }
+      // a comment kept from version 6 or before may still have a kind of its own
+      if (n.kind === 'cut' || (n.kind === 'replace' && !(n.replacement || '').trim())) out.push('Remove these words.', '');
+      else if (n.kind === 'replace') out.push('Replace with:', '', fence(n.replacement), '');
+      if (n.text) out.push(n.text, '');
+      if (n.images) out.push('Screenshots: ' + n.images.map(function (src, k) { return shotName(i, k); }).join(', '), '');
+    });
+    return out.join('\n');
+  }
+  var box = document.createElement('dialog');
+  box.className = 'rv-sheet rv-export';
+  box.innerHTML =
+    '<form method="dialog"><p class="rv-where">Export: edit it if you like, then copy it</p>' +
+    '<textarea rows="12" spellcheck="false"></textarea><div class="rv-shotlist"></div>' +
+    '<div class="rv-actions"><button value="history" class="rv-left">History</button>' +
+    '<button value="leave">Close review</button><button value="close">Close</button>' +
+    '<button value="copy" class="rv-save" autofocus>Copy</button></div></form>';
+  document.body.appendChild(box);
+  var area = box.querySelector('textarea');
+  function openExport() {
+    if (current >= 0) leave();
+    area.value = exportText();
+    shotList();
+    noZoom(true);
+    box.showModal();
+  }
+  box.addEventListener('close', function () { noZoom(false); });
+  function allShots() {
+    var all = [];
+    notes.forEach(function (n, i) { (n.images || []).forEach(function (src, k) { all.push({ name: shotName(i, k), src: src }); }); });
+    return all;
+  }
+  function shotList() {   // each screenshot, with its own Copy: paste it in the chat after the text
+    var list = box.querySelector('.rv-shotlist');
+    var canCopy = !!(navigator.clipboard && window.ClipboardItem);
+    list.innerHTML = '';
+    var all = allShots();
+    list.hidden = !all.length;
+    all.forEach(function (shot) {
+      var row = document.createElement('div');
+      row.className = 'rv-shot';
+      row.innerHTML = '<img alt=""><span></span><button type="button">Copy image</button>';
+      row.querySelector('img').src = shot.src;
+      row.querySelector('img').addEventListener('click', function () { zoom(shot.src); });
+      row.querySelector('span').textContent = shot.name;
+      var b = row.querySelector('button');
+      b.hidden = !canCopy;
+      b.addEventListener('click', function () {
+        copied(b, navigator.clipboard.write([new ClipboardItem({ 'image/png': png(shot.src) })]));
+      });
+      list.appendChild(row);
+    });
+  }
+  function png(src) {   // the clipboard takes PNG images everywhere, JPEG not always
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(ok, 'image/png');
+      };
+      img.onerror = ko;
+      img.src = src;
+    });
+  }
+  function copied(button, promise) {
+    var label = button.textContent;
+    return promise.then(function () {
+      button.textContent = 'Copied ✓';
+      setTimeout(function () { button.textContent = label; }, 1500);
+    }, function () { button.textContent = 'Blocked'; });
+  }
+  box.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'copy') {
+      e.preventDefault();
+      var button = e.submitter;
+      var fallback = function () { area.select(); document.execCommand('copy'); };
+      copied(button, navigator.clipboard ? navigator.clipboard.writeText(area.value).catch(fallback)
+                                         : Promise.resolve().then(fallback));
+    } else if (act === 'history') {
+      e.preventDefault();
+      box.close();
+      openHistory();
+    } else if (act === 'leave') {   // the end of a review: back to reading, from the bottom of the page too
+      setMode(false);
+    }
+  });
+
+  // part: history
+  // The versions of the page, each with the comments this browser keeps on it: open one, clear
+  // its comments, or clear every comment of the review mode in this browser. Back to Export from
+  // here. Clearing asks twice, with a second tap (confirm() is blocked inside an artifact).
+  var versions = [];
+  try { versions = JSON.parse(page.versions || '[]'); } catch (e) {}
+  var hist = document.createElement('dialog');
+  hist.className = 'rv-sheet rv-history';
+  hist.innerHTML =
+    '<form method="dialog"><p class="rv-where">History: the versions of this page</p>' +
+    '<ol class="rv-versions"></ol>' +
+    '<div class="rv-actions"><button value="wipe" class="rv-left rv-danger">Clear everything</button>' +
+    '<button value="export">Export</button><button value="close" class="rv-save" autofocus>Close</button></div></form>';
+  document.body.appendChild(hist);
+  function stored() {   // the versions of this page that have comments in this browser
+    var found = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), m = k.match(/@v(\d+)$/);
+        if (m && k.indexOf(PREFIX + page.page + '@v') === 0) found[m[1]] = read(k).length;
+      }
+    } catch (e) {}
+    return found;
+  }
+  function twice(button, label, act) {   // the first tap asks, the second does
+    if (button.dataset.sure === 'yes') { act(); return; }
+    button.dataset.sure = 'yes';
+    button.textContent = label;
+  }
+  function openHistory() {
+    var list = hist.querySelector('.rv-versions'), counts = stored();
+    var all = versions.slice();
+    if (!all.some(function (v) { return v.n == page.version; })) all.push({ n: +page.version, date: '', href: '' });
+    Object.keys(counts).forEach(function (n) {
+      if (!all.some(function (v) { return v.n == n; })) all.push({ n: +n, date: '', href: '' });
+    });
+    all.sort(function (a, b) { return b.n - a.n; });   // the newest first
+    list.innerHTML = '';
+    all.forEach(function (v) {
+      var li = document.createElement('li'), n = counts[v.n] || 0, here = v.n == page.version;
+      var name = here || !v.href ? '<b>v' + v.n + '</b>' : '<a href="' + v.href + '"><b>v' + v.n + '</b></a>';
+      li.innerHTML = name + ' <span class="rv-date"></span> <span class="rv-n"></span>' +
+        '<button type="button" class="rv-danger">Clear</button>';
+      li.querySelector('.rv-date').textContent = (v.date || '') + (here ? ' · this one' : '');
+      li.querySelector('.rv-n').textContent = n ? n + (n === 1 ? ' comment' : ' comments') : '';
+      var b = li.querySelector('button');
+      b.hidden = !n;
+      b.addEventListener('click', function () {
+        twice(b, 'Delete ' + n + '?', function () {
+          try { localStorage.removeItem(PREFIX + page.page + '@v' + v.n); } catch (e) {}
+          if (here) { notes = []; leave(); drawAll(); show(); }
+          openHistory();
+        });
+      });
+      list.appendChild(li);
+    });
+    var wipe = hist.querySelector('[value="wipe"]');
+    wipe.dataset.sure = ''; wipe.textContent = 'Clear everything';
+    if (!hist.open) hist.showModal();
+  }
+  hist.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'wipe') {
+      e.preventDefault();
+      twice(e.submitter, 'Delete every comment?', function () {
+        try {
+          Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) localStorage.removeItem(k); });
+        } catch (err) {}
+        notes = []; leave(); drawAll(); show();
+        openHistory();
+      });
+    } else if (act === 'export') {
+      e.preventDefault();
+      hist.close();
+      openExport();
+    }
+  });
+
+  var wasOn = false;
+  try { wasOn = localStorage.getItem(MODE) === '1'; } catch (e) {}
+  setMode(wasOn);
+})();
+});
+</script>
+<h1>An array for scientific Nim</h1>
+<div class="lede"><p>A deep dive of the <a href="https://pietroppeter.github.io/claude-artifacts/scipy-sklearn-nim/">SciPy and scikit-learn in Nim</a> page: what the array library under
+both would contain, what taking memory seriously means for it, which array backends Python has and
+what each one is good at, which of them Nim can reach, and what it takes to write one library for
+both Nim 2 and Nimony. Every spike on this page is one source file compiled by both.</p>
+</div>
+<figure class="prompt"><figcaption><span class="prompt-who">Pietro</span> asked, 23 Dec 2026</figcaption><blockquote><p>So for backend, I think we also have Flambeau, libtorch bindings, and in terms of the other Python
+backends, like Jax, it has a C++ implementation that we could wrap. Let's make a deep dive also on
+what taking seriously memory would mean. So the idea is that we use the concept. The idea is to
+make a library that works for both Nim2 and Nimony. […] Let's make a section in which we talk about
+the array stuff and see what it means, what it contains, what it needs, what are the backends.
+Also, let's learn something about the backends in Python side. What are the advantages of one or
+the other?</p>
+</blockquote></figure>
+<aside class="note careful"><span class="note-label">Careful</span><p>&quot;Taking seriously memory&quot;: I read it as voice dictation of <em>taking Nimony seriously</em> (it is in the
+sentence about Nim 2 and Nimony), and wrote that section. Memory, taken seriously, got a section
+too, since an array library is mostly about memory.</p>
+</aside>
+<div class="tldr"><span class="tldr-label">The short version</span><ul>
+<li><strong>One library for Nim 2 and Nimony works today</strong>: the spikes below compile and give the same
+output with Nim 2.4.2 and Nimony (26f2211). Nim 2.2.4 cannot compile them. Only Nimony
+checks generic bodies: it found a real bug in one of my spikes that Nim 2 compiled and ran.</li>
+<li>An array library is <strong>five layers</strong>: memory (buffers, ownership, devices), views (shape,
+strides, dtype), semantics (broadcasting, promotion, views vs copies), ~180 operations, and
+execution (loops, SIMD, threads, or a graph for a compiler). The array API standard covers the
+middle three; memory and execution are the library's own.</li>
+<li>Python's backends differ on <strong>when</strong> code runs (NumPy, CuPy, PyTorch: now; Dask, MLX: later;
+JAX: traced and compiled), <strong>where</strong> (CPU, CUDA, TPU, Apple) and <strong>what is allowed</strong> (JAX
+arrays are immutable, and inside <code>jit</code> no shape may depend on values).</li>
+<li>JAX itself is Python; what you can wrap is <strong>XLA through its C API, PJRT</strong>: build a StableHLO
+program in Nim, let a PJRT plugin compile and run it on CPU, GPU or TPU. MLX (C API), libtorch
+(flambeau, C++) and ArrayFire (C API) are the other doors.</li>
+<li><strong>Concepts can say what a backend can do</strong>: an <code>Elementwise</code> concept that a tracer satisfies,
+an <code>Indexed</code> one that only eager arrays do. SciPy writes this in a docs table per function; in
+Nim it is a compile error at the call.</li>
+</ul>
+</div>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#what-an-array-library-contains">What an array library contains</a><ol><li><a href="#what-it-needs-from-the-language">What it needs from the language</a></li></ol></li><li><a href="#memory-taken-seriously">Memory, taken seriously</a><ol><li><a href="#who-owns-a-buffer">Who owns a buffer</a></li><li><a href="#views-or-copies">Views or copies</a></li><li><a href="#alignment-devices-files">Alignment, devices, files</a></li><li><a href="#handing-memory-to-someone-else">Handing memory to someone else</a></li></ol></li><li><a href="#the-array-backends-of-python">The array backends of Python</a><ol><li><a href="#three-lessons-from-scipy-s-experience">Three lessons from SciPy's experience</a></li></ol></li><li><a href="#backends-nim-can-reach">Backends Nim can reach</a></li><li><a href="#concepts-as-capabilities">Concepts as capabilities</a></li><li><a href="#taking-nimony-seriously">Taking Nimony seriously</a><ol><li><a href="#what-only-nimony-checks">What only Nimony checks</a></li><li><a href="#what-changes-for-an-array-library">What changes for an array library</a></li><li><a href="#what-it-costs">What it costs</a></li></ol></li><li><a href="#so-the-array-library">So, the array library</a></li><li><a href="#how-this-was-checked">How this was checked</a></li></ol></nav><h2 id="what-an-array-library-contains">What an array library contains <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>NumPy is several things at once, and so would a Nim array be. From the bottom up:</p>
+<div id="tabella-1d868e26" class="tabella tb_css_theme">
+<style>
+:where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
+  height: var(--tb-container-height, auto); padding: var(--tb-container-padding-y, 0px) var(--tb-container-padding-x, 0px); }
+:where(.tabella):not(#_) table, :where(.tabella):not(#_) thead, :where(.tabella):not(#_) tbody, :where(.tabella):not(#_) tfoot, :where(.tabella):not(#_) tr, :where(.tabella):not(#_) td, :where(.tabella):not(#_) th { border-style: none; }
+:where(.tabella):not(#_) .tb_table { display: table; border-collapse: collapse; line-height: normal;
+  margin-left: var(--tb-table-margin-left, auto); margin-right: var(--tb-table-margin-right, auto); width: var(--tb-table-width, auto);
+  color: var(--tb-table-font-color, #333333); font-family: var(--tb-table-font-names, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif); font-size: var(--tb-table-font-size, 16px);
+  background-color: var(--tb-table-background-color, #FFFFFF); table-layout: var(--tb-table-layout, auto);
+  font-weight: var(--tb-table-font-weight, normal); font-style: var(--tb-table-font-style, normal);
+  border-top: var(--tb-table-border-top-width, 2px) var(--tb-table-border-top-style, solid) var(--tb-table-border-top-color, #A8A8A8);
+  border-bottom: var(--tb-table-border-bottom-width, 2px) var(--tb-table-border-bottom-style, solid) var(--tb-table-border-bottom-color, #A8A8A8);
+  border-left: var(--tb-table-border-left-width, 2px) var(--tb-table-border-left-style, none) var(--tb-table-border-left-color, #D3D3D3);
+  border-right: var(--tb-table-border-right-width, 2px) var(--tb-table-border-right-style, none) var(--tb-table-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_caption { caption-side: top; padding: 4px 5px; color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) .tb_heading { background-color: var(--tb-heading-background-color, var(--tb-table-background-color, #FFFFFF)); text-align: var(--tb-heading-align, center); color: var(--tb-heading-color, var(--tb-table-font-color, #333333)); }
+:where(.tabella):not(#_) .tb_heading th { border-left: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3);
+  border-right: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_title { font-size: var(--tb-heading-title-font-size, 125%); font-weight: var(--tb-heading-title-font-weight, initial);
+  padding: var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_subtitle { font-size: var(--tb-heading-subtitle-font-size, 85%); font-weight: var(--tb-heading-subtitle-font-weight, normal); padding: 0 var(--tb-heading-padding-horizontal, 5px) var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_heading_last { border-bottom: var(--tb-heading-border-bottom-width, 2px) var(--tb-heading-border-bottom-style, solid) var(--tb-heading-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th { background-color: var(--tb-column-labels-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-column-labels-color, var(--tb-table-font-color, #333333));
+  font-size: var(--tb-column-labels-font-size, 100%); font-weight: var(--tb-column-labels-font-weight, normal);
+  text-transform: var(--tb-column-labels-text-transform, inherit); vertical-align: bottom;
+  padding: var(--tb-column-labels-padding, 5px) var(--tb-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+:where(.tabella):not(#_) .tb_col_headings_last th { border-bottom: var(--tb-column-labels-border-bottom-width, 2px) var(--tb-column-labels-border-bottom-style, solid) var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_heading + .tb_col_headings th, :where(.tabella):not(#_) thead > .tb_col_headings:first-child th {
+  border-top: var(--tb-column-labels-border-top-width, 2px) var(--tb-column-labels-border-top-style, none) var(--tb-column-labels-border-top-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:first-child { border-left: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:last-child { border-right: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th + th { border-left: var(--tb-column-labels-vlines-width, 1px) var(--tb-column-labels-vlines-style, none) var(--tb-column-labels-vlines-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner { display: inline-block; width: 100%; padding-bottom: 4px;
+  border-bottom: 2px solid var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner_empty { border-bottom: none; }
+:where(.tabella):not(#_) .tb_group_heading { background-color: var(--tb-row-group-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-row-group-color, inherit); font-weight: var(--tb-row-group-font-weight, initial);
+  font-size: var(--tb-row-group-font-size, 100%); text-transform: var(--tb-row-group-text-transform, inherit);
+  padding: var(--tb-row-group-padding, 8px) var(--tb-row-group-padding-horizontal, 5px); text-align: left;
+  border-top: var(--tb-row-group-border-top-width, 2px) var(--tb-row-group-border-top-style, solid) var(--tb-row-group-border-top-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-bottom: var(--tb-row-group-border-bottom-width, 2px) var(--tb-row-group-border-bottom-style, solid) var(--tb-row-group-border-bottom-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-left: var(--tb-row-group-border-left-width, 1px) var(--tb-row-group-border-left-style, none) var(--tb-row-group-border-left-color, #D3D3D3);
+  border-right: var(--tb-row-group-border-right-width, 1px) var(--tb-row-group-border-right-style, none) var(--tb-row-group-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_row { padding: var(--tb-data-row-padding, 8px) var(--tb-data-row-padding-horizontal, 5px); margin: 10px;
+  border-top: var(--tb-table-body-hlines-width, 1px) var(--tb-table-body-hlines-style, solid) var(--tb-table-body-hlines-color, #D3D3D3); vertical-align: middle; overflow-x: hidden; }
+:where(.tabella):not(#_) tbody { border-top: var(--tb-table-body-border-top-width, 2px) var(--tb-table-body-border-top-style, none) var(--tb-table-body-border-top-color, #D3D3D3);
+  border-bottom: var(--tb-table-body-border-bottom-width, 2px) var(--tb-table-body-border-bottom-style, none) var(--tb-table-body-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_stub { background-color: var(--tb-stub-background-color, transparent); color: var(--tb-stub-color, inherit); font-weight: var(--tb-stub-font-weight, initial); text-align: left;
+  font-size: var(--tb-stub-font-size, 100%); text-transform: var(--tb-stub-text-transform, inherit);
+  border-right: var(--tb-stub-border-width, 2px) var(--tb-stub-border-style, solid) var(--tb-stub-border-color, var(--tb-table-body-hlines-color, #D3D3D3)); }
+:where(.tabella):not(#_) tbody tr:first-child .tb_row { border-top: none; }
+:where(.tabella):not(#_) .tb_indent_1 { text-indent: var(--tb-stub-indent-length, 1em); } :where(.tabella):not(#_) .tb_indent_2 { text-indent: calc(2 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_3 { text-indent: calc(3 * var(--tb-stub-indent-length, 1em)); } :where(.tabella):not(#_) .tb_indent_4 { text-indent: calc(4 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_5 { text-indent: calc(5 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_stub.tb_stub_level { border-right: none; vertical-align: top; }
+:where(.tabella):not(#_) .tb_stub_row_group { font-size: var(--tb-stub-row-group-font-size, 100%); font-weight: var(--tb-stub-row-group-font-weight, initial);
+  text-transform: var(--tb-stub-row-group-text-transform, inherit); vertical-align: top;
+  border-right: var(--tb-stub-row-group-border-width, 2px) var(--tb-stub-row-group-border-style, solid) var(--tb-stub-row-group-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_no_data { color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) sup, :where(.tabella):not(#_) sub { line-height: 0; }
+:where(.tabella):not(#_) .tb_supsub { display: inline-flex; flex-direction: column; font-size: 70%; line-height: 1.05;
+  vertical-align: -0.4em; text-align: left; }
+:where(.tabella):not(#_) .tb_supsub sup, :where(.tabella):not(#_) .tb_supsub sub { font-size: inherit; vertical-align: baseline; line-height: inherit; }
+:where(.tabella):not(#_) .tb_frac { white-space: nowrap; } :where(.tabella):not(#_) .tb_frac sup, :where(.tabella):not(#_) .tb_frac sub { font-size: 70%; }
+:where(.tabella):not(#_) .tb_striped { background-color: var(--tb-row-striping-background-color, rgba(128,128,128,0.05)); }
+:where(.tabella):not(#_) .tb_summary_row { background-color: var(--tb-summary-row-background-color, transparent); color: var(--tb-summary-row-color, inherit); text-transform: var(--tb-summary-row-text-transform, inherit);
+  padding: var(--tb-summary-row-padding, 8px) var(--tb-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_summary_row { border-top: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_summary_row_top { border-bottom: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_grand_summary_row { background-color: var(--tb-grand-summary-row-background-color, transparent); color: var(--tb-grand-summary-row-color, inherit); text-transform: var(--tb-grand-summary-row-text-transform, inherit);
+  padding: var(--tb-grand-summary-row-padding, 8px) var(--tb-grand-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_grand_summary_row { border-top: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_grand_summary_row_top { border-bottom: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_left { text-align: left; } :where(.tabella):not(#_) .tb_center { text-align: center; } :where(.tabella):not(#_) .tb_right { text-align: right; font-variant-numeric: tabular-nums; }
+:where(.tabella):not(#_) td.tb_right { white-space: nowrap; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { position: sticky; left: 0; z-index: 1; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level):not(.tb_striped), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { background-color: var(--tb-stub-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-footnotes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_sourcenotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-source-notes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnote { font-size: var(--tb-footnotes-font-size, 90%); padding: var(--tb-footnotes-padding, 4px) var(--tb-footnotes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_footnotes:not(:has(+ .tb_footnotes)) .tb_footnote { border-bottom: var(--tb-footnotes-border-bottom-width, 2px) var(--tb-footnotes-border-bottom-style, none) var(--tb-footnotes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenote { font-size: var(--tb-source-notes-font-size, 90%); padding: var(--tb-source-notes-padding, 4px) var(--tb-source-notes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenotes:last-child .tb_sourcenote { border-bottom: var(--tb-source-notes-border-bottom-width, 2px) var(--tb-source-notes-border-bottom-style, none) var(--tb-source-notes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) tfoot tr:first-child td { padding-top: 8px; }
+:where(.tabella):not(#_) .tb_footnote_marks { font-size: 75%; vertical-align: 0.4em; font-weight: normal; font-style: normal; }
+:where(.tabella):not(#_) .tb_nanoplot text { font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace; stroke-width: 0.15em; paint-order: stroke; stroke-linejoin: round; cursor: default; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover rect { fill: var(--tb-guide); fill-opacity: 40%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .horizontal-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .ref-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .boxplot-line:hover text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover rect { stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover line { stroke: #FF0000; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover rect { fill: #EDEDED; fill-opacity: 60%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella):not(#_) .tb_nanoplot_static .vert-line text, :where(.tabella):not(#_) .tb_nanoplot_static .horizontal-line text, :where(.tabella):not(#_) .tb_nanoplot_static .ref-line text, :where(.tabella):not(#_) .tb_nanoplot_static .boxplot-line text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line rect { fill: #EDEDED; fill-opacity: 60%; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella.tb_css_theme) { --tb-table-font-color: var(--ink, #1C1C1C); --tb-table-font-names: var(--font, system-ui, sans-serif); --tb-table-background-color: var(--paper, #FFFFFF); --tb-table-border-top-width: 3px; --tb-table-border-top-color: var(--ink, #1C1C1C); --tb-table-border-bottom-width: 3px; --tb-table-border-bottom-color: var(--ink, #1C1C1C); --tb-heading-border-bottom-color: var(--primary, var(--ink, #1C1C1C)); --tb-column-labels-font-weight: bold; --tb-column-labels-border-bottom-color: var(--ink, #1C1C1C); --tb-row-group-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-row-group-border-color: var(--ink, #1C1C1C); --tb-table-body-hlines-color: var(--line, color-mix(in oklab, var(--ink, #1C1C1C) 14%, var(--paper, #FFFFFF))); --tb-row-striping-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-summary-row-border-width: 1px; --tb-summary-row-border-color: var(--ink, #1C1C1C); --tb-grand-summary-row-border-width: 4px; --tb-grand-summary-row-border-color: var(--ink, #1C1C1C); }
+</style>
+<table class="tb_table" aria-labelledby="tabella-1d868e26-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-1d868e26-title" class="tb_title">The layers of an array library</th></tr>
+<tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">and how much of each the array API standard covers</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col"></th><th class="tb_col_heading tb_left" scope="col" id="what">What it is</th><th class="tb_col_heading tb_left" scope="col" id="standard">In the standard</th><th class="tb_col_heading tb_left" scope="col" id="nim">In Nim</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><th scope="row" class="tb_row tb_left tb_stub">1. Memory</th><td class="tb_row tb_left">a buffer of bytes: who owns it, when it is freed, its alignment, which device it lives on, pinned or mapped from a file</td><td class="tb_row tb_left">out of scope</td><td class="tb_row tb_left">the library's own: destructors, <code>ref</code> or a handle</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">2. View</th><td class="tb_row tb_left tb_striped">shape, strides (in elements or bytes), offset, element type; a view shares a buffer</td><td class="tb_row tb_left tb_striped">shape, <code>ndim</code>, <code>dtype</code>, <code>device</code>; strides unspecified</td><td class="tb_row tb_left tb_striped">an object of a few fields; Arraymancer keeps shape and strides inline up to rank 7</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">3. Semantics</th><td class="tb_row tb_left">broadcasting, type promotion, what <code>a[1:3]</code> returns (view or copy), in-place updates, <code>nan</code>, integer overflow</td><td class="tb_row tb_left">specified, with views vs copies left to the library</td><td class="tb_row tb_left">compile-time promotion on <code>T</code>; documented view rules</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">4. Operations</th><td class="tb_row tb_left tb_striped">~180 functions: element-wise, reductions, indexing, sorting, sets, linear algebra, FFT</td><td class="tb_row tb_left tb_striped">the whole of it</td><td class="tb_row tb_left tb_striped">generic procs over concepts; LAPACK, FFT bound or ported</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">5. Execution</th><td class="tb_row tb_left">loops over strides, fused element-wise loops, SIMD, threads, or a graph handed to a compiler (XLA, MLX)</td><td class="tb_row tb_left">out of scope</td><td class="tb_row tb_left">Nim loops (Arraymancer's laser), or a backend</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">+ Interchange</th><td class="tb_row tb_left tb_striped">hand a buffer to another library without a copy</td><td class="tb_row tb_left tb_striped">DLPack (<code>__dlpack__</code>, <code>from_dlpack</code>)</td><td class="tb_row tb_left tb_striped">DLPack as a C struct; Arrow C data for frames; nimpy for NumPy</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="https://data-apis.org/array-api/latest/">array API standard</a> says what the functions do, not how arrays are stored: it is a
+contract for layers 3 and 4. SciPy and scikit-learn write against that contract; NumPy, CuPy,
+PyTorch and JAX fulfil it in four very different ways underneath. A Nim library that wants
+backends has to draw the same line: the concepts are the contract, the backends own memory and
+execution.</p><h3 id="what-it-needs-from-the-language">What it needs from the language <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<ul>
+<li><strong>Generic element types</strong> (<code>float32</code>, <code>float64</code>, <code>int64</code>, <code>bool</code>, complex): Nim generics, with
+type promotion as a compile-time function on types. The standard's runtime <code>dtype</code> still exists
+for files, Python interop and type-erased arrays: an <code>AnyArray</code> variant next to <code>Array[T]</code>.</li>
+<li><strong>Dynamic rank</strong>: shapes known only at run time (like NumPy), with an optional static-rank type
+for code that knows its shapes.</li>
+<li><strong>Operators and indexing</strong>: <code>a + b</code>, <code>a[1..3, _]</code>, masks, integer arrays: Nim's operators and
+<code>[]</code> overloads, plus a small macro or template DSL for slices (Arraymancer has one).</li>
+<li><strong>Destructors and moves</strong>: the buffer is freed exactly once, views do not copy, temporaries move.</li>
+<li><strong>Concepts</strong>: the contract between generic code and backends, the subject of the next sections.</li>
+</ul><h2 id="memory-taken-seriously">Memory, taken seriously <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>In Python a NumPy array is a Python object pointing at a buffer, and the garbage collector decides
+when it goes. In Nim the array library decides, and that is where it can be better than NumPy
+or quietly worse.</p><h3 id="who-owns-a-buffer">Who owns a buffer <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>A buffer has one owner and any number of views. In Nim 2 the natural shape is a <code>ref</code> to a
+storage object (Arraymancer's <code>CpuStorage</code> is one), with <code>=destroy</code> freeing the memory: every view
+holds the <code>ref</code>, the last one to go frees it. Under ARC/ORC this is deterministic, no GC pause, no
+<code>del</code>. Nimony makes <code>ref</code> <strong>atomic</strong> by default: views can cross threads safely, and every copy of
+a view pays an atomic increment, so a kernel loop should take a raw <code>ptr UncheckedArray[T]</code> (or an
+<code>openArray</code>) once and not touch the <code>ref</code> inside the loop.</p><h3 id="views-or-copies">Views or copies <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>NumPy slicing returns views and writes through them; the standard leaves views vs copies to the
+library and says code must not rely on writes through views. JAX has no writes at all. The Nim
+library must pick and document a rule: views for slicing and transposes (they are just new
+strides), copies when a function needs contiguous memory, and an explicit <code>.copy()</code>.</p>
+<p>Writes need care in Nimony for another reason: it rejects a call that passes the same location as
+a <code>var</code> and as a plain parameter. That is <code>x += x</code>, a line every NumPy user writes:</p>
+<figure class="file"><figcaption>src/spike/alias.nim</figcaption><pre><code class="language-nim"><span class="hljs-keyword">import</span> std / syncio
+<span class="hljs-keyword">type</span> Dense = <span class="hljs-keyword">object</span>
+  data: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">`+=`</span>(a: <span class="hljs-keyword">var</span> Dense; b: Dense) =
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.data.len: a.data[i] = a.data[i] + b.data[i]
+<span class="hljs-keyword">var</span> x = Dense(data: @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>])
+x += x          <span class="hljs-comment"># the same location as `var` and as a plain parameter</span>
+echo x.data[<span class="hljs-number">1</span>]</code></pre></figure>
+<figure class="file"><figcaption>Nim 2.4.2</figcaption><pre><code class="language-text">4.0</code></pre></figure>
+<figure class="file"><figcaption>Nimony</figcaption><pre><code class="language-text">alias.nim(7, 1) Error: mutable argument aliases with immutable parameter [pass --verbose for the Final IR]</code></pre></figure>
+<p>The fix is in the library, not in the user's code: in-place operators on arrays take the right
+hand side as <code>sink</code> (or read it into a temporary when the two buffers overlap), or the module
+turns on <code>{.feature: &quot;lenientAliasing&quot;.}</code>. Nimony is right that it is a hazard: an in-place
+kernel that reads <code>b</code> while writing <code>a</code> gives wrong results when they overlap with an offset
+(<code>a[1..^1] += a[0..^2]</code>), which NumPy handles with an overlap check and a temporary.</p><h3 id="alignment-devices-files">Alignment, devices, files <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<ul>
+<li><strong>Alignment</strong>: SIMD loads want 32 or 64-byte aligned buffers; NumPy takes what <code>malloc</code> gives
+(usually 16 bytes). A Nim allocator can align to 64 from the start.</li>
+<li><strong>Devices</strong>: a buffer on a GPU is not a pointer the CPU can read. The view type carries a device
+tag, and only backends that own that device touch it; moving data is explicit (<code>toDevice</code>).</li>
+<li><strong>Files</strong>: memory-mapped arrays (<code>std/memfiles</code>), <code>.npy</code> and Arrow IPC read without copying, the
+buffer's owner being the mapping.</li>
+</ul><h3 id="handing-memory-to-someone-else">Handing memory to someone else <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p><a href="https://dmlc.github.io/dlpack/latest/">DLPack</a> is how Python libraries exchange arrays without copying (<code>torch.from_dlpack(x)</code>
+works on a NumPy, CuPy or JAX array): a C struct with the data pointer, device, dtype, shape and
+strides, and a deleter the consumer calls when it is done. In Nim the deleter is a destructor, so
+a Nim array can be handed to PyTorch or JAX (through nimpy) and back, and a DLPack tensor from
+libtorch, MLX or XLA can be viewed as a Nim array. It is the one interchange format worth
+supporting on day one.</p>
+<aside class="note idea"><span class="note-label">The idea</span><p>NumPy cannot free a buffer before the garbage collector says so, cannot know at compile time that
+two arrays alias, and cannot move a temporary into the next operation. Nim can do all three:
+destructors free exactly when the last view goes, <code>sink</code> moves temporaries (<code>a + b + c</code> can reuse
+the buffer of <code>a + b</code>), and Nimony's aliasing check turns a silent wrong result into a compile error.</p>
+</aside><h2 id="the-array-backends-of-python">The array backends of Python <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>SciPy 2.0 tests against NumPy, CuPy, PyTorch, JAX and Dask, and its developer docs
+(<a href="https://github.com/scipy/scipy/blob/main/doc/source/dev/api-dev/array_api.rst">array_api.rst</a>) are frank about where each one bites. Here they are, with the others
+that scikit-learn and the array API ecosystem care about:</p>
+<div id="tabella-e7550ba1" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-e7550ba1-title">
+<thead>
+<tr class="tb_heading"><th colspan="5" id="tabella-e7550ba1-title" class="tb_title">Python array backends</th></tr>
+<tr class="tb_heading"><th colspan="5" class="tb_subtitle tb_heading_last">what SciPy and scikit-learn can run on, December 2026</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col"></th><th class="tb_col_heading tb_left" scope="col" id="runs">When it runs</th><th class="tb_col_heading tb_left" scope="col" id="where">Where</th><th class="tb_col_heading tb_left" scope="col" id="good">Good at</th><th class="tb_col_heading tb_left" scope="col" id="cost">Costs</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><th scope="row" class="tb_row tb_left tb_stub">NumPy</th><td class="tb_row tb_left">now (eager)</td><td class="tb_row tb_left">CPU</td><td class="tb_row tb_left">the reference: every dtype, views, the C API every compiled library is built on, <code>float64</code> everywhere</td><td class="tb_row tb_left">one thread for most operations, no GPU, no autograd, every expression a new temporary</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">CuPy</th><td class="tb_row tb_left tb_striped">now</td><td class="tb_row tb_left tb_striped">NVIDIA and AMD GPUs</td><td class="tb_row tb_left tb_striped">NumPy's API on a GPU, with SciPy-like <code>cupyx.scipy</code> kernels; custom CUDA kernels from Python</td><td class="tb_row tb_left tb_striped">GPU only; copies to and from the host are on you</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">PyTorch</th><td class="tb_row tb_left">now; `torch.compile` to fuse</td><td class="tb_row tb_left">CPU, CUDA, ROCm, Apple (MPS)</td><td class="tb_row tb_left">autograd, a huge ecosystem, mutable tensors, C++ library (libtorch) usable without Python</td><td class="tb_row tb_left">a large dependency; MPS has no <code>float64</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">JAX</th><td class="tb_row tb_left tb_striped">traced, then compiled by XLA (`jit`)</td><td class="tb_row tb_left tb_striped">CPU, GPU, TPU</td><td class="tb_row tb_left tb_striped"><code>grad</code>, <code>vmap</code>, <code>jit</code> fuse whole programs; the fastest on accelerators for array-heavy code</td><td class="tb_row tb_left tb_striped">immutable arrays (<code>x.at[i].set(v)</code>), pure functions only, no shapes that depend on values inside <code>jit</code>, <code>float32</code> by default</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Dask</th><td class="tb_row tb_left">lazy, in chunks</td><td class="tb_row tb_left">CPU clusters, out of core</td><td class="tb_row tb_left">arrays bigger than memory, parallel over cores and machines</td><td class="tb_row tb_left">every value-dependent step (<code>unique</code>, <code>nonzero</code>) forces a compute; overhead per chunk</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">MLX</th><td class="tb_row tb_left tb_striped">lazy, evaluated on demand</td><td class="tb_row tb_left tb_striped">Apple silicon (unified memory), now CUDA too</td><td class="tb_row tb_left tb_striped">no copies between CPU and GPU on a Mac; C, C++, Swift and Go APIs</td><td class="tb_row tb_left tb_striped">young; Apple first</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">ndonnx</th><td class="tb_row tb_left">builds an ONNX graph</td><td class="tb_row tb_left">wherever ONNX Runtime runs</td><td class="tb_row tb_left">exports array code as a model file</td><td class="tb_row tb_left">only what ONNX can express</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">array-api-strict</th><td class="tb_row tb_left tb_striped">now</td><td class="tb_row tb_left tb_striped">CPU</td><td class="tb_row tb_left tb_striped">the standard and nothing more: a test backend that fails on anything non-standard</td><td class="tb_row tb_left tb_striped">not for real work</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub"><a href="https://mdhaber.github.io/marray/tutorial.html">MArray</a></th><td class="tb_row tb_left">wraps any of the above</td><td class="tb_row tb_left">the wrapped one's</td><td class="tb_row tb_left">missing data (masks) on top of any backend; SciPy's <code>stats</code> supports it</td><td class="tb_row tb_left">a wrapper, so functions must be written mask-aware</td></tr>
+</tbody>
+</table>
+</div><h3 id="three-lessons-from-scipy-s-experience">Three lessons from SciPy's experience <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<ol>
+<li><strong>Compiled code runs on the CPU only.</strong> SciPy's C, C++ and Cython kernels take NumPy memory.
+With a CuPy or PyTorch GPU array, SciPy either <em>delegates</em> to the backend's own version
+(<code>cupyx.scipy.special</code>, <code>torch.special</code>, <code>jax.scipy</code>) or raises <code>TypeError</code>. GPU support for
+special functions is why SciPy split them out as xsf, header-only C++ that compiles for CUDA too.</li>
+<li><strong>JAX changes what a function may do.</strong> Inside <code>jit</code>: no in-place writes (SciPy uses
+<code>array_api_extra.at</code>), no exceptions from input validation, no Python <code>if</code> on values (use
+<code>where</code>), no output shape that depends on input values (<a href="https://docs.jax.dev/en/latest/notebooks/Common_Gotchas_in_JAX.html">JAX's gotchas</a>).
+Compiled kernels run only through a callback (<code>lazy_apply</code>), when their output shape is known
+from the input shapes.</li>
+<li><strong>Defaults differ.</strong> JAX is <code>float32</code> unless told otherwise and uses TensorFloat32 matrix
+products on recent GPUs; PyTorch on Apple has no <code>float64</code>. SciPy tests only where <code>float64</code>
+exists and recommends turning on JAX's x64 mode.</li>
+</ol>
+<p>SciPy records all this per function in a capabilities table (<code>xp_capabilities</code>): CPU or GPU,
+which backends, &quot;no JIT&quot; here, &quot;Dask not supported&quot; there. It is documentation, checked by tests.</p><h2 id="backends-nim-can-reach">Backends Nim can reach <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>A Nim array library needs one backend it owns (the reference, on the CPU) and can adapt to others.
+What is reachable from Nim, today:</p>
+<div id="tabella-eb7e4764" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-eb7e4764-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-eb7e4764-title" class="tb_title">Array backends from Nim</th></tr>
+<tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">checked 23 Dec 2026</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col"></th><th class="tb_col_heading tb_left" scope="col" id="how">How Nim talks to it</th><th class="tb_col_heading tb_left" scope="col" id="gives">What it gives</th><th class="tb_col_heading tb_left" scope="col" id="state">State</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><th scope="row" class="tb_row tb_left tb_stub">Reference CPU (new)</th><td class="tb_row tb_left">plain Nim: strided loops, SIMD, threads, BLAS/LAPACK</td><td class="tb_row tb_left">the semantics: every dtype, views, <code>float64</code>, exact NumPy behaviour</td><td class="tb_row tb_left">to write; the base of everything</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub"><a href="https://github.com/mratsim/Arraymancer">Arraymancer</a></th><td class="tb_row tb_left tb_striped">an adapter: its <code>Tensor[T]</code> is a ref storage plus shape and strides, so a zero-copy view</td><td class="tb_row tb_left tb_striped">its kernels (<a href="{laser}">laser</a>: fused loops, OpenMP, SIMD), CUDA and OpenCL tensors, autograd</td><td class="tb_row tb_left tb_striped">active (commits Nov 2026), last release Oct 2024</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub"><a href="https://github.com/SciNim/flambeau">flambeau</a> (libtorch)</th><td class="tb_row tb_left">Nim's C++ backend (<code>nim cpp</code>) on libtorch's C++ API</td><td class="tb_row tb_left">PyTorch's kernels and autograd on CPU, CUDA, ROCm, MPS</td><td class="tb_row tb_left">its README: &quot;not ready for general use&quot;; last commit Jan 2026; needs <code>nim cpp</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">XLA via PJRT (JAX's engine)</th><td class="tb_row tb_left tb_striped">the <a href="https://github.com/openxla/xla/blob/main/xla/pjrt/c/pjrt_c_api.h">PJRT C API</a>: load a plugin (.so), compile a StableHLO program, run it on buffers</td><td class="tb_row tb_left tb_striped">JAX-class compilation and fusion on CPU, GPU, TPU, without Python</td><td class="tb_row tb_left tb_striped">no Nim binding yet; R's <a href="https://r-xla.github.io/pjrt/">pjrt</a> package does exactly this</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub"><a href="https://github.com/ml-explore/mlx-c">MLX</a> via mlx-c</th><td class="tb_row tb_left">its C API: arrays, streams, lazy ops, <code>eval</code></td><td class="tb_row tb_left">Apple GPUs with unified memory (no copies), CUDA too</td><td class="tb_row tb_left">mlx-c active (Dec 2026); no Nim binding yet</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub"><a href="https://github.com/bitstormGER/ArrayFire-Nim">ArrayFire</a></th><td class="tb_row tb_left tb_striped">its C API (a Nim wrapper exists)</td><td class="tb_row tb_left tb_striped">CPU, CUDA, OpenCL with a JIT for element-wise code</td><td class="tb_row tb_left tb_striped">wrapper last updated Nov 2024</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub"><a href="https://github.com/YesDrX/onnxruntime-nim">ONNX Runtime</a></th><td class="tb_row tb_left">its C API (a Nim wrapper exists)</td><td class="tb_row tb_left">run exported models on many devices</td><td class="tb_row tb_left">inference only; wrapper from 2021</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="note nim"><span class="note-label">In Nim</span><p><strong>Wrapping JAX means wrapping XLA.</strong> JAX's own code is Python: it traces a function into a
+graph (a jaxpr), lowers it to StableHLO (an MLIR dialect) and hands it to XLA through PJRT. The C++
+part, XLA, is reachable through PJRT's C API, which is designed to be stable for plugins. So the
+Nim side is a <strong>tracer</strong>: a backend whose arrays record operations instead of computing them, then
+print StableHLO and give it to a PJRT plugin. That is a few thousand lines, and the next section
+shows the small version of it.</p>
+</aside>
+<aside class="note rock"><span class="note-label">Rocks ahead</span><p>libtorch through flambeau needs Nim's C++ code generator, and Nimony has no C++ interop story yet
+(its docs mention C++ only as a possible backend). A Nim-2-and-Nimony library should reach
+backends through <strong>C APIs</strong> (PJRT, mlx-c, ArrayFire, DLPack), and keep libtorch as a Nim 2 only
+adapter.</p>
+</aside><h2 id="concepts-as-capabilities">Concepts as capabilities <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>SciPy's capabilities table becomes types. Split the contract by what a backend can do: an
+<code>Elementwise</code> concept (arithmetic, <code>maximum</code>, reductions to a 0-d array) that a tracer can
+satisfy, and an <code>Indexed</code> one (read element <code>i</code>) that only eager arrays can. A generic function
+asks for what it uses, and the compiler says which backends can run it. Two backends: <code>Dense</code>
+computes, <code>Traced</code> records the computation as text, as a tracer that emits StableHLO would:</p>
+<figure class="file"><figcaption>src/spike/capabilities.nim</figcaption><pre><code class="language-nim"><span class="hljs-string">## Capabilities as concepts: what works on a lazy (traced) array and what needs an eager one.</span>
+<span class="hljs-string">## One source for Nim 2.4 and Nimony.</span>
+<span class="hljs-keyword">import</span> std / syncio
+
+<span class="hljs-keyword">type</span>
+  Elementwise*[T] = <span class="hljs-keyword">concept</span>     <span class="hljs-comment"># enough for maths that a tracer can record</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`+`</span>(a, b: Self): Self
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`*`</span>(a, b: Self): Self
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">maximum</span>(a: Self; b: T): Self
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">total</span>(a: Self): Self    <span class="hljs-comment"># a 0-d array: lazy backends cannot hand back a number</span>
+
+  Ordered* = <span class="hljs-keyword">concept</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`&lt;`</span>(a, b: Self): <span class="hljs-built_in">bool</span>
+
+  Indexed*[T] = <span class="hljs-keyword">concept</span>         <span class="hljs-comment"># element access: eager backends only</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>(a: Self): <span class="hljs-built_in">int</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>(a: Self; i: <span class="hljs-built_in">int</span>): T
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">relu</span>*[T; A: Elementwise[T]](a: A; zero: T): A =
+  <span class="hljs-keyword">mixin</span> maximum                 <span class="hljs-comment"># Nim 2 binds open symbols late only when told; Nimony ignores it</span>
+  maximum(a, zero)
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">sumSquares</span>*[T; A: Elementwise[T]](a: A): A =
+  <span class="hljs-keyword">mixin</span> total
+  total(a * a)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">loopMax</span>*[T: Ordered; A: Indexed[T]](a: A): T =
+  result = a.at(<span class="hljs-number">0</span>)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">1</span> ..&lt; a.size:
+    <span class="hljs-keyword">if</span> result &lt; a.at(i): result = a.at(i)
+
+<span class="hljs-comment"># Eager backend: owns float64 data, satisfies both concepts</span>
+<span class="hljs-keyword">type</span> Dense* = <span class="hljs-keyword">object</span>
+  data: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">`+`</span>*(a, b: Dense): Dense =
+  result = Dense(data: newSeq[<span class="hljs-built_in">float64</span>](a.data.len))
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.data.len: result.data[i] = a.data[i] + b.data[i]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">`*`</span>*(a, b: Dense): Dense =
+  result = Dense(data: newSeq[<span class="hljs-built_in">float64</span>](a.data.len))
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.data.len: result.data[i] = a.data[i] * b.data[i]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">maximum</span>*(a: Dense; b: <span class="hljs-built_in">float64</span>): Dense =
+  result = Dense(data: newSeq[<span class="hljs-built_in">float64</span>](a.data.len))
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.data.len: result.data[i] = (<span class="hljs-keyword">if</span> a.data[i] &lt; b: b <span class="hljs-keyword">else</span>: a.data[i])
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">total</span>*(a: Dense): Dense =
+  <span class="hljs-keyword">var</span> s = <span class="hljs-number">0</span><span class="hljs-number">.0</span>
+  <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> a.data: s = s + x
+  result = Dense(data: @[s])
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>*(a: Dense): <span class="hljs-built_in">int</span> = a.data.len
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">show</span>*(a: Dense): <span class="hljs-built_in">string</span> =
+  result = <span class="hljs-string">"</span><span class="hljs-string">[</span><span class="hljs-string">"</span>
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.data.len:
+    <span class="hljs-keyword">if</span> i &gt; <span class="hljs-number">0</span>: result.add <span class="hljs-string">"</span><span class="hljs-string">, </span><span class="hljs-string">"</span>
+    result.add $a.data[i]
+  result.add <span class="hljs-string">"</span><span class="hljs-string">]</span><span class="hljs-string">"</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>*(a: Dense; i: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">float64</span> = a.data[i]
+
+<span class="hljs-comment"># Lazy backend: records the computation as text, like a tracer that would emit StableHLO</span>
+<span class="hljs-keyword">type</span> Traced* = <span class="hljs-keyword">object</span>
+  expr: <span class="hljs-built_in">string</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">`+`</span>*(a, b: Traced): Traced = Traced(expr: <span class="hljs-string">"</span><span class="hljs-string">add(</span><span class="hljs-string">"</span> &amp; a.expr &amp; <span class="hljs-string">"</span><span class="hljs-string">, </span><span class="hljs-string">"</span> &amp; b.expr &amp; <span class="hljs-string">"</span><span class="hljs-string">)</span><span class="hljs-string">"</span>)
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">`*`</span>*(a, b: Traced): Traced = Traced(expr: <span class="hljs-string">"</span><span class="hljs-string">mul(</span><span class="hljs-string">"</span> &amp; a.expr &amp; <span class="hljs-string">"</span><span class="hljs-string">, </span><span class="hljs-string">"</span> &amp; b.expr &amp; <span class="hljs-string">"</span><span class="hljs-string">)</span><span class="hljs-string">"</span>)
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">maximum</span>*(a: Traced; b: <span class="hljs-built_in">float64</span>): Traced = Traced(expr: <span class="hljs-string">"</span><span class="hljs-string">max(</span><span class="hljs-string">"</span> &amp; a.expr &amp; <span class="hljs-string">"</span><span class="hljs-string">, </span><span class="hljs-string">"</span> &amp; $b &amp; <span class="hljs-string">"</span><span class="hljs-string">)</span><span class="hljs-string">"</span>)
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">total</span>*(a: Traced): Traced = Traced(expr: <span class="hljs-string">"</span><span class="hljs-string">reduce_sum(</span><span class="hljs-string">"</span> &amp; a.expr &amp; <span class="hljs-string">"</span><span class="hljs-string">)</span><span class="hljs-string">"</span>)
+
+<span class="hljs-keyword">let</span> d = Dense(data: @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, -<span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>])
+<span class="hljs-keyword">let</span> x = Traced(expr: <span class="hljs-string">"</span><span class="hljs-string">x</span><span class="hljs-string">"</span>)
+echo <span class="hljs-string">"</span><span class="hljs-string">eager relu:      </span><span class="hljs-string">"</span>, relu(d, <span class="hljs-number">0</span><span class="hljs-number">.0</span>).show
+echo <span class="hljs-string">"</span><span class="hljs-string">eager sumSq:     </span><span class="hljs-string">"</span>, sumSquares(d).show
+echo <span class="hljs-string">"</span><span class="hljs-string">eager loopMax:   </span><span class="hljs-string">"</span>, loopMax(d)
+echo <span class="hljs-string">"</span><span class="hljs-string">traced relu:     </span><span class="hljs-string">"</span>, relu(x, <span class="hljs-number">0</span><span class="hljs-number">.0</span>).expr
+echo <span class="hljs-string">"</span><span class="hljs-string">traced sumSq:    </span><span class="hljs-string">"</span>, sumSquares(x).expr</code></pre></figure>
+<figure class="file"><figcaption>Output, the same with Nim 2.4.2 and with Nimony</figcaption><pre><code class="language-text">eager relu:      [1.0, 0.0, 3.0]
+eager sumSq:     [14.0]
+eager loopMax:   3.0
+traced relu:     max(x, 0.0)
+traced sumSq:    reduce_sum(mul(x, x))</code></pre></figure>
+<p><code>relu</code> and <code>sumSquares</code> ran on both backends; on <code>Traced</code> they built a program instead of a number.
+<code>loopMax</code> reads elements, so it asks for <code>Indexed</code>, and a tracer is refused at the call, by both
+compilers:</p>
+<figure class="file"><figcaption>src/spike/notraced.nim</figcaption><pre><code class="language-nim"><span class="hljs-keyword">include</span> capabilities
+echo loopMax(x)   <span class="hljs-comment"># Traced has no `at`: a compile error, not a run-time surprise</span></code></pre></figure>
+<figure class="file"><figcaption>Nim 2.4.2</figcaption><pre><code class="language-text">notraced.nim(2, 13) Error: type mismatch
+Expression: loopMax(x)
+  [1] x: Traced
+
+Expected one of (first mismatch at [position]):
+[1] proc loopMax[T: Ordered; A: Indexed[T]](a: A): T</code></pre></figure>
+<figure class="file"><figcaption>Nimony</figcaption><pre><code class="language-text">notraced.nim(2, 1) Trace: instantiation from here
+notraced.nim(2, 13) Error: Type mismatch at [position]
+loopMax(x)</code></pre></figure>
+<aside class="note idea"><span class="note-label">The idea</span><p>This is SciPy's &quot;⚠️ no JIT&quot; turned into a compile error. A function that needs value-dependent
+shapes (<code>unique</code>, <code>nonzero</code>) or element access asks for <code>Indexed</code> or <code>Eager</code>; everything written
+against <code>Elementwise</code> runs on a tracer and so, one day, on XLA. In Python the same split exists, as
+<code>array_api_extra.lazy_apply</code> and docstring tables.</p>
+</aside>
+<p>Neither compiler says <em>which</em> requirement failed: both answer &quot;type mismatch&quot; (Nim 2 lists the
+candidate, Nimony says <code>Traced does not match constraint A</code>). A library can help with a
+<code>when not (Traced is Indexed[float64])</code> check in its tests, or a template that tries each
+requirement and names the missing one.</p><h2 id="taking-nimony-seriously">Taking Nimony seriously <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>One library for both compilers is the <a href="https://claude.ai/artifact/1BBThfFikSxrg5Pk9KPEJc">nimiboth</a> idea applied to arrays: write in the
+subset both accept, put the few differences behind <code>when defined(nimony)</code> (as Nimony's own
+<a href="https://github.com/nim-lang/nimony/blob/main/doc/porting.md">porting guide</a> recommends), and run both in CI. The spike of the main page shows
+it works for concepts, generics and backends:</p>
+<figure class="file"><figcaption>src/spike/arrayapi.nim</figcaption><pre><code class="language-nim"><span class="hljs-string">## A tiny array API that compiles with Nim 2 and with Nimony: concepts for the element</span>
+<span class="hljs-string">## type and for the array, generic functions over them, two backends.</span>
+<span class="hljs-keyword">import</span> std / syncio
+
+<span class="hljs-keyword">when</span> defined(nimony):
+  <span class="hljs-keyword">type</span> HasDefault* = system.HasDefault
+<span class="hljs-keyword">else</span>:
+  <span class="hljs-keyword">type</span> HasDefault* = <span class="hljs-keyword">concept</span>   <span class="hljs-comment"># Nimony's system concept, spelled out for Nim 2</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">default</span>(_: typedesc[Self]): Self
+
+<span class="hljs-keyword">type</span>
+  Number* = <span class="hljs-keyword">concept</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">default</span>(_: typedesc[Self]): Self   # zero is a capability too
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`+`</span>(a, b: Self): Self
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`*`</span>(a, b: Self): Self
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">`&lt;`</span>(a, b: Self): <span class="hljs-built_in">bool</span>
+
+  NdArray*[T] = <span class="hljs-keyword">concept</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">shape</span>(a: Self): <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>]
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>(a: Self): <span class="hljs-built_in">int</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>(a: Self; i: <span class="hljs-built_in">int</span>): T              <span class="hljs-comment"># flat index, C order</span>
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">put</span>(a: <span class="hljs-keyword">var</span> Self; i: <span class="hljs-built_in">int</span>; v: T)
+    <span class="hljs-keyword">proc</span> <span class="hljs-title function_">emptyLike</span>(a: Self): Self
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">sum</span>*[T: Number; A: NdArray[T]](a: A): T =
+  result = default(T)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.size: result = result + a.at(i)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">dot</span>*[T: Number; A: NdArray[T]](a, b: A): T =
+  result = default(T)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.size: result = result + a.at(i) * b.at(i)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">relu</span>*[T: Number; A: NdArray[T]](a: A): A =
+  result = a.emptyLike
+  <span class="hljs-keyword">let</span> zero = default(T)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; a.size:
+    <span class="hljs-keyword">let</span> x = a.at(i)
+    result.put(i, <span class="hljs-keyword">if</span> zero &lt; x: x <span class="hljs-keyword">else</span>: zero)
+
+<span class="hljs-comment"># Backend 1: a dense array that owns its data</span>
+<span class="hljs-keyword">type</span> Dense*[T] = <span class="hljs-keyword">object</span>
+  shp: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>]
+  data: <span class="hljs-built_in">seq</span>[T]
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">dense</span>*[T](shp: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>]; data: <span class="hljs-built_in">seq</span>[T]): Dense[T] = Dense[T](shp: shp, data: data)
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">shape</span>*[T](a: Dense[T]): <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>] = a.shp
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>*[T](a: Dense[T]): <span class="hljs-built_in">int</span> = a.data.len
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>*[T](a: Dense[T]; i: <span class="hljs-built_in">int</span>): T = a.data[i]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">put</span>*[T](a: <span class="hljs-keyword">var</span> Dense[T]; i: <span class="hljs-built_in">int</span>; v: T) = a.data[i] = v
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">emptyLike</span>*[T: HasDefault](a: Dense[T]): Dense[T] =
+  result = Dense[T](shp: a.shp, data: newSeq[T](a.data.len))
+
+<span class="hljs-comment"># Backend 2: a strided view on a float64 buffer (every other element)</span>
+<span class="hljs-keyword">type</span> Strided* = <span class="hljs-keyword">object</span>
+  buf: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]
+  start, step, n: <span class="hljs-built_in">int</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">shape</span>*(a: Strided): <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int</span>] = @[a.n]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>*(a: Strided): <span class="hljs-built_in">int</span> = a.n
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>*(a: Strided; i: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">float64</span> = a.buf[a.start + i*a.step]
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">put</span>*(a: <span class="hljs-keyword">var</span> Strided; i: <span class="hljs-built_in">int</span>; v: <span class="hljs-built_in">float64</span>) = a.buf[a.start + i*a.step] = v
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">emptyLike</span>*(a: Strided): Strided =
+  result = Strided(buf: newSeq[<span class="hljs-built_in">float64</span>](a.n), start: <span class="hljs-number">0</span>, step: <span class="hljs-number">1</span>, n: a.n)
+
+<span class="hljs-keyword">let</span> m = dense(@[<span class="hljs-number">2</span>, <span class="hljs-number">3</span>], @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, -<span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, -<span class="hljs-number">4</span><span class="hljs-number">.0</span>, <span class="hljs-number">5</span><span class="hljs-number">.0</span>, -<span class="hljs-number">6</span><span class="hljs-number">.0</span>])
+echo <span class="hljs-string">"</span><span class="hljs-string">sum(m) = </span><span class="hljs-string">"</span>, sum(m)
+echo <span class="hljs-string">"</span><span class="hljs-string">dot(m, m) = </span><span class="hljs-string">"</span>, dot(m, m)
+echo <span class="hljs-string">"</span><span class="hljs-string">relu(m).sum = </span><span class="hljs-string">"</span>, sum(relu(m))
+<span class="hljs-keyword">let</span> k = dense(@[<span class="hljs-number">4</span>], @[<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>])           <span class="hljs-comment"># int elements: same generic code</span>
+echo <span class="hljs-string">"</span><span class="hljs-string">sum(k) = </span><span class="hljs-string">"</span>, sum(k)
+<span class="hljs-keyword">let</span> s = Strided(buf: @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">10</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">20</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, <span class="hljs-number">30</span><span class="hljs-number">.0</span>], start: <span class="hljs-number">0</span>, step: <span class="hljs-number">2</span>, n: <span class="hljs-number">3</span>)
+echo <span class="hljs-string">"</span><span class="hljs-string">sum(every other) = </span><span class="hljs-string">"</span>, sum(s)</code></pre></figure>
+<figure class="file"><figcaption>Output, the same with Nim 2.4.2 and with Nimony</figcaption><pre><code class="language-text">sum(m) = -3.0
+dot(m, m) = 91.0
+relu(m).sum = 9.0
+sum(k) = 10
+sum(every other) = 6.0</code></pre></figure><h3 id="what-only-nimony-checks">What only Nimony checks <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>The same concept in both compilers accepts the same types at a call. The difference is the body.
+This is the first version of <code>loopMax</code> from the capabilities spike, before Nimony corrected me: it
+compares elements with <code>&lt;</code>, but nothing promised that <code>T</code> has a <code>&lt;</code>.</p>
+<figure class="file"><figcaption>src/spike/bug.nim</figcaption><pre><code class="language-nim"><span class="hljs-string">## The first version of loopMax, as I wrote it: T had no `&lt;`.</span>
+<span class="hljs-keyword">import</span> std / syncio
+
+<span class="hljs-keyword">type</span> Indexed*[T] = <span class="hljs-keyword">concept</span>
+  <span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>(a: Self): <span class="hljs-built_in">int</span>
+  <span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>(a: Self; i: <span class="hljs-built_in">int</span>): T
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">loopMax</span>*[T; A: Indexed[T]](a: A): T =
+  result = a.at(<span class="hljs-number">0</span>)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">1</span> ..&lt; a.size:
+    <span class="hljs-keyword">if</span> result &lt; a.at(i): result = a.at(i)   <span class="hljs-comment"># `&lt;` on T: no concept promises it</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">size</span>(a: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]): <span class="hljs-built_in">int</span> = a.len
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">at</span>(a: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]; i: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">float64</span> = a[i]
+echo loopMax(@[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>])</code></pre></figure>
+<figure class="file"><figcaption>Nim 2.4.2: compiles and runs (seq[float64] has a <code>&lt;</code>)</figcaption><pre><code class="language-text">3.0</code></pre></figure>
+<figure class="file"><figcaption>Nimony: rejected where it is written</figcaption><pre><code class="language-text">bug.nim(11, 15) Error: Type mismatch at [position]
+result &lt; at(a, i)</code></pre></figure>
+<p>With Nim 2 the bug waits for the first element type without <code>&lt;</code> (a complex number, say), and then
+the error points inside the library. With Nimony it is the library author's error, on the line
+that has it. Over 400k lines this is the reason to take Nimony seriously: Nim 2 users get the
+library, and Nimony checks it.</p><h3 id="what-changes-for-an-array-library">What changes for an array library <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<div id="tabella-8ae05d40" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-8ae05d40-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-8ae05d40-title" class="tb_title">Nimony's differences that matter for arrays</th></tr>
+<tr class="tb_heading"><th colspan="3" class="tb_subtitle tb_heading_last">from differences.md and porting.md, plus the spikes above</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col"></th><th class="tb_col_heading tb_left" scope="col" id="arrays">What it means for arrays</th><th class="tb_col_heading tb_left" scope="col" id="doing">What the library does</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><th scope="row" class="tb_row tb_left tb_stub">Generic bodies checked against concepts</th><td class="tb_row tb_left">every operation a generic uses must be in a concept, <code>default(T)</code> included (<code>HasDefault</code>)</td><td class="tb_row tb_left">spell concepts out in full; both compilers accept them</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub"><code>concept of</code> (inheritance)</th><td class="tb_row tb_left tb_striped">Nimony only: Nim 2's parser rejects it</td><td class="tb_row tb_left tb_striped">repeat the requirements, or <code>when defined(nimony)</code> around the type section</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">No aliasing of <code>var</code> and plain parameters</th><td class="tb_row tb_left"><code>x += x</code> is rejected</td><td class="tb_row tb_left"><code>sink</code> right-hand sides or <code>lenientAliasing</code>; overlap checks in kernels</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Polymorphic accessors</th><td class="tb_row tb_left tb_striped">one <code>[]</code> returning <code>var T</code> instead of a <code>var</code> and a <code>lent</code> overload</td><td class="tb_row tb_left tb_striped">keep the two Nim 2 overloads behind <code>when not defined(nimony)</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Signed overflow wraps</th><td class="tb_row tb_left">same as NumPy's integer arrays</td><td class="tb_row tb_left">nothing: good for compatibility</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Globals need <code>.sync</code> access</th><td class="tb_row tb_left tb_striped">random generator state, BLAS handles, caches</td><td class="tb_row tb_left tb_striped">pass generators explicitly (as NumPy's <code>default_rng</code> does), or <code>assumeSync</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Exceptions are <code>ErrorCode</code> or one <code>ref</code> type</th><td class="tb_row tb_left">shape and dtype errors carry no message as <code>ErrorCode</code></td><td class="tb_row tb_left">one <code>ref ArrayError</code> with a message</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Macros run as separate programs; plugins preferred</th><td class="tb_row tb_left tb_striped">slicing DSLs (<code>a[_, 1..^1]</code>) and Arraymancer-style macros</td><td class="tb_row tb_left tb_striped">templates and <code>[]</code> overloads in the core; macros only at the edges</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Implicit generics off (<code>proc f(x: SomeFloat)</code>)</th><td class="tb_row tb_left">Nim 2 style signatures</td><td class="tb_row tb_left">always write <code>[T: SomeFloat]</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Case sensitive; <code>strformat</code> replaced</th><td class="tb_row tb_left tb_striped">names and messages</td><td class="tb_row tb_left tb_striped">consistent names; build messages with <code>&amp;</code> and <code>$</code></td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">No C++ interop yet, no package manager</th><td class="tb_row tb_left">libtorch, Nimble packages</td><td class="tb_row tb_left">C APIs for backends; dependencies by path in CI</td></tr>
+</tbody>
+</table>
+</div><h3 id="what-it-costs">What it costs <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<ul>
+<li><strong>Nim 2.4 or later.</strong> Nim 2.2.4 fails on the spike (<code>cannot instantiate: 'T'</code> in <code>sum</code>): the
+library cannot support older Nim 2 releases.</li>
+<li><strong>A pinned Nimony.</strong> It changes daily; CI builds it from source (about five minutes) at a commit
+that is bumped on purpose. Today's is 26f2211.</li>
+<li><strong>The intersection of two languages.</strong> No <code>concept of</code>, no macros in the core, no
+<code>strformat</code>, explicit generics, explicit <code>mixin</code> for names Nim 2 must bind late (the
+capabilities spike needs <code>mixin maximum</code>; Nimony ignores it).</li>
+<li><strong>Less help from the ecosystem on the Nimony side</strong>: no Arraymancer, nimpy or Nimble there yet.
+The reference backend and the C-API backends must be the library's own.</li>
+</ul><h2 id="so-the-array-library">So, the array library <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Putting it together, a first version would be:</p>
+<ol>
+<li><code>concepts</code>: <code>Number</code>, <code>Real</code>, <code>Elementwise[T]</code>, <code>Indexed[T]</code>, <code>Mutable[T]</code>, <code>Eager[T]</code>, and the
+array API's groups (creation, manipulation, linear algebra, FFT) as concepts that backends
+satisfy in part.</li>
+<li><code>dense</code>: the reference backend: owned aligned buffers, strided views, broadcasting, type
+promotion, the ~180 functions on the CPU, NumPy's random generators.</li>
+<li><code>dlpack</code>: import and export, so Nim arrays meet PyTorch, JAX, CuPy and MLX without copies.</li>
+<li>Adapters, each its own module: Arraymancer (Nim 2), libtorch through flambeau (Nim 2, C++),
+then a tracer to StableHLO and PJRT, and mlx-c.</li>
+<li>A conformance suite: the standard's behaviour, tested per concept, run with Nim 2.4 and Nimony.</li>
+</ol>
+<p>The first two and a test suite are the &quot;week of thread work&quot; of the main page; the tracer and
+PJRT are the most interesting next step, because they would give Nim what JAX gives Python.</p><h2 id="how-this-was-checked">How this was checked <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<ul>
+<li>The spikes are in <code>src/spike/</code>; <code>run.sh</code> compiles each with Nim 2.4.2 and with Nimony
+(nimony 26f2211 2026-12-23) and writes the outputs this page shows. Nim 2.2.4 was tried on <code>arrayapi.nim</code>.</li>
+<li>Nimony's differences and porting guide: <a href="https://github.com/nim-lang/nimony/blob/main/doc/differences.md">differences.md</a>, <a href="https://github.com/nim-lang/nimony/blob/main/doc/porting.md">porting.md</a>.</li>
+<li>SciPy's developer notes on backends: <a href="https://github.com/scipy/scipy/blob/main/doc/source/dev/api-dev/array_api.rst">array_api.rst</a> (capabilities table, JAX,
+MArray, default dtypes).</li>
+<li>Backend states: the repositories' last commits and READMEs, 23 Dec 2026.</li>
+</ul>
+</main>
+<footer>
+<div class="nb-box">
+ <span><span class="nb-small">made with <a href="https://pietroppeter.github.io/nimib/">nimib 🐳</a></span></span>
+ <span></span>
+ <span><button class="nb-small" id="show" onclick="toggleSourceDisplay()">Show Source</button></span>
+</div>
+</footer>
+<section id="source">
+<pre><code class="nohighlight nim hljs"><span class="hljs-comment">## An array for scientific Nim: the deep dive of the array section of scipy-sklearn-nim. What an</span>
+<span class="hljs-comment">## array library contains, memory taken seriously, the array backends of Python and what each is</span>
+<span class="hljs-comment">## good at, the backends Nim could use, concepts as capabilities, and one library for Nim 2 and</span>
+<span class="hljs-comment">## Nimony (spikes in src/spike, run by both compilers).</span>
+<span class="hljs-comment">## Build: sh deps.sh &amp;&amp; nim r -d:release index.nim   (from this folder; writes ../index.html)</span>
+<span class="hljs-keyword">import</span> std/[os, strutils, strformat]
+<span class="hljs-keyword">import</span> nimib
+<span class="hljs-keyword">import</span> tabelline, tabelline/nimib
+<span class="hljs-keyword">import</span> lib/[blocks, toc]
+<span class="hljs-keyword">import</span> lib/style <span class="hljs-keyword">as</span> pagestyle   <span class="hljs-comment"># (as: tabelline exports a `style` too)</span>
+<span class="hljs-keyword">import</span> review   <span class="hljs-comment"># tabelline's review mode, from shared/review at the root of this repository (config.nims)</span>
+
+<span class="hljs-keyword">let</span> here = currentSourcePath().parentDir
+
+nbInit
+nb.doc.filename = here.parentDir / <span class="hljs-string">&quot;index.html&quot;</span>
+nb.title = <span class="hljs-string">&quot;An array for scientific Nim&quot;</span>
+nb.useLabStyle
+nbReview(tpage = <span class="hljs-string">&quot;nim-array-api&quot;</span>, tsource = <span class="hljs-string">&quot;nim-array-api/src/index.nim&quot;</span>)
+
+<span class="hljs-keyword">const</span>
+  mainPage = <span class="hljs-string">&quot;https://pietroppeter.github.io/claude-artifacts/scipy-sklearn-nim/&quot;</span>
+  arrayApi = <span class="hljs-string">&quot;https://data-apis.org/array-api/latest/&quot;</span>
+  dlpack = <span class="hljs-string">&quot;https://dmlc.github.io/dlpack/latest/&quot;</span>
+  scipyArrayApi = <span class="hljs-string">&quot;https://github.com/scipy/scipy/blob/main/doc/source/dev/api-dev/array_api.rst&quot;</span>
+  jaxGotchas = <span class="hljs-string">&quot;https://docs.jax.dev/en/latest/notebooks/Common_Gotchas_in_JAX.html&quot;</span>
+  pjrt = <span class="hljs-string">&quot;https://github.com/openxla/xla/blob/main/xla/pjrt/c/pjrt_c_api.h&quot;</span>
+  rpjrt = <span class="hljs-string">&quot;https://r-xla.github.io/pjrt/&quot;</span>
+  mlxc = <span class="hljs-string">&quot;https://github.com/ml-explore/mlx-c&quot;</span>
+  flambeau = <span class="hljs-string">&quot;https://github.com/SciNim/flambeau&quot;</span>
+  arrayfire = <span class="hljs-string">&quot;https://github.com/bitstormGER/ArrayFire-Nim&quot;</span>
+  onnxrt = <span class="hljs-string">&quot;https://github.com/YesDrX/onnxruntime-nim&quot;</span>
+  arraymancer = <span class="hljs-string">&quot;https://github.com/mratsim/Arraymancer&quot;</span>
+  laser = <span class="hljs-string">&quot;https://github.com/numforge/laser&quot;</span>
+  nimonyDiff = <span class="hljs-string">&quot;https://github.com/nim-lang/nimony/blob/main/doc/differences.md&quot;</span>
+  nimonyPorting = <span class="hljs-string">&quot;https://github.com/nim-lang/nimony/blob/main/doc/porting.md&quot;</span>
+  nimiboth = <span class="hljs-string">&quot;https://claude.ai/artifact/1BBThfFikSxrg5Pk9KPEJc&quot;</span>
+  marray = <span class="hljs-string">&quot;https://mdhaber.github.io/marray/tutorial.html&quot;</span>
+
+<span class="hljs-keyword">proc</span> spike(name: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">string</span> = readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / name).strip
+<span class="hljs-keyword">let</span> versions = readFile(here / <span class="hljs-string">&quot;spike&quot;</span> / <span class="hljs-string">&quot;VERSIONS.txt&quot;</span>).splitLines
+<span class="hljs-keyword">let</span> nimonyCommit = versions[<span class="hljs-number">0</span>].split(' <span class="hljs-string">')[1]</span>
+
+<span class="hljs-comment"># ====================================================================== top</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+# An array for scientific Nim
+&quot;&quot;&quot;</span>
+
+nbLede &amp;<span class="hljs-string">&quot;&quot;&quot;
+A deep dive of the [SciPy and scikit-learn in Nim]({mainPage}) page: what the array library under
+both would contain, what taking memory seriously means for it, which array backends Python has and
+what each one is good at, which of them Nim can reach, and what it takes to write one library for
+both Nim 2 and Nimony. Every spike on this page is one source file compiled by both.
+&quot;&quot;&quot;</span>
+
+nbPrompt(<span class="hljs-string">&quot;Pietro&quot;</span>, <span class="hljs-string">&quot;23 Dec 2026&quot;</span>, <span class="hljs-string">&quot;&quot;&quot;
+So for backend, I think we also have Flambeau, libtorch bindings, and in terms of the other Python
+backends, like Jax, it has a C++ implementation that we could wrap. Let's make a deep dive also on
+what taking seriously memory would mean. So the idea is that we use the concept. The idea is to
+make a library that works for both Nim2 and Nimony. […] Let's make a section in which we talk about
+the array stuff and see what it means, what it contains, what it needs, what are the backends.
+Also, let's learn something about the backends in Python side. What are the advantages of one or
+the other?
+&quot;&quot;&quot;</span>)
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+&quot;Taking seriously memory&quot;: I read it as voice dictation of *taking Nimony seriously* (it is in the
+sentence about Nim 2 and Nimony), and wrote that section. Memory, taken seriously, got a section
+too, since an array library is mostly about memory.
+&quot;&quot;&quot;</span>)
+
+nbTldr &amp;<span class="hljs-string">&quot;&quot;&quot;
+- **One library for Nim 2 and Nimony works today**: the spikes below compile and give the same
+  output with Nim 2.4.2 and Nimony ({nimonyCommit}). Nim 2.2.4 cannot compile them. Only Nimony
+  checks generic bodies: it found a real bug in one of my spikes that Nim 2 compiled and ran.
+- An array library is **five layers**: memory (buffers, ownership, devices), views (shape,
+  strides, dtype), semantics (broadcasting, promotion, views vs copies), ~180 operations, and
+  execution (loops, SIMD, threads, or a graph for a compiler). The array API standard covers the
+  middle three; memory and execution are the library's own.
+- Python's backends differ on **when** code runs (NumPy, CuPy, PyTorch: now; Dask, MLX: later;
+  JAX: traced and compiled), **where** (CPU, CUDA, TPU, Apple) and **what is allowed** (JAX
+  arrays are immutable, and inside `jit` no shape may depend on values).
+- JAX itself is Python; what you can wrap is **XLA through its C API, PJRT**: build a StableHLO
+  program in Nim, let a PJRT plugin compile and run it on CPU, GPU or TPU. MLX (C API), libtorch
+  (flambeau, C++) and ArrayFire (C API) are the other doors.
+- **Concepts can say what a backend can do**: an `Elementwise` concept that a tracer satisfies,
+  an `Indexed` one that only eager arrays do. SciPy writes this in a docs table per function; in
+  Nim it is a compile error at the call.
+&quot;&quot;&quot;</span>
+
+nbTocHere
+
+<span class="hljs-comment"># ====================================================================== layers</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## What an array library contains
+
+NumPy is several things at once, and so would a Nim array be. From the bottom up:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> layersTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[layer, what, standard, nim: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;1. Memory&quot;</span>, <span class="hljs-string">&quot;a buffer of bytes: who owns it, when it is freed, its alignment, which device it lives on, pinned or mapped from a file&quot;</span>, <span class="hljs-string">&quot;out of scope&quot;</span>, <span class="hljs-string">&quot;the library's own: destructors, `ref` or a handle&quot;</span>),
+    (<span class="hljs-string">&quot;2. View&quot;</span>, <span class="hljs-string">&quot;shape, strides (in elements or bytes), offset, element type; a view shares a buffer&quot;</span>, <span class="hljs-string">&quot;shape, `ndim`, `dtype`, `device`; strides unspecified&quot;</span>, <span class="hljs-string">&quot;an object of a few fields; Arraymancer keeps shape and strides inline up to rank 7&quot;</span>),
+    (<span class="hljs-string">&quot;3. Semantics&quot;</span>, <span class="hljs-string">&quot;broadcasting, type promotion, what `a[1:3]` returns (view or copy), in-place updates, `nan`, integer overflow&quot;</span>, <span class="hljs-string">&quot;specified, with views vs copies left to the library&quot;</span>, <span class="hljs-string">&quot;compile-time promotion on `T`; documented view rules&quot;</span>),
+    (<span class="hljs-string">&quot;4. Operations&quot;</span>, <span class="hljs-string">&quot;~180 functions: element-wise, reductions, indexing, sorting, sets, linear algebra, FFT&quot;</span>, <span class="hljs-string">&quot;the whole of it&quot;</span>, <span class="hljs-string">&quot;generic procs over concepts; LAPACK, FFT bound or ported&quot;</span>),
+    (<span class="hljs-string">&quot;5. Execution&quot;</span>, <span class="hljs-string">&quot;loops over strides, fused element-wise loops, SIMD, threads, or a graph handed to a compiler (XLA, MLX)&quot;</span>, <span class="hljs-string">&quot;out of scope&quot;</span>, <span class="hljs-string">&quot;Nim loops (Arraymancer's laser), or a backend&quot;</span>),
+    (<span class="hljs-string">&quot;+ Interchange&quot;</span>, <span class="hljs-string">&quot;hand a buffer to another library without a copy&quot;</span>, <span class="hljs-string">&quot;DLPack (`__dlpack__`, `from_dlpack`)&quot;</span>, <span class="hljs-string">&quot;DLPack as a C struct; Arrow C data for frames; nimpy for NumPy&quot;</span>)]
+  tabella(rows, rownameCol = <span class="hljs-string">&quot;layer&quot;</span>):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;The layers of an array library&quot;</span>, <span class="hljs-string">&quot;and how much of each the array API standard covers&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;what&quot;</span>: <span class="hljs-string">&quot;What it is&quot;</span>, <span class="hljs-string">&quot;standard&quot;</span>: <span class="hljs-string">&quot;In the standard&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>: <span class="hljs-string">&quot;In Nim&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;what&quot;</span>, <span class="hljs-string">&quot;standard&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>)
+
+nbTable layersTable()
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+The [array API standard]({arrayApi}) says what the functions do, not how arrays are stored: it is a
+contract for layers 3 and 4. SciPy and scikit-learn write against that contract; NumPy, CuPy,
+PyTorch and JAX fulfil it in four very different ways underneath. A Nim library that wants
+backends has to draw the same line: the concepts are the contract, the backends own memory and
+execution.
+
+### What it needs from the language
+
+- **Generic element types** (`float32`, `float64`, `int64`, `bool`, complex): Nim generics, with
+  type promotion as a compile-time function on types. The standard's runtime `dtype` still exists
+  for files, Python interop and type-erased arrays: an `AnyArray` variant next to `Array[T]`.
+- **Dynamic rank**: shapes known only at run time (like NumPy), with an optional static-rank type
+  for code that knows its shapes.
+- **Operators and indexing**: `a + b`, `a[1..3, _]`, masks, integer arrays: Nim's operators and
+  `[]` overloads, plus a small macro or template DSL for slices (Arraymancer has one).
+- **Destructors and moves**: the buffer is freed exactly once, views do not copy, temporaries move.
+- **Concepts**: the contract between generic code and backends, the subject of the next sections.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== memory</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## Memory, taken seriously
+
+In Python a NumPy array is a Python object pointing at a buffer, and the garbage collector decides
+when it goes. In Nim the array library decides, and that is where it can be better than NumPy
+or quietly worse.
+
+### Who owns a buffer
+
+A buffer has one owner and any number of views. In Nim 2 the natural shape is a `ref` to a
+storage object (Arraymancer's `CpuStorage` is one), with `=destroy` freeing the memory: every view
+holds the `ref`, the last one to go frees it. Under ARC/ORC this is deterministic, no GC pause, no
+`del`. Nimony makes `ref` **atomic** by default: views can cross threads safely, and every copy of
+a view pays an atomic increment, so a kernel loop should take a raw `ptr UncheckedArray[T]` (or an
+`openArray`) once and not touch the `ref` inside the loop.
+
+### Views or copies
+
+NumPy slicing returns views and writes through them; the standard leaves views vs copies to the
+library and says code must not rely on writes through views. JAX has no writes at all. The Nim
+library must pick and document a rule: views for slicing and transposes (they are just new
+strides), copies when a function needs contiguous memory, and an explicit `.copy()`.
+
+Writes need care in Nimony for another reason: it rejects a call that passes the same location as
+a `var` and as a plain parameter. That is `x += x`, a line every NumPy user writes:
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/spike/alias.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, spike(<span class="hljs-string">&quot;alias.nim&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Nim 2.4.2&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;alias.nim2.txt&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Nimony&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;alias.nimony.txt&quot;</span>))
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+The fix is in the library, not in the user's code: in-place operators on arrays take the right
+hand side as `sink` (or read it into a temporary when the two buffers overlap), or the module
+turns on `{{.feature: &quot;lenientAliasing&quot;.}}`. Nimony is right that it is a hazard: an in-place
+kernel that reads `b` while writing `a` gives wrong results when they overlap with an offset
+(`a[1..^1] += a[0..^2]`), which NumPy handles with an overlap check and a temporary.
+
+### Alignment, devices, files
+
+- **Alignment**: SIMD loads want 32 or 64-byte aligned buffers; NumPy takes what `malloc` gives
+  (usually 16 bytes). A Nim allocator can align to 64 from the start.
+- **Devices**: a buffer on a GPU is not a pointer the CPU can read. The view type carries a device
+  tag, and only backends that own that device touch it; moving data is explicit (`toDevice`).
+- **Files**: memory-mapped arrays (`std/memfiles`), `.npy` and Arrow IPC read without copying, the
+  buffer's owner being the mapping.
+
+### Handing memory to someone else
+
+[DLPack]({dlpack}) is how Python libraries exchange arrays without copying (`torch.from_dlpack(x)`
+works on a NumPy, CuPy or JAX array): a C struct with the data pointer, device, dtype, shape and
+strides, and a deleter the consumer calls when it is done. In Nim the deleter is a destructor, so
+a Nim array can be handed to PyTorch or JAX (through nimpy) and back, and a DLPack tensor from
+libtorch, MLX or XLA can be viewed as a Nim array. It is the one interchange format worth
+supporting on day one.
+&quot;&quot;&quot;</span>
+
+nbNote(nkIdea, <span class="hljs-string">&quot;&quot;&quot;
+NumPy cannot free a buffer before the garbage collector says so, cannot know at compile time that
+two arrays alias, and cannot move a temporary into the next operation. Nim can do all three:
+destructors free exactly when the last view goes, `sink` moves temporaries (`a + b + c` can reuse
+the buffer of `a + b`), and Nimony's aliasing check turns a silent wrong result into a compile error.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== python backends</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## The array backends of Python
+
+SciPy 2.0 tests against NumPy, CuPy, PyTorch, JAX and Dask, and its developer docs
+([array_api.rst]({scipyArrayApi})) are frank about where each one bites. Here they are, with the others
+that scikit-learn and the array API ecosystem care about:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> pyTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[lib, runs, where, good, cost: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;NumPy&quot;</span>, <span class="hljs-string">&quot;now (eager)&quot;</span>, <span class="hljs-string">&quot;CPU&quot;</span>, <span class="hljs-string">&quot;the reference: every dtype, views, the C API every compiled library is built on, `float64` everywhere&quot;</span>, <span class="hljs-string">&quot;one thread for most operations, no GPU, no autograd, every expression a new temporary&quot;</span>),
+    (<span class="hljs-string">&quot;CuPy&quot;</span>, <span class="hljs-string">&quot;now&quot;</span>, <span class="hljs-string">&quot;NVIDIA and AMD GPUs&quot;</span>, <span class="hljs-string">&quot;NumPy's API on a GPU, with SciPy-like `cupyx.scipy` kernels; custom CUDA kernels from Python&quot;</span>, <span class="hljs-string">&quot;GPU only; copies to and from the host are on you&quot;</span>),
+    (<span class="hljs-string">&quot;PyTorch&quot;</span>, <span class="hljs-string">&quot;now; `torch.compile` to fuse&quot;</span>, <span class="hljs-string">&quot;CPU, CUDA, ROCm, Apple (MPS)&quot;</span>, <span class="hljs-string">&quot;autograd, a huge ecosystem, mutable tensors, C++ library (libtorch) usable without Python&quot;</span>, <span class="hljs-string">&quot;a large dependency; MPS has no `float64`&quot;</span>),
+    (<span class="hljs-string">&quot;JAX&quot;</span>, <span class="hljs-string">&quot;traced, then compiled by XLA (`jit`)&quot;</span>, <span class="hljs-string">&quot;CPU, GPU, TPU&quot;</span>, <span class="hljs-string">&quot;`grad`, `vmap`, `jit` fuse whole programs; the fastest on accelerators for array-heavy code&quot;</span>, <span class="hljs-string">&quot;immutable arrays (`x.at[i].set(v)`), pure functions only, no shapes that depend on values inside `jit`, `float32` by default&quot;</span>),
+    (<span class="hljs-string">&quot;Dask&quot;</span>, <span class="hljs-string">&quot;lazy, in chunks&quot;</span>, <span class="hljs-string">&quot;CPU clusters, out of core&quot;</span>, <span class="hljs-string">&quot;arrays bigger than memory, parallel over cores and machines&quot;</span>, <span class="hljs-string">&quot;every value-dependent step (`unique`, `nonzero`) forces a compute; overhead per chunk&quot;</span>),
+    (<span class="hljs-string">&quot;MLX&quot;</span>, <span class="hljs-string">&quot;lazy, evaluated on demand&quot;</span>, <span class="hljs-string">&quot;Apple silicon (unified memory), now CUDA too&quot;</span>, <span class="hljs-string">&quot;no copies between CPU and GPU on a Mac; C, C++, Swift and Go APIs&quot;</span>, <span class="hljs-string">&quot;young; Apple first&quot;</span>),
+    (<span class="hljs-string">&quot;ndonnx&quot;</span>, <span class="hljs-string">&quot;builds an ONNX graph&quot;</span>, <span class="hljs-string">&quot;wherever ONNX Runtime runs&quot;</span>, <span class="hljs-string">&quot;exports array code as a model file&quot;</span>, <span class="hljs-string">&quot;only what ONNX can express&quot;</span>),
+    (<span class="hljs-string">&quot;array-api-strict&quot;</span>, <span class="hljs-string">&quot;now&quot;</span>, <span class="hljs-string">&quot;CPU&quot;</span>, <span class="hljs-string">&quot;the standard and nothing more: a test backend that fails on anything non-standard&quot;</span>, <span class="hljs-string">&quot;not for real work&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[MArray]({marray})&quot;</span>, <span class="hljs-string">&quot;wraps any of the above&quot;</span>, <span class="hljs-string">&quot;the wrapped one's&quot;</span>, <span class="hljs-string">&quot;missing data (masks) on top of any backend; SciPy's `stats` supports it&quot;</span>, <span class="hljs-string">&quot;a wrapper, so functions must be written mask-aware&quot;</span>)]
+  tabella(rows, rownameCol = <span class="hljs-string">&quot;lib&quot;</span>):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;Python array backends&quot;</span>, <span class="hljs-string">&quot;what SciPy and scikit-learn can run on, December 2026&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;runs&quot;</span>: <span class="hljs-string">&quot;When it runs&quot;</span>, <span class="hljs-string">&quot;where&quot;</span>: <span class="hljs-string">&quot;Where&quot;</span>, <span class="hljs-string">&quot;good&quot;</span>: <span class="hljs-string">&quot;Good at&quot;</span>, <span class="hljs-string">&quot;cost&quot;</span>: <span class="hljs-string">&quot;Costs&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;lib&quot;</span>, <span class="hljs-string">&quot;good&quot;</span>, <span class="hljs-string">&quot;cost&quot;</span>)
+
+nbTable pyTable()
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+### Three lessons from SciPy's experience
+
+1. **Compiled code runs on the CPU only.** SciPy's C, C++ and Cython kernels take NumPy memory.
+   With a CuPy or PyTorch GPU array, SciPy either *delegates* to the backend's own version
+   (`cupyx.scipy.special`, `torch.special`, `jax.scipy`) or raises `TypeError`. GPU support for
+   special functions is why SciPy split them out as xsf, header-only C++ that compiles for CUDA too.
+2. **JAX changes what a function may do.** Inside `jit`: no in-place writes (SciPy uses
+   `array_api_extra.at`), no exceptions from input validation, no Python `if` on values (use
+   `where`), no output shape that depends on input values ([JAX's gotchas]({jaxGotchas})).
+   Compiled kernels run only through a callback (`lazy_apply`), when their output shape is known
+   from the input shapes.
+3. **Defaults differ.** JAX is `float32` unless told otherwise and uses TensorFloat32 matrix
+   products on recent GPUs; PyTorch on Apple has no `float64`. SciPy tests only where `float64`
+   exists and recommends turning on JAX's x64 mode.
+
+SciPy records all this per function in a capabilities table (`xp_capabilities`): CPU or GPU,
+which backends, &quot;no JIT&quot; here, &quot;Dask not supported&quot; there. It is documentation, checked by tests.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== nim backends</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## Backends Nim can reach
+
+A Nim array library needs one backend it owns (the reference, on the CPU) and can adapt to others.
+What is reachable from Nim, today:
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> nimTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[backend, how, gives, state: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;Reference CPU (new)&quot;</span>, <span class="hljs-string">&quot;plain Nim: strided loops, SIMD, threads, BLAS/LAPACK&quot;</span>, <span class="hljs-string">&quot;the semantics: every dtype, views, `float64`, exact NumPy behaviour&quot;</span>, <span class="hljs-string">&quot;to write; the base of everything&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[Arraymancer]({arraymancer})&quot;</span>, <span class="hljs-string">&quot;an adapter: its `Tensor[T]` is a ref storage plus shape and strides, so a zero-copy view&quot;</span>, <span class="hljs-string">&quot;its kernels ([laser]({laser}): fused loops, OpenMP, SIMD), CUDA and OpenCL tensors, autograd&quot;</span>, <span class="hljs-string">&quot;active (commits Nov 2026), last release Oct 2024&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[flambeau]({flambeau}) (libtorch)&quot;</span>, <span class="hljs-string">&quot;Nim's C++ backend (`nim cpp`) on libtorch's C++ API&quot;</span>, <span class="hljs-string">&quot;PyTorch's kernels and autograd on CPU, CUDA, ROCm, MPS&quot;</span>, <span class="hljs-string">&quot;its README: </span><span class="hljs-meta">\&quot;</span><span class="hljs-string">not ready for general use</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">; last commit Jan 2026; needs `nim cpp`&quot;</span>),
+    (<span class="hljs-string">&quot;XLA via PJRT (JAX's engine)&quot;</span>, &amp;<span class="hljs-string">&quot;the [PJRT C API]({pjrt}): load a plugin (.so), compile a StableHLO program, run it on buffers&quot;</span>, <span class="hljs-string">&quot;JAX-class compilation and fusion on CPU, GPU, TPU, without Python&quot;</span>, &amp;<span class="hljs-string">&quot;no Nim binding yet; R's [pjrt]({rpjrt}) package does exactly this&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[MLX]({mlxc}) via mlx-c&quot;</span>, <span class="hljs-string">&quot;its C API: arrays, streams, lazy ops, `eval`&quot;</span>, <span class="hljs-string">&quot;Apple GPUs with unified memory (no copies), CUDA too&quot;</span>, <span class="hljs-string">&quot;mlx-c active (Dec 2026); no Nim binding yet&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[ArrayFire]({arrayfire})&quot;</span>, <span class="hljs-string">&quot;its C API (a Nim wrapper exists)&quot;</span>, <span class="hljs-string">&quot;CPU, CUDA, OpenCL with a JIT for element-wise code&quot;</span>, <span class="hljs-string">&quot;wrapper last updated Nov 2024&quot;</span>),
+    (&amp;<span class="hljs-string">&quot;[ONNX Runtime]({onnxrt})&quot;</span>, <span class="hljs-string">&quot;its C API (a Nim wrapper exists)&quot;</span>, <span class="hljs-string">&quot;run exported models on many devices&quot;</span>, <span class="hljs-string">&quot;inference only; wrapper from 2021&quot;</span>)]
+  tabella(rows, rownameCol = <span class="hljs-string">&quot;backend&quot;</span>):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;Array backends from Nim&quot;</span>, <span class="hljs-string">&quot;checked 23 Dec 2026&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;how&quot;</span>: <span class="hljs-string">&quot;How Nim talks to it&quot;</span>, <span class="hljs-string">&quot;gives&quot;</span>: <span class="hljs-string">&quot;What it gives&quot;</span>, <span class="hljs-string">&quot;state&quot;</span>: <span class="hljs-string">&quot;State&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;backend&quot;</span>, <span class="hljs-string">&quot;how&quot;</span>, <span class="hljs-string">&quot;gives&quot;</span>, <span class="hljs-string">&quot;state&quot;</span>)
+
+nbTable nimTable()
+
+nbNote(nkNim, <span class="hljs-string">&quot;&quot;&quot;
+**Wrapping JAX means wrapping XLA.** JAX's own code is Python: it traces a function into a
+graph (a jaxpr), lowers it to StableHLO (an MLIR dialect) and hands it to XLA through PJRT. The C++
+part, XLA, is reachable through PJRT's C API, which is designed to be stable for plugins. So the
+Nim side is a **tracer**: a backend whose arrays record operations instead of computing them, then
+print StableHLO and give it to a PJRT plugin. That is a few thousand lines, and the next section
+shows the small version of it.
+&quot;&quot;&quot;</span>)
+
+nbNote(nkRock, <span class="hljs-string">&quot;&quot;&quot;
+libtorch through flambeau needs Nim's C++ code generator, and Nimony has no C++ interop story yet
+(its docs mention C++ only as a possible backend). A Nim-2-and-Nimony library should reach
+backends through **C APIs** (PJRT, mlx-c, ArrayFire, DLPack), and keep libtorch as a Nim 2 only
+adapter.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== capabilities</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## Concepts as capabilities
+
+SciPy's capabilities table becomes types. Split the contract by what a backend can do: an
+`Elementwise` concept (arithmetic, `maximum`, reductions to a 0-d array) that a tracer can
+satisfy, and an `Indexed` one (read element `i`) that only eager arrays can. A generic function
+asks for what it uses, and the compiler says which backends can run it. Two backends: `Dense`
+computes, `Traced` records the computation as text, as a tracer that emits StableHLO would:
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/spike/capabilities.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, spike(<span class="hljs-string">&quot;capabilities.nim&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Output, the same with Nim 2.4.2 and with Nimony&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;capabilities.nimony.txt&quot;</span>))
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+`relu` and `sumSquares` ran on both backends; on `Traced` they built a program instead of a number.
+`loopMax` reads elements, so it asks for `Indexed`, and a tracer is refused at the call, by both
+compilers:
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/spike/notraced.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, spike(<span class="hljs-string">&quot;notraced.nim&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Nim 2.4.2&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;notraced.nim2.txt&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Nimony&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;notraced.nimony.txt&quot;</span>))
+
+nbNote(nkIdea, &amp;<span class="hljs-string">&quot;&quot;&quot;
+This is SciPy's &quot;⚠️ no JIT&quot; turned into a compile error. A function that needs value-dependent
+shapes (`unique`, `nonzero`) or element access asks for `Indexed` or `Eager`; everything written
+against `Elementwise` runs on a tracer and so, one day, on XLA. In Python the same split exists, as
+`array_api_extra.lazy_apply` and docstring tables.
+&quot;&quot;&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Neither compiler says *which* requirement failed: both answer &quot;type mismatch&quot; (Nim 2 lists the
+candidate, Nimony says `Traced does not match constraint A`). A library can help with a
+`when not (Traced is Indexed[float64])` check in its tests, or a template that tries each
+requirement and names the missing one.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== nimony seriously</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## Taking Nimony seriously
+
+One library for both compilers is the [nimiboth]({nimiboth}) idea applied to arrays: write in the
+subset both accept, put the few differences behind `when defined(nimony)` (as Nimony's own
+[porting guide]({nimonyPorting}) recommends), and run both in CI. The spike of the main page shows
+it works for concepts, generics and backends:
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/spike/arrayapi.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, spike(<span class="hljs-string">&quot;arrayapi.nim&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Output, the same with Nim 2.4.2 and with Nimony&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;arrayapi.nimony.txt&quot;</span>))
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### What only Nimony checks
+
+The same concept in both compilers accepts the same types at a call. The difference is the body.
+This is the first version of `loopMax` from the capabilities spike, before Nimony corrected me: it
+compares elements with `&lt;`, but nothing promised that `T` has a `&lt;`.
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/spike/bug.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, spike(<span class="hljs-string">&quot;bug.nim&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Nim 2.4.2: compiles and runs (seq[float64] has a `&lt;`)&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;bug.nim2.txt&quot;</span>))
+nbFile(<span class="hljs-string">&quot;Nimony: rejected where it is written&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, spike(<span class="hljs-string">&quot;bug.nimony.txt&quot;</span>))
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+With Nim 2 the bug waits for the first element type without `&lt;` (a complex number, say), and then
+the error points inside the library. With Nimony it is the library author's error, on the line
+that has it. Over 400k lines this is the reason to take Nimony seriously: Nim 2 users get the
+library, and Nimony checks it.
+
+### What changes for an array library
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">proc</span> diffTable(): <span class="hljs-type">Tabella</span> =
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Row</span> = <span class="hljs-keyword">tuple</span>[change, arrays, doing: <span class="hljs-built_in">string</span>]
+  <span class="hljs-keyword">let</span> rows: <span class="hljs-built_in">seq</span>[<span class="hljs-type">Row</span>] = @[
+    (<span class="hljs-string">&quot;Generic bodies checked against concepts&quot;</span>, <span class="hljs-string">&quot;every operation a generic uses must be in a concept, `default(T)` included (`HasDefault`)&quot;</span>, <span class="hljs-string">&quot;spell concepts out in full; both compilers accept them&quot;</span>),
+    (<span class="hljs-string">&quot;`concept of` (inheritance)&quot;</span>, <span class="hljs-string">&quot;Nimony only: Nim 2's parser rejects it&quot;</span>, <span class="hljs-string">&quot;repeat the requirements, or `when defined(nimony)` around the type section&quot;</span>),
+    (<span class="hljs-string">&quot;No aliasing of `var` and plain parameters&quot;</span>, <span class="hljs-string">&quot;`x += x` is rejected&quot;</span>, <span class="hljs-string">&quot;`sink` right-hand sides or `lenientAliasing`; overlap checks in kernels&quot;</span>),
+    (<span class="hljs-string">&quot;Polymorphic accessors&quot;</span>, <span class="hljs-string">&quot;one `[]` returning `var T` instead of a `var` and a `lent` overload&quot;</span>, <span class="hljs-string">&quot;keep the two Nim 2 overloads behind `when not defined(nimony)`&quot;</span>),
+    (<span class="hljs-string">&quot;Signed overflow wraps&quot;</span>, <span class="hljs-string">&quot;same as NumPy's integer arrays&quot;</span>, <span class="hljs-string">&quot;nothing: good for compatibility&quot;</span>),
+    (<span class="hljs-string">&quot;Globals need `.sync` access&quot;</span>, <span class="hljs-string">&quot;random generator state, BLAS handles, caches&quot;</span>, <span class="hljs-string">&quot;pass generators explicitly (as NumPy's `default_rng` does), or `assumeSync`&quot;</span>),
+    (<span class="hljs-string">&quot;Exceptions are `ErrorCode` or one `ref` type&quot;</span>, <span class="hljs-string">&quot;shape and dtype errors carry no message as `ErrorCode`&quot;</span>, <span class="hljs-string">&quot;one `ref ArrayError` with a message&quot;</span>),
+    (<span class="hljs-string">&quot;Macros run as separate programs; plugins preferred&quot;</span>, <span class="hljs-string">&quot;slicing DSLs (`a[_, 1..^1]`) and Arraymancer-style macros&quot;</span>, <span class="hljs-string">&quot;templates and `[]` overloads in the core; macros only at the edges&quot;</span>),
+    (<span class="hljs-string">&quot;Implicit generics off (`proc f(x: SomeFloat)`)&quot;</span>, <span class="hljs-string">&quot;Nim 2 style signatures&quot;</span>, <span class="hljs-string">&quot;always write `[T: SomeFloat]`&quot;</span>),
+    (<span class="hljs-string">&quot;Case sensitive; `strformat` replaced&quot;</span>, <span class="hljs-string">&quot;names and messages&quot;</span>, <span class="hljs-string">&quot;consistent names; build messages with `&amp;` and `$`&quot;</span>),
+    (<span class="hljs-string">&quot;No C++ interop yet, no package manager&quot;</span>, <span class="hljs-string">&quot;libtorch, Nimble packages&quot;</span>, <span class="hljs-string">&quot;C APIs for backends; dependencies by path in CI&quot;</span>)]
+  tabella(rows, rownameCol = <span class="hljs-string">&quot;change&quot;</span>):
+    optCssTheme()
+    optRowStriping()
+    tabHeader <span class="hljs-string">&quot;Nimony's differences that matter for arrays&quot;</span>, <span class="hljs-string">&quot;from differences.md and porting.md, plus the spikes above&quot;</span>
+    colsLabel {<span class="hljs-string">&quot;arrays&quot;</span>: <span class="hljs-string">&quot;What it means for arrays&quot;</span>, <span class="hljs-string">&quot;doing&quot;</span>: <span class="hljs-string">&quot;What the library does&quot;</span>}
+    fmtMarkdown cols(<span class="hljs-string">&quot;change&quot;</span>, <span class="hljs-string">&quot;arrays&quot;</span>, <span class="hljs-string">&quot;doing&quot;</span>)
+
+nbTable diffTable()
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+### What it costs
+
+- **Nim 2.4 or later.** Nim 2.2.4 fails on the spike (`cannot instantiate: 'T'` in `sum`): the
+  library cannot support older Nim 2 releases.
+- **A pinned Nimony.** It changes daily; CI builds it from source (about five minutes) at a commit
+  that is bumped on purpose. Today's is {nimonyCommit}.
+- **The intersection of two languages.** No `concept of`, no macros in the core, no
+  `strformat`, explicit generics, explicit `mixin` for names Nim 2 must bind late (the
+  capabilities spike needs `mixin maximum`; Nimony ignores it).
+- **Less help from the ecosystem on the Nimony side**: no Arraymancer, nimpy or Nimble there yet.
+  The reference backend and the C-API backends must be the library's own.
+
+## So, the array library
+
+Putting it together, a first version would be:
+
+1. `concepts`: `Number`, `Real`, `Elementwise[T]`, `Indexed[T]`, `Mutable[T]`, `Eager[T]`, and the
+   array API's groups (creation, manipulation, linear algebra, FFT) as concepts that backends
+   satisfy in part.
+2. `dense`: the reference backend: owned aligned buffers, strided views, broadcasting, type
+   promotion, the ~180 functions on the CPU, NumPy's random generators.
+3. `dlpack`: import and export, so Nim arrays meet PyTorch, JAX, CuPy and MLX without copies.
+4. Adapters, each its own module: Arraymancer (Nim 2), libtorch through flambeau (Nim 2, C++),
+   then a tracer to StableHLO and PJRT, and mlx-c.
+5. A conformance suite: the standard's behaviour, tested per concept, run with Nim 2.4 and Nimony.
+
+The first two and a test suite are the &quot;week of thread work&quot; of the main page; the tracer and
+PJRT are the most interesting next step, because they would give Nim what JAX gives Python.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># ====================================================================== sources</span>
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+## How this was checked
+
+- The spikes are in `src/spike/`; `run.sh` compiles each with Nim 2.4.2 and with Nimony
+  ({versions[0]}) and writes the outputs this page shows. Nim 2.2.4 was tried on `arrayapi.nim`.
+- Nimony's differences and porting guide: [differences.md]({nimonyDiff}), [porting.md]({nimonyPorting}).
+- SciPy's developer notes on backends: [array_api.rst]({scipyArrayApi}) (capabilities table, JAX,
+  MArray, default dtypes).
+- Backend states: the repositories' last commits and READMEs, 23 Dec 2026.
+&quot;&quot;&quot;</span>
+
+nbSave
+addToc(nb.doc.filename)
+
+<span class="hljs-comment"># a one-paragraph description for the artifact gallery's search (claude:search), after &lt;title&gt;</span>
+<span class="hljs-keyword">block</span>:
+  <span class="hljs-keyword">let</span> path = nb.doc.filename
+  <span class="hljs-keyword">const</span> search = <span class="hljs-string">&quot;&quot;&quot;&lt;meta name=&quot;claude:search&quot; content=&quot;A deep dive on designing an array library for the Nim programming language that compiles with both Nim 2 and Nimony: layers of an array library, memory ownership and views, Python array backends compared (NumPy, CuPy, PyTorch, JAX, Dask, MLX), backends reachable from Nim such as XLA through PJRT, and concepts as backend capabilities, with spikes run by both compilers.&quot;&gt;&quot;&quot;&quot;</span>
+  writeFile(path, readFile(path).replace(<span class="hljs-string">&quot;&lt;/title&gt;&quot;</span>, <span class="hljs-string">&quot;&lt;/title&gt;</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; search))
+</code></pre>
+</section>
+  
+<script>
+  function toggleSourceDisplay() {
+    var btn = document.getElementById("show")
+    var source = document.getElementById("source");
+    if (btn.innerHTML=="Show Source") {
+      btn.innerHTML = "Hide Source";
+      source.style.display = "block";
+    } else {
+      btn.innerHTML = "Show Source";
+      source.style.display = "none";
+    }
+  }
+</script>
+  
+<!-- claude-artifacts:backlink -->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#ca-backlink{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1a22;background:rgba(251,250,252,.96);
+border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12);
+-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#ca-backlink:hover,#ca-backlink:focus-visible{text-decoration:underline}
+@media (prefers-color-scheme:dark){#ca-backlink{color:#ece6ef;background:rgba(23,19,26,.94);border-color:rgba(255,255,255,.18)}}
+@media print{#ca-backlink{display:none}}
+body.rv-on #ca-backlink{display:none}
+</style>
+<a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a>
+<!-- /claude-artifacts:backlink -->
+</body>
