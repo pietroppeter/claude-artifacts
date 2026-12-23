@@ -873,12 +873,16 @@ arrays are immutable, and inside <code>jit</code> no shape may depend on values)
 <li>JAX itself is Python; what you can wrap is <strong>XLA through its C API, PJRT</strong>: build a StableHLO
 program in Nim, let a PJRT plugin compile and run it on CPU, GPU or TPU. MLX (C API), libtorch
 (flambeau, C++) and ArrayFire (C API) are the other doors.</li>
+<li><strong>Backends as static libraries work</strong>, even Nim to Nim: Arraymancer's <code>float64</code> kernels built
+once and linked are ~3x faster to compile against, and <strong>Nimony links them too</strong>, without
+compiling any of Arraymancer. Two Nim runtimes collide at link time; hiding the library's
+symbols fixes it.</li>
 <li><strong>Concepts can say what a backend can do</strong>: an <code>Elementwise</code> concept that a tracer satisfies,
 an <code>Indexed</code> one that only eager arrays do. SciPy writes this in a docs table per function; in
 Nim it is a compile error at the call.</li>
 </ul>
 </div>
-<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#what-an-array-library-contains">What an array library contains</a><ol><li><a href="#what-it-needs-from-the-language">What it needs from the language</a></li></ol></li><li><a href="#memory-taken-seriously">Memory, taken seriously</a><ol><li><a href="#who-owns-a-buffer">Who owns a buffer</a></li><li><a href="#views-or-copies">Views or copies</a></li><li><a href="#alignment-devices-files">Alignment, devices, files</a></li><li><a href="#handing-memory-to-someone-else">Handing memory to someone else</a></li></ol></li><li><a href="#the-array-backends-of-python">The array backends of Python</a><ol><li><a href="#three-lessons-from-scipy-s-experience">Three lessons from SciPy's experience</a></li></ol></li><li><a href="#backends-nim-can-reach">Backends Nim can reach</a></li><li><a href="#concepts-as-capabilities">Concepts as capabilities</a></li><li><a href="#taking-nimony-seriously">Taking Nimony seriously</a><ol><li><a href="#what-only-nimony-checks">What only Nimony checks</a></li><li><a href="#what-changes-for-an-array-library">What changes for an array library</a></li><li><a href="#what-it-costs">What it costs</a></li></ol></li><li><a href="#so-the-array-library">So, the array library</a></li><li><a href="#how-this-was-checked">How this was checked</a></li></ol></nav><h2 id="what-an-array-library-contains">What an array library contains <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#what-an-array-library-contains">What an array library contains</a><ol><li><a href="#what-it-needs-from-the-language">What it needs from the language</a></li></ol></li><li><a href="#memory-taken-seriously">Memory, taken seriously</a><ol><li><a href="#who-owns-a-buffer">Who owns a buffer</a></li><li><a href="#views-or-copies">Views or copies</a></li><li><a href="#alignment-devices-files">Alignment, devices, files</a></li><li><a href="#handing-memory-to-someone-else">Handing memory to someone else</a></li></ol></li><li><a href="#the-array-backends-of-python">The array backends of Python</a><ol><li><a href="#three-lessons-from-scipy-s-experience">Three lessons from SciPy's experience</a></li></ol></li><li><a href="#backends-nim-can-reach">Backends Nim can reach</a></li><li><a href="#backends-as-static-libraries">Backends as static libraries</a><ol><li><a href="#my-opinion-yes-for-the-leaves-with-a-generic-layer-on-top">My opinion: yes, for the leaves, with a generic layer on top</a></li></ol></li><li><a href="#concepts-as-capabilities">Concepts as capabilities</a></li><li><a href="#taking-nimony-seriously">Taking Nimony seriously</a><ol><li><a href="#what-only-nimony-checks">What only Nimony checks</a></li><li><a href="#what-changes-for-an-array-library">What changes for an array library</a></li><li><a href="#what-it-costs">What it costs</a></li></ol></li><li><a href="#so-the-array-library">So, the array library</a></li><li><a href="#how-this-was-checked">How this was checked</a></li></ol></nav><h2 id="what-an-array-library-contains">What an array library contains <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>NumPy is several things at once, and so would a Nim array be. From the bottom up:</p>
 <div id="tabella-1d868e26" class="tabella tb_css_theme">
 <style>
@@ -1131,7 +1135,128 @@ shows the small version of it.</p>
 (its docs mention C++ only as a possible backend). A Nim-2-and-Nimony library should reach
 backends through <strong>C APIs</strong> (PJRT, mlx-c, ArrayFire, DLPack), and keep libtorch as a Nim 2 only
 adapter.</p>
-</aside><h2 id="concepts-as-capabilities">Concepts as capabilities <a class="toc-up" href="#contents">↑ Contents</a></h2>
+</aside><h2 id="backends-as-static-libraries">Backends as static libraries <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Your proposal: ship a backend as a compiled static library, even when both sides are Nim, so a
+user links it instead of compiling its source every time. I tried it on Arraymancer: four of its
+<code>float64</code> operations (a BLAS matrix product, <code>exp</code>, <code>sum</code>, LAPACK's SVD) behind a C ABI, built once
+with <code>--app:staticlib</code>, then linked by a small Nim 2 program and by a Nimony one.</p>
+<figure class="file"><figcaption>src/staticlib/amkernels.nim: the library</figcaption><pre><code class="language-nim"><span class="hljs-string">## Arraymancer's float64 kernels behind a C ABI, built once as a static library.</span>
+<span class="hljs-string">## nim c --app:staticlib --noMain --nimMainPrefix:am -d:release -o:libamkernels.a amkernels.nim</span>
+<span class="hljs-keyword">import</span> arraymancer
+
+<span class="hljs-keyword">type</span> F = <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_matmul</span>(a, b, c: F; m, k, n: <span class="hljs-built_in">int</span>) <span class="hljs-string">{.</span><span class="hljs-string">exportc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span> =
+  <span class="hljs-string">## c[m×n] = a[m×k] * b[k×n], row major, through BLAS</span>
+  <span class="hljs-keyword">let</span> ta = fromBuffer[<span class="hljs-built_in">float64</span>](a, m, k)
+  <span class="hljs-keyword">let</span> tb = fromBuffer[<span class="hljs-built_in">float64</span>](b, k, n)
+  <span class="hljs-keyword">var</span> tc = fromBuffer[<span class="hljs-built_in">float64</span>](c, m, n)
+  tc[_, _] = ta * tb
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_exp</span>(a, c: F; n: <span class="hljs-built_in">int</span>) <span class="hljs-string">{.</span><span class="hljs-string">exportc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span> =
+  <span class="hljs-keyword">let</span> ta = fromBuffer[<span class="hljs-built_in">float64</span>](a, n)
+  <span class="hljs-keyword">var</span> tc = fromBuffer[<span class="hljs-built_in">float64</span>](c, n)
+  tc[_] = exp(ta)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_sum</span>(a: F; n: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">float64</span> <span class="hljs-string">{.</span><span class="hljs-string">exportc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span> =
+  fromBuffer[<span class="hljs-built_in">float64</span>](a, n).sum
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_svd_values</span>(a, s: F; m, n: <span class="hljs-built_in">int</span>) <span class="hljs-string">{.</span><span class="hljs-string">exportc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span> =
+  <span class="hljs-string">## singular values of a[m×n] into s[min(m, n)], through LAPACK</span>
+  <span class="hljs-keyword">let</span> (_, sv, _) = svd(fromBuffer[float64](a, m, n).clone)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; sv.size: s[i] = sv[i]</code></pre></figure>
+<figure class="file"><figcaption>src/staticlib/client_lib.nim: a Nim 2 client, no Arraymancer source</figcaption><pre><code class="language-nim"><span class="hljs-string">## The same four operations, linking the prebuilt static library: no Arraymancer source.</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_matmul</span>(a, b, c: <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]; m, k, n: <span class="hljs-built_in">int</span>) <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_exp</span>(a, c: <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]; n: <span class="hljs-built_in">int</span>) <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_sum</span>(a: <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]; n: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">float64</span> <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_svd_values</span>(a, s: <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]; m, n: <span class="hljs-built_in">int</span>) <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">amNimMain</span>() <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+
+<span class="hljs-keyword">template</span> <span class="hljs-title function_">P</span>(s: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]): <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>] = <span class="hljs-keyword">cast</span>[<span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]](s[<span class="hljs-number">0</span>].<span class="hljs-keyword">addr</span>)
+amNimMain()   <span class="hljs-comment"># the library's own Nim runtime starts once</span>
+<span class="hljs-keyword">var</span> a = @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, <span class="hljs-number">4</span><span class="hljs-number">.0</span>]
+<span class="hljs-keyword">var</span> b = @[<span class="hljs-number">0</span><span class="hljs-number">.5</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>]
+<span class="hljs-keyword">var</span> c = newSeq[<span class="hljs-built_in">float64</span>](<span class="hljs-number">4</span>)
+am_matmul(P a, P b, P c, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>); echo c
+<span class="hljs-keyword">var</span> e = @[<span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">1</span><span class="hljs-number">.0</span>]
+<span class="hljs-keyword">var</span> ex = newSeq[<span class="hljs-built_in">float64</span>](<span class="hljs-number">2</span>)
+am_exp(P e, P ex, <span class="hljs-number">2</span>); echo ex
+echo am_sum(P a, <span class="hljs-number">4</span>)
+<span class="hljs-keyword">var</span> s = newSeq[<span class="hljs-built_in">float64</span>](<span class="hljs-number">2</span>)
+am_svd_values(P a, P s, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>); echo s</code></pre></figure>
+<p>The first link failed: a Nim static library carries its own copy of Nim's runtime (<code>system</code>), and
+the client has one too, so the linker found every runtime symbol twice (<code>multiple definition of 'allocPages_u0__system'</code>). <code>--nimMainPrefix</code> renames only <code>NimMain</code>. The fix is three standard
+tools after the build: merge the library's objects into one (<code>ld -r</code>), make every symbol local
+except the five exported ones (<code>objcopy --keep-global-symbols</code>), and archive it again. Then each
+side has a private runtime and they never meet (<code>src/staticlib/build.sh</code> does all of it):</p>
+<figure class="file"><figcaption>Build times on this container (src/staticlib/results.txt)</figcaption><pre><code class="language-text">library build (once)     6.568817036 s, 700 KB
+import Arraymancer: cold 5.549713931 s, warm 2.770189238 s, 64557 lines of C
+link the library:   cold 1.759128467 s, warm .890831804 s, 8272 lines of C
+machine: 4 cores, Nim Compiler Version 2.4.2 [Linux: amd64]</code></pre></figure>
+<figure class="file"><figcaption>Output of the client that imports Arraymancer, and of the one that links it (the same)</figcaption><pre><code class="language-text">@[0.5, 4.0, 1.5, 8.0]
+@[1.0, 2.718281828459045]
+10.0
+@[5.464985704219043, 0.3659661906262574]</code></pre></figure>
+<p>And the part I did not expect to work so easily: <strong>Nimony links it too.</strong> Arraymancer is a Nim 2
+library full of macros (I did not try to compile it with Nimony), but its compiled kernels are just
+C symbols:</p>
+<figure class="file"><figcaption>src/staticlib/client_nimony.nim</figcaption><pre><code class="language-nim"><span class="hljs-string">## The same calls from Nimony: Arraymancer does not compile with Nimony, its static library links.</span>
+<span class="hljs-keyword">import</span> std / syncio
+<span class="hljs-string">{.</span><span class="hljs-string">passL</span>: <span class="hljs-string">"</span><span class="hljs-string">libamk</span><span class="hljs-string">.</span><span class="hljs-string">a</span> <span class="hljs-string">-</span><span class="hljs-string">lm</span><span class="hljs-string">".}
+</span><span class="hljs-string">proc</span> <span class="hljs-string">am_matmul</span><span class="hljs-string">(</span><span class="hljs-string">a</span>, <span class="hljs-string">b</span>, <span class="hljs-string">c</span>: <span class="hljs-string">ptr</span> <span class="hljs-string">UncheckedArray</span><span class="hljs-string">[</span><span class="hljs-string">float64</span><span class="hljs-string">]; </span><span class="hljs-string">m</span>, <span class="hljs-string">k</span>, <span class="hljs-string">n</span>: <span class="hljs-string">int</span><span class="hljs-string">) {.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_sum</span>(a: <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]; n: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">float64</span> <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">am_svd_values</span>(a, s: <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]; m, n: <span class="hljs-built_in">int</span>) <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">amNimMain</span>() <span class="hljs-string">{.</span><span class="hljs-string">importc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">P</span>(s: <span class="hljs-keyword">var</span> <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float64</span>]): <span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>] = <span class="hljs-keyword">cast</span>[<span class="hljs-keyword">ptr</span> UncheckedArray[<span class="hljs-built_in">float64</span>]](<span class="hljs-keyword">addr</span> s[<span class="hljs-number">0</span>])
+amNimMain()
+<span class="hljs-keyword">var</span> a = @[<span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>, <span class="hljs-number">3</span><span class="hljs-number">.0</span>, <span class="hljs-number">4</span><span class="hljs-number">.0</span>]
+<span class="hljs-keyword">var</span> b = @[<span class="hljs-number">0</span><span class="hljs-number">.5</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">2</span><span class="hljs-number">.0</span>]
+<span class="hljs-keyword">var</span> c = @[<span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>]
+am_matmul(P a, P b, P c, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>)
+echo c[<span class="hljs-number">0</span>], <span class="hljs-string">"</span> <span class="hljs-string">"</span>, c[<span class="hljs-number">1</span>], <span class="hljs-string">"</span> <span class="hljs-string">"</span>, c[<span class="hljs-number">2</span>], <span class="hljs-string">"</span> <span class="hljs-string">"</span>, c[<span class="hljs-number">3</span>]
+echo am_sum(P a, <span class="hljs-number">4</span>)
+<span class="hljs-keyword">var</span> s = @[<span class="hljs-number">0</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.0</span>]
+am_svd_values(P a, P s, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>)
+echo s[<span class="hljs-number">0</span>], <span class="hljs-string">"</span> <span class="hljs-string">"</span>, s[<span class="hljs-number">1</span>]</code></pre></figure>
+<figure class="file"><figcaption>Its output, with Nimony</figcaption><pre><code class="language-text">0.5 4.0 1.5 8.0
+10.0
+5.464985704219043 0.3659661906262574</code></pre></figure><h3 id="my-opinion-yes-for-the-leaves-with-a-generic-layer-on-top">My opinion: yes, for the leaves, with a generic layer on top <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>I agree, and the spike makes the case stronger than compile times alone:</p>
+<ul>
+<li><strong>Compile time.</strong> For this four-line client, about 3x faster cold and warm, and 8k lines of
+generated C instead of 65k. In a real program that instantiates many generics the gap grows,
+because Nim 2 has no incremental compilation and re-instantiates every generic on every build.
+(Nimony compiles modules separately and caches them, so the gap may shrink there.)</li>
+<li><strong>The bridge between compilers.</strong> A Nim 2 library (Arraymancer, flambeau with its C++ libtorch)
+built as a static library with a C ABI is usable from Nimony today. This solves the C++ problem
+above: libtorch stays behind a library built with <code>nim cpp</code>, and the Nimony side only sees C.</li>
+<li><strong>No dependency resolution for users</strong>: Arraymancer pulls nine other Nimble packages; the library is
+one file plus BLAS and LAPACK.</li>
+<li><strong>The same library serves C, Python and Rust</strong>, as nanuq does for Polars in the other direction.</li>
+</ul>
+<p>What it costs, and how to pay it:</p>
+<ul>
+<li><strong>Genericity, by monomorphization.</strong> Every exported function exists for a fixed list of
+types. That is how NumPy works too: its ufuncs are precompiled loops per dtype. Ship <code>float32</code>,
+<code>float64</code>, <code>int32</code>, <code>int64</code>, <code>bool</code>, <code>complex64</code>, <code>complex128</code>, and keep the <strong>generic Nim source
+path</strong> for everything else (units, dual numbers, intervals): the front end picks the compiled
+kernel when <code>T</code> is a shipped type (<code>when T is float64</code>) and the generic one otherwise.</li>
+<li><strong>No fusion across the boundary.</strong> <code>exp(a) * b + c</code> becomes three calls and two temporaries;
+Arraymancer's fused <code>map_inline</code> with a user's expression cannot cross a C ABI. Either export the
+common fused kernels, or let the generic path (or a tracer for XLA) handle expressions.</li>
+<li><strong>Two runtimes, two allocators.</strong> Memory allocated inside the library must be freed inside it.
+In the spike the caller owns every buffer, which is the clean rule (DLPack's deleter is the other
+way). Exceptions cannot cross either: return error codes.</li>
+<li><strong>Builds per platform</strong>, and CPU features: build for a baseline and dispatch at run time (as
+NumPy does) or ship variants (AVX2, AVX-512, NEON).</li>
+<li><strong>The symbol step is a workaround.</strong> Nim could do it itself: a <code>--app:staticlib</code> that keeps only
+<code>exportc</code> symbols global would be a small, useful compiler or Nimble feature.</li>
+</ul>
+<p>So in the architecture of this page: the <strong>backends are the static libraries</strong> (an
+Arraymancer-based CPU kernel library, libtorch, and the C APIs of XLA and MLX), the <strong>concepts and
+the generic front end are source</strong>, compiled by Nim 2 and Nimony. I could not find what went wrong
+with earlier attempts to ship Arraymancer as a library, so I have not compared with them.</p><h2 id="concepts-as-capabilities">Concepts as capabilities <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>SciPy's capabilities table becomes types. Split the contract by what a backend can do: an
 <code>Elementwise</code> concept (arithmetic, <code>maximum</code>, reductions to a 0-d array) that a tracer can
 satisfy, and an <code>Indexed</code> one (read element <code>i</code>) that only eager arrays can. A generic function
@@ -1492,6 +1617,10 @@ nbTldr &amp;<span class="hljs-string">&quot;&quot;&quot;
 - JAX itself is Python; what you can wrap is **XLA through its C API, PJRT**: build a StableHLO
   program in Nim, let a PJRT plugin compile and run it on CPU, GPU or TPU. MLX (C API), libtorch
   (flambeau, C++) and ArrayFire (C API) are the other doors.
+- **Backends as static libraries work**, even Nim to Nim: Arraymancer's `float64` kernels built
+  once and linked are ~3x faster to compile against, and **Nimony links them too**, without
+  compiling any of Arraymancer. Two Nim runtimes collide at link time; hiding the library's
+  symbols fixes it.
 - **Concepts can say what a backend can do**: an `Elementwise` concept that a tracer satisfies,
   an `Indexed` one that only eager arrays do. SciPy writes this in a docs table per function; in
   Nim it is a compile error at the call.
@@ -1701,6 +1830,80 @@ libtorch through flambeau needs Nim's C++ code generator, and Nimony has no C++ 
 backends through **C APIs** (PJRT, mlx-c, ArrayFire, DLPack), and keep libtorch as a Nim 2 only
 adapter.
 &quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># ====================================================================== static libraries</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## Backends as static libraries
+
+Your proposal: ship a backend as a compiled static library, even when both sides are Nim, so a
+user links it instead of compiling its source every time. I tried it on Arraymancer: four of its
+`float64` operations (a BLAS matrix product, `exp`, `sum`, LAPACK's SVD) behind a C ABI, built once
+with `--app:staticlib`, then linked by a small Nim 2 program and by a Nimony one.
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/staticlib/amkernels.nim: the library&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, readFile(here / <span class="hljs-string">&quot;staticlib&quot;</span> / <span class="hljs-string">&quot;amkernels.nim&quot;</span>).strip)
+nbFile(<span class="hljs-string">&quot;src/staticlib/client_lib.nim: a Nim 2 client, no Arraymancer source&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, readFile(here / <span class="hljs-string">&quot;staticlib&quot;</span> / <span class="hljs-string">&quot;client_lib.nim&quot;</span>).strip)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The first link failed: a Nim static library carries its own copy of Nim's runtime (`system`), and
+the client has one too, so the linker found every runtime symbol twice (`multiple definition of
+'allocPages_u0__system'`). `--nimMainPrefix` renames only `NimMain`. The fix is three standard
+tools after the build: merge the library's objects into one (`ld -r`), make every symbol local
+except the five exported ones (`objcopy --keep-global-symbols`), and archive it again. Then each
+side has a private runtime and they never meet (`src/staticlib/build.sh` does all of it):
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;Build times on this container (src/staticlib/results.txt)&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;staticlib&quot;</span> / <span class="hljs-string">&quot;results.txt&quot;</span>).strip)
+nbFile(<span class="hljs-string">&quot;Output of the client that imports Arraymancer, and of the one that links it (the same)&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;staticlib&quot;</span> / <span class="hljs-string">&quot;out_lib.txt&quot;</span>).strip)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+And the part I did not expect to work so easily: **Nimony links it too.** Arraymancer is a Nim 2
+library full of macros (I did not try to compile it with Nimony), but its compiled kernels are just
+C symbols:
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;src/staticlib/client_nimony.nim&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, readFile(here / <span class="hljs-string">&quot;staticlib&quot;</span> / <span class="hljs-string">&quot;client_nimony.nim&quot;</span>).strip)
+nbFile(<span class="hljs-string">&quot;Its output, with Nimony&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>, readFile(here / <span class="hljs-string">&quot;staticlib&quot;</span> / <span class="hljs-string">&quot;out_nimony.txt&quot;</span>).strip)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+### My opinion: yes, for the leaves, with a generic layer on top
+
+I agree, and the spike makes the case stronger than compile times alone:
+
+- **Compile time.** For this four-line client, about 3x faster cold and warm, and 8k lines of
+  generated C instead of 65k. In a real program that instantiates many generics the gap grows,
+  because Nim 2 has no incremental compilation and re-instantiates every generic on every build.
+  (Nimony compiles modules separately and caches them, so the gap may shrink there.)
+- **The bridge between compilers.** A Nim 2 library (Arraymancer, flambeau with its C++ libtorch)
+  built as a static library with a C ABI is usable from Nimony today. This solves the C++ problem
+  above: libtorch stays behind a library built with `nim cpp`, and the Nimony side only sees C.
+- **No dependency resolution for users**: Arraymancer pulls nine other Nimble packages; the library is
+  one file plus BLAS and LAPACK.
+- **The same library serves C, Python and Rust**, as nanuq does for Polars in the other direction.
+
+What it costs, and how to pay it:
+
+- **Genericity, by monomorphization.** Every exported function exists for a fixed list of
+  types. That is how NumPy works too: its ufuncs are precompiled loops per dtype. Ship `float32`,
+  `float64`, `int32`, `int64`, `bool`, `complex64`, `complex128`, and keep the **generic Nim source
+  path** for everything else (units, dual numbers, intervals): the front end picks the compiled
+  kernel when `T` is a shipped type (`when T is float64`) and the generic one otherwise.
+- **No fusion across the boundary.** `exp(a) * b + c` becomes three calls and two temporaries;
+  Arraymancer's fused `map_inline` with a user's expression cannot cross a C ABI. Either export the
+  common fused kernels, or let the generic path (or a tracer for XLA) handle expressions.
+- **Two runtimes, two allocators.** Memory allocated inside the library must be freed inside it.
+  In the spike the caller owns every buffer, which is the clean rule (DLPack's deleter is the other
+  way). Exceptions cannot cross either: return error codes.
+- **Builds per platform**, and CPU features: build for a baseline and dispatch at run time (as
+  NumPy does) or ship variants (AVX2, AVX-512, NEON).
+- **The symbol step is a workaround.** Nim could do it itself: a `--app:staticlib` that keeps only
+  `exportc` symbols global would be a small, useful compiler or Nimble feature.
+
+So in the architecture of this page: the **backends are the static libraries** (an
+Arraymancer-based CPU kernel library, libtorch, and the C APIs of XLA and MLX), the **concepts and
+the generic front end are source**, compiled by Nim 2 and Nimony. I could not find what went wrong
+with earlier attempts to ship Arraymancer as a library, so I have not compared with them.
+&quot;&quot;&quot;</span>
 
 <span class="hljs-comment"># ====================================================================== capabilities</span>
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;

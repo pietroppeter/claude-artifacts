@@ -1,0 +1,4 @@
+library build (once)     6.568817036 s, 700 KB
+import Arraymancer: cold 5.549713931 s, warm 2.770189238 s, 64557 lines of C
+link the library:   cold 1.759128467 s, warm .890831804 s, 8272 lines of C
+machine: 4 cores, Nim Compiler Version 2.4.2 [Linux: amd64]
