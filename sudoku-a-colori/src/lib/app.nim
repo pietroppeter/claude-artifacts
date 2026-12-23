@@ -2,7 +2,7 @@
 ## Nim compiled to JavaScript (`nim js`) when the page is built, and inlined in the page.
 ## The rules, the solver and the hints are colorsudoku.nim; the photo reader is vision.nim.
 import std/[dom, jsffi, strutils, random, math]
-import colorsudoku, vision, neural, lab, modelRaw, modelWb
+import colorsudoku, vision, neural, lab, modelRaw, modelWb, drag, digits, modelDigits
 
 # --- a few browser calls -----------------------------------------------------------------
 
@@ -24,6 +24,7 @@ proc videoH(v: Element): int {.importjs: "#.videoHeight".}
 proc rectOf(e: Element): JsObject {.importjs: "#.getBoundingClientRect()".}
 proc restartAnim(e: Element) {.importjs: "(void #.offsetWidth)".}
 proc setPointerCapture(e: Element; id: int) {.importjs: "#.setPointerCapture(#)".}
+proc closestEl(e: JsObject; sel: cstring): Element {.importjs: "#.closest(#)".}
 proc nowMs(): float {.importjs: "performance.now(@)".}
 proc hashStr(): cstring {.importjs: "(location.hash)@".}
 proc setHash(s: cstring) {.importjs: "history.replaceState(null, '', #)".}
@@ -58,6 +59,15 @@ var
   busy = false            ## an animation is running
   animToken = 0
   rng = initRand(int(nowMs() * 1000) mod 1_000_000 + 1)
+
+var
+  hintLevel = 0            ## 0 none, 1 where to look, 2 which reasoning, 3 the move
+  hintStep: Step
+  hintReasons: seq[Elim]
+  elimCells: seq[int]
+
+proc cssVar(name: cstring): cstring {.importjs: "getComputedStyle(document.documentElement).getPropertyValue(#).trim()".}
+proc pegCss(c: int): string = (if c == 0: "transparent" else: $cssVar(cstring("--c" & $c)))
 
 proc holeEl(i: int): Element = el("h" & $i)
 
@@ -193,10 +203,12 @@ proc checkWin() =
 
 # --- playing -------------------------------------------------------------------------------
 
+proc resetHint()
 proc place(i, c: int) =
   history.add (i, cur[i])
   cur[i] = c
   clearHint()
+  resetHint()
   renderCell(i, pop = true)
   if showMarks:
     for j in peers(i): renderCell(j)
@@ -212,8 +224,9 @@ proc place(i, c: int) =
     setMsg ""
   checkWin()
 
+var suppressTap = false
 proc tapHole(i: int) =
-  if busy: return
+  if busy or suppressTap: return
   if mode == mSetup:
     givens[i] = (if givens[i] == brush: 0 else: brush)
     cur = givens
@@ -230,6 +243,7 @@ proc tapHole(i: int) =
     return
   if hintCell == i and hintColor != 0 and brush == hintColor:
     place(i, hintColor); return
+  if hintLevel > 0: resetHint()
   let c = if cur[i] == brush: 0 else: brush
   place(i, c)
 
@@ -273,39 +287,97 @@ proc explainStep(s: Step; reasons: seq[Elim]): string =
     result.add "Nella <b>" & s.unit & "</b> il " & colorWord(s.color) & " può andare solo qui."
   else: discard
 
+proc dots(level: int): string =
+  ## ●●○ : how much the hint has given away
+  result = "<span class=\"lvl\">"
+  for k in 1..3: result.add(if k <= level: "●" else: "○")
+  result.add "</span> "
+
+proc hintButton() =
+  el("a-hint").html = (case hintLevel
+    of 0: "💡 Aiuto"
+    of 1: "💡 Ancora"
+    of 2: "💡 Mostra"
+    else: "💡 Mettilo")
+
+proc resetHint() =
+  hintLevel = 0
+  hintColor = 0
+  elimCells = @[]
+  hintButton()
+
+proc boxOf(i: int): seq[int] = unitCells(2, box(i))
+
 proc hint() =
+  ## A hint in steps: first where to look, then what kind of reasoning, then the move, and
+  ## only at the fourth press the peg goes in. Every step gives away a little more.
   if busy: return
-  if hintCell >= 0 and hintColor != 0:
-    # second press: put it
-    let (i, c) = (hintCell, hintColor)
+  if hintLevel == 3:
+    let (i, c) = (hintStep.cell, hintStep.color)
     brush = c
+    resetHint()
     place(i, c)
     render()
     return
-  clearHint()
-  if not hasSolution:
-    setMsg "Questa partenza non ha soluzione: guardala in <b>Prepara</b>."; return
-  for i in 0..80:
-    if cur[i] != 0 and cur[i] != solution[i]: wrongCells.add i
-  if wrongCells.len > 0:
-    render()
-    setMsg "Prima di tutto: " & (if wrongCells.len == 1: "c'è un piolo che non va" else: "ci sono " & $wrongCells.len & " pioli che non vanno") & " (cerchiati)."
-    return
-  var s: Step
-  var reasons: seq[Elim]
-  if nextLogicalStep(cur, s, reasons):
-    hintCell = s.cell; hintColor = s.color
-    hintUnit = unitCellsOf(s.unit)
-    if s.kind == skNakedSingle: hintUnit = peers(s.cell)
-    render()
-    setMsg explainStep(s, reasons) & " <span class=\"tip\">Premi di nuovo 💡 per metterlo.</span>"
-  else:
-    # no simple reasoning left: show the colour from the solution
+  if hintLevel == 0:
+    clearHint()
+    elimCells = @[]
+    if not hasSolution:
+      setMsg "Questa partenza non ha soluzione: guardala in <b>Prepara</b>."; return
     for i in 0..80:
-      if cur[i] == 0:
-        hintCell = i; hintColor = solution[i]; break
-    render()
-    setMsg "Qui servirebbe un ragionamento lungo. Un aiutino: in questa casella va il " & colorWord(hintColor) & "."
+      if cur[i] != 0 and cur[i] != solution[i]: wrongCells.add i
+    if wrongCells.len > 0:
+      render()
+      setMsg "Prima di tutto: " & (if wrongCells.len == 1: "c'è un piolo che non va" else: "ci sono " & $wrongCells.len & " pioli che non vanno") & " (cerchiati)."
+      return
+    if not nextLogicalStep(cur, hintStep, hintReasons):
+      # no simple reasoning left: straight to the move, from the solution
+      for i in 0..80:
+        if cur[i] == 0:
+          hintStep = Step(cell: i, color: solution[i], kind: skGuess); break
+      hintReasons = @[]
+      hintLevel = 2
+  inc hintLevel
+  let s = hintStep
+  hintCell = -1
+  hintUnit = @[]
+  case hintLevel
+  of 1:
+    # where to look: the square (a naked single) or the line/square (a hidden single)
+    if s.kind == skHiddenSingle:
+      hintUnit = unitCellsOf(s.unit)
+      setMsg dots(1) & "Guarda la <b>" & s.unit & "</b>: c'è un colore che lì può andare in un posto solo."
+    else:
+      hintUnit = boxOf(s.cell)
+      setMsg dots(1) & "Guarda il <b>" & unitName(2, box(s.cell)) & "</b>: c'è un foro dove può andare un colore solo."
+    if hintReasons.len > 0:
+      setMsg $el("sd-msg").innerHTML & " <span class=\"why\">Non si vede subito: serve prima un ragionamento in più.</span>"
+  of 2:
+    # which reasoning: the eliminations first, then the kind of move (the colour, not the hole)
+    var t = dots(2)
+    if hintReasons.len > 0:
+      for e in hintReasons:
+        for j in e.cells:
+          if j notin elimCells: elimCells.add j
+      t.add "<span class=\"why\">Ragionamento: " & hintReasons[0].why & ". (Le caselle col trattino non possono avere il " &
+        colorWord(hintReasons[0].color) & ".)</span> "
+    case s.kind
+    of skHiddenSingle:
+      hintUnit = unitCellsOf(s.unit)
+      t.add "Nella <b>" & s.unit & "</b> manca il " & colorWord(s.color) & ": per ogni foro vuoto chiediti se lo vede già nella sua colonna, riga o quadrato."
+    of skNakedSingle:
+      hintUnit = boxOf(s.cell)
+      t.add "Nel " & unitName(2, box(s.cell)) & " c'è un foro che vede già <b>otto colori</b> diversi, tra la sua riga, la sua colonna e il quadrato: trova quale colore gli manca."
+    else:
+      t.add "Qui non basta un ragionamento semplice: ti mostro direttamente un colore."
+    setMsg t
+  else:
+    hintCell = s.cell; hintColor = s.color
+    hintUnit = if s.kind == skHiddenSingle: unitCellsOf(s.unit) else: peers(s.cell)
+    setMsg dots(3) & explainStep(s, hintReasons) & " <span class=\"tip\">Premi ancora 💡 per metterlo.</span>"
+  render()
+  for j in elimCells: holeEl(j).classList.add("elim")
+  hintButton()
 
 proc stopAnim() =
   inc animToken
@@ -430,6 +502,137 @@ proc shareLink() =
   copyText(cstring(url))
   el("g-text").value = cstring($givens)
   setMsg "Codice della scheda (81 cifre, 0 = buco) qui sotto; link copiato se il browser lo permette."
+
+# --- dragging pegs, declaratively (lib/drag.nim) -------------------------------------------
+
+type DragState = object
+  grid: Grid
+  at: int          ## where the grabbed peg is: a hole, or -1 = not on the board
+
+var
+  dragOn = false
+  dragStarted = false
+  dragStart: Vec
+  dragColor = 0
+  dragFrom = -1    ## the hole it was taken from, -1 = from the palette
+  dragPicker: Picker[DragState]
+  dragChoice: Choice[DragState]
+  dragFloat: Element
+  centres: array[81, Vec]
+  homeAt: Vec
+
+proc centreOf(e: Element): Vec =
+  let r = e.rectOf
+  vec(r.left.to(float) + r.width.to(float) / 2, r.top.to(float) + r.height.to(float) / 2)
+
+proc renderDrag(s: DragState): seq[Item] =
+  ## The view as a function of the model: the grabbed peg sits on its hole, or at home.
+  @[Item(key: "peg", pos: (if s.at >= 0: centres[s.at] else: homeAt))]
+
+proc dragSpec(): Behavior[DragState] =
+  ## The whole interaction: the peg can go into any empty hole that is not a starting peg
+  ## (or stay where it was); far from every hole it goes home: back to the palette, or into
+  ## the eraser when it came from the board.
+  var base = cur
+  if dragFrom >= 0: base[dragFrom] = 0
+  var states: seq[DragState]
+  for j in 0..80:
+    if givens[j] == 0 and (base[j] == 0):
+      var g = base
+      g[j] = dragColor
+      states.add DragState(grid: g, at: j)
+  let cell = norm(centres[1] - centres[0])
+  closest(states).within(cell * 0.8).orElse(DragState(grid: base, at: -1))
+
+proc markTargets(base: Grid) =
+  for i in 0..80:
+    let e = holeEl(i)
+    e.classList.remove("t-ok"); e.classList.remove("t-no"); e.classList.remove("t-snap")
+  if not dragStarted: return
+  for j in 0..80:
+    if givens[j] == 0 and base[j] == 0:
+      holeEl(j).classList.add(if candidates(base, j).has(dragColor): "t-ok" else: "t-no")
+  if dragChoice.ok and dragChoice.state.at >= 0:
+    holeEl(dragChoice.state.at).classList.add("t-snap")
+
+proc dragBase(): Grid =
+  result = cur
+  if dragFrom >= 0: result[dragFrom] = 0
+
+proc dragMove(p: Vec) =
+  dragChoice = dragPicker.pick(p)
+  dragFloat.style.left = cstring($p.x & "px")
+  dragFloat.style.top = cstring($p.y & "px")
+  markTargets(dragBase())
+
+proc dragBegin() =
+  dragStarted = true
+  for i in 0..80: centres[i] = centreOf(holeEl(i))
+  homeAt = centreOf(el(if dragFrom >= 0: "b0" else: "b" & $dragColor))
+  dragPicker = dragSpec()(renderDrag, "peg")
+  dragFloat = document.createElement("span")
+  dragFloat.className = cstring("peg floating c" & $dragColor)
+  document.body.appendChild(dragFloat)
+  if dragFrom >= 0: holeEl(dragFrom).classList.add("lifted")
+  el("sd-app").classList.add("dragging")
+
+proc dragEnd(commit: bool) =
+  if dragStarted:
+    if dragFloat != nil: dragFloat.remove()
+    el("sd-app").classList.remove("dragging")
+    if dragFrom >= 0: holeEl(dragFrom).classList.remove("lifted")
+    dragStarted = false
+    markTargets(cur)
+    suppressTap = true
+    later(50, proc () = suppressTap = false)
+    if commit:
+      let s = dragChoice.state
+      if dragFrom >= 0 and s.at != dragFrom:
+        if s.at >= 0: place(s.at, dragColor)
+        place(dragFrom, 0)
+        if s.at < 0: setMsg "Piolo tolto."
+      elif dragFrom < 0 and s.at >= 0:
+        place(s.at, dragColor)
+  dragOn = false
+
+proc setupDrag() =
+  proc down(ev: Event) =
+    if busy or mode != mPlay and mode != mSetup: return
+    let t = ev.target.toJs
+    let pick = t.closestEl(".pick")
+    let hole = t.closestEl(".hole")
+    dragFrom = -1
+    dragColor = 0
+    if pick != nil:
+      let c = parseInt(($pick.id)[1..^1])
+      if c == 0: return
+      dragColor = c
+    elif hole != nil:
+      let i = parseInt(($hole.id)[1..^1])
+      if cur[i] == 0 or (mode == mPlay and givens[i] != 0): return
+      dragFrom = i
+      dragColor = cur[i]
+    else: return
+    if mode == mSetup: return        # in Prepara pegs are set by tapping
+    dragOn = true
+    dragStart = vec(ev.toJs.clientX.to(float), ev.toJs.clientY.to(float))
+  proc move(ev: Event) =
+    if not dragOn: return
+    let p = vec(ev.toJs.clientX.to(float), ev.toJs.clientY.to(float))
+    if not dragStarted:
+      if norm(p - dragStart) < 8: return
+      dragBegin()
+    ev.preventDefault()
+    dragMove(p)
+  proc up(ev: Event) =
+    if dragOn: dragEnd(commit = true)
+  proc cancel(ev: Event) =
+    if dragOn: dragEnd(commit = false)
+  let app = el("sd-app")
+  app.on("pointerdown", down)
+  document.addEventListener("pointermove", move)
+  document.addEventListener("pointerup", up)
+  document.addEventListener("pointercancel", cancel)
 
 # --- the camera reader ---------------------------------------------------------------------
 
@@ -770,6 +973,201 @@ proc setupLab() =
       el(id).value = cstring(v)
     labRun())
 
+# --- a sudoku with digits, from a screenshot or a photo (lib/digits.nim) ---------------------
+
+var
+  digImg: Img
+  digSrc: Element          ## offscreen canvas with the picture
+  digReady = false
+  digQuad: Quad
+  digGrid: array[81, int]
+  digReader = drClassic
+  digTemplates: Templates
+  digNet: QNet
+  digNetReady = false
+  perm: array[10, int] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]   ## digit -> colour
+  permPick = 0             ## the digit chip selected, waiting for a colour
+  digDrag = -1
+
+proc makeTemplates() =
+  ## The classic reader's "knowledge": the digits 1-9 drawn by this browser's own fonts.
+  if digTemplates.len > 0: return
+  let cv = document.createElement("canvas")
+  cv.setAttribute("width", "48"); cv.setAttribute("height", "48")
+  let c = ctx2d(cv)
+  let q: Quad = [(0.0, 0.0), (48.0, 0.0), (48.0, 48.0), (0.0, 48.0)]
+  var img = Img(w: 48, h: 48, data: newSeq[uint8](48 * 48 * 4))
+  for font in ["sans-serif", "serif", "monospace", "system-ui", "Arial", "Georgia", "Courier New", "Verdana"]:
+    for weight in ["", "bold "]:
+      for d in 1..9:
+        c.fillStyle = "#fff".cstring
+        discard c.fillRect(0, 0, 48, 48)
+        c.fillStyle = "#000".cstring
+        c.font = cstring(weight & "32px " & font)
+        c.textAlign = "center".cstring
+        c.textBaseline = "middle".cstring
+        discard c.fillText(cstring($d), 24, 26)
+        let px = c.getImageData(0, 0, 48, 48).data
+        for k in 0..<48 * 48 * 4: img.data[k] = uint8(byteAt(px, k))
+        var amount: float
+        digTemplates.add (d, normalise(cellInk(img, q, 0, 0, n = 1), amount))
+
+proc digRead() =
+  if digReader == drNeural and not digNetReady:
+    digNet = decodeQ(modelDigitsB64); digNetReady = true
+  makeTemplates()
+  digGrid = readDigits(digImg, digQuad, digReader, digTemplates, digNet)
+
+proc digDraw() =
+  let cv = el("dig-c")
+  cv.setAttribute("width", cstring($digImg.w))
+  cv.setAttribute("height", cstring($digImg.h))
+  let c = ctx2d(cv)
+  discard c.drawImage(digSrc.toJs, 0, 0)
+  let m = squareToQuad(digQuad)
+  let cell = hypot(digQuad[1].x - digQuad[0].x, digQuad[1].y - digQuad[0].y) / 9
+  c.lineWidth = max(1.5, cell / 18)
+  c.strokeStyle = "rgba(27,111,255,.8)".cstring
+  discard c.beginPath()
+  discard c.moveTo(digQuad[0].x, digQuad[0].y)
+  for k in [1, 2, 3, 0]: discard c.lineTo(digQuad[k].x, digQuad[k].y)
+  discard c.stroke()
+  for i in 0..80:
+    if digGrid[i] == 0: continue
+    let p = m.apply((col(i).float + 0.78) / 9, (row(i).float + 0.25) / 9)
+    discard c.beginPath()
+    discard c.arc(p.x, p.y, cell * 0.2, 0, 2 * PI)
+    c.fillStyle = cstring(pegCss(perm[digGrid[i]]))
+    discard c.fill()
+    c.strokeStyle = "#fff".cstring
+    c.lineWidth = max(1.0, cell / 25)
+    discard c.stroke()
+  for k in 0..3:
+    discard c.beginPath()
+    discard c.arc(digQuad[k].x, digQuad[k].y, max(9.0, cell * 0.35), 0, 2 * PI)
+    c.strokeStyle = (if k == digDrag: "#ff3d7f" else: "#1b6fff").cstring
+    c.lineWidth = max(2.5, cell / 10)
+    discard c.stroke()
+
+proc permHtml(): string =
+  for d in 1..9:
+    result.add "<button class=\"chip" & (if d == permPick: " on" else: "") & "\" id=\"pm-" & $d & "\"><b>" & $d &
+      "</b>→<span class=\"peg c" & $perm[d] & "\"></span></button>"
+
+proc digReport() =
+  var g: Grid
+  for i in 0..80: g[i] = digGrid[i]
+  var s = "<b>" & $g.filled & "</b> cifre lette. "
+  if conflicts(g).len > 0: s.add "<b class=\"bad\">due cifre uguali si vedono</b>: qualcosa è letto male (trascina gli angoli, o cambia lettore)."
+  else:
+    let n = countSolutions(g)
+    s.add(if n == 1: "<b class=\"good\">Una sola soluzione ✓</b> · " & $difficulty(g) & "."
+          elif n == 0: "<b class=\"bad\">Nessuna soluzione</b>: qualche cifra è letta male."
+          else: "<b class=\"warn\">Più soluzioni</b>: manca qualche cifra, o il sudoku è ambiguo.")
+  el("dig-out").html = s
+  el("dig-perm").html = permHtml()
+  var mini = ""
+  for i in 0..80: mini.add "<span class=\"mini c" & $perm[g[i]] & "\"></span>"
+  el("dig-mini").html = mini
+  for d in 1..9:
+    closureScope:
+      let dd = d
+      el("pm-" & $d).on("click", proc (ev: Event) =
+        permPick = (if permPick == dd: 0 else: dd)
+        el("dig-perm").html = permHtml()
+        digReport())
+
+proc digRefresh() =
+  digRead(); digDraw(); digReport()
+
+proc digLoad(url: cstring) =
+  let img = newImage()
+  img.onload = proc () =
+    let (w, h) = (img.naturalWidth.to(int), img.naturalHeight.to(int))
+    let s = min(1.0, 900 / float(max(w, h)))
+    let (cw, ch) = (max(1, int(float(w) * s)), max(1, int(float(h) * s)))
+    digSrc.setAttribute("width", cstring($cw))
+    digSrc.setAttribute("height", cstring($ch))
+    let c = ctx2d(digSrc)
+    discard c.drawImage(img, 0, 0, cw, ch)
+    let d = c.getImageData(0, 0, cw, ch).data
+    digImg = Img(w: cw, h: ch, data: newSeq[uint8](cw * ch * 4))
+    for k in 0..<cw * ch * 4: digImg.data[k] = uint8(byteAt(d, k))
+    digReady = true
+    digQuad = findGrid(digImg)
+    el("dig-box").cls("ready", true)
+    digRefresh()
+  img.src = url
+
+proc setupDigits() =
+  digSrc = document.createElement("canvas")
+  for id in ["dig-file", "dig-shot"]:
+    el(id).on("change", proc (ev: Event) =
+      let fs = filesOf(ev.target.Element)
+      if fs.len > 0: digLoad(createObjectURL(fs.at(0))))
+  el("dig-ex1").on("click", proc (ev: Event) = digLoad(el("dig-s1").getAttribute("src")))
+  el("dig-ex2").on("click", proc (ev: Event) = digLoad(el("dig-s2").getAttribute("src")))
+  for r in DigitReader:
+    closureScope:
+      let rr = r
+      el("dr-" & $ord(r)).on("click", proc (ev: Event) =
+        digReader = rr
+        for q in DigitReader: el("dr-" & $ord(q)).setAttribute("aria-pressed", cstring($(q == digReader)))
+        if digReady: digRefresh())
+  for c in 1..9:
+    closureScope:
+      let cc = c
+      el("pc-" & $c).on("click", proc (ev: Event) =
+        if permPick == 0: return
+        # give colour cc to the selected digit; the digit that had it gets the old colour
+        for d in 1..9:
+          if perm[d] == cc: perm[d] = perm[permPick]
+        perm[permPick] = cc
+        permPick = 0
+        if digReady: digDraw()
+        digReport())
+  el("dig-shuffle").on("click", proc (ev: Event) =
+    var p = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    rng.shuffle(p)
+    for d in 1..9: perm[d] = p[d - 1]
+    if digReady: digDraw()
+    digReport())
+  el("dig-same").on("click", proc (ev: Event) =
+    for d in 0..9: perm[d] = d
+    if digReady: digDraw()
+    digReport())
+  el("dig-use").on("click", proc (ev: Event) =
+    if not digReady: return
+    var g: Grid
+    for i in 0..80: g[i] = perm[digGrid[i]]
+    mode = mSetup
+    loadGivens(g, "Dal sudoku con le cifre. Se una cifra è letta male, correggi qui il colore del foro.")
+    el("sd-app").scrollIntoView())
+  let cv = el("dig-c")
+  proc pt(ev: Event): Pt =
+    let r = cv.rectOf
+    let k = float(digImg.w) / r.width.to(float)
+    ((ev.toJs.clientX.to(float) - r.left.to(float)) * k, (ev.toJs.clientY.to(float) - r.top.to(float)) * k)
+  cv.on("pointerdown", proc (ev: Event) =
+    if not digReady: return
+    let p = pt(ev)
+    var bd = 40.0 * float(digImg.w) / cv.rectOf.width.to(float)
+    digDrag = -1
+    for k in 0..3:
+      let d = hypot(p.x - digQuad[k].x, p.y - digQuad[k].y)
+      if d < bd: bd = d; digDrag = k
+    if digDrag >= 0:
+      cv.setPointerCapture(ev.toJs.pointerId.to(int)); ev.preventDefault())
+  cv.on("pointermove", proc (ev: Event) =
+    if digDrag < 0: return
+    digQuad[digDrag] = pt(ev); ev.preventDefault(); digDraw())
+  proc up(ev: Event) =
+    if digDrag >= 0:
+      digDrag = -1; digRefresh()
+  cv.on("pointerup", up)
+  cv.on("pointercancel", up)
+  digReport()
+
 # --- building the page ---------------------------------------------------------------------
 
 proc buildApp() =
@@ -857,7 +1255,9 @@ proc start() =
   for i in 0..80:
     if givens[i] != 0: cur[i] = givens[i]
   render()
+  setupDrag()
   if el("cam-c") != nil: setupCam()
   if el("lab-c") != nil: setupLab()
+  if el("dig-c") != nil: setupDigits()
 
 start()

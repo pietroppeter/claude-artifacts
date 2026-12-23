@@ -130,6 +130,36 @@ proc countSolutions*(g: Grid; limit = 2; first: ptr Grid = nil): int =
         if count >= limit: return
   go(g, result, limit, first)
 
+proc searchStats*(g: Grid; limit = 2): tuple[solutions, nodes, maxDepth: int] =
+  ## The same search as countSolutions, counting how many positions it visits and how deep it
+  ## goes (= how many guesses are open at once).
+  var g = g
+  if conflicts(g).len > 0: return
+  var st: tuple[solutions, nodes, maxDepth: int]
+  proc go(g: var Grid; depth: int; st: var tuple[solutions, nodes, maxDepth: int]; limit: int) =
+    inc st.nodes
+    st.maxDepth = max(st.maxDepth, depth)
+    var best = -1
+    var bestMask = 0
+    var bestN = 10
+    for i in 0..80:
+      if g[i] == 0:
+        let m = candidates(g, i)
+        let n = popcount(m)
+        if n == 0: return
+        if n < bestN: best = i; bestMask = m; bestN = n
+    if best < 0:
+      inc st.solutions
+      return
+    for c in 1..9:
+      if bestMask.has(c):
+        g[best] = c
+        go(g, (if bestN > 1: depth + 1 else: depth), st, limit)
+        g[best] = 0
+        if st.solutions >= limit: return
+  go(g, 0, st, limit)
+  st
+
 proc twoSolutions*(g: Grid): seq[Grid] =
   ## Up to two different solutions: if there are two, the holes where they differ are where
   ## the setup needs one more peg.
