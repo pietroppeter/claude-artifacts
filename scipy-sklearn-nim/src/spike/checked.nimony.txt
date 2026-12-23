@@ -1,0 +1,4 @@
+checked.nim(9, 42) Error: Type mismatch at [position]
+result + at(a, i)
+checked.nim(10, 19) Error: Type mismatch at [position]
+result / T(size(a))

@@ -1,0 +1,2 @@
+nimony 26f2211 2026-12-23
+Nim Compiler Version 2.4.2 [Linux: amd64]

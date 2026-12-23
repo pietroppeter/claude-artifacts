@@ -1,0 +1,5 @@
+sum(m) = -3.0
+dot(m, m) = 91.0
+relu(m).sum = 9.0
+sum(k) = 10
+sum(every other) = 6.0
