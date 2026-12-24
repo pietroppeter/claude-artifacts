@@ -74,8 +74,9 @@ nbTldr &"""
   rewrite it idiomatically in the new language (pygame, py5). A Nim port can mirror the
   structure and use Nim where Nim teaches something: values instead of shared references, code
   run at compile time, the same file natively and in the browser.
-- **p5nim works** for this: six examples ported here in an afternoon, but I hit six rough edges
-  in p5nim (instance mode especially). They are small fixes, listed below.
+- **p5nim works** for this: the six examples are p5nim code in nimib blocks. Six rough edges
+  (instance mode especially) are fixed here in one small module, `p5sketch`, written to go
+  upstream into p5nim later.
 - **nimarray: not for the core of the book**, whose lesson is writing the loop yourself. It earns
   its place in chapters 10 and 11 (neural networks, where the book uses ml5.js) and as a second
   take on chapter 7. The book would also be a good small test bed for nimarray on the JS backend.
@@ -171,17 +172,19 @@ nbText: """
 The sketches below share one small pure-Nim file, `noc.nim`: the canvas size, a `Vec` and the
 helpers the examples use. It imports no p5, so the page build can run the same code natively.
 """
-nbFile("`sketches/noc.nim`", "nim", sketchSource("noc"))
+nbFile("`sketches/noc.nim`", "nim", sketchSource("sketches/noc.nim"))
 
 # ====================================================================== sketches
 nbText: """
 ## Six sketches, ported
 
-Each one is a Nim file compiled to JavaScript when this page is built, running in its own p5
-instance. Under each: the Nim code, and the book's p5.js original folded. Touch works as the
-mouse.
+Each sketch is written in this page's source, in p5nim's global-mode style (`setup:`, `draw:`,
+`ellipse(...)`), and nimib compiles all of them to JavaScript when it builds the page. Each runs
+in its own p5 instance, through `nbSketch`, a small improvement on p5nim's nimib helper
+`nbP5Instance` (see [Rough edges](#rough-edges-found-in-p5nim-and-a-local-fix)). Under each canvas:
+the Nim code, and the book's p5.js original folded. Touch works as the mouse.
 """
-nbUseP5Inline
+nbUseP5Sketches
 
 nbText: """
 ### Example 0.1: a random walk
@@ -189,8 +192,31 @@ nbText: """
 The first example of the book, ported line for line. The class becomes an object and two procs;
 `step` takes the walker as `var` because it changes it, which Nim makes you say.
 """
-nbSketch("walker", "**Example 0.1** a traditional random walk (four steps a frame)")
-nbFile("`sketches/walker.nim`", "nim", sketchSource("walker"))
+nbSketch("**Example 0.1** a traditional random walk (four steps a frame)"):
+  type Walker = object
+    x, y: float
+
+  proc step(w: var Walker) =
+    case rand(3)
+    of 0: w.x += 1
+    of 1: w.x -= 1
+    of 2: w.y += 1
+    else: w.y -= 1
+
+  proc show(w: Walker) =
+    stroke(0)
+    point(w.x, w.y)
+
+  var walker: Walker
+  setup:
+    createCanvas(640, 240)
+    randomize()
+    walker = Walker(x: width / 2, y: height / 2)
+    background(255)
+  draw:
+    for _ in 1..4:   # four steps a frame: a phone reader is less patient than the book's
+      walker.step()
+      walker.show()
 nbOriginal("walker.js")
 
 nbText: """
@@ -208,10 +234,38 @@ nbCode:
   echo "a = ", a, "   b = ", b
 nbText: """
 The same code with `p5.Vector` would print `a = (10, 20)`. With values, the four steps of the
-book (direction, normalise, scale, accelerate) become one line each, with operators:
+book (direction, normalise, scale, accelerate) are one line each, with operators. `Vec` comes
+from the page's small `noc.nim`, shown in the toolbox section.
 """
-nbSketch("mover", "**Examples 1.10–1.11** twelve movers, each with its own top speed")
-nbFile("`sketches/mover.nim`", "nim", sketchSource("mover"))
+nbSketch("**Examples 1.10–1.11** twelve movers, each with its own top speed"):
+  type Mover = object
+    pos, vel, acc: Vec
+    topSpeed: float
+
+  proc update(m: var Mover) =
+    let mouse = vec(mouseX, mouseY)
+    let dir = (mouse - m.pos).normalize       # steps 1 and 2: direction, unit length
+    m.acc = dir * 0.2                         # step 3: scale
+    m.vel = (m.vel + m.acc).limit(m.topSpeed) # step 4: accelerate
+    m.pos += m.vel
+
+  proc show(m: Mover) =
+    stroke(0)
+    strokeWeight(2)
+    fill(127, 100)
+    circle(m.pos.x, m.pos.y, 24)
+
+  var movers: seq[Mover]
+  setup:
+    createCanvas(640, 240)
+    randomize()
+    for _ in 1..12:
+      movers.add Mover(pos: vec(rand(width), rand(height)), topSpeed: rand(3.0..6.0))
+  draw:
+    background(255)
+    for m in movers.mitems:
+      m.update()
+      m.show()
 nbOriginal("mover.js")
 
 nbText: """
@@ -219,10 +273,50 @@ nbText: """
 
 The board is `array[80, array[30, int]]`, a value of fixed size known to the compiler. The book
 needs a `create2DArray` helper and a fresh array every frame; here `generation` returns the next
-board and `board = generation(board)` replaces it. Tap the board to sow it again.
+board and `board = generation(board)` replaces it. It runs at 8 generations a second, slower than
+the book's 60, so you can watch patterns live and die. Tap the board to sow it again.
 """
-nbSketch("life", "**Example 7.2** the Game of Life, 80 × 30 cells, edges kept dead as in the book")
-nbFile("`sketches/life.nim`", "nim", sketchSource("life"))
+nbSketch("**Example 7.2** the Game of Life, 80 × 30 cells, 8 generations a second"):
+  const
+    w = 8
+    cols = 640 div w
+    rows = 240 div w
+  type Board = array[cols, array[rows, int]]
+
+  proc sow(): Board =
+    for i in 1 ..< cols - 1:
+      for j in 1 ..< rows - 1:
+        result[i][j] = rand(1)
+
+  func generation(board: Board): Board =
+    for i in 1 ..< cols - 1:       # skipping the edge cells, as the book does
+      for j in 1 ..< rows - 1:
+        var neighbors = -board[i][j]
+        for k in -1..1:
+          for l in -1..1:
+            neighbors += board[i + k][j + l]
+        result[i][j] =
+          if board[i][j] == 1 and neighbors < 2: 0      # loneliness
+          elif board[i][j] == 1 and neighbors > 3: 0    # overpopulation
+          elif board[i][j] == 0 and neighbors == 3: 1   # birth
+          else: board[i][j]                             # stasis
+
+  var board: Board
+  setup:
+    createCanvas(640, 240)
+    frameRate(8)
+    randomize()
+    board = sow()
+  draw:
+    stroke(0)
+    for i in 0 ..< cols:
+      for j in 0 ..< rows:
+        fill(255 - board[i][j] * 255)
+        square(i * w, j * w, w)
+    board = generation(board)
+  mousePressed:
+    if mouseX in 0.0..width and mouseY in 0.0..height:   # a tap on the board, not the page
+      board = sow()
 nbOriginal("life.js")
 
 nbText: """
@@ -230,19 +324,58 @@ nbText: """
 
 The L-system rewrites `F` into `FF+[+F-F-F]-[-F+F+F]` four times. In Nim, `const sentence =
 generate("F", 4)` runs `generate` while compiling: the browser receives the finished sentence as a
-string, already grown. To play, the page then draws a little more of it each frame, so the plant
+string, already grown. To play, the sketch then draws a little more of it each frame, so the plant
 grows, and lets the angle sway in a breeze.
 """
-nbSketch("lsystem", "**Example 8.9** an L-system, four generations, computed at compile time")
-nbFile("`sketches/lsystem.nim`", "nim", sketchSource("lsystem"))
+nbSketch("**Example 8.9** an L-system, four generations, computed at compile time"):
+  func rule(c: char): string =
+    case c
+    of 'F': "FF+[+F-F-F]-[-F+F+F]"
+    else: $c
+
+  func generate(axiom: string, generations: int): string =
+    result = axiom
+    for _ in 1..generations:
+      var next = ""
+      for c in result: next.add rule(c)
+      result = next
+
+  const sentence = generate("F", 4)   # computed while compiling
+
+  proc render(s: string, len, angle: float) =
+    stroke(36, 80, 40)
+    for c in s:
+      case c
+      of 'F':
+        line(0, 0, 0, -len)
+        translate(0, -len)
+      of 'G': translate(0, -len)
+      of '+': rotate(angle)
+      of '-': rotate(-angle)
+      of '[': push()
+      of ']': pop()
+      else: discard
+
+  setup:
+    createCanvas(640, 240)
+  draw:
+    background(255)
+    translate(width / 2, height)
+    let grown = min(sentence.len, frameCount * 40)   # grow: more of the sentence each frame
+    let breeze = degToRad(25.0) + 0.03 * sin(frameCount / 40)
+    render(sentence[0 ..< grown], 4, breeze)
 nbOriginal("lsystem.js")
 
 nbText: """
 ### Example 10.1: a perceptron, trained twice
 
 The perceptron learns which side of the line `y = 0.5x + 1` a point is on. Its code is in
-`brain.nim`, which imports no p5. So the page build trains it first, natively, as C, and prints
-how well it does after each pass over 2,000 points:
+`brain.nim`, which imports no p5:
+"""
+nbFile("`sketches/brain.nim`", "nim", sketchSource("sketches/brain.nim"))
+nbText: """
+So the page build trains it first, natively, as C, and prints how well it does after each pass
+over 2,000 points:
 """
 nbCode:
   randomize(2024)
@@ -259,12 +392,32 @@ nbCode:
     for pt in training: p.train(pt, answer(pt))
     echo "after pass ", pass, ": ", formatFloat(accuracy(p) * 100, ffDecimal, 1), "%"
 nbText: """
-And here is the same `brain.nim`, compiled to JavaScript, learning live one point at a time as in
-the book. Grey dots are points it thinks are above the line.
+And here is the same `brain.nim`, compiled to JavaScript, learning live a few points at a time as
+in the book. Grey dots are points it thinks are above the line.
 """
-nbSketch("perceptron", "**Example 10.1** a perceptron finding the line (600 of the 2,000 points drawn)")
-nbFile("`sketches/brain.nim`", "nim", sketchSource("brain"))
-nbFile("`sketches/perceptron.nim`", "nim", sketchSource("perceptron"))
+nbSketch("**Example 10.1** a perceptron finding the line (600 of the 2,000 points drawn)"):
+  var perceptron: Perceptron
+  var training: seq[array[3, float]]
+  var count = 0
+  setup:
+    createCanvas(640, 240)
+    randomize()
+    perceptron = newPerceptron(3, 0.0001)
+    training = trainingSet(2000)
+  draw:
+    background(255)
+    translate(width / 2, height / 2)
+    scale(1, -1)                 # y up, as in a maths book
+    stroke(0)
+    strokeWeight(2)
+    line(-width / 2, f(-width / 2), width / 2, f(width / 2))
+    for _ in 1..5:               # five points a frame, one at a time as in the book
+      perceptron.train(training[count], answer(training[count]))
+      count = (count + 1) mod training.len
+    strokeWeight(1)
+    for pt in training[0 ..< 600]:
+      if perceptron.feedforward(pt) > 0: fill(127) else: fill(255)
+      circle(pt[0], pt[1], 7)
 nbOriginal("perceptron.js")
 
 nbText: """
@@ -276,8 +429,73 @@ the boids later in the array steer by neighbours that already moved this frame. 
 `let before = flock` copies the whole flock, so every crown steers by where the others *were*:
 the simultaneous update the model describes, for the price of one line.
 """
-nbSketch("crowns", "**Example 5.9** flocking: separation, alignment, cohesion, and a finger to flee")
-nbFile("`sketches/crowns.nim`", "nim", sketchSource("crowns"))
+nbSketch("**Example 5.9** flocking: separation, alignment, cohesion, and a finger to flee"):
+  type Boid = object
+    pos, vel: Vec
+
+  const
+    maxSpeed = 3.0
+    maxForce = 0.05
+    r = 7.0
+
+  func steer(b: Boid, desired: Vec): Vec =
+    (desired.setMag(maxSpeed) - b.vel).limit(maxForce)   # Reynolds: desired minus velocity
+
+  func flockForce(b: Boid, others: openArray[Boid]): Vec =
+    var sep, ali, coh: Vec
+    var nSep, nNear = 0
+    for o in others:
+      let d = dist(b.pos, o.pos)
+      if d > 0 and d < 25:
+        sep += (b.pos - o.pos).normalize / d
+        inc nSep
+      if d > 0 and d < 50:
+        ali += o.vel
+        coh += o.pos
+        inc nNear
+    if nSep > 0 and sep.mag > 0: result += b.steer(sep) * 1.5   # separation
+    if nNear > 0:
+      result += b.steer(ali)                                    # alignment
+      result += b.steer(coh / nNear.float - b.pos)              # cohesion
+
+  proc wrap(v: Vec): Vec =
+    result = v
+    if result.x < -r: result.x = width + r
+    if result.y < -r: result.y = height + r
+    if result.x > width + r: result.x = -r
+    if result.y > height + r: result.y = -r
+
+  proc show(b: Boid) =
+    push()
+    translate(b.pos.x, b.pos.y)
+    rotate(b.vel.heading + PI / 2)   # the crown points where it flies
+    fill(255, 214, 10)
+    stroke(60, 40, 0)
+    strokeWeight(1)
+    beginShape()
+    for (x, y) in [(-r, r), (r, r), (r, -r), (r / 2, 0.0), (0.0, -r * 1.4),
+                   (-r / 2, 0.0), (-r, -r)]:
+      vertex(x, y)
+    endShape(CLOSE)
+    pop()
+
+  var flock: seq[Boid]
+  setup:
+    createCanvas(640, 240)
+    randomize()
+    for _ in 1..90:
+      flock.add Boid(pos: vec(width / 2, height / 2), vel: randomUnit())
+  draw:
+    background(24, 32, 48)
+    let before = flock               # a copy: the snapshot every crown reads
+    let finger = vec(mouseX, mouseY)
+    for b in flock.mitems:
+      var force = b.flockForce(before)
+      if mouseIsPressed and dist(b.pos, finger) < 80:
+        force += b.steer(b.pos - finger) * 4   # flee the finger
+      b.vel = (b.vel + force).limit(maxSpeed)
+      b.pos = wrap(b.pos + b.vel)
+      b.show()
 nbOriginal("boid.js")
 
 # ====================================================================== nimarray
@@ -315,31 +533,37 @@ natural test bed for it.
 
 # ====================================================================== rough edges
 nbText: """
-## Rough edges found in p5nim
+## Rough edges found in p5nim, and a local fix
 
-p5nim did the job, and it was the fastest way to get these sketches on a page. But six things
-bit, each worked around in the sketches above. They would be small pull requests on p5nim.
+p5nim and its nimib helpers did the job: the sketches above are p5nim calls, written as in
+p5nim's global mode. But a page of several sketches needs p5's instance mode, and that is where
+six things bit. Rather than work around them in every sketch, the page fixes them in one small
+module, `lib/p5sketch.nim`, and one nimib helper, `nbSketch` (in `lib/blocks.nim`), written so
+that they can move into p5nim later.
 """
 nbNote nkRock, """
 1. **Instance mode crashes the Nim 2.2.4 JS compiler** when `instance(...)` is at the top level of
-   a module (`jsgen.nim(1236, 7) env is missing`). Wrapping it in `proc main` works; the
-   `instance` template could do that itself. Instance mode is what lets several sketches share a
-   page, so it matters for a book.
+   a module (`jsgen.nim(1236, 7) env is missing`), which is where p5nim's `nbP5Instance` puts it.
+   *Fix*: `sketch(id)` wraps the instance in a proc.
 2. **The instance rewrite reaches only `setup` and `draw`**, and only direct p5 calls there. A
-   helper proc that draws needs a `p: P5Instance` parameter (`p.ellipse(...)`), and `mouseX` inside
-   a call to a non-p5 proc (`vec(mouseX, mouseY)`) is left alone and fails at run time with
-   "mouseX is not defined". Workaround: `p5Inst.mouseX`.
-3. **`scale(1, -1)` is ambiguous**: there are two overloads `scale(s, y)` and `scale(s, z)` with
-   the same types. Workaround: `scale(1, y = -1)`.
-4. **p5's `PI`, `TAU` and `sin` clash with `std/math`**, and in instance mode p5's globals do not
-   exist (they live on the instance). Workaround: `math.PI`, `math.sin`.
-5. **Missing bindings**: no `circle`, `square`, `text` in instance mode, no `noise` or
-   `randomGaussian` at all (`ellipse`, `rect` and `std/random` stand in).
-6. **p5.js 1.x**: p5nim binds p5.js 1.x (its nimib helper loads 1.5 from a CDN), while the book's
-   examples now load p5.js 2.2, whose [2.0 release]({p52}) changed loading (no `preload`, async
-   `setup`) among other things. This page pins 1.11.13 and inlines it, because artifacts block
-   script CDNs: 1 MB of the page is p5.js.
+   helper proc that draws had to take the instance as a parameter, and `mouseX` inside a call to a
+   non-p5 proc (`vec(mouseX, mouseY)`) failed at run time with "mouseX is not defined".
+   *Fix*: `sketch` rewrites the whole body, helper procs included, using the list of wrapped procs
+   that p5nim already keeps; it also knows `width`, `height`, `frameCount` and the event handlers
+   (`mousePressed:` and the rest), so the sketches read like the book.
+3. **`scale(1, -1)` is ambiguous**: two overloads, `scale(s, y)` and `scale(s, z)`, have the same
+   types. *Fix*: one `scale(x, y)`.
+4. **p5's `PI`, `TAU`, `sin` clash with `std/math`**, and in instance mode p5's globals do not
+   exist (they live on the instance), so `CLOSE` or `PI` failed at run time. *Fix*: those names
+   come from `std/math`, and the mode constants are plain Nim strings.
+5. **Missing bindings**: no `circle`, `square`, `frameRate`, `noise`, `random`, `randomGaussian`,
+   `text` in instance mode. *Fix*: added.
+6. **p5.js 1.5 from cdnjs**: p5nim's `nbUseP5` loads p5.js 1.5.0. The book's examples now load
+   p5.js 2.2, whose [2.0 release]({p52}) changed loading (no `preload`, async `setup`) among
+   other things. *Fix for now*: `nbUseP5Sketches` pins p5.js 1.11.13, the last 1.x, from
+   jsDelivr's npm mirror (which artifacts allow). Moving p5nim to p5.js 2 is real work.
 """.replace("{p52}", p52)
+nbFolded("`lib/p5sketch.nim`: the improved instance mode, to upstream", "nim", sketchSource("lib/p5sketch.nim"))
 
 # ====================================================================== benefits and risks
 nbText: """
@@ -376,7 +600,8 @@ nbText: &"""
   chapter 6 needs a physics engine on the JS backend; chapters 10 and 11 need a neural network
   library.
 - **p5nim is a dependency to maintain**: last commit June 2023, p5.js 1.x, the six rough edges
-  above. A port means taking p5nim seriously first, and later moving it to p5.js 2.
+  above (fixed here, not yet upstream). A port means taking p5nim seriously first, and later
+  moving it to p5.js 2.
 - **Mirror or idiom.** Too idiomatic and the port no longer follows the book; too literal and it
   is JavaScript with Nim syntax. The examples above mirror the structure and change only what
   Nim teaches better, saying so each time.
@@ -388,8 +613,9 @@ nbText: &"""
 nbText: &"""
 ## A plan, if you want one
 
-1. **Fix p5nim first**: the six rough edges above, as small pull requests, plus a `p5nimib`
-   helper that inlines a pinned p5.js (so pages work as artifacts).
+1. **Upstream the fixes to p5nim first**: `lib/p5sketch.nim` and `nbSketch` as small pull
+   requests (the instance rewrite, the missing bindings, `scale`, the constants, a pinned p5.js),
+   then plan the move to p5.js 2.
 2. **A repository, `nature-of-code-nim`**, laid out like the Processing port (`chapter0/`,
    `example_0_1_...`, the book's names) with a contributor guide that says "mirror the structure,
    Nim where it teaches, a note when you deviate". Licence CC BY-NC-SA 4.0.
@@ -411,10 +637,12 @@ nbText: &"""
   [`content/examples`]({nocExamples}) (counts, the p5.js versions each example loads, and the six
   originals shown above, copied unchanged into `src/originals/`).
 - The READMEs of the ports in the table, read 24 Dec 2026.
-- p5nim at commit cee7207 (June 2023); the nimble package list for the Nim pieces.
+- p5nim at commit cee7207 (June 2023), used through `lib/p5sketch.nim`; the nimble package list
+  for the Nim pieces.
 - natureofcode.com itself was blocked in the environment that built this page; its content is
   the same repository.
-- Built with Nim {NimVersion} and nimib; sketches compiled with `nim js -d:danger`, p5.js 1.11.13.
+- Built with Nim {NimVersion} and nimib; the sketches are compiled by nimib's `nbJsFromCode`
+  (`nim js -d:danger`) and run on p5.js 1.11.13.
 """
 
 nbSave
