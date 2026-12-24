@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fetches nimib, tabelline, p5nim and their dependencies at pinned commits into
 # $NOC_DEPS (default ./deps, not committed); config.nims puts them on the path.
-# Also fetches p5.js 1.11.13 (the page inlines it: artifacts block script CDNs).
+
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 deps=${NOC_DEPS:-$here/deps}
@@ -23,7 +23,3 @@ parsetoml NimParsers/parsetoml d297f5a81be2472905d367aa675dcbbca6e7a5d2
 jsony treeform/jsony bb647e1ca21af25ffdc423bcb96feeeeae963ca2
 zippy treeform/zippy c625c0cee926c30126493581b237aeb861d8849c
 DEPS
-if [ ! -f "$deps/p5.min.js" ]; then
-  curl -sL https://registry.npmjs.org/p5/-/p5-1.11.13.tgz | tar xzf - -C "$deps" package/lib/p5.min.js
-  mv "$deps/package/lib/p5.min.js" "$deps/p5.min.js" && rm -r "$deps/package"
-fi

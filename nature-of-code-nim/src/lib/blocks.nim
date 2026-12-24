@@ -1,12 +1,11 @@
 ## The custom blocks of the nature-of-code-nim page. Classes only: every style is in style.nim.
-import std/[os, osproc, strformat, strutils]
+import std/[os, strformat, strutils, json]
 import nimib
 
 let src* = currentSourcePath().parentDir.parentDir   ## the src/ folder
 
 func esc*(s: string): string = s.multiReplace(("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("\"", "&quot;"))
 proc inlineMd*(md: string): string = markdownToHtml(md).strip.replace("<p>", "").replace("</p>", "")
-func inlineScript(js: string): string = "<script>" & js.replace("</script", "<\\/script") & "</script>"
 
 newNbBlock(NbLede):
   text: string
@@ -71,41 +70,49 @@ template nbFile*(tcaption, tlang, tcode: string) =
   ## A source file or an output shown as it is (highlighted by tools/codeblocks.py).
   nb.add newNbFile(caption = tcaption, lang = tlang, code = tcode)
 
-newNbBlock(NbP5):
-  js: string
+const p5Version* = "1.11.13"   ## pinned; p5nim's nbUseP5 loads 1.5.0
+
+template nbUseP5Sketches* =
+  ## Like p5nim's `nbUseP5`, but p5.js pinned to `p5Version` from jsDelivr's npm mirror (artifacts
+  ## allow it; the book loads p5 from there too), and the JS side imports lib/p5sketch (the
+  ## improved instance mode) and the page's pure-Nim modules instead of plain `p5`.
+  ## (p5nim's helpers add to `nb.partials["head"]`, which nimib 0.4 no longer has: this goes into
+  ## the head through the stylesheet context, after `useNotebookStyle`.)
+  nb.doc.context["stylesheet"] = %(nb.doc.context["stylesheet"].getStr &
+    "<script src=\"https://cdn.jsdelivr.net/npm/p5@" & p5Version & "/lib/p5.min.js\"></script>")
+  nbJsFromCodeGlobal:
+    import lib/p5sketch
+    import sketches/[noc, brain]
+
+template nbSketch*(caption: string, body: untyped) =
+  ## A live sketch, like p5nim's `nbP5Instance`: a p5 instance in its own div, with a caption.
+  ## `body` is written as in p5nim's global mode (see lib/p5sketch.nim), and shown under the
+  ## canvas, as `nbCodeDisplay(nbP5Instance)` does (nbCodeDisplay cannot pass a caption).
+  block:
+    let sketchId = "sketch-" & $nb.doc.newId()   # (p5nim: nb.newId(), before nimib 0.4)
+    nbRawHtml: "<figure class=\"sketch\"><div class=\"canvas-box\" id=\"" & sketchId &
+      "\"></div><figcaption>" & inlineMd(caption) & "</figcaption></figure>"
+    nbJsFromCodeInBlock(sketchId):   # in a block: every sketch captures its own sketchId
+      sketch(sketchId):
+        body
+    nbCodeSkip:
+      body
+
+newNbBlock(NbFolded):
+  summary: string
+  lang: string
+  code: string
   toHtml:
-    inlineScript(blk.js)
+    &"""<details class="original"><summary>{inlineMd(blk.summary)}</summary><pre><code class="language-{blk.lang}">{esc(blk.code)}</code></pre></details>"""
 
-template nbUseP5Inline* =
-  ## p5.js itself, inlined once (deps.sh fetched it): artifacts block script CDNs.
-  nb.add newNbP5(js = readFile(getEnv("NOC_DEPS", src / "deps") / "p5.min.js"))
-
-proc compileSketch*(name: string): string =
-  ## `nim js` on sketches/<name>.nim, with the same compiler that runs this page.
-  let outFile = getTempDir() / "noc-" & name & ".js"
-  let cmd = quoteShellCommand([getCurrentCompilerExe(), "js", "-d:danger", "--hints:off",
-    "--path:" & getEnv("NOC_DEPS", src / "deps") / "p5nim" / "src",
-    "-o:" & outFile, src / "sketches" / name & ".nim"])
-  let (output, code) = execCmdEx(cmd)
-  doAssert code == 0, "sketch " & name & " does not compile:\n" & output
-  readFile(outFile)
-
-newNbBlock(NbSketch):
-  name: string
-  caption: string
-  js: string
-  toHtml:
-    &"""<figure class="sketch"><div class="canvas-box" id="{blk.name}"></div><figcaption>{inlineMd(blk.caption)}</figcaption></figure>{inlineScript(blk.js)}"""
-
-template nbSketch*(tname, tcaption: string) =
-  ## A live sketch: sketches/<name>.nim compiled to JS at build time, running in a p5 instance
-  ## placed in the div of the same id.
-  nb.add newNbSketch(name = tname, caption = tcaption, js = compileSketch(tname))
+template nbFolded*(tsummary, tlang, tcode: string) =
+  ## Code folded under a summary line.
+  nb.add newNbFolded(summary = tsummary, lang = tlang, code = tcode)
 
 proc sketchSource*(name: string): string =
-  ## the sketch's Nim source, without its doc comment (the page says it in words)
+  ## a source file of the page, without its doc comment (the page says it in words)
   var lines: seq[string]
-  for line in readFile(src / "sketches" / name & ".nim").strip.splitLines:
+  for line in readFile(src / name).strip.splitLines:
     if lines.len == 0 and line.startsWith("##"): continue
     lines.add line
   lines.join("\n")
