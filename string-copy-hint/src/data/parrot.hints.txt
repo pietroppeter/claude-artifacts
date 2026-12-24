@@ -1,0 +1,4 @@
+parrot.nim(18, 15) Hint: cstring -> string: '$getenv("SNACK")' allocates a new string [StringCopy]
+parrot.nim(21, 15) Hint: string copy: 'phrase' is copied into 'shout' [StringCopy]
+parrot.nim(11, 15) Hint: string copy: 'word' is duplicated to pass it to a sink parameter [StringCopy]
+parrot.nim(14, 19) Hint: string copy: 'p.words[high(p.words)]' is copied into 'result' [StringCopy]

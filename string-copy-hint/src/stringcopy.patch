@@ -1,0 +1,65 @@
+diff --git a/compiler/injectdestructors.nim b/compiler/injectdestructors.nim
+index 0dc2773..abf597c 100644
+--- a/compiler/injectdestructors.nim
++++ b/compiler/injectdestructors.nim
+@@ -352,6 +352,9 @@ proc genCopy(c: var Con; dest, ri: PNode; flags: set[MoveOrCopyFlag]): PNode =
+     else:
+       c.checkForErrorPragma(t, ri, "=copy")
+   let a = if IsExplicitSink in flags: attachedSink else: attachedAsgn
++  if t.skipTypes(abstractInst + {tySink}).kind == tyString:
++    message(c.graph.config, ri.info, hintStringCopy,
++      "string copy: '" & $ri & "' is copied into '" & $dest & "'")
+   result = c.genCopyNoCheck(dest, ri, a)
+   assert ri.typ != nil
+ 
+@@ -461,6 +464,9 @@ proc passCopyToSink(n: PNode; c: var Con; s: var Scope): PNode =
+            sfOverridden notin op.flags:
+           c.checkForErrorPragma(nTyp, n, "=dup", inferredFromCopy = true)
+ 
++      if typ.skipTypes(abstractInst).kind == tyString:
++        message(c.graph.config, n.info, hintStringCopy,
++          "string copy: '" & $n & "' is duplicated to pass it to a sink parameter")
+       let src = p(n, c, s, normal)
+       var newCall = newTreeIT(nkCall, src.info, src.typ,
+             newSymNode(op),
+@@ -878,6 +884,9 @@ proc p(n: PNode; c: var Con; s: var Scope; mode: ProcessMode; tmpFlags = {sfSing
+       if mode == normal and (isRefConstr or hasCustomDestructor(c, t)):
+         result = ensureDestruction(result, n, c, s)
+     of nkCallKinds:
++      if n[0].kind == nkSym and n[0].sym.magic == mCStrToStr:
++        message(c.graph.config, n.info, hintStringCopy,
++          "cstring -> string: '" & $n & "' allocates a new string")
+       let inSpawn = c.inSpawn
+       if n[0].kind == nkSym and n[0].sym.magic == mSpawn:
+         c.inSpawn.inc
+diff --git a/compiler/lineinfos.nim b/compiler/lineinfos.nim
+index 292a02e..639777f 100644
+--- a/compiler/lineinfos.nim
++++ b/compiler/lineinfos.nim
+@@ -113,6 +113,7 @@ type
+     hintUnknownRaises = "UnknownRaises",
+     hintMsgOrigin = "MsgOrigin", # since 1.3.5
+     hintDeclaredLoc = "DeclaredLoc", # since 1.5.1
++    hintStringCopy = "StringCopy", # local patch: report implicit string copies
+ 
+ const
+   MsgKindToStr*: array[TMsgKind, string] = [
+@@ -239,7 +240,8 @@ const
+     hintExtendedContext: "$1",
+     hintUnknownRaises: "$1 is a forward declaration without explicit .raises, assuming it can raise anything",
+     hintMsgOrigin: "$1",
+-    hintDeclaredLoc: "$1"
++    hintDeclaredLoc: "$1",
++    hintStringCopy: "$1"
+   ]
+ 
+ const
+@@ -258,7 +260,7 @@ type
+ 
+ proc computeNotesVerbosity(): array[0..3, TNoteKinds] =
+   result = default(array[0..3, TNoteKinds])
+-  result[3] = {low(TNoteKind)..high(TNoteKind)} - {warnObservableStores, warnResultUsed, warnAnyEnumConv, warnBareExcept, warnStdPrefix}
++  result[3] = {low(TNoteKind)..high(TNoteKind)} - {warnObservableStores, warnResultUsed, warnAnyEnumConv, warnBareExcept, warnStdPrefix, hintStringCopy}
+   result[2] = result[3] - {hintStackTrace, hintExtendedContext, hintDeclaredLoc, hintProcessingStmt}
+   result[1] = result[2] - {warnProveField, warnProveIndex,
+     warnGcUnsafe, hintPath, hintDependency, hintCodeBegin, hintCodeEnd,
