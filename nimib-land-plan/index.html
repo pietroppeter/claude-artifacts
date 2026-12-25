@@ -2,7 +2,7 @@
 <html lang="en-us">
 <head>
   <title>nimib-land, going wild</title>
-<meta name="claude:search" content="A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, six phases from moving the repositories to a new Markdown parser and Nim 3 support, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.">
+<meta name="claude:search" content="A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, six phases from moving the repositories to a new Markdown parser and support for Nim 2 and Nimony, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.">
   <meta content="text/html; charset=utf-8" http-equiv="content-type">
   <meta content="width=device-width, initial-scale=1" name="viewport">
   <meta content="nimib 0.4.3" name="generator">
@@ -922,11 +922,11 @@ repository starts from (an <code>AGENTS.md</code> &quot;stage&quot;), the decisi
 roadmap across repositories, and the notes of every sync with Hugo.</li>
 <li><strong>The rules come from what worked</strong>: nimaki (a byte-for-byte port of Pele, 139 pull requests
 since 12 Nov) and nimarray (about 90 pull requests in its first day). State lives in the
-repository, work goes in claimed steps with a post each, every repository has a referee, and
+repository, work goes in claimed steps with a post each, research and a referee where there is one, and
 an agent merges its own green pull request in a <em>fast lane</em> while anything public waits for a
 maintainer.</li>
 <li><strong>Six phases</strong>: the stage, the move to nimib-land, a brainstorm per repository, cool blocks,
-a Markdown parser of our own, and nimib for Nim 3. Each ends with a milestone that looks back
+a Markdown parser of our own, and nimib for both Nim 2 and Nimony. Each ends with a milestone that looks back
 and plans the next.</li>
 <li><strong>What lives where</strong>: nimib-land holds what exists for nimib and its users, or what Hugo and
 Pietro maintain together; a library with its own subject (tabelline, nanuq, xoffy) stays in
@@ -1102,20 +1102,20 @@ today, as a plugin) once nimib-land is where nimib lives.</li>
 and a devlog across repositories.</li>
 </ul><h3 id="a-name">A name <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <ul>
-<li><strong><code>nimib-land/nimib-land</code></strong>: plain, found by anyone looking for &quot;how is nimib-land run&quot;.</li>
+<li><strong><code>nimib-land/governance</code></strong>: says what it is; nobody has to be told.</li>
+<li><strong><code>nimib-land/nimib-land</code></strong>: plain too, found by anyone looking for &quot;how is nimib-land run&quot;.</li>
 <li><strong><code>nimib-land/cantiere</code></strong>: a shipyard, where boats are built and repaired, in nimib's sailing
 theme and in the Italian of tabelline and diagrammari. Fun, but a newcomer has to be told.</li>
 <li><strong><code>nimib-land/.github</code></strong> already exists (the organisation profile). It could hold the
 community files, but not a site and a roadmap.</li>
 </ul>
-<p>My pick would be <code>cantiere</code> for the repository with &quot;how nimib-land is run&quot; as its description,
-and the site under nimib.land, so the name never has to be guessed.</p><h3 id="the-rules-of-the-factory">The rules of the factory <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>Pietro's pick (review of 25 Dec): <strong><code>nimib-land/governance</code></strong>, with its site under nimib.land.</p><h3 id="the-rules-of-the-factory">The rules of the factory <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <p>Each rule below is already at work in at least one repository. The column on the right says
 what would change for nimib-land, where there are two maintainers and real users.</p>
-<div id="tabella-beaa5e5b" class="tabella tb_css_theme">
-<table class="tb_table" aria-labelledby="tabella-beaa5e5b-title">
+<div id="tabella-1f9b4527" class="tabella tb_css_theme">
+<table class="tb_table" aria-labelledby="tabella-1f9b4527-title">
 <thead>
-<tr class="tb_heading"><th colspan="3" id="tabella-beaa5e5b-title" class="tb_title">Rules of the factory</th></tr>
+<tr class="tb_heading"><th colspan="3" id="tabella-1f9b4527-title" class="tb_title">Rules of the factory</th></tr>
 <tr class="tb_heading"><th colspan="3" class="tb_subtitle tb_heading_last">proposed for the stage; each one tried somewhere already</th></tr>
 <tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col"></th><th class="tb_col_heading tb_left" scope="col" id="origin">Where it comes from</th><th class="tb_col_heading tb_left" scope="col" id="land">In nimib-land</th></tr>
 </thead>
@@ -1123,9 +1123,9 @@ what would change for nimib-land, where there are two maintainers and real users
 <tr><th scope="row" class="tb_row tb_left tb_stub">State lives in the repository</th><td class="tb_row tb_left">nimaki 0008, nimarray</td><td class="tb_row tb_left">what a later session needs is in the repo (rules, roadmap, decisions, devlog), never only in a chat; so Hugo can follow the work without reading chats</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">Work goes in steps, claimed first</th><td class="tb_row tb_left tb_striped">nimarray, nimaki</td><td class="tb_row tb_left tb_striped">one roadmap across repos; a thread claims a step in a small PR; one branch and one PR per step</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">Every big step has a post</th><td class="tb_row tb_left">Pietro, 12 Nov</td><td class="tb_row tb_left">a devlog post explains the step; small fixes need none; posts of all repos show on nimib.land</td></tr>
-<tr><th scope="row" class="tb_row tb_left tb_stub">A referee for every repository</th><td class="tb_row tb_left tb_striped">nimaki (Pele), nimarray (NumPy), tabelline (gt)</td><td class="tb_row tb_left tb_striped">something outside says what is right: the CommonMark spec for Markdown, mdBook for nimibook, the rendered pages of real users for nimib; cases before code</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">Research first, and a referee where there is one</th><td class="tb_row tb_left tb_striped">nimaki (Pele), nimarray (NumPy), tabelline (gt)</td><td class="tb_row tb_left tb_striped">a port or a standard has a referee (the CommonMark spec for Markdown, mdBook for nimibook): cases before code. Most of nimib is new and has none: there a step starts from research on how others do it (Jupyter, Quarto, Observable, mdBook), and the pages of real users are its tests</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">Decisions are recorded, short and dated</th><td class="tb_row tb_left">nimaki 0001, nimarray 0001</td><td class="tb_row tb_left">org-wide records in the governance repo, the others in each repo; accepted only in a maintainer's own words</td></tr>
-<tr><th scope="row" class="tb_row tb_left tb_stub">Hard decisions get a decision quiz</th><td class="tb_row tb_left tb_striped">nimarray 0013</td><td class="tb_row tb_left tb_striped">for the public API, a dependency, a move: facts first, one question at a time, the recommendation last</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">A decision quiz, when it helps</th><td class="tb_row tb_left tb_striped">nimarray 0013</td><td class="tb_row tb_left tb_striped">a nice to have, not a rule: for a choice that is costly to undo, facts first, one question at a time, the recommendation last; a plain recommendation and question are fine otherwise</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">Two lanes for merging</th><td class="tb_row tb_left">nimaki 0009, nimarray 0007</td><td class="tb_row tb_left">fast lane: an agent merges its own PR when CI is green and it touched only its step; slow lane: the public API, a release, a new dependency, CI cost, a moved repository, anything a user sees, waits for the repository's maintainer</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">A phase ends with a milestone step</th><td class="tb_row tb_left tb_striped">nimarray 0042, 0043</td><td class="tb_row tb_left tb_striped">the step shows the milestone reached, looks back (and changes the stage), and plans at least the next phase</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">Side quests</th><td class="tb_row tb_left">nimarray</td><td class="tb_row tb_left">now and then a playful use of the library, or a piece of history; it never holds up a step</td></tr>
@@ -1162,11 +1162,16 @@ maintainer who writes every line by hand as well.</p>
 <p>Six phases, each ending with a milestone step that looks back and plans the next one in detail,
 as nimarray does. Only phases 0 and 1 need to be in order: the brainstorm, the blocks and the
 parser can run side by side once the stage exists.</p>
-<ol class="phases"><li class="phase"><span class="phase-n">0</span><span class="phase-title">The stage</span><span class="phase-goal">The governance repository with a first <code>AGENTS.md</code>, the first decision records (the lanes, who decides what, the move), the template, and a first sync with Hugo.</span><span class="phase-mile"><b>Milestone</b> Hugo and Pietro accept the first records, in their own words.</span></li><li class="phase"><span class="phase-n">1</span><span class="phase-title">The move to nimib-land</span><span class="phase-goal">nimib and nimibook move (nimiSlides if Hugo wants it), with redirects for their GitHub Pages sites (they do not follow a transfer: pietroppeter.github.io/nblog is a 404), the Nimble package list, the docs, the skills and the links of the 63 public repositories that use them.</span><span class="phase-mile"><b>Milestone</b> <code>nimble install nimib</code> comes from nimib-land, CI is green everywhere, and every old docs link lands on the new page.</span></li><li class="phase"><span class="phase-n">2</span><span class="phase-title">A brainstorm per repository</span><span class="phase-goal">Each repository gets the stage, a roadmap and a first plan: what it is for, what to drop, what to build. Seeds are below.</span><span class="phase-mile"><b>Milestone</b> Every repository has a roadmap with its first phase in steps; the ones nobody will work on are archived, said plainly.</span></li><li class="phase"><span class="phase-n">3</span><span class="phase-title">Cool blocks</span><span class="phase-goal">The blocks that pages made for tabelline, nimarray and claude-artifacts keep reinventing become nimib or nimibex blocks, each with a page and a referee.</span><span class="phase-mile"><b>Milestone</b> A page built from nimib and nimibex blocks only, with no HTML of its own.</span></li><li class="phase"><span class="phase-n">4</span><span class="phase-title">A Markdown parser</span><span class="phase-goal">A CommonMark parser in Nim with no PCRE, for Nim 2.4, Nimony and JavaScript, checked against the spec's examples.</span><span class="phase-mile"><b>Milestone</b> All 655 CommonMark examples pass on the three targets, and nimib uses it.</span></li><li class="phase"><span class="phase-n">5</span><span class="phase-title">nimib for Nim 3</span><span class="phase-goal">The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.</span><span class="phase-mile"><b>Milestone</b> nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.</span></li></ol><h3 id="seeds-for-the-brainstorm">Seeds for the brainstorm <a class="toc-up" href="#contents">↑ Contents</a></h3>
+<p>Every step of every phase is reviewed the same way: a published preview of its pages, read on a
+phone with <strong>review mode</strong> (✎ Review: select text, comment, export), and the export pasted back to
+the thread, which applies each comment and says what it changed. It is how this page was
+reviewed, and it moves into nimib in phase 3, so every nimib page has it.</p>
+<ol class="phases"><li class="phase"><span class="phase-n">0</span><span class="phase-title">The stage</span><span class="phase-goal">The governance repository with a first <code>AGENTS.md</code>, the first decision records (the lanes, who decides what, the move), the template, and a first sync with Hugo.</span><span class="phase-mile"><b>Milestone</b> Hugo and Pietro accept the first records, in their own words.</span></li><li class="phase"><span class="phase-n">1</span><span class="phase-title">The move to nimib-land</span><span class="phase-goal">nimib and nimibook move (nimiSlides if Hugo wants it), with redirects for their GitHub Pages sites (they do not follow a transfer: pietroppeter.github.io/nblog is a 404), the Nimble package list, the docs, the skills and the links of the 63 public repositories that use them.</span><span class="phase-mile"><b>Milestone</b> <code>nimble install nimib</code> comes from nimib-land, CI is green everywhere, and every old docs link lands on the new page.</span></li><li class="phase"><span class="phase-n">2</span><span class="phase-title">A brainstorm per repository</span><span class="phase-goal">Each repository gets the stage, a roadmap and a first plan: what it is for, what to drop, what to build. Seeds are below.</span><span class="phase-mile"><b>Milestone</b> Every repository has a roadmap with its first phase in steps; the ones nobody will work on are archived, said plainly.</span></li><li class="phase"><span class="phase-n">3</span><span class="phase-title">Cool blocks</span><span class="phase-goal">The blocks that pages made for tabelline, nimarray and claude-artifacts keep reinventing become nimib or nimibex blocks, each with a page and a referee.</span><span class="phase-mile"><b>Milestone</b> A page built from nimib and nimibex blocks only, with no HTML of its own.</span></li><li class="phase"><span class="phase-n">4</span><span class="phase-title">A Markdown parser</span><span class="phase-goal">A CommonMark parser in Nim with no PCRE, for Nim 2.4, Nimony and JavaScript, checked against the spec's examples.</span><span class="phase-mile"><b>Milestone</b> All 655 CommonMark examples pass on the three targets, and nimib uses it.</span></li><li class="phase"><span class="phase-n">5</span><span class="phase-title">nimib for Nim 2 and Nimony</span><span class="phase-goal">The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.</span><span class="phase-mile"><b>Milestone</b> nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.</span></li></ol><h3 id="seeds-for-the-brainstorm">Seeds for the brainstorm <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <ul>
 <li><strong>nimib</strong>: <code>nbFile</code> with folding (#269) and phone-friendly code blocks (#267) to land; review
 mode moved in from tabelline, for every notebook; <code>llms.txt</code> and the reference in Markdown for
-agents (nimarray decision 0031) as a feature of every nimib site; off fusion and PCRE; a
+agents (nimarray decision 0031) as a feature of every nimib site; a redesign of its styling
+so a page can bring its own look; off fusion and PCRE; a
 release that says what 0.5 is.</li>
 <li><strong>nimibook</strong>: the Munari look as a theme; search; a book built by Nimony; the chapters of
 tabelline's book as its showcase.</li>
@@ -1207,9 +1212,9 @@ maintain together, and what other nimib-land repositories depend on. A library w
 its own stays in Pietro's account</strong>, even when its pages are nimib pages. An experiment starts
 in Pietro's account, where it is free to break, and moves when it meets the rule; nimarray, for
 example, would move to SciNim, not to nimib-land, if it works.</p>
-<div class="repos"><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nimib</span><span class="repo-size">phase 1</span><span class="repo-what">the core; both maintainers</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nimibook</span><span class="repo-size">phase 1</span><span class="repo-what">books of nimib pages</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nimibex</span><span class="repo-size">already there</span><span class="repo-what">the blocks of phase 3</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nblog, nimiBoost, nimib.py</span><span class="repo-size">already there</span><span class="repo-what">revive or archive, at the brainstorm</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">the governance repo</span><span class="repo-size">phase 0</span><span class="repo-what">the stage, decisions, roadmap, syncs</span></div><div class="repo decide"><span class="repo-tag">to decide</span><span class="repo-name">the Markdown parser</span><span class="repo-size">phase 4</span><span class="repo-what">made for nimib, but useful to any Nim program: nimib-land if nimib is its first user, its own place if others come</span></div><div class="repo decide"><span class="repo-tag">to decide</span><span class="repo-name">nimiSlides</span><span class="repo-size">Hugo's</span><span class="repo-what">Hugo decides whether it moves</span></div><div class="repo decide"><span class="repo-tag">to decide</span><span class="repo-name">nimaki</span><span class="repo-size">a Pele port</span><span class="repo-what">the diagram block needs it, but it is for every Mermaid user: stays, and nimibex depends on it</span></div><div class="repo decide"><span class="repo-tag">to decide</span><span class="repo-name">review mode, Munari look</span><span class="repo-size">in tabelline</span><span class="repo-what">move into nimib and nimibook, then tabelline imports them</span></div><div class="repo home"><span class="repo-tag">Pietro's account</span><span class="repo-name">tabelline, xoffy, nanuq</span><span class="repo-size">libraries</span><span class="repo-what">their own subject; their docs are nimib pages</span></div><div class="repo home"><span class="repo-tag">Pietro's account</span><span class="repo-name">diagrammari, cicak, yammy, p5nim</span><span class="repo-size">libraries</span><span class="repo-what">used by nimib pages, not made for them</span></div><div class="repo home"><span class="repo-tag">Pietro's account</span><span class="repo-name">skills, claude-artifacts</span><span class="repo-size">personal</span><span class="repo-what">the nimib skills move to the governance repo; the rest stays</span></div><div class="repo away"><span class="repo-tag">elsewhere</span><span class="repo-name">nimarray</span><span class="repo-size">an experiment</span><span class="repo-what">to SciNim if it works, as its AGENTS.md says</span></div></div>
+<div class="repos"><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nimib</span><span class="repo-size">phase 1</span><span class="repo-what">the core; both maintainers</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nimibook</span><span class="repo-size">phase 1</span><span class="repo-what">books of nimib pages</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nimibex</span><span class="repo-size">already there</span><span class="repo-what">the blocks of phase 3</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">nblog, nimiBoost, nimib.py</span><span class="repo-size">already there</span><span class="repo-what">revive or archive, at the brainstorm</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">the governance repo</span><span class="repo-size">phase 0</span><span class="repo-what">the stage, decisions, roadmap, syncs</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">the Markdown parser</span><span class="repo-size">phase 4</span><span class="repo-what">a layer any Nim program can use, and nimib's own on top; such a core dependency that it lives with nimib</span></div><div class="repo decide"><span class="repo-tag">to decide</span><span class="repo-name">nimiSlides</span><span class="repo-size">Hugo's</span><span class="repo-what">Hugo decides whether it moves</span></div><div class="repo home"><span class="repo-tag">Pietro's account</span><span class="repo-name">nimaki</span><span class="repo-size">a Pele port</span><span class="repo-what">for every Mermaid user: stays in Pietro's account, and nimibex's diagram block depends on it</span></div><div class="repo land"><span class="repo-tag">nimib-land</span><span class="repo-name">review mode, Munari look</span><span class="repo-size">in tabelline</span><span class="repo-what">move into nimib and nimibook, then tabelline imports them</span></div><div class="repo home"><span class="repo-tag">Pietro's account</span><span class="repo-name">tabelline, xoffy, nanuq</span><span class="repo-size">libraries</span><span class="repo-what">their own subject; their docs are nimib pages</span></div><div class="repo home"><span class="repo-tag">Pietro's account</span><span class="repo-name">diagrammari, cicak, yammy, p5nim</span><span class="repo-size">libraries</span><span class="repo-what">used by nimib pages, not made for them</span></div><div class="repo home"><span class="repo-tag">Pietro's account</span><span class="repo-name">skills, claude-artifacts</span><span class="repo-size">personal</span><span class="repo-what">the nimib skills move to the governance repo; the rest stays</span></div><div class="repo away"><span class="repo-tag">elsewhere</span><span class="repo-name">nimarray</span><span class="repo-size">an experiment</span><span class="repo-what">to SciNim if it works, as its AGENTS.md says</span></div></div>
 <aside class="note careful"><span class="note-label">Careful</span><p>The line between &quot;for nimib&quot; and &quot;used by nimib&quot; is not always sharp: nimaki and the Markdown
-parser are on it. A test that settles most cases: would Hugo be expected to review its pull
+parser were on it (Pietro's review: nimaki stays in his account, the parser goes to nimib-land). A test that settles most cases: would Hugo be expected to review its pull
 requests? If yes, nimib-land.</p>
 </aside><h2 id="syncs-with-hugo">Syncs with Hugo <a class="toc-up" href="#contents">↑ Contents</a></h2><h3 id="few-moments-well-prepared">Few moments, well prepared <a class="toc-up" href="#contents">↑ Contents</a></h3>
 <p>Pietro's point: the syncs are the social moments where the two of you talk and align, so they
@@ -1249,8 +1254,10 @@ by one of you?</li>
 nimib page could read the same NIF and show code next to its types.</li>
 <li><strong>A site that serves agents</strong>: every nimib site writes an <code>llms.txt</code> and its reference in
 Markdown and JSON, as nimarray's does; agents then use nimib well without a skill.</li>
-<li><strong>One look, many palettes</strong>: Munari as nimib's default look, each repository with its
-palette (Haru, Edo, ufficio, Tessere), so the ecosystem reads as one.</li>
+<li><strong>Styling that pages can build on</strong>: the looks made in the last two months (Munari and its
+palettes, the sea of this page, the lab notebook, Tessere) each worked around nimib's default
+theme. They point to a redesign of nimib's styling: tokens, a style module and CSS hooks for
+blocks, so a page brings its look without fighting the defaults.</li>
 <li><strong>What it took</strong>: an effort post at each milestone, from the usage every thread records, as
 tabelline's 0.2 had.</li>
 <li><strong>nimib in the browser</strong>: pages that compile Nim for the reader, from cicak and the
@@ -1272,7 +1279,7 @@ and decisions were read from the repositories on 24 December 2026.</p>
 <section id="source">
 <pre><code class="nohighlight nim hljs"><span class="hljs-comment">## nimib-land, going wild: a first sketch of how nimib-land could be run from now on. A governance</span>
 <span class="hljs-comment">## repository with the rules of a code factory, phases (the move, a brainstorm per repository,</span>
-<span class="hljs-comment">## cool blocks, a Markdown parser, nimib for Nim 3), what lives in nimib-land and what stays in</span>
+<span class="hljs-comment">## cool blocks, a Markdown parser, nimib for both Nim 2 and Nimony), what lives in nimib-land and what stays in</span>
 <span class="hljs-comment">## Pietro's account, and an agenda for the syncs with Hugo. A sketch to discuss, not decisions.</span>
 <span class="hljs-comment">## Build: sh deps.sh &amp;&amp; nim r -d:release index.nim   (from this folder; writes ../index.html)</span>
 <span class="hljs-keyword">import</span> std/[os, strutils]
@@ -1342,11 +1349,11 @@ nbTldr <span class="hljs-string">&quot;&quot;&quot;
   roadmap across repositories, and the notes of every sync with Hugo.
 - **The rules come from what worked**: nimaki (a byte-for-byte port of Pele, 139 pull requests
   since 12 Nov) and nimarray (about 90 pull requests in its first day). State lives in the
-  repository, work goes in claimed steps with a post each, every repository has a referee, and
+  repository, work goes in claimed steps with a post each, research and a referee where there is one, and
   an agent merges its own green pull request in a *fast lane* while anything public waits for a
   maintainer.
 - **Six phases**: the stage, the move to nimib-land, a brainstorm per repository, cool blocks,
-  a Markdown parser of our own, and nimib for Nim 3. Each ends with a milestone that looks back
+  a Markdown parser of our own, and nimib for both Nim 2 and Nimony. Each ends with a milestone that looks back
   and plans the next.
 - **What lives where**: nimib-land holds what exists for nimib and its users, or what Hugo and
   Pietro maintain together; a library with its own subject (tabelline, nanuq, xoffy) stays in
@@ -1452,14 +1459,14 @@ One repository in the organisation that every other one points to. A sketch of i
 
 ### A name
 
-- **`nimib-land/nimib-land`**: plain, found by anyone looking for &quot;how is nimib-land run&quot;.
+- **`nimib-land/governance`**: says what it is; nobody has to be told.
+- **`nimib-land/nimib-land`**: plain too, found by anyone looking for &quot;how is nimib-land run&quot;.
 - **`nimib-land/cantiere`**: a shipyard, where boats are built and repaired, in nimib's sailing
   theme and in the Italian of tabelline and diagrammari. Fun, but a newcomer has to be told.
 - **`nimib-land/.github`** already exists (the organisation profile). It could hold the
   community files, but not a site and a roadmap.
 
-My pick would be `cantiere` for the repository with &quot;how nimib-land is run&quot; as its description,
-and the site under nimib.land, so the name never has to be guessed.
+Pietro's pick (review of 25 Dec): **`nimib-land/governance`**, with its site under nimib.land.
 
 ### The rules of the factory
 
@@ -1473,9 +1480,9 @@ what would change for nimib-land, where there are two maintainers and real users
     (<span class="hljs-string">&quot;State lives in the repository&quot;</span>, <span class="hljs-string">&quot;nimaki 0008, nimarray&quot;</span>, <span class="hljs-string">&quot;what a later session needs is in the repo (rules, roadmap, decisions, devlog), never only in a chat; so Hugo can follow the work without reading chats&quot;</span>),
     (<span class="hljs-string">&quot;Work goes in steps, claimed first&quot;</span>, <span class="hljs-string">&quot;nimarray, nimaki&quot;</span>, <span class="hljs-string">&quot;one roadmap across repos; a thread claims a step in a small PR; one branch and one PR per step&quot;</span>),
     (<span class="hljs-string">&quot;Every big step has a post&quot;</span>, <span class="hljs-string">&quot;Pietro, 12 Nov&quot;</span>, <span class="hljs-string">&quot;a devlog post explains the step; small fixes need none; posts of all repos show on nimib.land&quot;</span>),
-    (<span class="hljs-string">&quot;A referee for every repository&quot;</span>, <span class="hljs-string">&quot;nimaki (Pele), nimarray (NumPy), tabelline (gt)&quot;</span>, <span class="hljs-string">&quot;something outside says what is right: the CommonMark spec for Markdown, mdBook for nimibook, the rendered pages of real users for nimib; cases before code&quot;</span>),
+    (<span class="hljs-string">&quot;Research first, and a referee where there is one&quot;</span>, <span class="hljs-string">&quot;nimaki (Pele), nimarray (NumPy), tabelline (gt)&quot;</span>, <span class="hljs-string">&quot;a port or a standard has a referee (the CommonMark spec for Markdown, mdBook for nimibook): cases before code. Most of nimib is new and has none: there a step starts from research on how others do it (Jupyter, Quarto, Observable, mdBook), and the pages of real users are its tests&quot;</span>),
     (<span class="hljs-string">&quot;Decisions are recorded, short and dated&quot;</span>, <span class="hljs-string">&quot;nimaki 0001, nimarray 0001&quot;</span>, <span class="hljs-string">&quot;org-wide records in the governance repo, the others in each repo; accepted only in a maintainer's own words&quot;</span>),
-    (<span class="hljs-string">&quot;Hard decisions get a decision quiz&quot;</span>, <span class="hljs-string">&quot;nimarray 0013&quot;</span>, <span class="hljs-string">&quot;for the public API, a dependency, a move: facts first, one question at a time, the recommendation last&quot;</span>),
+    (<span class="hljs-string">&quot;A decision quiz, when it helps&quot;</span>, <span class="hljs-string">&quot;nimarray 0013&quot;</span>, <span class="hljs-string">&quot;a nice to have, not a rule: for a choice that is costly to undo, facts first, one question at a time, the recommendation last; a plain recommendation and question are fine otherwise&quot;</span>),
     (<span class="hljs-string">&quot;Two lanes for merging&quot;</span>, <span class="hljs-string">&quot;nimaki 0009, nimarray 0007&quot;</span>, <span class="hljs-string">&quot;fast lane: an agent merges its own PR when CI is green and it touched only its step; slow lane: the public API, a release, a new dependency, CI cost, a moved repository, anything a user sees, waits for the repository's maintainer&quot;</span>),
     (<span class="hljs-string">&quot;A phase ends with a milestone step&quot;</span>, <span class="hljs-string">&quot;nimarray 0042, 0043&quot;</span>, <span class="hljs-string">&quot;the step shows the milestone reached, looks back (and changes the stage), and plans at least the next phase&quot;</span>),
     (<span class="hljs-string">&quot;Side quests&quot;</span>, <span class="hljs-string">&quot;nimarray&quot;</span>, <span class="hljs-string">&quot;now and then a playful use of the library, or a piece of history; it never holds up a step&quot;</span>),
@@ -1534,6 +1541,11 @@ nbText <span class="hljs-string">&quot;&quot;&quot;
 Six phases, each ending with a milestone step that looks back and plans the next one in detail,
 as nimarray does. Only phases 0 and 1 need to be in order: the brainstorm, the blocks and the
 parser can run side by side once the stage exists.
+
+Every step of every phase is reviewed the same way: a published preview of its pages, read on a
+phone with **review mode** (✎ Review: select text, comment, export), and the export pasted back to
+the thread, which applies each comment and says what it changed. It is how this page was
+reviewed, and it moves into nimib in phase 3, so every nimib page has it.
 &quot;&quot;&quot;</span>
 
 nbPhases @[
@@ -1542,14 +1554,15 @@ nbPhases @[
   <span class="hljs-type">Phase</span>(n: <span class="hljs-string">&quot;2&quot;</span>, title: <span class="hljs-string">&quot;A brainstorm per repository&quot;</span>, goal: <span class="hljs-string">&quot;Each repository gets the stage, a roadmap and a first plan: what it is for, what to drop, what to build. Seeds are below.&quot;</span>, milestone: <span class="hljs-string">&quot;Every repository has a roadmap with its first phase in steps; the ones nobody will work on are archived, said plainly.&quot;</span>),
   <span class="hljs-type">Phase</span>(n: <span class="hljs-string">&quot;3&quot;</span>, title: <span class="hljs-string">&quot;Cool blocks&quot;</span>, goal: <span class="hljs-string">&quot;The blocks that pages made for tabelline, nimarray and claude-artifacts keep reinventing become nimib or nimibex blocks, each with a page and a referee.&quot;</span>, milestone: <span class="hljs-string">&quot;A page built from nimib and nimibex blocks only, with no HTML of its own.&quot;</span>),
   <span class="hljs-type">Phase</span>(n: <span class="hljs-string">&quot;4&quot;</span>, title: <span class="hljs-string">&quot;A Markdown parser&quot;</span>, goal: <span class="hljs-string">&quot;A CommonMark parser in Nim with no PCRE, for Nim 2.4, Nimony and JavaScript, checked against the spec's examples.&quot;</span>, milestone: <span class="hljs-string">&quot;All 655 CommonMark examples pass on the three targets, and nimib uses it.&quot;</span>),
-  <span class="hljs-type">Phase</span>(n: <span class="hljs-string">&quot;5&quot;</span>, title: <span class="hljs-string">&quot;nimib for Nim 3&quot;</span>, goal: <span class="hljs-string">&quot;The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.&quot;</span>, milestone: <span class="hljs-string">&quot;nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.&quot;</span>)]
+  <span class="hljs-type">Phase</span>(n: <span class="hljs-string">&quot;5&quot;</span>, title: <span class="hljs-string">&quot;nimib for Nim 2 and Nimony&quot;</span>, goal: <span class="hljs-string">&quot;The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.&quot;</span>, milestone: <span class="hljs-string">&quot;nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.&quot;</span>)]
 
 nbText <span class="hljs-string">&quot;&quot;&quot;
 ### Seeds for the brainstorm
 
 - **nimib**: `nbFile` with folding (#269) and phone-friendly code blocks (#267) to land; review
   mode moved in from tabelline, for every notebook; `llms.txt` and the reference in Markdown for
-  agents (nimarray decision 0031) as a feature of every nimib site; off fusion and PCRE; a
+  agents (nimarray decision 0031) as a feature of every nimib site; a redesign of its styling
+  so a page can bring its own look; off fusion and PCRE; a
   release that says what 0.5 is.
 - **nimibook**: the Munari look as a theme; search; a book built by Nimony; the chapters of
   tabelline's book as its showcase.
@@ -1608,10 +1621,10 @@ nbRepos @[
   <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;nimibex&quot;</span>, tag: <span class="hljs-string">&quot;land&quot;</span>, size: <span class="hljs-string">&quot;already there&quot;</span>, what: <span class="hljs-string">&quot;the blocks of phase 3&quot;</span>),
   <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;nblog, nimiBoost, nimib.py&quot;</span>, tag: <span class="hljs-string">&quot;land&quot;</span>, size: <span class="hljs-string">&quot;already there&quot;</span>, what: <span class="hljs-string">&quot;revive or archive, at the brainstorm&quot;</span>),
   <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;the governance repo&quot;</span>, tag: <span class="hljs-string">&quot;land&quot;</span>, size: <span class="hljs-string">&quot;phase 0&quot;</span>, what: <span class="hljs-string">&quot;the stage, decisions, roadmap, syncs&quot;</span>),
-  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;the Markdown parser&quot;</span>, tag: <span class="hljs-string">&quot;decide&quot;</span>, size: <span class="hljs-string">&quot;phase 4&quot;</span>, what: <span class="hljs-string">&quot;made for nimib, but useful to any Nim program: nimib-land if nimib is its first user, its own place if others come&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;the Markdown parser&quot;</span>, tag: <span class="hljs-string">&quot;land&quot;</span>, size: <span class="hljs-string">&quot;phase 4&quot;</span>, what: <span class="hljs-string">&quot;a layer any Nim program can use, and nimib's own on top; such a core dependency that it lives with nimib&quot;</span>),
   <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;nimiSlides&quot;</span>, tag: <span class="hljs-string">&quot;decide&quot;</span>, size: <span class="hljs-string">&quot;Hugo's&quot;</span>, what: <span class="hljs-string">&quot;Hugo decides whether it moves&quot;</span>),
-  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;nimaki&quot;</span>, tag: <span class="hljs-string">&quot;decide&quot;</span>, size: <span class="hljs-string">&quot;a Pele port&quot;</span>, what: <span class="hljs-string">&quot;the diagram block needs it, but it is for every Mermaid user: stays, and nimibex depends on it&quot;</span>),
-  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;review mode, Munari look&quot;</span>, tag: <span class="hljs-string">&quot;decide&quot;</span>, size: <span class="hljs-string">&quot;in tabelline&quot;</span>, what: <span class="hljs-string">&quot;move into nimib and nimibook, then tabelline imports them&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;nimaki&quot;</span>, tag: <span class="hljs-string">&quot;home&quot;</span>, size: <span class="hljs-string">&quot;a Pele port&quot;</span>, what: <span class="hljs-string">&quot;for every Mermaid user: stays in Pietro's account, and nimibex's diagram block depends on it&quot;</span>),
+  <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;review mode, Munari look&quot;</span>, tag: <span class="hljs-string">&quot;land&quot;</span>, size: <span class="hljs-string">&quot;in tabelline&quot;</span>, what: <span class="hljs-string">&quot;move into nimib and nimibook, then tabelline imports them&quot;</span>),
   <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;tabelline, xoffy, nanuq&quot;</span>, tag: <span class="hljs-string">&quot;home&quot;</span>, size: <span class="hljs-string">&quot;libraries&quot;</span>, what: <span class="hljs-string">&quot;their own subject; their docs are nimib pages&quot;</span>),
   <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;diagrammari, cicak, yammy, p5nim&quot;</span>, tag: <span class="hljs-string">&quot;home&quot;</span>, size: <span class="hljs-string">&quot;libraries&quot;</span>, what: <span class="hljs-string">&quot;used by nimib pages, not made for them&quot;</span>),
   <span class="hljs-type">Repo</span>(name: <span class="hljs-string">&quot;skills, claude-artifacts&quot;</span>, tag: <span class="hljs-string">&quot;home&quot;</span>, size: <span class="hljs-string">&quot;personal&quot;</span>, what: <span class="hljs-string">&quot;the nimib skills move to the governance repo; the rest stays&quot;</span>),
@@ -1619,7 +1632,7 @@ nbRepos @[
 
 nbNote nkCareful, <span class="hljs-string">&quot;&quot;&quot;
 The line between &quot;for nimib&quot; and &quot;used by nimib&quot; is not always sharp: nimaki and the Markdown
-parser are on it. A test that settles most cases: would Hugo be expected to review its pull
+parser were on it (Pietro's review: nimaki stays in his account, the parser goes to nimib-land). A test that settles most cases: would Hugo be expected to review its pull
 requests? If yes, nimib-land.
 &quot;&quot;&quot;</span>
 
@@ -1673,8 +1686,10 @@ Jotted down from the experiments, to sort at the brainstorm:
   nimib page could read the same NIF and show code next to its types.
 - **A site that serves agents**: every nimib site writes an `llms.txt` and its reference in
   Markdown and JSON, as nimarray's does; agents then use nimib well without a skill.
-- **One look, many palettes**: Munari as nimib's default look, each repository with its
-  palette (Haru, Edo, ufficio, Tessere), so the ecosystem reads as one.
+- **Styling that pages can build on**: the looks made in the last two months (Munari and its
+  palettes, the sea of this page, the lab notebook, Tessere) each worked around nimib's default
+  theme. They point to a redesign of nimib's styling: tokens, a style module and CSS hooks for
+  blocks, so a page brings its look without fighting the defaults.
 - **What it took**: an effort post at each milestone, from the usage every thread records, as
   tabelline's 0.2 had.
 - **nimib in the browser**: pages that compile Nim for the reader, from cicak and the
@@ -1694,7 +1709,7 @@ addToc(nb.doc.filename)
 
 <span class="hljs-keyword">block</span>:
   <span class="hljs-keyword">let</span> path = nb.doc.filename
-  <span class="hljs-keyword">const</span> search = <span class="hljs-string">&quot;&quot;&quot;&lt;meta name=&quot;claude:search&quot; content=&quot;A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, six phases from moving the repositories to a new Markdown parser and Nim 3 support, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.&quot;&gt;&quot;&quot;&quot;</span>
+  <span class="hljs-keyword">const</span> search = <span class="hljs-string">&quot;&quot;&quot;&lt;meta name=&quot;claude:search&quot; content=&quot;A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, six phases from moving the repositories to a new Markdown parser and support for Nim 2 and Nimony, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.&quot;&gt;&quot;&quot;&quot;</span>
   writeFile(path, readFile(path).replace(<span class="hljs-string">&quot;&lt;/title&gt;&quot;</span>, <span class="hljs-string">&quot;&lt;/title&gt;</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; search))
 </code></pre>
 </section>

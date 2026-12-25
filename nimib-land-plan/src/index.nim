@@ -1,6 +1,6 @@
 ## nimib-land, going wild: a first sketch of how nimib-land could be run from now on. A governance
 ## repository with the rules of a code factory, phases (the move, a brainstorm per repository,
-## cool blocks, a Markdown parser, nimib for Nim 3), what lives in nimib-land and what stays in
+## cool blocks, a Markdown parser, nimib for both Nim 2 and Nimony), what lives in nimib-land and what stays in
 ## Pietro's account, and an agenda for the syncs with Hugo. A sketch to discuss, not decisions.
 ## Build: sh deps.sh && nim r -d:release index.nim   (from this folder; writes ../index.html)
 import std/[os, strutils]
@@ -70,11 +70,11 @@ nbTldr """
   roadmap across repositories, and the notes of every sync with Hugo.
 - **The rules come from what worked**: nimaki (a byte-for-byte port of Pele, 139 pull requests
   since 12 Nov) and nimarray (about 90 pull requests in its first day). State lives in the
-  repository, work goes in claimed steps with a post each, every repository has a referee, and
+  repository, work goes in claimed steps with a post each, research and a referee where there is one, and
   an agent merges its own green pull request in a *fast lane* while anything public waits for a
   maintainer.
 - **Six phases**: the stage, the move to nimib-land, a brainstorm per repository, cool blocks,
-  a Markdown parser of our own, and nimib for Nim 3. Each ends with a milestone that looks back
+  a Markdown parser of our own, and nimib for both Nim 2 and Nimony. Each ends with a milestone that looks back
   and plans the next.
 - **What lives where**: nimib-land holds what exists for nimib and its users, or what Hugo and
   Pietro maintain together; a library with its own subject (tabelline, nanuq, xoffy) stays in
@@ -180,14 +180,14 @@ One repository in the organisation that every other one points to. A sketch of i
 
 ### A name
 
-- **`nimib-land/nimib-land`**: plain, found by anyone looking for "how is nimib-land run".
+- **`nimib-land/governance`**: says what it is; nobody has to be told.
+- **`nimib-land/nimib-land`**: plain too, found by anyone looking for "how is nimib-land run".
 - **`nimib-land/cantiere`**: a shipyard, where boats are built and repaired, in nimib's sailing
   theme and in the Italian of tabelline and diagrammari. Fun, but a newcomer has to be told.
 - **`nimib-land/.github`** already exists (the organisation profile). It could hold the
   community files, but not a site and a roadmap.
 
-My pick would be `cantiere` for the repository with "how nimib-land is run" as its description,
-and the site under nimib.land, so the name never has to be guessed.
+Pietro's pick (review of 25 Dec): **`nimib-land/governance`**, with its site under nimib.land.
 
 ### The rules of the factory
 
@@ -201,9 +201,9 @@ proc rulesTable(): Tabella =
     ("State lives in the repository", "nimaki 0008, nimarray", "what a later session needs is in the repo (rules, roadmap, decisions, devlog), never only in a chat; so Hugo can follow the work without reading chats"),
     ("Work goes in steps, claimed first", "nimarray, nimaki", "one roadmap across repos; a thread claims a step in a small PR; one branch and one PR per step"),
     ("Every big step has a post", "Pietro, 12 Nov", "a devlog post explains the step; small fixes need none; posts of all repos show on nimib.land"),
-    ("A referee for every repository", "nimaki (Pele), nimarray (NumPy), tabelline (gt)", "something outside says what is right: the CommonMark spec for Markdown, mdBook for nimibook, the rendered pages of real users for nimib; cases before code"),
+    ("Research first, and a referee where there is one", "nimaki (Pele), nimarray (NumPy), tabelline (gt)", "a port or a standard has a referee (the CommonMark spec for Markdown, mdBook for nimibook): cases before code. Most of nimib is new and has none: there a step starts from research on how others do it (Jupyter, Quarto, Observable, mdBook), and the pages of real users are its tests"),
     ("Decisions are recorded, short and dated", "nimaki 0001, nimarray 0001", "org-wide records in the governance repo, the others in each repo; accepted only in a maintainer's own words"),
-    ("Hard decisions get a decision quiz", "nimarray 0013", "for the public API, a dependency, a move: facts first, one question at a time, the recommendation last"),
+    ("A decision quiz, when it helps", "nimarray 0013", "a nice to have, not a rule: for a choice that is costly to undo, facts first, one question at a time, the recommendation last; a plain recommendation and question are fine otherwise"),
     ("Two lanes for merging", "nimaki 0009, nimarray 0007", "fast lane: an agent merges its own PR when CI is green and it touched only its step; slow lane: the public API, a release, a new dependency, CI cost, a moved repository, anything a user sees, waits for the repository's maintainer"),
     ("A phase ends with a milestone step", "nimarray 0042, 0043", "the step shows the milestone reached, looks back (and changes the stage), and plans at least the next phase"),
     ("Side quests", "nimarray", "now and then a playful use of the library, or a piece of history; it never holds up a step"),
@@ -262,6 +262,11 @@ nbText """
 Six phases, each ending with a milestone step that looks back and plans the next one in detail,
 as nimarray does. Only phases 0 and 1 need to be in order: the brainstorm, the blocks and the
 parser can run side by side once the stage exists.
+
+Every step of every phase is reviewed the same way: a published preview of its pages, read on a
+phone with **review mode** (✎ Review: select text, comment, export), and the export pasted back to
+the thread, which applies each comment and says what it changed. It is how this page was
+reviewed, and it moves into nimib in phase 3, so every nimib page has it.
 """
 
 nbPhases @[
@@ -270,14 +275,15 @@ nbPhases @[
   Phase(n: "2", title: "A brainstorm per repository", goal: "Each repository gets the stage, a roadmap and a first plan: what it is for, what to drop, what to build. Seeds are below.", milestone: "Every repository has a roadmap with its first phase in steps; the ones nobody will work on are archived, said plainly."),
   Phase(n: "3", title: "Cool blocks", goal: "The blocks that pages made for tabelline, nimarray and claude-artifacts keep reinventing become nimib or nimibex blocks, each with a page and a referee.", milestone: "A page built from nimib and nimibex blocks only, with no HTML of its own."),
   Phase(n: "4", title: "A Markdown parser", goal: "A CommonMark parser in Nim with no PCRE, for Nim 2.4, Nimony and JavaScript, checked against the spec's examples.", milestone: "All 655 CommonMark examples pass on the three targets, and nimib uses it."),
-  Phase(n: "5", title: "nimib for Nim 3", goal: "The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.", milestone: "nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.")]
+  Phase(n: "5", title: "nimib for Nim 2 and Nimony", goal: "The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.", milestone: "nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.")]
 
 nbText """
 ### Seeds for the brainstorm
 
 - **nimib**: `nbFile` with folding (#269) and phone-friendly code blocks (#267) to land; review
   mode moved in from tabelline, for every notebook; `llms.txt` and the reference in Markdown for
-  agents (nimarray decision 0031) as a feature of every nimib site; off fusion and PCRE; a
+  agents (nimarray decision 0031) as a feature of every nimib site; a redesign of its styling
+  so a page can bring its own look; off fusion and PCRE; a
   release that says what 0.5 is.
 - **nimibook**: the Munari look as a theme; search; a book built by Nimony; the chapters of
   tabelline's book as its showcase.
@@ -336,10 +342,10 @@ nbRepos @[
   Repo(name: "nimibex", tag: "land", size: "already there", what: "the blocks of phase 3"),
   Repo(name: "nblog, nimiBoost, nimib.py", tag: "land", size: "already there", what: "revive or archive, at the brainstorm"),
   Repo(name: "the governance repo", tag: "land", size: "phase 0", what: "the stage, decisions, roadmap, syncs"),
-  Repo(name: "the Markdown parser", tag: "decide", size: "phase 4", what: "made for nimib, but useful to any Nim program: nimib-land if nimib is its first user, its own place if others come"),
+  Repo(name: "the Markdown parser", tag: "land", size: "phase 4", what: "a layer any Nim program can use, and nimib's own on top; such a core dependency that it lives with nimib"),
   Repo(name: "nimiSlides", tag: "decide", size: "Hugo's", what: "Hugo decides whether it moves"),
-  Repo(name: "nimaki", tag: "decide", size: "a Pele port", what: "the diagram block needs it, but it is for every Mermaid user: stays, and nimibex depends on it"),
-  Repo(name: "review mode, Munari look", tag: "decide", size: "in tabelline", what: "move into nimib and nimibook, then tabelline imports them"),
+  Repo(name: "nimaki", tag: "home", size: "a Pele port", what: "for every Mermaid user: stays in Pietro's account, and nimibex's diagram block depends on it"),
+  Repo(name: "review mode, Munari look", tag: "land", size: "in tabelline", what: "move into nimib and nimibook, then tabelline imports them"),
   Repo(name: "tabelline, xoffy, nanuq", tag: "home", size: "libraries", what: "their own subject; their docs are nimib pages"),
   Repo(name: "diagrammari, cicak, yammy, p5nim", tag: "home", size: "libraries", what: "used by nimib pages, not made for them"),
   Repo(name: "skills, claude-artifacts", tag: "home", size: "personal", what: "the nimib skills move to the governance repo; the rest stays"),
@@ -347,7 +353,7 @@ nbRepos @[
 
 nbNote nkCareful, """
 The line between "for nimib" and "used by nimib" is not always sharp: nimaki and the Markdown
-parser are on it. A test that settles most cases: would Hugo be expected to review its pull
+parser were on it (Pietro's review: nimaki stays in his account, the parser goes to nimib-land). A test that settles most cases: would Hugo be expected to review its pull
 requests? If yes, nimib-land.
 """
 
@@ -401,8 +407,10 @@ Jotted down from the experiments, to sort at the brainstorm:
   nimib page could read the same NIF and show code next to its types.
 - **A site that serves agents**: every nimib site writes an `llms.txt` and its reference in
   Markdown and JSON, as nimarray's does; agents then use nimib well without a skill.
-- **One look, many palettes**: Munari as nimib's default look, each repository with its
-  palette (Haru, Edo, ufficio, Tessere), so the ecosystem reads as one.
+- **Styling that pages can build on**: the looks made in the last two months (Munari and its
+  palettes, the sea of this page, the lab notebook, Tessere) each worked around nimib's default
+  theme. They point to a redesign of nimib's styling: tokens, a style module and CSS hooks for
+  blocks, so a page brings its look without fighting the defaults.
 - **What it took**: an effort post at each milestone, from the usage every thread records, as
   tabelline's 0.2 had.
 - **nimib in the browser**: pages that compile Nim for the reader, from cicak and the
@@ -422,5 +430,5 @@ addToc(nb.doc.filename)
 
 block:
   let path = nb.doc.filename
-  const search = """<meta name="claude:search" content="A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, six phases from moving the repositories to a new Markdown parser and Nim 3 support, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.">"""
+  const search = """<meta name="claude:search" content="A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, six phases from moving the repositories to a new Markdown parser and support for Nim 2 and Nimony, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.">"""
   writeFile(path, readFile(path).replace("</title>", "</title>\n" & search))
