@@ -73,7 +73,7 @@ nbTldr """
   repository, work goes in claimed steps with a post each, research and a referee where there is one, and
   an agent merges its own green pull request in a *fast lane* while anything public waits for a
   maintainer.
-- **Six phases**: the stage, the move to nimib-land, a brainstorm per repository, cool blocks,
+- **Seven phases**: the stage, the move to nimib-land, review mode in nimib, a brainstorm per repository, cool blocks,
   a Markdown parser of our own, and nimib for both Nim 2 and Nimony. Each ends with a milestone that looks back
   and plans the next.
 - **What lives where**: nimib-land holds what exists for nimib and its users, or what Hugo and
@@ -259,23 +259,24 @@ maintainer who writes every line by hand as well.
 nbText """
 ## Phases
 
-Six phases, each ending with a milestone step that looks back and plans the next one in detail,
-as nimarray does. Only phases 0 and 1 need to be in order: the brainstorm, the blocks and the
-parser can run side by side once the stage exists.
+Seven phases, each ending with a milestone step that looks back and plans the next one in detail,
+as nimarray does. Only phases 0, 1 and 2 need to be in order: the brainstorm, the blocks and the
+parser can run side by side once review mode is in nimib.
 
 Every step of every phase is reviewed the same way: a published preview of its pages, read on a
 phone with **review mode** (✎ Review: select text, comment, export), and the export pasted back to
 the thread, which applies each comment and says what it changed. It is how this page was
-reviewed, and it moves into nimib in phase 3, so every nimib page has it.
+reviewed, and it moves into nimib in phase 2, a short phase of its own, so every nimib page has it.
 """
 
 nbPhases @[
   Phase(n: "0", title: "The stage", goal: "The governance repository with a first `AGENTS.md`, the first decision records (the lanes, who decides what, the move), the template, and a first sync with Hugo.", milestone: "Hugo and Pietro accept the first records, in their own words."),
   Phase(n: "1", title: "The move to nimib-land", goal: "nimib and nimibook move (nimiSlides if Hugo wants it), with redirects for their GitHub Pages sites (they do not follow a transfer: pietroppeter.github.io/nblog is a 404), the Nimble package list, the docs, the skills and the links of the 63 public repositories that use them.", milestone: "`nimble install nimib` comes from nimib-land, CI is green everywhere, and every old docs link lands on the new page."),
-  Phase(n: "2", title: "A brainstorm per repository", goal: "Each repository gets the stage, a roadmap and a first plan: what it is for, what to drop, what to build. Seeds are below.", milestone: "Every repository has a roadmap with its first phase in steps; the ones nobody will work on are archived, said plainly."),
-  Phase(n: "3", title: "Cool blocks", goal: "The blocks that pages made for tabelline, nimarray and claude-artifacts keep reinventing become nimib or nimibex blocks, each with a page and a referee.", milestone: "A page built from nimib and nimibex blocks only, with no HTML of its own."),
-  Phase(n: "4", title: "A Markdown parser", goal: "A CommonMark parser in Nim with no PCRE, for Nim 2.4, Nimony and JavaScript, checked against the spec's examples.", milestone: "All 655 CommonMark examples pass on the three targets, and nimib uses it."),
-  Phase(n: "5", title: "nimib for Nim 2 and Nimony", goal: "The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.", milestone: "nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.")]
+  Phase(n: "2", title: "Review mode in nimib", goal: "One review mode for every nimib page, from the copies in tabelline (where it is made), xoffy, nimarray and claude-artifacts: `nbReview` and its script in nimib, its styles from the page's tokens, the export format and the nimib-review skill beside it. It comes first after the move because every later step is reviewed with it, and each copy drifts a little more every week.", milestone: "tabelline, nimarray and claude-artifacts import it from nimib and delete their copies; an export from a plain nimib page is applied by the skill."),
+  Phase(n: "3", title: "A brainstorm per repository", goal: "Each repository gets the stage, a roadmap and a first plan: what it is for, what to drop, what to build. Seeds are below.", milestone: "Every repository has a roadmap with its first phase in steps; the ones nobody will work on are archived, said plainly."),
+  Phase(n: "4", title: "Cool blocks", goal: "The blocks that pages made for tabelline, nimarray and claude-artifacts keep reinventing become nimib or nimibex blocks, each with a page and a referee.", milestone: "A page built from nimib and nimibex blocks only, with no HTML of its own."),
+  Phase(n: "5", title: "A Markdown parser", goal: "A CommonMark parser in Nim with no PCRE, for Nim 2.4, Nimony and JavaScript, checked against the spec's examples.", milestone: "All 655 CommonMark examples pass on the three targets, and nimib uses it."),
+  Phase(n: "6", title: "nimib for Nim 2 and Nimony", goal: "The portable core of nimib on Nimony, from the nimiboth design: blocks as plain objects, one shim per compiler difference, swappable Markdown.", milestone: "nimib's own docs build with Nimony, and the two builds differ only where they print the compiler's name.")]
 
 nbText """
 ### Seeds for the brainstorm
@@ -289,7 +290,7 @@ nbText """
   tabelline's book as its showcase.
 - **nblog**: the SSG it never got, now that nimib 0.4's JSON backend removes the old blocker;
   or nimib.land's devlog becomes the blog, and nblog is archived.
-- **nimibex**: one module per block, as decided in January, with the blocks of phase 3.
+- **nimibex**: one module per block, as decided in January, with the blocks of phase 4.
 - **nimiSlides**: Hugo's call; slides drawn from the same blocks, and a `.pptx` way out through
   xoffy.
 - **nimib.py** and **nimiBoost**: decide whether anyone will work on them; archive with a note
@@ -321,7 +322,7 @@ depends on PCRE and does not compile on Nimony; marvdown passes 222. Two ways:
   on the [spec's examples](""" & commonmark & """) and then on GitHub's extensions, one source
   for Nim 2.4, Nimony and JavaScript.
 
-The first now and the second as phase 4 would not waste either. A name, for later: `ribasso`
+The first now and the second as phase 5 would not waste either. A name, for later: `ribasso`
 (Italian for markdown, as in a price) or `marea` (the tide).
 """
 
@@ -339,10 +340,10 @@ example, would move to SciNim, not to nimib-land, if it works.
 nbRepos @[
   Repo(name: "nimib", tag: "land", size: "phase 1", what: "the core; both maintainers"),
   Repo(name: "nimibook", tag: "land", size: "phase 1", what: "books of nimib pages"),
-  Repo(name: "nimibex", tag: "land", size: "already there", what: "the blocks of phase 3"),
+  Repo(name: "nimibex", tag: "land", size: "already there", what: "the blocks of phase 4"),
   Repo(name: "nblog, nimiBoost, nimib.py", tag: "land", size: "already there", what: "revive or archive, at the brainstorm"),
   Repo(name: "the governance repo", tag: "land", size: "phase 0", what: "the stage, decisions, roadmap, syncs"),
-  Repo(name: "the Markdown parser", tag: "land", size: "phase 4", what: "a layer any Nim program can use, and nimib's own on top; such a core dependency that it lives with nimib"),
+  Repo(name: "the Markdown parser", tag: "land", size: "phase 5", what: "a layer any Nim program can use, and nimib's own on top; such a core dependency that it lives with nimib"),
   Repo(name: "nimiSlides", tag: "decide", size: "Hugo's", what: "Hugo decides whether it moves"),
   Repo(name: "nimaki", tag: "home", size: "a Pele port", what: "for every Mermaid user: stays in Pietro's account, and nimibex's diagram block depends on it"),
   Repo(name: "review mode, Munari look", tag: "land", size: "in tabelline", what: "move into nimib and nimibook, then tabelline imports them"),
@@ -430,5 +431,5 @@ addToc(nb.doc.filename)
 
 block:
   let path = nb.doc.filename
-  const search = """<meta name="claude:search" content="A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, six phases from moving the repositories to a new Markdown parser and support for Nim 2 and Nimony, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.">"""
+  const search = """<meta name="claude:search" content="A sketch of how the nimib-land open source organisation could be run: a governance repository with the rules of an agent-driven code factory, seven phases from moving the repositories to a new Markdown parser and support for Nim 2 and Nimony, criteria for which projects live in the organisation, and an agenda for the maintainers' syncs. A planning memo with tables, phase cards and a drawing of boats sailing to an island.">"""
   writeFile(path, readFile(path).replace("</title>", "</title>\n" & search))
