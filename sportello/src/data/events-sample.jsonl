@@ -1,0 +1,5 @@
+{"seq":1,"page":"demo","at":"2026-12-26T08:35:34Z","who":"pietroppeter","role":"decider","kind":"decision","ref":"version","text":"I want feedback from the forum before promising a stable API.","choice":"0.9.0"}
+{"seq":2,"page":"demo","at":"2026-12-26T08:35:34Z","who":"claude","role":"agent","kind":"reply","ref":"1","text":"Tagging v0.9.0 now. I will open a forum thread asking for API feedback and link it here.","choice":""}
+{"seq":3,"page":"demo","at":"2026-12-26T08:35:34Z","who":"pietroppeter","role":"decider","kind":"comment","ref":"","text":"Which NimYAML version did you compare with?","choice":"","anchor":{"quote":"NimYAML"}}
+{"seq":4,"page":"demo","at":"2026-12-26T08:35:34Z","who":"claude","role":"agent","kind":"reply","ref":"3","text":"NimYAML 2.1.0, on the same 10 MB file. I can add the numbers to the page.","choice":""}
+{"seq":5,"page":"demo","at":"2026-12-26T08:35:34Z","who":"claude","role":"agent","kind":"version","ref":"","text":"added the NimYAML numbers","choice":""}

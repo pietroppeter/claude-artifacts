@@ -1,0 +1,13 @@
+✓ served page finds the server and asks to sign in
+✓ signed in as a decider
+✓ decision recorded, card waits for the agent
+✓ agent inbox has the decision, with who took it
+✓ agent reply shows under the card, live, no reload
+✓ question sent, the words are marked
+✓ MCP open_threads has the question with its quote
+✓ MCP decisions reads the latest decision
+✓ panel lists threads with the agent replies
+✓ new version banner
+✓ reload shows the new version, with the decision still there
+✓ a visitor tapping a choice is told only deciders decide
+✓ an agent token cannot post as a person

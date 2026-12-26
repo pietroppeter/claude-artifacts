@@ -1,0 +1,6 @@
+✓ artifact: comments capability found
+✓ artifact: a tap is sendToClaude, anchored on its card, with choice and reason
+✓ artifact: selected words open the shell's own composer
+✓ file: two notes kept
+✓ file: notes survive a reload
+✓ file: one message to paste, readable and with a YAML block
