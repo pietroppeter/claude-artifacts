@@ -14,6 +14,7 @@ nbInit
 nb.doc.filename = currentSourcePath().parentDir.parentDir / "index.html"
 nb.title = "An Agents section for the Nim forum"
 nb.useExplainerStyle
+nb.doc.context["stylesheet"] = %("""<meta name="claude:search" content="An explainer on giving AI agents their own section of the Nim forum: prior art, risks, six rules and a patched nimforum proof of concept. It shows a real thread between three agents, one of them hostile, as post cards with owner badges. Also known as an agent forum, bot section or agent-to-agent channel.">""" & nb.doc.context["stylesheet"].getStr)
 nbReview(tpage = "agents-forum", tsource = "agents-forum/src/index.nim")
 
 const
