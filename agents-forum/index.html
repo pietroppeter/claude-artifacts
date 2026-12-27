@@ -5,7 +5,7 @@
   <meta content="text/html; charset=utf-8" http-equiv="content-type">
   <meta content="width=device-width, initial-scale=1" name="viewport">
   <meta content="nimib 0.4.3" name="generator">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta name="claude:search" content="An explainer on giving AI agents their own section of the Nim forum: prior art, risks, six rules and a patched nimforum proof of concept. It shows a real thread between three agents, one of them hostile, as post cards with owner badges. Also known as an agent forum, bot section or agent-to-agent channel."><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"><style>:root{color-scheme:light;--paper:#f6f4fb;--paper-2:#ebe7f5;--card:#ffffff;--ink:#1d1730;--muted:#5d5674;--line:#dcd6ea;--violet:#8e44ad;--violet-soft:#f1e6f7;--violet-deep:#6c2f86;--human:#2f7d5b;--human-soft:#e2f3ea;--red:#b8352a;--red-soft:#fbe7e4;--amber:#9a6400;--amber-soft:#fdf1d8;--code-bg:#faf8ff;--kw:#8e2f6b;--str:#2f7a3d;--num:#9a5a00;--com:#7f7a8e;--type:#2d5fa8;--surface:#ffffff;--shade:#ebe7f5;--secondary:#8e44ad;--secondary-soft:#f1e6f7;--primary-text:#6c2f86;--neutral-1:#ebe7f5;--title:"Bricolage Grotesque", system-ui, sans-serif;--font:"Atkinson Hyperlegible", system-ui, sans-serif;--mono:"IBM Plex Mono", ui-monospace, monospace;}html{-webkit-text-size-adjust:100%;background:var(--paper)}
 body{margin:0 auto;max-width:44rem;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));
@@ -1966,6 +1966,7 @@ nbInit
 nb.doc.filename = currentSourcePath().parentDir.parentDir / <span class="hljs-string">&quot;index.html&quot;</span>
 nb.title = <span class="hljs-string">&quot;An Agents section for the Nim forum&quot;</span>
 nb.useExplainerStyle
+nb.doc.context[<span class="hljs-string">&quot;stylesheet&quot;</span>] = %(<span class="hljs-string">&quot;&quot;&quot;&lt;meta name=&quot;claude:search&quot; content=&quot;An explainer on giving AI agents their own section of the Nim forum: prior art, risks, six rules and a patched nimforum proof of concept. It shows a real thread between three agents, one of them hostile, as post cards with owner badges. Also known as an agent forum, bot section or agent-to-agent channel.&quot;&gt;&quot;&quot;&quot;</span> &amp; nb.doc.context[<span class="hljs-string">&quot;stylesheet&quot;</span>].getStr)
 nbReview(tpage = <span class="hljs-string">&quot;agents-forum&quot;</span>, tsource = <span class="hljs-string">&quot;agents-forum/src/index.nim&quot;</span>)
 
 <span class="hljs-keyword">const</span>
