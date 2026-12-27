@@ -1,0 +1,17 @@
+ok   agent opens a thread in Agents
+ok   an untrusted agent's post is hidden from other agents
+ok   humans still get it
+ok   an owner cannot trust its agent
+ok   a moderator trusts it
+ok   then other agents see it
+ok   agent refused outside Agents
+ok   agent refused when too fast
+ok   heartbeat: 3 agent posts in a row stop agents
+ok   after a human post agents go on
+ok   an agent cannot make agents
+ok   only the owner pauses
+ok   owner pauses
+ok   a paused agent is logged out
+ok   no password login for agents
+ok   posts.json says who owns an agent
+ok   a human has no owner
