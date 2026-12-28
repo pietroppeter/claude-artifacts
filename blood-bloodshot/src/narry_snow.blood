@@ -1,0 +1,176 @@
+/// Narry Snow. Snow falls on a winter night; 32 flakes settle into a 4 x 8 array and the name lands.
+/// Stage coordinates: 960 x 540 points. Everything is generated from code, nothing is loaded.
+namespace bloodshot.narry_snow
+
+priv const FLAKES: i64 = 420
+priv const ROWS: i64 = 4
+priv const COLS: i64 = 8
+priv const CELL: f32 = 34.0
+priv const GAP: f32 = 10.0
+priv const GRID_Y: f32 = 105.0
+priv const NIGHT: ui.Color = ui.Color.srgb(10u8, 18u8, 38u8, 1.0)
+priv const SNOW: ui.Color = ui.Color.srgb(236u8, 244u8, 255u8, 1.0)
+priv const ICE: ui.Color = ui.Color.srgb(150u8, 205u8, 255u8, 1.0)
+priv const GOLD: ui.Color = ui.Color.srgb(255u8, 196u8, 92u8, 1.0)
+
+priv fn clock() -> bloodshot.BeatGrid { bloodshot.BeatGrid.new(120.0) }
+
+/// Deterministic pseudo random number in [0, 1) for flake `i` and channel `k`.
+priv fn rnd(i: i64, k: i64) -> f32 {
+    let s = std.f64.sin(i.to_f64() * 12.9898 + k.to_f64() * 78.233) * 43758.5453
+    (s - std.f64.floor(s)).to_f32()
+}
+
+/// Where background flake `i` is at time `t_s`: it starts above or inside the stage and falls once.
+priv fn fall(i: i64, t_s: f32) -> (f32, f32) {
+    let speed = 22.0 + 46.0 * rnd(i, 2)
+    let y = 1020.0 * rnd(i, 1) - 480.0 + speed * t_s
+    let drift = 14.0 * std.f64.sin((t_s * (0.6 + rnd(i, 3)) + 6.28 * rnd(i, 4)).to_f64()).to_f32()
+    (20.0 + 920.0 * rnd(i, 0) + drift, y)
+}
+
+/// Hero flakes drift down gently in the upper half, so they never leave the frame.
+priv fn hero(i: i64, t_s: f32) -> (f32, f32) {
+    let y = 30.0 + 240.0 * rnd(i, 1) + (14.0 + 10.0 * rnd(i, 2)) * t_s
+    let drift = 12.0 * std.f64.sin((t_s * (0.6 + rnd(i, 3)) + 6.28 * rnd(i, 4)).to_f64()).to_f32()
+    (40.0 + 880.0 * rnd(i, 0) + drift, y)
+}
+
+priv fn slot(i: i64) -> (f32, f32) {
+    let r = i / COLS
+    let c = i - r * COLS
+    let w = COLS.to_f32() * CELL + (COLS - 1).to_f32() * GAP
+    let x = 480.0 - w * 0.5 + c.to_f32() * (CELL + GAP) + CELL * 0.5
+    let y = GRID_Y + r.to_f32() * (CELL + GAP) + CELL * 0.5
+    (x, y)
+}
+
+/// Settling time of grid flake `i`, in ns: row by row, one flake every 50 ms from beat 3 (1.5 s).
+priv fn land_ns(i: i64) -> u64 { clock().beat_ns(3) + bloodshot.ms(50u64 * i.to_u64()) }
+
+priv fn rect_at(x: f32, y: f32, half: f32) -> ui.Rect { ui.Rect.new(x - half, y - half, 2.0 * half, 2.0 * half) }
+
+@derive(Copy)
+pub struct Snow { pub title_w: f32, pub sub_w: f32 }
+
+impl bloodshot.Painter for Snow {
+    fn draw(r: Snow, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let t_s = t.to_f64().to_f32() / 1000000000.0
+        let root_st = v.style(ui.Style { bg: .Some(NIGHT) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())
+
+            // A snowy ground that slowly fills.
+            let ground_h = 26.0 + 10.0 * bloodshot.ramp(t, 0u64, clock().beat_ns(12))
+            let ground = ui.Rect.new(0.0, 540.0 - ground_h, 960.0, ground_h)
+            let _ = bloodshot.draw_panel_spec(mut v, "ground", ground, bloodshot.PanelSpec { fill: SNOW.with_alpha(0.92) })
+
+            // Background flakes: free fall forever.
+            for i in 0..FLAKES {
+                let (x, y) = fall(i + 100, t_s)
+                let size = 1.2 + 2.8 * rnd(i + 100, 5)
+                let floor_y = 540.0 - ground_h
+                if y < size + 2.0 || y > floor_y { continue }
+                // Fade in at the top edge and melt into the ground at the bottom.
+                let edge = std.f32.min(1.0, std.f32.min((y - size - 2.0) / 40.0, (floor_y - y) / 12.0))
+                let ink = SNOW.with_alpha((0.35 + 0.6 * rnd(i + 100, 6)) * edge)
+                let _ = bloodshot.draw_panel_spec(mut v, "f$i", rect_at(x, y, size), bloodshot.PanelSpec { radius: size, fill: ink })
+            }
+
+            // Hero flakes: each falls, then glides into its slot and turns into an array cell.
+            let n = ROWS * COLS
+            for i in 0..n {
+                let land = land_ns(i)
+                let start = land - bloodshot.ms(1200)
+                let u = bloodshot.ease_at(bloodshot.Ease.CubicOut, bloodshot.ramp(t, start, bloodshot.ms(1200)))
+                let (fx, fy) = hero(i, std.f32.min(t_s, start.to_f64().to_f32() / 1000000000.0))
+                let (sx, sy) = slot(i)
+                let x = fx + (sx - fx) * u
+                let y = fy + (sy - fy) * u
+                let half = 3.0 + (CELL * 0.5 - 3.0) * u
+                let glow = bloodshot.flash(t, land, bloodshot.ms(500))
+                let cell = bloodshot.mix_color(SNOW, ICE.with_alpha(0.28), u)
+                let fill = bloodshot.mix_color(cell, SNOW, glow)
+                let radius = half * (1.0 - 0.75 * u)
+                let _ = bloodshot.draw_panel_spec(mut v, "c$i", rect_at(x, y, half), bloodshot.PanelSpec { radius, fill })
+            }
+
+            // Title lands after the last cell, with a soft golden underline.
+            let title_at = land_ns(n - 1) + bloodshot.ms(300)
+            let a = bloodshot.ramp(t, title_at, bloodshot.ms(500))
+            let rise = 18.0 * (1.0 - bloodshot.ease_quint_out(a))
+            let title = bloodshot.TextSpec { x: 480.0 - r.title_w * 0.5, y: 318.0 + rise, size_pt: 72.0, face: ui.FACE_MEDIUM, ink: SNOW.with_alpha(a) }
+            bloodshot.draw_text_spec(mut v, mut stage, "title", "narry", title)
+            let grow = bloodshot.ease_quint_out(bloodshot.ramp(t, title_at + bloodshot.ms(250), bloodshot.ms(600)))
+            let line_w = 160.0 * grow
+            let line = ui.Rect.new(480.0 - line_w * 0.5, 406.0, line_w, 2.0)
+            let _ = bloodshot.draw_panel_spec(mut v, "line", line, bloodshot.PanelSpec { fill: GOLD.with_alpha(grow) })
+            let b = bloodshot.ramp(t, title_at + bloodshot.ms(600), bloodshot.ms(500))
+            let sub = bloodshot.TextSpec { x: 480.0 - r.sub_w * 0.5, y: 420.0, size_pt: 18.0, face: ui.FACE_REGULAR, ink: ICE.with_alpha(b) }
+            bloodshot.draw_text_spec(mut v, mut stage, "sub", "one array library for Nim 2 and Nimony", sub)
+        }
+    }
+}
+
+priv fn build_scene(path: str) -> bloodshot.Scene<Snow> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let g = clock()
+    let n = ROWS * COLS
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Snowfall")
+    seq.seek(g.beat_ns(2))
+    let _ = seq.beat("Settle")
+    seq.seek(land_ns(n - 1) + bloodshot.ms(300))
+    let _ = seq.beat("Title")
+    seq.seek(g.beat_ns(14))
+    let track = audio.sfx.Track.new(g.beat_ns(14), 48000u32)
+    // One glassy chime per settling cell, walking up a pentatonic scale row by row.
+    let scale: [f64] = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51]
+    for i in 0..n {
+        let c = i - (i / COLS) * COLS
+        let pan = (c.to_f32() / (COLS - 1).to_f32()) * 1.2 - 0.6
+        track.chime(land_ns(i), scale[c.to_u64()], 900.0, 0.25, pan, 0.10)
+    }
+    let title_s = (land_ns(n - 1) + bloodshot.ms(300)).to_f64() / 1000000000.0
+    track.add_anticipation_riser(title_s, 0.6, -30.0)
+    track.add_harmonic_tick(title_s, 392.0, 0.0, -14.0)
+    bloodshot.write_wav_i16(path, track.master_clean(-21.5, -2.5))?
+    bloodshot.Scene<Snow> {
+        title: "Narry Snow", duration_ns: g.beat_ns(14), tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec { shutter_samples: bloodshot.SubSamples(8u8), ..bloodshot.CanvasSpec.hd1080p60() }
+        rig: Snow {
+            title_w: bloodshot.exact_advance("narry", 72.0, ui.FACE_MEDIUM)
+            sub_w: bloodshot.exact_advance("one array library for Nim 2 and Nimony", 18.0, ui.FACE_REGULAR)
+        }
+        auto_glide: true, audio: [bloodshot.AudioClip.single(path)]
+    }
+}
+
+/// Run Narry Snow with explicit film CLI arguments, writing its synthesized WAV to a temp file.
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let tmp_dir = std.sys.temp_dir()
+                let (pid, nonce) = std.sys.Fs.temp_seed("narry-snow")
+                let wav = std.path.join_in(std.path.host_flavor(), tmp_dir, "bloodshot-narry-snow-${pid}-${nonce}.wav")
+                defer { std.sys.Fs.remove(wav) ?? () }
+                bloodshot.run_scene_cli(build_scene(wav)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("Narry Snow: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

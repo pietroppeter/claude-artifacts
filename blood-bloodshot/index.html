@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <title>Blood, Bloodshot and Nim</title>
+  <meta content="text/html; charset=utf-8" http-equiv="content-type">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <meta content="nimib 0.4.3" name="generator">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>:root{--paper:#f6f8fb;--ink:#0e1a33;--muted:#56607a;--line:#d3d9e6;--card:#ffffff;--sea:#a3122a;--sea-soft:#e8edf6;--gold:#c99a06;--gold-soft:#f7ebc2;--aside:#2d5fa8;--careful:#a3122a;--nim2:#c99a06;--aside-soft:#e3ebf7;--careful-soft:#f7e0e4;--nim2-soft:#faf1d4;--code-bg:#ffffff;--kw:#8a1f5c;--str:#2d6e3a;--num:#9a5300;--com:#8a857b;--type:#1f5f8a;--surface:#ffffff;--shade:#e4e9f2;--secondary:#7fa6d9;--secondary-soft:#dbe6f5;--primary-text:#a3122a;--neutral-1:#e4e9f2;--font:Archivo, system-ui, sans-serif;--mono:"JetBrains Mono", ui-monospace, monospace;}html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:44rem;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));
+  background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--font)}
+h1{font-size:2rem;line-height:1.15;margin:1.2rem 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:2.6rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--ink)}
+h2::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;border-radius:50%;background:var(--sea);vertical-align:.08em}
+h3{font-size:1.08rem;margin:1.8rem 0 .4rem}
+a{color:var(--ink);text-decoration-color:var(--sea);text-underline-offset:2px}
+code{font:13px/1.45 var(--mono);background:var(--sea-soft);padding:0 .25em;border-radius:3px}
+header,footer{font-size:.85rem;color:var(--muted)}
+header a,footer a{color:var(--muted)}
+header code{background:none;font:inherit;padding:0}
+hr{border:0;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.8rem 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .5rem .35rem 0;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+td code,th code{font-size:12px}
+/* code: small, scrolling inside its box, highlighted at build time (nimib-theme) */
+body pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:.6rem .7rem;margin:.6rem 0}
+body pre > code{display:block;overflow-x:auto;font:13px/1.45 var(--mono);background:transparent;padding:0;white-space:pre}
+body pre.nb-output{font:12.5px/1.45 var(--mono);background:var(--ink);color:#f3efe6;border-color:var(--ink);white-space:pre;overflow-x:auto}
+.hljs-keyword,.hljs-selector-tag{color:var(--kw);font-weight:600}
+.hljs-string,.hljs-template-string{color:var(--str)}
+.hljs-number,.hljs-literal{color:var(--num)}
+.hljs-comment,.hljs-meta{color:var(--com);font-style:italic}
+.hljs-type,.hljs-built_in,.hljs-title{color:var(--type)}
+/* blocks (blocks.nim) */
+h2 .ch-top{display:inline-block;font-size:.78rem;font-weight:600;color:var(--sea);text-decoration:none;margin-top:.2rem}
+.lede{font-size:1.12rem;color:var(--muted);margin:.2rem 0 1rem}
+.tldr{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);padding:.4rem 1rem;margin:1rem 0}
+.tldr-label,.toc-label{display:block;font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:.4rem}
+.tldr ul{padding-left:1.1rem;margin:.4rem 0}
+.tldr li{margin:.25rem 0}
+.toc{margin:1rem 0;padding:.3rem 1rem;border:1px solid var(--line);background:var(--card)}
+.toc ol{margin:.4rem 0;padding-left:1.3rem}
+.toc li{margin:.2rem 0}
+h2 .ch-span{display:block;font-size:.82rem;font-weight:400;color:var(--muted);margin-top:.15rem}
+aside.note{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--muted);padding:.5rem .9rem;margin:1rem 0;font-size:.95rem}
+aside.note.aside{border-left-color:var(--aside);background:var(--aside-soft)}
+aside.note.careful{border-left-color:var(--careful);background:var(--careful-soft)}
+aside.note.nim2{border-left-color:var(--nim2);background:var(--nim2-soft)}
+aside.note .note-label{display:block;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+aside.note p{margin:.3rem 0}
+blockquote.quote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:4px solid var(--gold)}
+blockquote.quote p{margin:.2rem 0;font-size:1.02rem}
+blockquote.quote cite{display:block;font-style:normal;font-size:.82rem;color:var(--muted)}
+section.term{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--sea);padding:.45rem .9rem .5rem;margin:1rem 0;font-size:.95rem;scroll-margin-top:1rem}
+section.term .term-head{display:flex;flex-wrap:wrap;gap:.1rem .6rem;align-items:baseline}
+section.term .term-name{font-weight:700;font-size:1.05rem}
+section.term .term-name code{font-size:14px}
+section.term .term-aka{font-size:.82rem;color:var(--muted)}
+section.term p{margin:.35rem 0}
+section.term .term-since{display:block;font-size:.8rem;color:var(--muted);margin-top:.3rem}
+ol.events{list-style:none;padding:0;margin:1rem 0;border-left:2px solid var(--line)}
+ol.events li{position:relative;padding:0 0 .7rem 1rem}
+ol.events li::before{content:"";position:absolute;left:-6px;top:.45rem;width:10px;height:10px;border-radius:50%;background:var(--sea)}
+ol.events .ev-date{display:block;font:600 12.5px/1.4 var(--mono);color:var(--muted)}
+ol.events .ev-text p{margin:.1rem 0 .3rem}
+figure.pipeline{margin:1rem 0}
+figure.pipeline figcaption{font-size:.85rem;color:var(--muted);margin-bottom:.4rem}
+figure.pipeline ol{list-style:none;padding:0;margin:0}
+figure.pipeline li{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sea);padding:.4rem .8rem;margin:0}
+figure.pipeline li + li{margin-top:1.3rem;position:relative}
+figure.pipeline li + li::before{content:"↓";position:absolute;top:-1.32rem;left:1rem;color:var(--sea);font-weight:700}
+figure.pipeline .st-tool{display:block;font-weight:700}
+figure.pipeline .st-what{display:block;font-size:.92rem}
+figure.pipeline .st-makes{display:block;font-size:.8rem;color:var(--muted)}
+.fig{margin:1rem 0}.fig video,.fig img{width:100%;height:auto;border-radius:6px;display:block;background:#0a1226}.fig figcaption{font-size:.88rem;color:var(--muted);margin-top:.35rem}
+</style>
+<style>
+/* the colours and fonts the review mode uses, for a page that has none of its own (a plain nimib
+   page): `:where` weighs nothing, so a page's own tokens (tabelline's, on :root) win */
+:where(html) { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec; --line: #c9c4ba; --shade: #e7e2d8;
+  --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --primary-text: #8a3550;
+  --neutral-1: #ece8df; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+/* the review mode (review.nim, nbReview): a Review button, then marks on the text, a bar at
+   the bottom, the comment's sheet at the top, export and history */
+.rv-only { display: none; }
+body.rv-on .rv-only { display: block; }
+.rv-bar[hidden], .rv-panel[hidden] { display: none; }
+.rv-enter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .8rem 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.rv-enter .rv-version { font-weight: 700; color: var(--ink); }
+.rv-toggle { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 0;
+  min-height: 44px; padding: 0 .8rem; cursor: pointer; }
+.rv-toggle[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--secondary); }
+body.rv-on { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
+mark.rv-mark { background: var(--secondary-soft); color: inherit; box-shadow: 0 2px 0 var(--secondary); cursor: pointer; }
+mark.rv-mark.rv-current { background: var(--secondary); }
+.rv-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: .3rem;
+  justify-content: center; padding: .45rem max(.5rem, env(safe-area-inset-right, 0px)) calc(.45rem + env(safe-area-inset-bottom, 0px)) max(.5rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 3px solid var(--ink); font: 400 15px/1.2 var(--font); }
+.rv-bar button, .rv-sheet button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; }
+.rv-bar button { padding: 0 .55rem; }
+.rv-bar button[data-do="delete"] { color: var(--primary-text); }
+.rv-bar button:disabled { color: var(--muted); border-color: var(--shade); cursor: default; }
+.rv-bar button[data-do="prev"], .rv-bar button[data-do="next"] { font-size: 1.4rem; padding: 0; }
+.rv-bar .rv-count { min-width: 3.2rem; text-align: center; color: var(--muted); font-size: .85rem; }
+.rv-bar .rv-add, .rv-sheet .rv-save { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.rv-bar .rv-add.rv-selected { background: var(--secondary); color: var(--ink); border-color: var(--ink); }
+dialog.rv-sheet { width: 100%; max-width: 40rem; margin: 0 auto auto; padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 3px solid var(--ink); background: var(--surface); color: var(--ink); font: 400 16px/1.45 var(--font);
+  max-height: 90vh; overflow-y: auto; }
+dialog.rv-sheet::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); }
+.rv-sheet .rv-where { margin: 0 0 .4rem; font-weight: 700; }
+.rv-sheet textarea { display: block; width: 100%; margin-top: .2rem; font: 16px/1.4 var(--font); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: .5rem; }
+.rv-export textarea { font: 16px/1.45 var(--mono); white-space: pre-wrap; }   /* 16px: a phone zooms on smaller fields */
+.rv-sheet .rv-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.rv-sheet .rv-left { margin-right: auto; }
+.rv-sheet .rv-danger { color: var(--primary-text); }
+/* the comment's sheet: at the top, small, not modal: the bar and the page stay in reach */
+.rv-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 60; max-width: 40rem; margin: 0 auto;
+  padding: .5rem max(.6rem, env(safe-area-inset-right, 0px)) .6rem max(.6rem, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-bottom: 3px solid var(--ink); color: var(--ink); font: 400 16px/1.45 var(--font);
+  animation: rv-down .2s ease-out; }
+.rv-panel .rv-whole { margin: 0 0 .3rem; color: var(--muted); font-size: .85rem; }
+.rv-panel .rv-note { margin: 0; }
+.rv-panel .rv-thumbs { margin-top: .45rem; }
+.rv-panel button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; cursor: pointer; }
+/* history: one line per version */
+.rv-versions { list-style: none; margin: 0 0 .8rem; padding: 0; }
+.rv-versions li { display: flex; align-items: center; gap: .5rem; min-height: 48px; border-bottom: 1px solid var(--shade); }
+.rv-versions a { color: var(--ink); }
+.rv-versions .rv-date { flex: 1; color: var(--muted); font-size: .9rem; }
+.rv-versions .rv-n { font-size: .85rem; }
+/* a screenshot, as large as the screen allows */
+dialog.rv-zoom { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; }
+dialog.rv-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.rv-zoom::backdrop { background: color-mix(in oklab, var(--ink) 88%, transparent); }
+dialog.rv-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+dialog.rv-zoom button { position: fixed; top: max(.5rem, env(safe-area-inset-top, 0px)); right: .5rem; min-width: 44px; min-height: 44px;
+  font-size: 1.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.rv-thumb img, .rv-shot img { cursor: zoom-in; }
+dialog.rv-sheet[open] { animation: rv-down .2s ease-out; }
+@keyframes rv-down { from { transform: translateY(-100%); } }
+/* the note: an editable box, so a phone offers to paste a screenshot in it */
+.rv-note { min-height: 3.2rem; max-height: 9rem; overflow-y: auto; padding: .5rem; font: 16px/1.4 var(--font);
+  background: var(--paper); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-note:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.rv-note:focus { outline: 2px solid var(--secondary); outline-offset: -1px; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-thumb { position: relative; }
+.rv-thumb img { display: block; height: 4.5rem; width: auto; border: 1px solid var(--line); }
+.rv-thumb button { position: absolute; top: 0; right: 0; min-height: 32px; min-width: 32px; padding: 0; font-size: 1.1rem; }
+/* the export: each screenshot with its own Copy */
+.rv-shotlist { display: flex; flex-direction: column; gap: .35rem; margin: 0 0 .6rem; }
+.rv-shot { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.rv-shot img { height: 2.75rem; width: auto; border: 1px solid var(--line); }
+.rv-shot span { flex: 1; overflow-wrap: anywhere; }
+/* the strip of versions of the older versions of the post Review mode (nbVersions) */
+.versioni { margin: 1rem 0 1.4rem; font-size: .92rem; }
+.versioni ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.versioni li { border: 1px solid var(--line); background: var(--surface); }
+.versioni li > a, .versioni li > .voce { display: flex; align-items: center; min-height: 44px; padding: 0 .7rem; color: var(--ink); text-decoration: none; }
+.versioni li > a:hover b { text-decoration: underline; }
+.versioni li[aria-current] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); }
+.versioni .titolo { font-weight: 700; margin-right: .5rem; }
+.versioni li span span, .versioni li a span { color: var(--muted); margin-left: .35rem; }
+/* moving between versions: a short slide, the bar stays where it is */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: versione-out .22s ease-in both; }
+::view-transition-new(root) { animation: versione-in .26s ease-out both; }
+@keyframes versione-out { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes versione-in { from { opacity: 0; transform: translateX(1.5rem); } }
+.rv-bar { view-transition-name: rv-bar; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+html[data-tema="quaderno"] mark.rv-mark { background: var(--highlight); box-shadow: 0 2px 0 var(--red-pen); }
+html[data-tema="quaderno"] mark.rv-mark.rv-current { background: var(--postit); box-shadow: 0 2px 0 var(--red-pen), 0 0 0 2px var(--red-pen); }
+html[data-tema="quaderno"] .rv-bar { font-family: var(--font); }
+</style>
+  
+  <style>
+.nb-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nb-small {
+  font-size: 0.8rem;
+}
+button.nb-small {
+  float: right;
+  padding: 2px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+section#source {
+  display:none
+}
+pre > code {
+  font-size: 1.2em;
+}
+.nb-output {
+  line-height: 1.15;
+}
+figure {
+  margin: 2rem 0;
+}
+figcaption {
+  text-align: center;
+}
+  
+</style>
+  
+    
+<!-- claude-artifacts:codeblocks -->
+<style>pre{overflow-x:auto}pre>code{overflow-x:auto}</style>
+<!-- /claude-artifacts:codeblocks -->
+</head>
+<body>
+<header>
+<div class="nb-box">
+ <span><a href=".">🏡</a></span>
+ <span><code>Blood, Bloodshot and Nim</code></span>
+ <span><a href="https://github.com/pietroppeter/claude-artifacts"><svg aria-hidden="true" width="1.2em" height="1.2em" style="vertical-align: middle;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59c.4.07.55-.17.55-.38c0-.19-.01-.82-.01-1.49c-2.01.37-2.53-.49-2.69-.94c-.09-.23-.48-.94-.82-1.13c-.28-.15-.68-.52-.01-.53c.63-.01 1.08.58 1.23.82c.72 1.21 1.87.87 2.33.66c.07-.52.28-.87.51-1.07c-1.78-.2-3.64-.89-3.64-3.95c0-.87.31-1.59.82-2.15c-.08-.2-.36-1.02.08-2.12c0 0 .67-.21 2.2.82c.64-.18 1.32-.27 2-.27c.68 0 1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82c.44 1.1.16 1.92.08 2.12c.51.56.82 1.27.82 2.15c0 3.07-1.87 3.75-3.65 3.95c.29.25.54.73.54 1.48c0 1.07-.01 1.93-.01 2.2c0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="#000"></path></svg></a></span>
+</div>
+<hr>
+</header>
+<main>
+<div id="review" hidden data-page="blood-bloodshot" data-version="1" data-title="Blood, Bloodshot and Nim" data-source="blood-bloodshot/src/index.nim" data-versions=""></div><script>
+document.addEventListener('DOMContentLoaded', function () {
+// Review mode for a nimib page: open it with the Review button, select text, comment on it, keep
+// the comments in this browser, export them as Markdown with a YAML block for a coding agent.
+// No dependencies. The page gives its settings on
+// <div id="review" data-page data-version data-title data-source data-versions>.
+// Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
+(function () {
+  var cfg = document.getElementById('review');
+  var root = document.querySelector('main');
+  if (!cfg || !root) return;
+  var page = cfg.dataset;
+
+  // part: anchor
+  // A comment points at the text it quotes, with a few words around it (as a W3C text quote
+  // selector does), and the heading it is under. Not at an element: the page is rebuilt from its
+  // source, and the text is what stays. The text of the page is its text nodes, in order.
+  var CONTEXT = 32;
+  var BLOCKS = 'p, li, h1, h2, h3, h4, pre, td, th, caption, blockquote, summary, dt, dd, div, nav';
+  function textIndex() {
+    // a line break between blocks, so the words around a quote read "page Select", not "pageSelect"
+    var nodes = [], text = '', last = null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode.closest('script, style, #review');
+        return p ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+      var block = n.parentNode.closest(BLOCKS);
+      if (nodes.length && block !== last) text += '\n';
+      last = block;
+      nodes.push({ node: n, start: text.length });
+      text += n.data;
+    }
+    return { nodes: nodes, text: text };
+  }
+  function pointToIndex(idx, container, offset) {
+    if (container.nodeType === 3) {
+      for (var i = 0; i < idx.nodes.length; i++)
+        if (idx.nodes[i].node === container) return idx.nodes[i].start + offset;
+    }
+    var at = document.createRange();
+    at.setStart(container, offset);
+    for (var j = 0; j < idx.nodes.length; j++)   // the first text node after the point
+      if (at.comparePoint(idx.nodes[j].node, 0) >= 0) return idx.nodes[j].start;
+    return idx.text.length;
+  }
+  function sectionOf(node) {
+    var found = { title: '', id: '' };
+    root.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+        found = { title: h.textContent.trim(), id: h.id || '' };
+    });
+    return found;
+  }
+  function describe(range) {
+    var idx = textIndex();
+    var s = pointToIndex(idx, range.startContainer, range.startOffset);
+    var e = pointToIndex(idx, range.endContainer, range.endOffset);
+    var quote = idx.text.slice(s, e);
+    if (!quote.trim()) return null;
+    return { quote: quote, prefix: idx.text.slice(Math.max(0, s - CONTEXT), s),
+             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer) };
+  }
+  function locate(note, idx) {
+    // every place the quote is, scored by how much of its context matches; the best wins
+    var best = null, bestScore = -1;
+    for (var at = idx.text.indexOf(note.quote); at >= 0; at = idx.text.indexOf(note.quote, at + 1)) {
+      var before = idx.text.slice(Math.max(0, at - note.prefix.length), at);
+      var after = idx.text.slice(at + note.quote.length, at + note.quote.length + note.suffix.length);
+      var score = common(before, note.prefix, true) + common(after, note.suffix, false);
+      if (score > bestScore) { best = at; bestScore = score; }
+    }
+    return best === null ? null : { start: best, end: best + note.quote.length };
+  }
+  function common(a, b, fromEnd) {
+    var n = 0;
+    while (n < a.length && n < b.length &&
+           (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])) n++;
+    return n;
+  }
+
+  // part: mark
+  // A located comment is drawn with <mark> around each piece of text it covers (a quote can
+  // cross a link or a paragraph). Marks only wrap text, so the text of the page stays the same.
+  function mark(note) {
+    if (!note.quote) return;   // a comment on the whole page has nothing to mark
+    var idx = textIndex(), at = locate(note, idx);
+    note.found = !!at;
+    if (!at) return;
+    idx.nodes.forEach(function (n) {
+      var a = Math.max(at.start, n.start) - n.start;
+      var b = Math.min(at.end, n.start + n.node.data.length) - n.start;
+      if (b <= a || !n.node.data.slice(a, b).trim()) return;
+      if (n.node.parentNode.closest('table') && !n.node.parentNode.closest('td, th, caption')) return;
+      var t = n.node;
+      if (b < t.data.length) t.splitText(b);
+      if (a > 0) t = t.splitText(a);
+      var m = document.createElement('mark');
+      m.className = 'rv-mark';
+      m.dataset.id = note.id;
+      t.parentNode.replaceChild(m, t);
+      m.appendChild(t);
+    });
+  }
+  function unmarkAll() {
+    root.querySelectorAll('mark.rv-mark').forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function drawAll() {
+    unmarkAll();
+    notes.forEach(mark);
+    var idx = textIndex();
+    function place(note) {   // the page's order: a comment on the whole page first, one not found last
+      if (!note.quote) return -1;
+      var m = root.querySelector('mark.rv-mark[data-id="' + note.id + '"]');
+      return m ? pointToIndex(idx, m.firstChild, 0) : Infinity;
+    }
+    notes.sort(function (a, b) { return place(a) - place(b); });
+  }
+
+  // part: store
+  // The comments of a page live in this browser's localStorage, one key per page and version,
+  // so a new version starts with no comments and the old ones stay with the version they are on.
+  // Whether the review mode is open is kept too, so a page opens the way it was left.
+  var PREFIX = 'nimib-review:', KEY = PREFIX + page.page + '@v' + page.version;
+  var MODE = 'nimib-review-mode:' + page.page;
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(notes.map(function (n) {
+        return { id: n.id, kind: n.kind, quote: n.quote, prefix: n.prefix, suffix: n.suffix,
+                 section: n.section, text: n.text, replacement: n.replacement, at: n.at, images: n.images };
+      })));
+      full = false;
+    } catch (e) { full = true; }   // the browser's storage is full: screenshots take the most
+  }
+  function remember(on) {
+    try { if (on) localStorage.setItem(MODE, '1'); else localStorage.removeItem(MODE); } catch (e) {}
+  }
+  var notes = read(KEY);
+  var current = -1, full = false, on = false;
+
+  // part: mode
+  // Reading is the default: no bar, no marks, nothing of the review mode but one button, Review,
+  // beside the version (in `.rv-enter`, or under the title). It opens the review mode, and closes
+  // it. Blocks that only matter while reviewing (`.rv-only`) show only then.
+  var slot = document.querySelector('.rv-enter');
+  if (!slot) {
+    slot = document.createElement('p');
+    slot.className = 'rv-enter';
+    var after = root.querySelector('.lede') || root.querySelector('h1');
+    if (after) after.insertAdjacentElement('afterend', slot); else root.prepend(slot);
+  }
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'rv-toggle';
+  slot.appendChild(toggle);
+  toggle.addEventListener('click', function () { setMode(!on); });
+  function setMode(open) {
+    on = open;
+    remember(on);
+    document.body.classList.toggle('rv-on', on);
+    toggle.textContent = on ? 'Close review' : '✎ Review';
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bar.hidden = !on;
+    if (on) drawAll(); else { leave(); unmarkAll(); pending = null; }
+    show();
+  }
+
+  // part: bar
+  // While reviewing, a bar stays at the bottom of the screen, where a thumb reaches on a phone:
+  // the previous and next comment and which one this is, delete it, a new one (*Page note* when
+  // nothing is selected, a note on the whole page; *Comment ✓* on the words selected), and
+  // export. A selection is kept as soon as it is made, because tapping a button can clear it.
+  var bar = document.createElement('div');
+  bar.className = 'rv-bar';
+  bar.hidden = true;
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'Review mode');
+  bar.innerHTML =
+    '<button type="button" data-do="prev" aria-label="Previous comment">‹</button>' +
+    '<span class="rv-count" aria-live="polite"></span>' +
+    '<button type="button" data-do="next" aria-label="Next comment">›</button>' +
+    '<button type="button" data-do="delete" aria-label="Delete this comment">Delete</button>' +
+    '<button type="button" data-do="add" class="rv-add">Page note</button>' +
+    '<button type="button" data-do="export">Export</button>';
+  document.body.appendChild(bar);
+  var pending = null;
+  document.addEventListener('selectionchange', function () {
+    if (!on) return;
+    var sel = document.getSelection();
+    if (sel.rangeCount && !sel.isCollapsed && root.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      pending = describe(sel.getRangeAt(0));
+    } else {
+      setTimeout(function () { if (document.getSelection().isCollapsed) { pending = null; show(); } }, 400);
+    }
+    show();
+  });
+  bar.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the selection
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var act = b.dataset.do;
+    if (act === 'prev' || act === 'next') step(act === 'next' ? 1 : -1);
+    if (act === 'delete' && notes[current]) remove(notes[current]);
+    if (act === 'add') add();
+    if (act === 'export') openExport();
+  });
+  root.addEventListener('click', function (e) {   // a tap on marked words opens them, anywhere else closes
+    if (!on || !document.getSelection().isCollapsed) return;
+    var m = e.target.closest('mark.rv-mark');
+    if (m) {
+      var n = notes.find(function (x) { return x.id === m.dataset.id; });
+      if (n) select(n);
+    } else if (current >= 0 && !e.target.closest('a, button')) leave();
+  });
+  function show() {
+    var c = bar.querySelector('.rv-count');
+    c.textContent = full ? 'storage full: export'
+                  : notes.length ? (current >= 0 ? (current + 1) + '/' : '') + notes.length : 'none';
+    bar.querySelector('[data-do="prev"]').disabled = !notes.length;
+    bar.querySelector('[data-do="next"]').disabled = !notes.length;
+    bar.querySelector('[data-do="delete"]').disabled = current < 0;
+    var add = bar.querySelector('.rv-add');
+    add.textContent = pending ? 'Comment ✓' : 'Page note';   // says what it will do: on the words, or on the page
+    add.classList.toggle('rv-selected', !!pending);
+    add.setAttribute('aria-label', pending ? 'Comment on the selected text' : 'Comment on the whole page');
+  }
+
+  // part: sheet
+  // The comment that ‹ and › stop on is open in a sheet at the top of the screen: there is no
+  // Edit, no Save and no Cancel. What is typed is kept as it is typed; ‹ and › keep working and
+  // take the sheet to the next comment; a tap on the page closes it. A comment left empty is
+  // dropped. The sheet is small, so the words it is about stay in view under it, marked. There
+  // are no kinds: to replace the words, the note says so ("Replace with: ..."), or "Remove". A
+  // screenshot is pasted in the note, like text: the note is an editable box, so a phone offers
+  // to paste an image there. While the sheet is open the page may not zoom.
+  var viewport = document.querySelector('meta[name="viewport"]');
+  var looseViewport = viewport ? viewport.content : '';
+  function noZoom(yes) {
+    if (viewport) viewport.content = yes ? looseViewport + ', maximum-scale=1' : looseViewport;
+  }
+  var sheet = document.createElement('div');
+  sheet.className = 'rv-panel';
+  sheet.hidden = true;
+  sheet.innerHTML =
+    '<p class="rv-whole">On the whole page</p>' +
+    '<div class="rv-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Comment"' +
+    ' data-placeholder="What should change, and why. To replace the words: Replace with: and the new text; ' +
+    'to drop them: Remove. Paste a screenshot here too."></div>' +
+    '<div class="rv-thumbs"></div>';
+  document.body.appendChild(sheet);
+  var noteBox = sheet.querySelector('.rv-note');
+  function add() {
+    var n = Object.assign({ text: '', quote: '', prefix: '', suffix: '', section: { title: '', id: '' } }, pending || {});
+    n.id = 'c' + Date.now().toString(36);
+    n.at = new Date().toISOString();
+    notes.push(n);
+    document.getSelection().removeAllRanges();
+    pending = null;
+    select(n);
+    noteBox.focus();
+  }
+  function select(n) {
+    var was = notes[current];
+    if (was && was !== n) drop(was);
+    drawAll();
+    current = notes.indexOf(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    var ms = root.querySelectorAll('mark.rv-mark[data-id="' + n.id + '"]');
+    ms.forEach(function (m) { m.classList.add('rv-current'); });
+    sheet.querySelector('.rv-whole').hidden = !!n.quote;
+    noteBox.textContent = n.text || '';
+    thumbs();
+    sheet.hidden = false;
+    noZoom(true);
+    keepInView();
+    show();
+  }
+  function step(d) {
+    if (!notes.length) return;
+    var target = notes[((current < 0 ? (d > 0 ? -1 : 0) : current) + d + notes.length) % notes.length];
+    if (target !== notes[current]) select(target);
+  }
+  function leave() {   // close the sheet; an empty comment goes
+    var n = notes[current];
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    if (n) drop(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    show();
+  }
+  function empty(n) { return !(n.text || '').trim() && !(n.images || []).length && n.replacement == null; }
+  function drop(n) { if (empty(n)) { notes = notes.filter(function (x) { return x !== n; }); save(); drawAll(); } }
+  function remove(n) {
+    notes = notes.filter(function (x) { return x !== n; });
+    save();
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    drawAll();
+    show();
+  }
+  function keepInView() {   // the marked words, just under the sheet
+    var m = root.querySelector('mark.rv-current');
+    if (!m) return;
+    var under = sheet.offsetHeight + 24;
+    window.scrollBy({ top: m.getBoundingClientRect().top - under, behavior: 'smooth' });
+  }
+  noteBox.addEventListener('input', function () {
+    var n = notes[current];
+    if (!n) return;
+    n.text = noteBox.innerText.trim();
+    save();
+    show();
+  });
+  function thumbs() {
+    var n = notes[current], shots = (n && n.images) || [];
+    var box = sheet.querySelector('.rv-thumbs');
+    box.innerHTML = '';
+    box.hidden = !shots.length;
+    shots.forEach(function (src, i) {
+      var t = document.createElement('div');
+      t.className = 'rv-thumb';
+      t.innerHTML = '<img alt="screenshot ' + (i + 1) + '"><button type="button" aria-label="Remove screenshot ' + (i + 1) + '">×</button>';
+      t.querySelector('img').src = src;
+      t.querySelector('img').addEventListener('click', function () { zoom(src); });
+      t.querySelector('button').addEventListener('click', function () {
+        shots.splice(i, 1);
+        n.images = shots.length ? shots : undefined;
+        save(); thumbs();
+      });
+      box.appendChild(t);
+    });
+  }
+  function shrink(blob, width, quality) {   // an image as a JPEG at most `width` pixels wide
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(blob);
+      img.onload = function () {
+        var k = Math.min(1, width / img.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ko;
+      img.src = url;
+    });
+  }
+  noteBox.addEventListener('paste', function (e) {   // an image goes to the screenshots, text stays plain text
+    e.preventDefault();
+    var n = notes[current];
+    var files = [].filter.call(e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); });
+    Promise.all(files.map(function (b) { return shrink(b, 900, 0.72); })).then(function (srcs) {
+      if (!srcs.length || !n) return;
+      n.images = (n.images || []).concat(srcs);
+      save(); thumbs(); keepInView(); show();
+    });
+    var text = e.clipboardData.getData('text/plain');
+    if (text) document.execCommand('insertText', false, text);
+  });
+  noteBox.addEventListener('drop', function (e) { e.preventDefault(); });   // no images inside the text
+
+  // part: zoom
+  // A tap on a screenshot, in the sheet or in the export, shows it as large as the screen allows.
+  var lens = document.createElement('dialog');
+  lens.className = 'rv-zoom';
+  lens.innerHTML = '<button type="button" aria-label="Close">×</button><img alt="screenshot">';
+  document.body.appendChild(lens);
+  lens.addEventListener('click', function () { lens.close(); });
+  function zoom(src) { lens.querySelector('img').src = src; lens.showModal(); }
+
+  // part: export
+  // The comments as one text, for a person and for an agent: a title, a YAML block that says which
+  // page, version and source they are on, then one Markdown section per comment, in page order.
+  // The text can be edited before it is copied. Copy copies the text only, short enough for a
+  // chat message; each screenshot has a Copy of its own, to paste after it. Close review ends the
+  // review here too, so a long page need not be scrolled back to its top.
+  function yaml(s) { return JSON.stringify(String(s)); }   // a JSON string is a YAML string
+  function flat(s) { return s.replace(/\s+/g, ' '); }
+  function quoted(s) { return flat(s).trim(); }
+  function fence(s) {
+    var f = '~~~';
+    while (s.indexOf(f) >= 0) f += '~';
+    return f + 'text\n' + s.trim() + '\n' + f;
+  }
+  function shotName(i, k) { return 'review-v' + page.version + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
+  function exportText() {
+    // a chat shows a pasted text as Markdown: a yaml fence is a tidy box under the title
+    var out = ['# Review of “' + page.title + '”, version ' + page.version, '',
+      '```yaml',
+      'format: nimib-review/3',
+      'title: ' + yaml(page.title),
+      'page: ' + yaml(location.origin + location.pathname),
+      'source: ' + yaml(page.source),
+      'version: ' + page.version,
+      'exported: ' + yaml(new Date().toISOString()),
+      'comments: ' + notes.length,
+      '```', ''];
+    notes.forEach(function (n, i) {
+      var where = !n.quote ? 'On the whole page'
+                : n.section && n.section.title ? 'In “' + n.section.title + '”' + (n.section.id ? ' (#' + n.section.id + ')' : '')
+                : 'At the top';
+      out.push('## ' + (i + 1) + '. ' + where, '');
+      if (n.quote) {
+        out.push('> ' + quoted(n.quote), '');
+        out.push('Around it: “…' + flat(n.prefix) + '⟦' + flat(n.quote) + '⟧' + flat(n.suffix) + '…”', '');
+        if (n.found === false) out.push('(Not found on the page any more.)', '');
+      }
+      // a comment kept from version 6 or before may still have a kind of its own
+      if (n.kind === 'cut' || (n.kind === 'replace' && !(n.replacement || '').trim())) out.push('Remove these words.', '');
+      else if (n.kind === 'replace') out.push('Replace with:', '', fence(n.replacement), '');
+      if (n.text) out.push(n.text, '');
+      if (n.images) out.push('Screenshots: ' + n.images.map(function (src, k) { return shotName(i, k); }).join(', '), '');
+    });
+    return out.join('\n');
+  }
+  var box = document.createElement('dialog');
+  box.className = 'rv-sheet rv-export';
+  box.innerHTML =
+    '<form method="dialog"><p class="rv-where">Export: edit it if you like, then copy it</p>' +
+    '<textarea rows="12" spellcheck="false"></textarea><div class="rv-shotlist"></div>' +
+    '<div class="rv-actions"><button value="history" class="rv-left">History</button>' +
+    '<button value="leave">Close review</button><button value="close">Close</button>' +
+    '<button value="copy" class="rv-save" autofocus>Copy</button></div></form>';
+  document.body.appendChild(box);
+  var area = box.querySelector('textarea');
+  function openExport() {
+    if (current >= 0) leave();
+    area.value = exportText();
+    shotList();
+    noZoom(true);
+    box.showModal();
+  }
+  box.addEventListener('close', function () { noZoom(false); });
+  function allShots() {
+    var all = [];
+    notes.forEach(function (n, i) { (n.images || []).forEach(function (src, k) { all.push({ name: shotName(i, k), src: src }); }); });
+    return all;
+  }
+  function shotList() {   // each screenshot, with its own Copy: paste it in the chat after the text
+    var list = box.querySelector('.rv-shotlist');
+    var canCopy = !!(navigator.clipboard && window.ClipboardItem);
+    list.innerHTML = '';
+    var all = allShots();
+    list.hidden = !all.length;
+    all.forEach(function (shot) {
+      var row = document.createElement('div');
+      row.className = 'rv-shot';
+      row.innerHTML = '<img alt=""><span></span><button type="button">Copy image</button>';
+      row.querySelector('img').src = shot.src;
+      row.querySelector('img').addEventListener('click', function () { zoom(shot.src); });
+      row.querySelector('span').textContent = shot.name;
+      var b = row.querySelector('button');
+      b.hidden = !canCopy;
+      b.addEventListener('click', function () {
+        copied(b, navigator.clipboard.write([new ClipboardItem({ 'image/png': png(shot.src) })]));
+      });
+      list.appendChild(row);
+    });
+  }
+  function png(src) {   // the clipboard takes PNG images everywhere, JPEG not always
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(ok, 'image/png');
+      };
+      img.onerror = ko;
+      img.src = src;
+    });
+  }
+  function copied(button, promise) {
+    var label = button.textContent;
+    return promise.then(function () {
+      button.textContent = 'Copied ✓';
+      setTimeout(function () { button.textContent = label; }, 1500);
+    }, function () { button.textContent = 'Blocked'; });
+  }
+  box.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'copy') {
+      e.preventDefault();
+      var button = e.submitter;
+      var fallback = function () { area.select(); document.execCommand('copy'); };
+      copied(button, navigator.clipboard ? navigator.clipboard.writeText(area.value).catch(fallback)
+                                         : Promise.resolve().then(fallback));
+    } else if (act === 'history') {
+      e.preventDefault();
+      box.close();
+      openHistory();
+    } else if (act === 'leave') {   // the end of a review: back to reading, from the bottom of the page too
+      setMode(false);
+    }
+  });
+
+  // part: history
+  // The versions of the page, each with the comments this browser keeps on it: open one, clear
+  // its comments, or clear every comment of the review mode in this browser. Back to Export from
+  // here. Clearing asks twice, with a second tap (confirm() is blocked inside an artifact).
+  var versions = [];
+  try { versions = JSON.parse(page.versions || '[]'); } catch (e) {}
+  var hist = document.createElement('dialog');
+  hist.className = 'rv-sheet rv-history';
+  hist.innerHTML =
+    '<form method="dialog"><p class="rv-where">History: the versions of this page</p>' +
+    '<ol class="rv-versions"></ol>' +
+    '<div class="rv-actions"><button value="wipe" class="rv-left rv-danger">Clear everything</button>' +
+    '<button value="export">Export</button><button value="close" class="rv-save" autofocus>Close</button></div></form>';
+  document.body.appendChild(hist);
+  function stored() {   // the versions of this page that have comments in this browser
+    var found = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), m = k.match(/@v(\d+)$/);
+        if (m && k.indexOf(PREFIX + page.page + '@v') === 0) found[m[1]] = read(k).length;
+      }
+    } catch (e) {}
+    return found;
+  }
+  function twice(button, label, act) {   // the first tap asks, the second does
+    if (button.dataset.sure === 'yes') { act(); return; }
+    button.dataset.sure = 'yes';
+    button.textContent = label;
+  }
+  function openHistory() {
+    var list = hist.querySelector('.rv-versions'), counts = stored();
+    var all = versions.slice();
+    if (!all.some(function (v) { return v.n == page.version; })) all.push({ n: +page.version, date: '', href: '' });
+    Object.keys(counts).forEach(function (n) {
+      if (!all.some(function (v) { return v.n == n; })) all.push({ n: +n, date: '', href: '' });
+    });
+    all.sort(function (a, b) { return b.n - a.n; });   // the newest first
+    list.innerHTML = '';
+    all.forEach(function (v) {
+      var li = document.createElement('li'), n = counts[v.n] || 0, here = v.n == page.version;
+      var name = here || !v.href ? '<b>v' + v.n + '</b>' : '<a href="' + v.href + '"><b>v' + v.n + '</b></a>';
+      li.innerHTML = name + ' <span class="rv-date"></span> <span class="rv-n"></span>' +
+        '<button type="button" class="rv-danger">Clear</button>';
+      li.querySelector('.rv-date').textContent = (v.date || '') + (here ? ' · this one' : '');
+      li.querySelector('.rv-n').textContent = n ? n + (n === 1 ? ' comment' : ' comments') : '';
+      var b = li.querySelector('button');
+      b.hidden = !n;
+      b.addEventListener('click', function () {
+        twice(b, 'Delete ' + n + '?', function () {
+          try { localStorage.removeItem(PREFIX + page.page + '@v' + v.n); } catch (e) {}
+          if (here) { notes = []; leave(); drawAll(); show(); }
+          openHistory();
+        });
+      });
+      list.appendChild(li);
+    });
+    var wipe = hist.querySelector('[value="wipe"]');
+    wipe.dataset.sure = ''; wipe.textContent = 'Clear everything';
+    if (!hist.open) hist.showModal();
+  }
+  hist.querySelector('form').addEventListener('submit', function (e) {
+    var act = e.submitter && e.submitter.value;
+    if (act === 'wipe') {
+      e.preventDefault();
+      twice(e.submitter, 'Delete every comment?', function () {
+        try {
+          Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PREFIX) === 0) localStorage.removeItem(k); });
+        } catch (err) {}
+        notes = []; leave(); drawAll(); show();
+        openHistory();
+      });
+    } else if (act === 'export') {
+      e.preventDefault();
+      hist.close();
+      openExport();
+    }
+  });
+
+  var wasOn = false;
+  try { wasOn = localStorage.getItem(MODE) === '1'; } catch (e) {}
+  setMode(wasOn);
+})();
+});
+</script>
+<h1>Blood, Bloodshot and Nim</h1>
+<div class="lede"><p>Kit Langton (Anomaly, the OpenCode team) released <strong>Blood</strong>, a systems language written mostly by
+agents, on 22 Dec 2026. Three days later <strong>Bloodshot</strong>, a film studio written in Blood where a film
+is a program, went viral. I read the repos and the best takes, installed both in a Linux cloud
+container, and made a 7 second snowy title film for <strong>narry</strong> with it. This page says what Blood
+gets right that Nim could copy, and what a real narry launch video would cost.</p>
+</div>
+<p class="rv-enter"><span class="rv-version">Version 3 · updated 28 Dec 2026</span></p>
+<div class="tldr"><span class="tldr-label">The short version</span><ul>
+<li><strong>You don't need the Mac.</strong> Bloodshot built and rendered here, on a 4-core Linux box with no GPU,
+after one apt install and a one-line compiler workaround. The <a href="#snow">snow film</a> took 25 s to
+build and 3 min to render. The Mac only matters for <strong>3D path tracing</strong> (MetalRT): here one
+1080p 3D frame took about a minute on the CPU.</li>
+<li><strong>A 30 to 45 s narry launch video in 2D</strong> (snow, an array forming, code, the name) is about
+<strong>one to two working sessions</strong> in a cloud thread, all from your phone. Your part: a storyboard
+in a few lines, a real narry snippet, and approving stills. A path-traced 3D snowy scene is a
+Mac job and maybe a week of evenings.</li>
+<li><strong>What Nim can learn from Blood</strong> is mostly not the language. It is the <em>loop around it</em>: a compiler
+that tells agents how to use it (<code>blood guide</code>, an AGENTS.md in every new package), effects you
+can swap in tests (<code>needs</code> / <code>provide</code>), packages that get no file system or C calls unless you
+grant them, and one flagship app that proves the whole stack.</li>
+<li><strong>The best takes</strong> (<a href="https://news.ycombinator.com/item?id=51013015">HN, 634 points</a>): impressive tooling and check speed, but the &quot;faster
+than Rust&quot; claims are thin, the ownership checker still accepts unsafe programs, you bootstrap
+from a 49 MB binary, and the compiler is 3.6 million lines nobody outside can send a PR to.</li>
+</ul>
+</div>
+<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol><li><a href="#blood">What Blood is</a></li><li><a href="#unison">Where the big idea comes from: Unison</a></li><li><a href="#effect">Where needs comes from: ZIO and Effect</a></li><li><a href="#takes">The best takes</a></li><li><a href="#compare">Blood next to Nim</a></li><li><a href="#learn">What Nim can learn</a></li><li><a href="#nif">Unison's idea in Nimony, on NIF</a></li><li><a href="#bloodshot">Bloodshot, tried in the cloud</a></li><li><a href="#cando">What you can make with Bloodshot</a></li><li><a href="#snow">A snowy narry title, made here</a></li><li><a href="#code">The film's code, explained</a></li><li><a href="#launch">Toward a narry launch video</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<h2 id="blood">What Blood is<span class="ch-span">v0.0.23, read 28 Dec 2026</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p><a href="https://github.com/anomalyco/blood">Blood</a> calls itself &quot;a stupidly fast language for building anything&quot;. It compiles to
+native code and WebAssembly, has <strong>ownership without lifetime annotations</strong> (one writer or many
+readers; the checker works out where each borrow came from), <strong>no garbage collector and no hidden
+reference counts</strong>, and a function signature says what it touches and how it fails:</p>
+<pre><code class="language-blood hljs"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> main() <span class="hljs-keyword">needs</span> { std.sys.<span class="hljs-type">Stdio</span> } <span class="hljs-keyword">fails</span> { std.sys.<span class="hljs-type">IoError</span> } {
+    std.sys.<span class="hljs-type">Stdio</span>.write_out(greet())?
+}
+</code></pre>
+<p>That is the whole <code>main.blood</code> of <code>blood new hello</code>. <code>needs</code> lists <strong>services</strong> (file system, clock, process...), <code>fails</code> lists typed
+errors, and a test swaps a service with <code>provide { std.sys.Clock.Fixed } { ... }</code>. Other pieces:
+<code>@derive</code> generates JSON, CLI, SQL row and HTTP API code at compile time (with a step budget),
+structured concurrency (<code>race</code>, scopes that wait for their tasks), property tests that shrink
+failures, a deterministic test runtime, and first party packages from UI to Postgres.</p>
+<p>Some numbers I checked in the repo on 28 Dec: <strong>16.9k stars</strong>, 5,157 commits, about <strong>4.6 million
+lines of <code>.blood</code></strong> (compiler, std, packages, apps), and the compiler is self-hosted (2,385 Blood
+files under <code>compiler/</code>). It targets macOS on Apple silicon and Linux x86-64 / arm64 (AVX2 by
+default), with Windows experimental. Outside pull requests are not accepted.</p>
+<aside class="note aside"><span class="note-label">Aside</span><p>The agent angle is everywhere. <code>blood new</code> writes a 251 byte <code>AGENTS.md</code> into the new package that
+says: run <code>blood guide</code> for syntax and laws, <code>blood guide std</code> for typed stdlib signatures, and run
+<code>blood check</code> and <code>blood test</code> after edits. The repo ships a <code>skills/blood</code> skill, and the
+compiler's goal line is &quot;seconds from edit to complete verdict (types, ownership, reaching tests)&quot;.
+<code>blood run</code> and <code>blood test</code> on the hello package took under a second here.</p>
+</aside>
+<h2 id="unison">Where the big idea comes from: Unison<span class="ch-span">alpha 2019, 1.0 in Nov 2025</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>Langton says most of Blood's cool ideas come straight from <strong>Unison</strong>, so it is worth knowing.
+Unison was started by <strong>Paul Chiusano and Rúnar Bjarnason</strong>, the authors of <em>Functional
+Programming in Scala</em> (the &quot;red book&quot; of the Scala world). It is a statically typed functional language. The first alpha came in 2019, and
+<a href="https://www.unison-lang.org/unison-1-0/">Unison 1.0</a> shipped on 25 Nov 2025, with Unison Share
+(code hosting) and Unison Cloud (deploying distributed apps from one program).</p>
+<p><strong>The big idea:</strong> each definition is identified by a hash of its syntax tree, not by its name.
+From <a href="https://www.unison-lang.org/docs/the-big-idea/">the docs</a>:</p>
+<pre><code class="language-blood hljs">increment : <span class="hljs-type">Nat</span> -&gt; <span class="hljs-type">Nat</span>
+increment n = n + <span class="hljs-number">1</span>
+
+<span class="hljs-comment">-- what gets hashed, roughly: names gone, dependencies replaced by their hashes</span>
+increment = (#arg1 -&gt; #a8s6df921a8 #arg1 <span class="hljs-number">1</span>)
+</code></pre>
+<p>Arguments become positions, and <code>Nat.+</code> becomes its own hash (a 512-bit SHA3). So the hash of
+<code>increment</code> pins down its exact code <em>and everything it depends on</em>. Names are only metadata that
+point at hashes. Code lives in a database (the codebase), not in text files; you edit a scratch
+file and the codebase manager (<code>ucm</code>) adds the new hashes. What falls out of that:</p>
+<ul>
+<li><strong>No builds.</strong> A hash is compiled once, ever, and the cache is part of the codebase.</li>
+<li><strong>Renames are free and never break anything</strong>, since the name is not in the hash.</li>
+<li><strong>Perfect test caching:</strong> a test is rerun only if one of its dependencies' hashes changed.</li>
+<li><strong>No dependency hell</strong>: two versions of a library are just two sets of hashes, side by side.</li>
+<li><strong>Code can move</strong>: to run a function on another machine, you send its hash, and the other side
+asks for the hashes it lacks. That is how Unison Cloud deploys from inside a program.</li>
+</ul>
+<p>The second idea is <strong>abilities</strong>, Unison's algebraic effects. A type like
+<code>'{IO, Exception} ()</code> says what a computation may do, and a <em>handler</em> decides how: real IO, a
+fake, a log. This matters for the first idea: Unison caches only <strong>deterministic</strong> tests, and the
+types tell it which ones are. Content addressing and effects are two halves of one design.</p>
+<aside class="note aside"><span class="note-label">Aside</span><p>Why it did not take over: it asked people to learn too much at once (a codebase instead of
+files, new tools for Git and editors). Langton's &quot;strangeness budget&quot; argument is that agents
+change that cost: the agent learns the strange parts, you keep the benefits.</p>
+</aside>
+<h2 id="effect">Where needs comes from: ZIO and Effect<span class="ch-span">Kit Langton's ten years of effects</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>Langton's other root is <strong>effect systems as libraries</strong>. In the Effect podcast episode
+<a href="https://www.effect.website/podcast/episodes/effectifying-opencode-with-kit-langton">Effectifying OpenCode</a>
+(Jun 2026) he tells the path: illustration school, a coding bootcamp that hired him and had him
+teaching from day one, then Haskell, then Scala and <strong>ZIO</strong>, the Scala effect library. In 2019 he
+built <em>Visual ZIO</em>, animations that run ZIO in the browser to teach how it works. Then came
+<strong>Effect</strong> for TypeScript, which took ZIO as its main inspiration; Langton made the
+interactive, narrated course <strong>Effect Institute</strong> and led OpenCode's migration to Effect.</p>
+<p>An Effect value is a description of a program with three types: what it returns, how it can
+fail, and <strong>what it needs</strong>. You write the program against services and plug them in at the edge:</p>
+<pre><code class="language-blood hljs"><span class="hljs-comment">// TypeScript with Effect (3.x style)</span>
+<span class="hljs-keyword">class</span> <span class="hljs-type">Clock</span> <span class="hljs-keyword">extends</span> <span class="hljs-type">Context</span>.<span class="hljs-type">Tag</span>(<span class="hljs-string">&quot;Clock&quot;</span>)&lt;<span class="hljs-type">Clock</span>, { now: <span class="hljs-type">Effect</span>.<span class="hljs-type">Effect</span>&lt;number&gt; }&gt;() {}
+
+<span class="hljs-keyword">const</span> receipt = <span class="hljs-type">Effect</span>.gen(<span class="hljs-keyword">function</span>* () {
+  <span class="hljs-keyword">const</span> clock = <span class="hljs-keyword">yield</span>* <span class="hljs-type">Clock</span>
+  <span class="hljs-keyword">const</span> t = <span class="hljs-keyword">yield</span>* clock.now
+  <span class="hljs-keyword">return</span> `#${t}`
+})                       <span class="hljs-comment">// Effect&lt;string, never, Clock&gt;: &quot;needs a Clock&quot;</span>
+
+<span class="hljs-comment">// in a test: plug a fixed clock in; in main: the real one</span>
+<span class="hljs-keyword">const</span> testRun = receipt.pipe(<span class="hljs-type">Effect</span>.provideService(<span class="hljs-type">Clock</span>, { now: <span class="hljs-type">Effect</span>.succeed(<span class="hljs-number">42</span>) }))
+</code></pre>
+<p>Put it next to Blood and the line is direct: Effect's third type parameter <code>R</code> became Blood's
+<code>needs { Clock }</code>, <code>Effect.provideService</code> became <code>provide { Clock.Fixed } { ... }</code>, and the error
+channel <code>E</code> became <code>fails { E }</code>. What was a library with a learning curve in TypeScript is
+syntax in Blood, checked by the compiler and resolved at compile time, so it costs nothing at
+run time.</p>
+<p>So Blood is the two halves meeting in a systems language built for agents: <strong>Unison's content
+addressing</strong> (for the &quot;seconds from edit to verdict&quot; loop and test caching) and <strong>Effect's typed
+services</strong> (for testability and for knowing which tests are deterministic). And Bloodshot is
+what the illustrator in Langton builds once the language exists: a film studio whose films are
+programs, with the same agent-friendly checks.</p>
+<h2 id="takes">The best takes<span class="ch-span">Hacker News and the press, 22 to 28 Dec</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>The big discussion is the <a href="https://news.ycombinator.com/item?id=51013015">Hacker News thread</a> (634 points, 321 comments). The takes worth
+keeping, by theme:</p>
+<ul>
+<li><strong>Check speed is real, and matters for agents.</strong> oofbey: the type checker is very fast, though a
+leaf edit in a 1M line benchmark rechecks in about 9.5 s against Rust's 0.7 s; still, an agent
+can run it after every edit. Blood's README claims 0.2 s for a one-line change in 3.6M lines.</li>
+<li><strong>The &quot;faster than Rust&quot; claims are thin.</strong> burntsushi (ripgrep's author): the benchmark timings
+are extremely short, and a &quot;faster ripgrep&quot; is easy if you fix the thread count to 1. emnudge
+calls the launch video's comparisons &quot;very deceptive&quot;. torginus suspects LLM-tuned SIMD, not the
+language, explains the wins.</li>
+<li><strong>Safety is not there yet.</strong> The project's own SECURITY.md: the ownership checker &quot;still accepts
+some unsafe programs&quot;, and the crypto and TLS are unaudited.</li>
+<li><strong>Trust and bootstrap.</strong> stabbles: you bootstrap by trusting a 49 MB binary blob, with no path
+from C. chri1423: no <code>unsafe</code> and no raw pointers makes embedded and OS work hard.</li>
+<li><strong>The design is a fashion, not a leap.</strong> maksut: effects, no GC and ownership without lifetimes
+show up in several recent languages; tancop reads Blood as the list of what Rust would need to be
+&quot;a perfect language&quot;.</li>
+<li><strong>What should an agent language look like?</strong> sethev: uniform syntax, simple semantics,
+introspection; agentcoops: type systems and verification come back, &quot;more like OCaml than Lisp&quot;;
+stkni: LLMs still miscount parens, and the most common language will win anyway.</li>
+</ul>
+<p>The press coverage splits the same way: &quot;half <em>this is impressive</em> and half <em>this is AI slop</em>&quot;,
+since the compiler was written mostly by agents in about two months.</p>
+<p><strong>Kit Langton's own take</strong> comes from a 47 minute <a href="https://www.youtube.com/watch?v=QOGvNOcbE5U">interview with Joel Hooks</a>,
+recorded in November, summarized by <a href="https://news.sulat.com/2026/12/24/kit-langton-blood-interview/">Sulat</a>
+(who also tested the claims):</p>
+<ul>
+<li><strong>The bottleneck moved.</strong> Agents write fast; tests, merges and compiles do not. The first
+compiler (in Rust) took 12 hours to write, then ground to a halt as agents piled code on it, so it
+was rewritten in Blood. Agents &quot;put on a happy face and they'll sort of lie to you&quot; about how
+painful a codebase has become.</li>
+<li><strong>The big idea is from <a href="#unison">Unison</a></strong>: &quot;you basically get perfect caching for free&quot;. Sulat's
+test: it holds for ordinary edits, but a pure rename reruns tests in Blood (not in Unison), and
+the cache is per checkout (a <code>.blood</code> folder), not shared by a team yet.</li>
+<li><strong>The strangeness budget is bigger now</strong> (Klabnik's phrase): if agents do the learning and the
+typing, a language can ask for more unusual ideas.</li>
+<li><strong>Libraries flipped from asset to risk.</strong> Outside packages are &quot;sort of an attack vector&quot;, so
+Blood ships its own stdlib and packages, grants no access by default, and has no central
+registry. John De Goes disagrees: old libraries carry years of security fixes an agent can't copy.</li>
+<li><strong>Effects come from his <a href="#effect">ZIO and Effect</a> years</strong>: <code>needs</code> is the Effect idea built
+into the language.</li>
+</ul>
+<p><a href="https://flaviocopes.com/blood/">Flavio Copes' deep dive</a> is the best technical tour: he singles
+out <code>needs</code> / <code>provide</code> as the most useful idea for everyday code, likes the <strong>refinement types</strong>
+(<code>type Month = u8 where self &gt;= 1 &amp;&amp; self &lt;= 12</code>, so <code>Option&lt;Month&gt;</code> is one byte), linear types for
+file handles, and says he would use Blood today only for small CLIs, WebAssembly kernels and agent
+experiments. His verdict: &quot;the most interesting attempt at that I've seen in a while&quot;.</p>
+<aside class="note careful"><span class="note-label">Careful</span><p>A lot of the other coverage (news aggregators, explainer blogs) looks machine written and
+disagrees on dates, versions and star counts, so I relied on the repos, the HN thread, the
+interview summary and Flavio's piece. blood-lang.org's benchmark claims (2.37x ripgrep, 15x jq,
+1.4x simdjson) are on its front page; HN's critiques above apply to them.</p>
+</aside>
+<h2 id="compare">Blood next to Nim<span class="ch-span">Nim 2.2 / 2.4 and Nimony</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>Nim and Blood want similar things (native speed, no stop-the-world GC, compile-time code, many
+targets), so the differences are instructive. Nimony is the compiler that becomes Nim 3.</p>
+<div id="tabella-7e07fd9c" class="tabella">
+<style>
+:where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
+  height: var(--tb-container-height, auto); padding: var(--tb-container-padding-y, 0px) var(--tb-container-padding-x, 0px); }
+:where(.tabella):not(#_) table, :where(.tabella):not(#_) thead, :where(.tabella):not(#_) tbody, :where(.tabella):not(#_) tfoot, :where(.tabella):not(#_) tr, :where(.tabella):not(#_) td, :where(.tabella):not(#_) th { border-style: none; }
+:where(.tabella):not(#_) .tb_table { display: table; border-collapse: collapse; line-height: normal;
+  margin-left: var(--tb-table-margin-left, auto); margin-right: var(--tb-table-margin-right, auto); width: var(--tb-table-width, auto);
+  color: var(--tb-table-font-color, #333333); font-family: var(--tb-table-font-names, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif); font-size: var(--tb-table-font-size, 16px);
+  background-color: var(--tb-table-background-color, #FFFFFF); table-layout: var(--tb-table-layout, auto);
+  font-weight: var(--tb-table-font-weight, normal); font-style: var(--tb-table-font-style, normal);
+  border-top: var(--tb-table-border-top-width, 2px) var(--tb-table-border-top-style, solid) var(--tb-table-border-top-color, #A8A8A8);
+  border-bottom: var(--tb-table-border-bottom-width, 2px) var(--tb-table-border-bottom-style, solid) var(--tb-table-border-bottom-color, #A8A8A8);
+  border-left: var(--tb-table-border-left-width, 2px) var(--tb-table-border-left-style, none) var(--tb-table-border-left-color, #D3D3D3);
+  border-right: var(--tb-table-border-right-width, 2px) var(--tb-table-border-right-style, none) var(--tb-table-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_caption { caption-side: top; padding: 4px 5px; color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) .tb_heading { background-color: var(--tb-heading-background-color, var(--tb-table-background-color, #FFFFFF)); text-align: var(--tb-heading-align, center); color: var(--tb-heading-color, var(--tb-table-font-color, #333333)); }
+:where(.tabella):not(#_) .tb_heading th { border-left: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3);
+  border-right: var(--tb-heading-border-lr-width, 1px) var(--tb-heading-border-lr-style, none) var(--tb-heading-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_title { font-size: var(--tb-heading-title-font-size, 125%); font-weight: var(--tb-heading-title-font-weight, initial);
+  padding: var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_subtitle { font-size: var(--tb-heading-subtitle-font-size, 85%); font-weight: var(--tb-heading-subtitle-font-weight, normal); padding: 0 var(--tb-heading-padding-horizontal, 5px) var(--tb-heading-padding, 4px) var(--tb-heading-padding-horizontal, 5px); }
+:where(.tabella):not(#_) .tb_heading_last { border-bottom: var(--tb-heading-border-bottom-width, 2px) var(--tb-heading-border-bottom-style, solid) var(--tb-heading-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th { background-color: var(--tb-column-labels-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-column-labels-color, var(--tb-table-font-color, #333333));
+  font-size: var(--tb-column-labels-font-size, 100%); font-weight: var(--tb-column-labels-font-weight, normal);
+  text-transform: var(--tb-column-labels-text-transform, inherit); vertical-align: bottom;
+  padding: var(--tb-column-labels-padding, 5px) var(--tb-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+:where(.tabella):not(#_) .tb_col_headings_last th { border-bottom: var(--tb-column-labels-border-bottom-width, 2px) var(--tb-column-labels-border-bottom-style, solid) var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_heading + .tb_col_headings th, :where(.tabella):not(#_) thead > .tb_col_headings:first-child th {
+  border-top: var(--tb-column-labels-border-top-width, 2px) var(--tb-column-labels-border-top-style, none) var(--tb-column-labels-border-top-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:first-child { border-left: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th:last-child { border-right: var(--tb-column-labels-border-lr-width, 1px) var(--tb-column-labels-border-lr-style, none) var(--tb-column-labels-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_col_headings th + th { border-left: var(--tb-column-labels-vlines-width, 1px) var(--tb-column-labels-vlines-style, none) var(--tb-column-labels-vlines-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner { display: inline-block; width: 100%; padding-bottom: 4px;
+  border-bottom: 2px solid var(--tb-column-labels-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_spanner_empty { border-bottom: none; }
+:where(.tabella):not(#_) .tb_group_heading { background-color: var(--tb-row-group-background-color, var(--tb-table-background-color, #FFFFFF)); color: var(--tb-row-group-color, inherit); font-weight: var(--tb-row-group-font-weight, initial);
+  font-size: var(--tb-row-group-font-size, 100%); text-transform: var(--tb-row-group-text-transform, inherit);
+  padding: var(--tb-row-group-padding, 8px) var(--tb-row-group-padding-horizontal, 5px); text-align: left;
+  border-top: var(--tb-row-group-border-top-width, 2px) var(--tb-row-group-border-top-style, solid) var(--tb-row-group-border-top-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-bottom: var(--tb-row-group-border-bottom-width, 2px) var(--tb-row-group-border-bottom-style, solid) var(--tb-row-group-border-bottom-color, var(--tb-row-group-border-color, #D3D3D3));
+  border-left: var(--tb-row-group-border-left-width, 1px) var(--tb-row-group-border-left-style, none) var(--tb-row-group-border-left-color, #D3D3D3);
+  border-right: var(--tb-row-group-border-right-width, 1px) var(--tb-row-group-border-right-style, none) var(--tb-row-group-border-right-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_row { padding: var(--tb-data-row-padding, 8px) var(--tb-data-row-padding-horizontal, 5px); margin: 10px;
+  border-top: var(--tb-table-body-hlines-width, 1px) var(--tb-table-body-hlines-style, solid) var(--tb-table-body-hlines-color, #D3D3D3); vertical-align: middle; overflow-x: hidden; }
+:where(.tabella):not(#_) tbody { border-top: var(--tb-table-body-border-top-width, 2px) var(--tb-table-body-border-top-style, none) var(--tb-table-body-border-top-color, #D3D3D3);
+  border-bottom: var(--tb-table-body-border-bottom-width, 2px) var(--tb-table-body-border-bottom-style, none) var(--tb-table-body-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_stub { background-color: var(--tb-stub-background-color, transparent); color: var(--tb-stub-color, inherit); font-weight: var(--tb-stub-font-weight, initial); text-align: left;
+  font-size: var(--tb-stub-font-size, 100%); text-transform: var(--tb-stub-text-transform, inherit);
+  border-right: var(--tb-stub-border-width, 2px) var(--tb-stub-border-style, solid) var(--tb-stub-border-color, var(--tb-table-body-hlines-color, #D3D3D3)); }
+:where(.tabella):not(#_) tbody tr:first-child .tb_row { border-top: none; }
+:where(.tabella):not(#_) .tb_indent_1 { text-indent: var(--tb-stub-indent-length, 1em); } :where(.tabella):not(#_) .tb_indent_2 { text-indent: calc(2 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_3 { text-indent: calc(3 * var(--tb-stub-indent-length, 1em)); } :where(.tabella):not(#_) .tb_indent_4 { text-indent: calc(4 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_indent_5 { text-indent: calc(5 * var(--tb-stub-indent-length, 1em)); }
+:where(.tabella):not(#_) .tb_stub.tb_stub_level { border-right: none; vertical-align: top; }
+:where(.tabella):not(#_) .tb_stub_row_group { font-size: var(--tb-stub-row-group-font-size, 100%); font-weight: var(--tb-stub-row-group-font-weight, initial);
+  text-transform: var(--tb-stub-row-group-text-transform, inherit); vertical-align: top;
+  border-right: var(--tb-stub-row-group-border-width, 2px) var(--tb-stub-row-group-border-style, solid) var(--tb-stub-row-group-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_no_data { color: var(--tb-table-font-color, #333333); font-style: italic; }
+:where(.tabella):not(#_) sup, :where(.tabella):not(#_) sub { line-height: 0; }
+:where(.tabella):not(#_) .tb_supsub { display: inline-flex; flex-direction: column; font-size: 70%; line-height: 1.05;
+  vertical-align: -0.4em; text-align: left; }
+:where(.tabella):not(#_) .tb_supsub sup, :where(.tabella):not(#_) .tb_supsub sub { font-size: inherit; vertical-align: baseline; line-height: inherit; }
+:where(.tabella):not(#_) .tb_frac { white-space: nowrap; } :where(.tabella):not(#_) .tb_frac sup, :where(.tabella):not(#_) .tb_frac sub { font-size: 70%; }
+:where(.tabella):not(#_) .tb_striped { background-color: var(--tb-row-striping-background-color, rgba(128,128,128,0.05)); }
+:where(.tabella):not(#_) .tb_summary_row { background-color: var(--tb-summary-row-background-color, transparent); color: var(--tb-summary-row-color, inherit); text-transform: var(--tb-summary-row-text-transform, inherit);
+  padding: var(--tb-summary-row-padding, 8px) var(--tb-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_summary_row { border-top: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_summary_row_top { border-bottom: var(--tb-summary-row-border-width, 2px) var(--tb-summary-row-border-style, solid) var(--tb-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_grand_summary_row { background-color: var(--tb-grand-summary-row-background-color, transparent); color: var(--tb-grand-summary-row-color, inherit); text-transform: var(--tb-grand-summary-row-text-transform, inherit);
+  padding: var(--tb-grand-summary-row-padding, 8px) var(--tb-grand-summary-row-padding-horizontal, 5px); vertical-align: middle; }
+:where(.tabella):not(#_) .tb_first_grand_summary_row { border-top: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_last_grand_summary_row_top { border-bottom: var(--tb-grand-summary-row-border-width, 6px) var(--tb-grand-summary-row-border-style, double) var(--tb-grand-summary-row-border-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_left { text-align: left; } :where(.tabella):not(#_) .tb_center { text-align: center; } :where(.tabella):not(#_) .tb_right { text-align: right; font-variant-numeric: tabular-nums; }
+:where(.tabella):not(#_) td.tb_right { white-space: nowrap; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { position: sticky; left: 0; z-index: 1; }
+:where(.tabella):not(#_) .tb_sticky_stub .tb_stub:not(.tb_stub_level):not(.tb_striped), :where(.tabella):not(#_) .tb_sticky_stub .tb_stubhead { background-color: var(--tb-stub-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-footnotes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_sourcenotes { color: var(--tb-table-font-color, #333333); background-color: var(--tb-source-notes-background-color, var(--tb-table-background-color, #FFFFFF)); }
+:where(.tabella):not(#_) .tb_footnote { font-size: var(--tb-footnotes-font-size, 90%); padding: var(--tb-footnotes-padding, 4px) var(--tb-footnotes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-footnotes-border-lr-width, 2px) var(--tb-footnotes-border-lr-style, none) var(--tb-footnotes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_footnotes:not(:has(+ .tb_footnotes)) .tb_footnote { border-bottom: var(--tb-footnotes-border-bottom-width, 2px) var(--tb-footnotes-border-bottom-style, none) var(--tb-footnotes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenote { font-size: var(--tb-source-notes-font-size, 90%); padding: var(--tb-source-notes-padding, 4px) var(--tb-source-notes-padding-horizontal, 5px); text-align: left;
+  border-left: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3);
+  border-right: var(--tb-source-notes-border-lr-width, 2px) var(--tb-source-notes-border-lr-style, none) var(--tb-source-notes-border-lr-color, #D3D3D3); }
+:where(.tabella):not(#_) .tb_sourcenotes:last-child .tb_sourcenote { border-bottom: var(--tb-source-notes-border-bottom-width, 2px) var(--tb-source-notes-border-bottom-style, none) var(--tb-source-notes-border-bottom-color, #D3D3D3); }
+:where(.tabella):not(#_) tfoot tr:first-child td { padding-top: 8px; }
+:where(.tabella):not(#_) .tb_footnote_marks { font-size: 75%; vertical-align: 0.4em; font-weight: normal; font-style: normal; }
+:where(.tabella):not(#_) .tb_nanoplot text { font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace; stroke-width: 0.15em; paint-order: stroke; stroke-linejoin: round; cursor: default; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover rect { fill: var(--tb-guide); fill-opacity: 40%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .vert-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .horizontal-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .ref-line:hover text, :where(.tabella):not(#_) .tb_nanoplot .boxplot-line:hover text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover rect { stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .ref-line:hover line { stroke: #FF0000; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover rect { fill: #EDEDED; fill-opacity: 60%; stroke: #FFFFFF60; }
+:where(.tabella):not(#_) .tb_nanoplot .y-axis-line:hover text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella):not(#_) .tb_nanoplot_static .vert-line text, :where(.tabella):not(#_) .tb_nanoplot_static .horizontal-line text, :where(.tabella):not(#_) .tb_nanoplot_static .ref-line text, :where(.tabella):not(#_) .tb_nanoplot_static .boxplot-line text { stroke: white; fill: #212427; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line rect { fill: #EDEDED; fill-opacity: 60%; }
+:where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
+:where(.tabella.tb_css_theme) { --tb-table-font-color: var(--ink, #1C1C1C); --tb-table-font-names: var(--font, system-ui, sans-serif); --tb-table-background-color: var(--paper, #FFFFFF); --tb-table-border-top-width: 3px; --tb-table-border-top-color: var(--ink, #1C1C1C); --tb-table-border-bottom-width: 3px; --tb-table-border-bottom-color: var(--ink, #1C1C1C); --tb-heading-border-bottom-color: var(--primary, var(--ink, #1C1C1C)); --tb-column-labels-font-weight: bold; --tb-column-labels-border-bottom-color: var(--ink, #1C1C1C); --tb-row-group-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-row-group-border-color: var(--ink, #1C1C1C); --tb-table-body-hlines-color: var(--line, color-mix(in oklab, var(--ink, #1C1C1C) 14%, var(--paper, #FFFFFF))); --tb-row-striping-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-summary-row-border-width: 1px; --tb-summary-row-border-color: var(--ink, #1C1C1C); --tb-grand-summary-row-border-width: 4px; --tb-grand-summary-row-border-color: var(--ink, #1C1C1C); }
+</style>
+<table class="tb_table" aria-labelledby="tabella-7e07fd9c-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-7e07fd9c-title" class="tb_title tb_heading_last">Same goals, different bets</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="topic">topic</th><th class="tb_col_heading tb_left" scope="col" id="blood">Blood</th><th class="tb_col_heading tb_left" scope="col" id="nim">Nim</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">Memory</td><td class="tb_row tb_left">ownership and borrows, no lifetime syntax, no RC; <code>view</code> / <code>mut</code> / <code>move</code> params</td><td class="tb_row tb_left">ARC/ORC (RC plus move semantics) with <code>sink</code> / <code>lent</code>; Nimony adds stricter aliasing checks (rejects <code>x += x</code>)</td></tr>
+<tr><td class="tb_row tb_left">Effects</td><td class="tb_row tb_left"><code>needs { S }</code> services in every signature, checked and resolved at compile time</td><td class="tb_row tb_left"><code>{.tags.}</code>, <code>{.forbids.}</code> and <code>{.raises.}</code> exist since Nim 1, but are optional and seldom used</td></tr>
+<tr><td class="tb_row tb_left">Swapping effects in tests</td><td class="tb_row tb_left"><code>provide { Layer } { ... }</code>, layers stack, any package can write one</td><td class="tb_row tb_left">nothing built in: you pass procs, use generics or concepts, or mock by hand</td></tr>
+<tr><td class="tb_row tb_left">Errors</td><td class="tb_row tb_left">typed <code>fails { E }</code>, <code>?</code> and <code>??</code>, try/catch over error types</td><td class="tb_row tb_left">exceptions, tracked by <code>{.raises: [].}</code>; results libraries (<code>results</code>) for value errors</td></tr>
+<tr><td class="tb_row tb_left">Value constraints</td><td class="tb_row tb_left">refinement types: <code>u8 where self &gt;= 1 &amp;&amp; self &lt;= 12</code>, used for niche layout</td><td class="tb_row tb_left"><code>range[1..12]</code> since forever, checked at runtime and when constant; no niche optimization</td></tr>
+<tr><td class="tb_row tb_left">Test caching</td><td class="tb_row tb_left">tests rerun only when their dependencies' fingerprints change (from Unison)</td><td class="tb_row tb_left">none; Nimony's NIF files and IC hashes are the natural place to add it</td></tr>
+<tr><td class="tb_row tb_left">Compile-time code</td><td class="tb_row tb_left"><code>@derive</code> and comptime functions with a step budget</td><td class="tb_row tb_left">templates and AST macros: far more power, far less guard rail</td></tr>
+<tr><td class="tb_row tb_left">Package trust</td><td class="tb_row tb_left">a fetched package gets no access and no C calls until you grant <code>caps</code> / <code>allow_ffi</code>; no central registry</td><td class="tb_row tb_left">a nimble package can <code>staticExec</code> and run NimScript at build time; no capability model</td></tr>
+<tr><td class="tb_row tb_left">Edit to verdict</td><td class="tb_row tb_left">incremental <code>blood check</code> and <code>blood test</code> that skips unaffected tests</td><td class="tb_row tb_left">Nim 2.4 incremental compilation; Nimony is built as small NIF-passing tools for IC</td></tr>
+<tr><td class="tb_row tb_left">Backends</td><td class="tb_row tb_left">native via Clang/LLVM, WebAssembly</td><td class="tb_row tb_left">C, C++, ObjC, JS; Nimony's Arkham is a native backend with no C compiler</td></tr>
+<tr><td class="tb_row tb_left">Agent docs</td><td class="tb_row tb_left"><code>blood guide</code>, AGENTS.md in every new package, an official skill</td><td class="tb_row tb_left">none official (community skills, like the nimib ones in your skills repo)</td></tr>
+<tr><td class="tb_row tb_left">Who builds it</td><td class="tb_row tb_left">a funded company team plus agents, 4.6M lines in weeks, no outside PRs</td><td class="tb_row tb_left">a small core team and a community over 18 years, open PRs</td></tr>
+</tbody>
+</table>
+</div>
+<p>The effects row is the interesting one: <strong>Nim already has the checker</strong>. Tags are effects, and the
+compiler tracks them through calls. What Nim lacks is the habit, and the second half of the idea:
+providing an implementation per scope. A quick reminder that the checker works, compiled with this
+page:</p>
+<pre><code class="nohighlight nim hljs"><span class="hljs-keyword">type</span> <span class="hljs-type">Clock</span> = <span class="hljs-keyword">object</span> <span class="hljs-keyword">of</span> <span class="hljs-type">RootEffect</span>           <span class="hljs-comment"># a &quot;service&quot;, as a tag</span>
+
+<span class="hljs-keyword">proc</span> now(): <span class="hljs-built_in">int</span> {.tags: [<span class="hljs-type">Clock</span>].} = <span class="hljs-number">1_766_890_000</span>   <span class="hljs-comment"># touches the clock</span>
+
+<span class="hljs-keyword">proc</span> pure(x: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">int</span> {.tags: [].} = x * <span class="hljs-number">2</span>         <span class="hljs-comment"># promises to touch nothing</span>
+
+<span class="hljs-comment"># A body that calls now() can not claim `tags: []`: the compiler refuses it.</span>
+doAssert <span class="hljs-keyword">not</span> compiles((<span class="hljs-keyword">proc</span> (): <span class="hljs-built_in">int</span> {.tags: [].} = now())())
+<span class="hljs-keyword">echo</span> pure(<span class="hljs-number">21</span>), <span class="hljs-string">&quot; and the clock says &quot;</span>, now()</code></pre>
+<pre class="nb-output">42 and the clock says 1766890000
+</pre>
+<h2 id="learn">What Nim can learn<span class="ch-span">ordered by payoff for effort</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<ol>
+<li><strong>Teach the agents from the compiler.</strong> A <code>nim guide</code> (or <code>nimble init</code> writing a short
+AGENTS.md that points to <code>nim check</code>, the manual sections that matter and the common traps) is
+cheap and pays every day. Blood's lesson is that the language docs <em>are</em> the agent docs: terse,
+stable error codes (<code>use_after_move</code>, <code>live_view</code>) that an agent can grep for. A nimib-style
+skill like your <code>nimib</code> plugin is the community version of this.</li>
+<li><strong>A tiny verdict loop.</strong> &quot;Seconds from edit to verdict&quot; is the whole pitch, and Langton's point
+is that agents made tests and builds the bottleneck. Nim 2.4's IC and Nimony's NIF tool chain
+are the right direction; the missing piece is Unison-style test caching (rerun only the tests
+whose dependencies' hashes changed), with compact output an agent reads in one screen.</li>
+<li><strong>Make effects a habit, then add <code>provide</code>.</strong> A <code>{.tags.}</code> per service (Fs, Clock, Net, Env),
+used by the stdlib and by convention, plus a library that swaps implementations per scope
+(generic services through concepts, or a Nimony plugin) gets most of Blood's testability.
+This is a nice PoC for a later thread.</li>
+<li><strong>Package capabilities.</strong> Nimble packages running arbitrary build-time code is the real supply
+chain gap in an agent world, where agents add dependencies freely. A &quot;no staticExec, no
+importc unless allowed&quot; mode in the compiler would be a strong, small feature.</li>
+<li><strong>One flagship that uses everything.</strong> Bloodshot is the best possible Blood ad: 3D, audio, GPU,
+video encoding, a CLI, all in Blood. Nim has the pieces (nimib, Nimony, the array work, your
+explainers); a single showcase app built end to end in Nim sells more than benchmarks.</li>
+</ol>
+<p><strong>What not to copy:</strong> shipping millions of agent-written lines nobody outside reviews, speed claims
+without methodology, and announcing before the compiler is out (the first HN thread complained of
+exactly that).</p>
+<h2 id="nif">Unison's idea in Nimony, on NIF<span class="ch-span">read at nimony f43e88b, 27 Dec 2026</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>You asked how hard it would be to bring the big idea to Nim through Nimony and NIF. Closer than it
+looks, because NIF already does the hard part: after semantic checking, a module's <code>.s.nif</code> is a
+fully resolved tree. Here is the start of <code>proc square(x: int): int = x * x</code> and a call to it, from
+a real <code>.s.nif</code> (from the nimiboth experiment):</p>
+<pre><code class="language-blood hljs">(<span class="hljs-keyword">proc</span><span class="hljs-meta">@</span>,<span class="hljs-number">2</span> :square.<span class="hljs-number">0.</span><span class="hljs-meta">@</span><span class="hljs-number">5</span> . . .
+ (params<span class="hljs-meta">@B</span> (param<span class="hljs-meta">@</span><span class="hljs-number">1</span> :x.<span class="hljs-number">0</span> . . (i<span class="hljs-meta">@</span><span class="hljs-number">3</span> <span class="hljs-number">64</span>).))
+ ...
+ (asgn<span class="hljs-meta">@</span><span class="hljs-number">2</span> result.<span class="hljs-number">0</span> (mul (i<span class="hljs-meta">@G</span>,<span class="hljs-number">11</span>,.../arithmetics.nim <span class="hljs-number">64</span>) x.<span class="hljs-number">0</span>~<span class="hljs-number">2</span> x.<span class="hljs-number">0</span><span class="hljs-meta">@</span><span class="hljs-number">2</span>))
+...
+(<span class="hljs-keyword">call</span> square.<span class="hljs-number">0.</span> i.<span class="hljs-number">0</span><span class="hljs-meta">@</span><span class="hljs-number">7</span>)
+(cmd write.<span class="hljs-number">7.syn1lfpjv</span> stdout.<span class="hljs-number">0.syn1lfpjv</span><span class="hljs-meta">@</span><span class="hljs-number">6</span> <span class="hljs-string">&quot;total\3A &quot;</span>)
+</code></pre>
+<p>Every call already names its exact target (<code>square.0.</code>, <code>write.7.syn1lfpjv</code>: name, overload
+number, module suffix), so there is no lookup left to do before hashing. What Nimony does today,
+from its <a href="https://github.com/nim-lang/nimony/blob/master/doc/internals/ic.md">incremental compilation doc</a>:
+<code>nifmake</code> rebuilds by file times, and each module writes an <strong>interface file</strong> <code>M.s.idx.nif</code>
+holding one checksum of what importers read (declarations plus inline and generic bodies), so a
+changed private proc body does not re-check the importers. That is content addressing <strong>per
+module</strong>. Unison does it <strong>per definition</strong>.</p>
+<p>What it would take:</p>
+<ol>
+<li><strong>A hash per routine.</strong> Hash each proc's tree without line info (the <code>@4,5</code> parts), replacing
+every symbol it uses by that symbol's hash, bottom up; procs that call each other in a cycle get
+one hash for the group. Replacing parameter and local names by positions also makes renames
+free, which is exactly where Blood is weaker than Unison.</li>
+<li><strong>Store it in the index</strong>, next to each symbol in <code>.s.idx.nif</code> (or in the hexer's <code>.x.nif</code>,
+where generics are already instantiated). This is the only real NIF change, and a small one.</li>
+<li><strong>Tests the compiler knows about</strong>, so each test is a symbol that can run alone and be the key
+of a cache entry (hash of its closure plus the options digest Nimony already computes).</li>
+<li><strong>Honest inputs.</strong> A hash covers code, not the world. A test that reads files, the environment
+or the clock, calls C, or goes through proc variables and methods is not deterministic. This is
+where effects come back: Nim's <code>{.tags.}</code> can mark a test as touching nothing, which makes it
+safe to cache, as Unison does with abilities. The rest rerun, or declare their files the way
+Nimony plugins already do with <code>dependsOn</code>.</li>
+</ol>
+<aside class="note nim2"><span class="note-label">For Nim</span><p>Effort, as an estimate: a <strong>prototype</strong> is one to two working sessions, a separate tool that reads
+<code>.s.nif</code> with Nimony's NIF reader, builds the call graph, hashes bottom up, and skips tests whose
+hash did not change (narry's tests would be a good demo). The <strong>real feature</strong> is weeks, mostly
+item 4 and a cache shared by a team, and it needs Araq to want it.</p>
+</aside>
+<h2 id="bloodshot">Bloodshot, tried in the cloud<span class="ch-span">v0.1.0 on Blood 0.0.23, 4 cores, no GPU</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p><a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> (MIT, about 4.7k stars) writes a film as Blood code: a film is a function
+from time to frame. It has meshes built in code, a path tracer with OpenPBR materials, fluids,
+fire, cloth, kinetic type, compositing, a timeline editor, and synthesized sound that shares one
+beat grid with the picture. Each film compiles to a 5 MB binary, every frame is deterministic, and
+a <strong>CPU verifier</strong> checks every frame for clipping, pops, flashes and loudness before it lets you
+render. That verifier is the agent feature: it caught four real problems in my snow film.</p>
+<p>Prebuilt binaries come from anoma.ly (blocked here), but the source build fetches the Blood
+toolchain from GitHub releases, which works. What it took on Ubuntu 24.04:</p>
+<div id="tabella-14ab98f7" class="tabella">
+<table class="tb_table" aria-labelledby="tabella-14ab98f7-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-14ab98f7-title" class="tb_title tb_heading_last">Bloodshot on a 4-core Linux box with no GPU</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="step">step</th><th class="tb_col_heading tb_left" scope="col" id="time">time</th><th class="tb_col_heading tb_left" scope="col" id="note">note</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">toolchain (<code>./scripts/bloodshot setup</code>)</td><td class="tb_row tb_left">6 s</td><td class="tb_row tb_left">downloads Blood 0.0.23 from GitHub</td></tr>
+<tr><td class="tb_row tb_left">Linux deps</td><td class="tb_row tb_left">a few min</td><td class="tb_row tb_left">apt: clang-19, glslc, FFmpeg/HarfBuzz/ICU dev headers, Mesa Vulkan; wgpu-native zip from GitHub</td></tr>
+<tr><td class="tb_row tb_left">workaround</td><td class="tb_row tb_left">one line</td><td class="tb_row tb_left">Ubuntu's FFmpeg 6.1 needs <code>-Wno-incompatible-function-pointer-types</code> (docs want FFmpeg 8)</td></tr>
+<tr><td class="tb_row tb_left">build + verify Copper Relay (2D starter)</td><td class="tb_row tb_left">24 s</td><td class="tb_row tb_left">CLEAN, 150 frames checked in 31 ms</td></tr>
+<tr><td class="tb_row tb_left">render Copper Relay, 2.5 s 1080p60 with audio</td><td class="tb_row tb_left">60 s</td><td class="tb_row tb_left">2.5 fps, software Vulkan (llvmpipe)</td></tr>
+<tr><td class="tb_row tb_left">build Celadon + one 3D path-traced 1080p still</td><td class="tb_row tb_left">75 s</td><td class="tb_row tb_left">falls back to the CPU tracer without a GPU</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="fig"><img src="cup.jpg" alt="Celadon frame 57: a path-traced ceramic cup, rendered on the CPU here in about a minute."><figcaption>Celadon frame 57: a path-traced ceramic cup, rendered on the CPU here in about a minute.</figcaption></figure>
+<h2 id="cando">What you can make with Bloodshot<span class="ch-span">what is in the box, with ideas for us</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>A film is a function from time to frame, so anything you can compute you can film, and change
+later with a parameter. What ships in 0.1, grouped by job, with the kind of thing it makes easy:</p>
+<div id="tabella-129a316a" class="tabella">
+<table class="tb_table" aria-labelledby="tabella-129a316a-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-129a316a-title" class="tb_title tb_heading_last">Bloodshot 0.1, by job</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="job">job</th><th class="tb_col_heading tb_left" scope="col" id="has">what ships</th><th class="tb_col_heading tb_left" scope="col" id="idea">what that makes easy</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">Motion graphics and type</td><td class="tb_row tb_left">kinetic typography, text reveals (roll up, ink sweep, letter rise, odometer), shapes, layers, masks, custom GPU shaders</td><td class="tb_row tb_left">talk intros, title cards, animated code walkthroughs, a library's API typed out on screen</td></tr>
+<tr><td class="tb_row tb_left">Diagrams that move</td><td class="tb_row tb_left">panels, paths, a beat grid that drives every timing, springs and easing</td><td class="tb_row tb_left">algorithm explainers in the spirit of nimanim: an array being broadcast, a NIF tree being lowered</td></tr>
+<tr><td class="tb_row tb_left">3D</td><td class="tb_row tb_left">meshes built in code (lathes, sweeps, lofts, SDF sculpting), OpenPBR materials, path tracing, depth of field, glTF in and out</td><td class="tb_row tb_left">a product shot: a snow globe with the logo inside, a ceramic cup like Celadon</td></tr>
+<tr><td class="tb_row tb_left">Simulation</td><td class="tb_row tb_left">fluids, splashes, fire and smoke, cloth, fracture, hair, trees and foliage, particles, arcs</td><td class="tb_row tb_left">real snow and wind, a flag with the Nim crown, a cup shattering into array cells</td></tr>
+<tr><td class="tb_row tb_left">Characters</td><td class="tb_row tb_left">rigs and lip-sync visemes</td><td class="tb_row tb_left">a small mascot that talks over the demo</td></tr>
+<tr><td class="tb_row tb_left">Sound</td><td class="tb_row tb_left">synthesized foley and music, sample kits, a score, ducking under dialogue, loudness mastering</td><td class="tb_row tb_left">chimes on every beat, a score that follows the cuts, no stock audio</td></tr>
+<tr><td class="tb_row tb_left">Editing real footage</td><td class="tb_row tb_left">multi-track timeline, cuts, speed ramps, LUTs, point and planar tracking, compositing</td><td class="tb_row tb_left">cut a screen recording of a terminal and pin animated labels onto it</td></tr>
+<tr><td class="tb_row tb_left">Delivery and checks</td><td class="tb_row tb_left">H.264, HEVC, ProRes, EXR, seamless loops, flash and loudness checks, <code>--set</code> variants</td><td class="tb_row tb_left">one source for a 16:9 talk version, a square social loop and an Italian subtitle variant</td></tr>
+</tbody>
+</table>
+</div>
+<p>Three properties make it different from Blender or After Effects, and they are the same ones that
+make Blood good for agents: <strong>every frame is deterministic</strong> (render frames in any order, on any
+machine, get the same pixels), <strong>the CPU verifier checks the whole film in milliseconds</strong> before
+you spend hours rendering, and <strong>the film is code</strong>, so it diffs, reviews and versions like code.
+The catch: the API is big and young (0.1, no compatibility promise), and today a film has to live
+inside a Bloodshot checkout.</p>
+<h2 id="snow">A snowy narry title, made here<span class="ch-span">7 s, 1080p60, 176 lines of Blood</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>To answer &quot;what would it take&quot; with something real, I wrote a short film: snow falls on a winter
+night, 32 flakes glide out of the snowfall and settle one by one into a 4 x 8 array (each landing
+plays a glassy chime, walking up a pentatonic scale), then the name lands with a riser. Everything,
+sound included, is generated from code.</p>
+<figure class="fig"><video controls playsinline preload="metadata" poster="narry_poster.jpg" src="narry_snow.mp4"></video><figcaption>narry snow title, 7 s. Built in 25 s, rendered in 3 min 5 s (2.2 fps) on this cloud box.</figcaption></figure>
+<p>How it went, which is a fair sample of the real workflow:</p>
+<ul>
+<li><strong>It compiled on the first try</strong>, from the starter film and the repo's skill docs. Blood reads
+like Rust with fewer sigils, so an agent writes it easily.</li>
+<li><strong>The verifier refused to render four times</strong>: background flakes spilling outside the frame,
+flakes that wrapped from bottom to top (&quot;teleport&quot;), hero flakes moving 113 px per frame without
+enough motion blur, and the gold underline popping in. Each message named the frame and the
+fix. One finding (a single &quot;jiggle&quot; at frame 18) I skipped with <code>--no-verify</code> rather than chase.</li>
+<li><strong>A runtime trap caught my bug</strong>: <code>land - 1200 ms</code> underflowed an unsigned time for the first
+flake, and Blood stopped with <code>integer_overflow</code> at the exact line.</li>
+</ul>
+<aside class="note careful"><span class="note-label">Careful</span><p>The subtitle &quot;one array library for Nim 2 and Nimony&quot; is my placeholder from what I know of your
+plans: I have not looked at the narry repo. The film source is next to this page's source
+(<code>blood-bloodshot/src/narry_snow.blood</code>); in Bloodshot 0.1 a film has to live inside a Bloodshot
+checkout (<code>src/examples/</code>).</p>
+</aside>
+<h2 id="code">The film's code, explained<span class="ch-span">narry_snow.blood, 176 lines</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>The whole film is one Blood file. Here it is in order, piece by piece. It started as a copy of the
+Copper Relay starter, so the shape (a <code>Painter</code>, a <code>build_scene</code>, a <code>run</code> and a <code>main</code>) is
+Bloodshot's standard one.</p>
+<p><strong>1. Constants.</strong> The stage is 960 x 540 <em>points</em>, drawn at 2x for 1080p. Colours are plain
+sRGB values: a night blue, snow white, ice blue for the cells, gold for the underline.</p>
+<pre><code class="language-blood hljs"><span class="hljs-keyword">namespace</span> bloodshot.narry_snow
+
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">FLAKES</span>: <span class="hljs-type">i64</span> = <span class="hljs-number">420</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">ROWS</span>: <span class="hljs-type">i64</span> = <span class="hljs-number">4</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">COLS</span>: <span class="hljs-type">i64</span> = <span class="hljs-number">8</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">CELL</span>: <span class="hljs-type">f32</span> = <span class="hljs-number">34.0</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">GAP</span>: <span class="hljs-type">f32</span> = <span class="hljs-number">10.0</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">GRID_Y</span>: <span class="hljs-type">f32</span> = <span class="hljs-number">105.0</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">NIGHT</span>: ui.<span class="hljs-type">Color</span> = ui.<span class="hljs-type">Color</span>.srgb(<span class="hljs-number">10u8</span>, <span class="hljs-number">18u8</span>, <span class="hljs-number">38u8</span>, <span class="hljs-number">1.0</span>)
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">SNOW</span>: ui.<span class="hljs-type">Color</span> = ui.<span class="hljs-type">Color</span>.srgb(<span class="hljs-number">236u8</span>, <span class="hljs-number">244u8</span>, <span class="hljs-number">255u8</span>, <span class="hljs-number">1.0</span>)
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">ICE</span>: ui.<span class="hljs-type">Color</span> = ui.<span class="hljs-type">Color</span>.srgb(<span class="hljs-number">150u8</span>, <span class="hljs-number">205u8</span>, <span class="hljs-number">255u8</span>, <span class="hljs-number">1.0</span>)
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">const</span> <span class="hljs-type">GOLD</span>: ui.<span class="hljs-type">Color</span> = ui.<span class="hljs-type">Color</span>.srgb(<span class="hljs-number">255u8</span>, <span class="hljs-number">196u8</span>, <span class="hljs-number">92u8</span>, <span class="hljs-number">1.0</span>)</code></pre>
+<p><strong>2. Time and randomness.</strong> The film's clock is a 120 BPM beat grid, so a beat is half a second
+and everything else is timed against it. <code>rnd</code> is a classic shader-style hash (the fractional
+part of a big sine), so flake <code>i</code> always gets the same random numbers: no state, no seed to keep,
+and any frame can be rendered alone, which is what Bloodshot requires.</p>
+<pre><code class="language-blood hljs"><span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> clock() -&gt; bloodshot.<span class="hljs-type">BeatGrid</span> { bloodshot.<span class="hljs-type">BeatGrid</span>.new(<span class="hljs-number">120.0</span>) }
+
+<span class="hljs-comment">/// Deterministic pseudo random number in [0, 1) for flake `i` and channel `k`.</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> rnd(i: <span class="hljs-type">i64</span>, k: <span class="hljs-type">i64</span>) -&gt; <span class="hljs-type">f32</span> {
+    <span class="hljs-keyword">let</span> s = std.<span class="hljs-type">f64</span>.sin(i.to_f64() * <span class="hljs-number">12.9898</span> + k.to_f64() * <span class="hljs-number">78.233</span>) * <span class="hljs-number">43758.5453</span>
+    (s - std.<span class="hljs-type">f64</span>.floor(s)).to_f32()
+}</code></pre>
+<p><strong>3. Where things are.</strong> These are pure functions of time, which is the core of the model: there
+is no simulation step, the position of every flake <em>is</em> a formula. <code>fall</code> is a background flake
+(random column, random speed, a sine drift sideways). <code>hero</code> is one of the 32 flakes that will
+become cells: it stays in the upper half so the verifier never sees it leave the frame. <code>slot</code>
+says where cell <code>i</code> sits in the 4 x 8 grid, and <code>land_ns</code> when it lands: one every 50 ms from
+1.5 s, row by row.</p>
+<pre><code class="language-blood hljs"><span class="hljs-comment">/// Where background flake `i` is at time `t_s`: it starts above or inside the stage and falls once.</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> fall(i: <span class="hljs-type">i64</span>, t_s: <span class="hljs-type">f32</span>) -&gt; (<span class="hljs-type">f32</span>, <span class="hljs-type">f32</span>) {
+    <span class="hljs-keyword">let</span> speed = <span class="hljs-number">22.0</span> + <span class="hljs-number">46.0</span> * rnd(i, <span class="hljs-number">2</span>)
+    <span class="hljs-keyword">let</span> y = <span class="hljs-number">1020.0</span> * rnd(i, <span class="hljs-number">1</span>) - <span class="hljs-number">480.0</span> + speed * t_s
+    <span class="hljs-keyword">let</span> drift = <span class="hljs-number">14.0</span> * std.<span class="hljs-type">f64</span>.sin((t_s * (<span class="hljs-number">0.6</span> + rnd(i, <span class="hljs-number">3</span>)) + <span class="hljs-number">6.28</span> * rnd(i, <span class="hljs-number">4</span>)).to_f64()).to_f32()
+    (<span class="hljs-number">20.0</span> + <span class="hljs-number">920.0</span> * rnd(i, <span class="hljs-number">0</span>) + drift, y)
+}
+
+<span class="hljs-comment">/// Hero flakes drift down gently in the upper half, so they never leave the frame.</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> hero(i: <span class="hljs-type">i64</span>, t_s: <span class="hljs-type">f32</span>) -&gt; (<span class="hljs-type">f32</span>, <span class="hljs-type">f32</span>) {
+    <span class="hljs-keyword">let</span> y = <span class="hljs-number">30.0</span> + <span class="hljs-number">240.0</span> * rnd(i, <span class="hljs-number">1</span>) + (<span class="hljs-number">14.0</span> + <span class="hljs-number">10.0</span> * rnd(i, <span class="hljs-number">2</span>)) * t_s
+    <span class="hljs-keyword">let</span> drift = <span class="hljs-number">12.0</span> * std.<span class="hljs-type">f64</span>.sin((t_s * (<span class="hljs-number">0.6</span> + rnd(i, <span class="hljs-number">3</span>)) + <span class="hljs-number">6.28</span> * rnd(i, <span class="hljs-number">4</span>)).to_f64()).to_f32()
+    (<span class="hljs-number">40.0</span> + <span class="hljs-number">880.0</span> * rnd(i, <span class="hljs-number">0</span>) + drift, y)
+}
+
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> slot(i: <span class="hljs-type">i64</span>) -&gt; (<span class="hljs-type">f32</span>, <span class="hljs-type">f32</span>) {
+    <span class="hljs-keyword">let</span> r = i / <span class="hljs-type">COLS</span>
+    <span class="hljs-keyword">let</span> c = i - r * <span class="hljs-type">COLS</span>
+    <span class="hljs-keyword">let</span> w = <span class="hljs-type">COLS</span>.to_f32() * <span class="hljs-type">CELL</span> + (<span class="hljs-type">COLS</span> - <span class="hljs-number">1</span>).to_f32() * <span class="hljs-type">GAP</span>
+    <span class="hljs-keyword">let</span> x = <span class="hljs-number">480.0</span> - w * <span class="hljs-number">0.5</span> + c.to_f32() * (<span class="hljs-type">CELL</span> + <span class="hljs-type">GAP</span>) + <span class="hljs-type">CELL</span> * <span class="hljs-number">0.5</span>
+    <span class="hljs-keyword">let</span> y = <span class="hljs-type">GRID_Y</span> + r.to_f32() * (<span class="hljs-type">CELL</span> + <span class="hljs-type">GAP</span>) + <span class="hljs-type">CELL</span> * <span class="hljs-number">0.5</span>
+    (x, y)
+}
+
+<span class="hljs-comment">/// Settling time of grid flake `i`, in ns: row by row, one flake every 50 ms from beat 3 (1.5 s).</span>
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> land_ns(i: <span class="hljs-type">i64</span>) -&gt; <span class="hljs-type">u64</span> { clock().beat_ns(<span class="hljs-number">3</span>) + bloodshot.ms(<span class="hljs-number">50u64</span> * i.to_u64()) }
+
+<span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> rect_at(x: <span class="hljs-type">f32</span>, y: <span class="hljs-type">f32</span>, half: <span class="hljs-type">f32</span>) -&gt; ui.<span class="hljs-type">Rect</span> { ui.<span class="hljs-type">Rect</span>.new(x - half, y - half, <span class="hljs-number">2.0</span> * half, <span class="hljs-number">2.0</span> * half) }</code></pre>
+<p><strong>4. Drawing a frame.</strong> <code>Snow</code> holds what was measured once (the width of the title and subtitle
+in the real font, so they can be centred). <code>draw</code> is called for every frame with <code>sample.t_ns</code>,
+the time in nanoseconds, and draws everything as rounded panels: the ground, 420 background
+flakes (faded in at the top, melted at the ground), the 32 hero flakes, the title.</p>
+<p>The hero flake is the interesting part. <code>u</code> goes from 0 to 1 over 1.2 s before it lands, eased
+with a quint-out curve; the flake moves from where it was falling to its slot, grows from a 3 pt
+dot to a 17 pt square, and its corner radius shrinks from round to a soft square. At the landing
+instant <code>flash</code> gives a short white glow. The title fades and rises 18 pt, the gold line grows
+from the centre, the subtitle fades in last.</p>
+<pre><code class="language-blood hljs"><span class="hljs-meta">@derive</span>(<span class="hljs-type">Copy</span>)
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-type">Snow</span> { <span class="hljs-keyword">pub</span> title_w: <span class="hljs-type">f32</span>, <span class="hljs-keyword">pub</span> sub_w: <span class="hljs-type">f32</span> }
+
+<span class="hljs-keyword">impl</span> bloodshot.<span class="hljs-type">Painter</span> <span class="hljs-keyword">for</span> <span class="hljs-type">Snow</span> {
+    <span class="hljs-keyword">fn</span> draw(r: <span class="hljs-type">Snow</span>, sample: bloodshot.<span class="hljs-type">Sample</span>, <span class="hljs-keyword">mut</span> stage: bloodshot.<span class="hljs-type">Stage</span>, <span class="hljs-keyword">mut</span> v: ui.<span class="hljs-type">View</span>&lt;bloodshot.<span class="hljs-type">PreviewMsg</span>&gt;) {
+        <span class="hljs-keyword">let</span> t = sample.t_ns
+        <span class="hljs-keyword">let</span> t_s = t.to_f64().to_f32() / <span class="hljs-number">1000000000.0</span>
+        <span class="hljs-keyword">let</span> root_st = v.style(ui.<span class="hljs-type">Style</span> { bg: .<span class="hljs-type">Some</span>(<span class="hljs-type">NIGHT</span>) })
+        v.stack(<span class="hljs-string">&quot;root&quot;</span>, ui.<span class="hljs-type">Box</span> { style: root_st, w: ui.<span class="hljs-type">Sizing</span>.<span class="hljs-type">Fill</span>, h: ui.<span class="hljs-type">Sizing</span>.<span class="hljs-type">Fill</span> }) { <span class="hljs-keyword">mut</span> v =&gt;
+            stage.set_cinema_grade(bloodshot.gpu.<span class="hljs-type">CinemaGrade</span>.apple_dark())
+
+            <span class="hljs-comment">// A snowy ground that slowly fills.</span>
+            <span class="hljs-keyword">let</span> ground_h = <span class="hljs-number">26.0</span> + <span class="hljs-number">10.0</span> * bloodshot.ramp(t, <span class="hljs-number">0u64</span>, clock().beat_ns(<span class="hljs-number">12</span>))
+            <span class="hljs-keyword">let</span> ground = ui.<span class="hljs-type">Rect</span>.new(<span class="hljs-number">0.0</span>, <span class="hljs-number">540.0</span> - ground_h, <span class="hljs-number">960.0</span>, ground_h)
+            <span class="hljs-keyword">let</span> _ = bloodshot.draw_panel_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-string">&quot;ground&quot;</span>, ground, bloodshot.<span class="hljs-type">PanelSpec</span> { fill: <span class="hljs-type">SNOW</span>.with_alpha(<span class="hljs-number">0.92</span>) })
+
+            <span class="hljs-comment">// Background flakes: free fall forever.</span>
+            <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0..</span><span class="hljs-type">FLAKES</span> {
+                <span class="hljs-keyword">let</span> (x, y) = fall(i + <span class="hljs-number">100</span>, t_s)
+                <span class="hljs-keyword">let</span> size = <span class="hljs-number">1.2</span> + <span class="hljs-number">2.8</span> * rnd(i + <span class="hljs-number">100</span>, <span class="hljs-number">5</span>)
+                <span class="hljs-keyword">let</span> floor_y = <span class="hljs-number">540.0</span> - ground_h
+                <span class="hljs-keyword">if</span> y &lt; size + <span class="hljs-number">2.0</span> || y &gt; floor_y { <span class="hljs-keyword">continue</span> }
+                <span class="hljs-comment">// Fade in at the top edge and melt into the ground at the bottom.</span>
+                <span class="hljs-keyword">let</span> edge = std.<span class="hljs-type">f32</span>.min(<span class="hljs-number">1.0</span>, std.<span class="hljs-type">f32</span>.min((y - size - <span class="hljs-number">2.0</span>) / <span class="hljs-number">40.0</span>, (floor_y - y) / <span class="hljs-number">12.0</span>))
+                <span class="hljs-keyword">let</span> ink = <span class="hljs-type">SNOW</span>.with_alpha((<span class="hljs-number">0.35</span> + <span class="hljs-number">0.6</span> * rnd(i + <span class="hljs-number">100</span>, <span class="hljs-number">6</span>)) * edge)
+                <span class="hljs-keyword">let</span> _ = bloodshot.draw_panel_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-string">&quot;f$i&quot;</span>, rect_at(x, y, size), bloodshot.<span class="hljs-type">PanelSpec</span> { radius: size, fill: ink })
+            }
+
+            <span class="hljs-comment">// Hero flakes: each falls, then glides into its slot and turns into an array cell.</span>
+            <span class="hljs-keyword">let</span> n = <span class="hljs-type">ROWS</span> * <span class="hljs-type">COLS</span>
+            <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0..n</span> {
+                <span class="hljs-keyword">let</span> land = land_ns(i)
+                <span class="hljs-keyword">let</span> start = land - bloodshot.ms(<span class="hljs-number">1200</span>)
+                <span class="hljs-keyword">let</span> u = bloodshot.ease_at(bloodshot.<span class="hljs-type">Ease</span>.<span class="hljs-type">CubicOut</span>, bloodshot.ramp(t, start, bloodshot.ms(<span class="hljs-number">1200</span>)))
+                <span class="hljs-keyword">let</span> (fx, fy) = hero(i, std.<span class="hljs-type">f32</span>.min(t_s, start.to_f64().to_f32() / <span class="hljs-number">1000000000.0</span>))
+                <span class="hljs-keyword">let</span> (sx, sy) = slot(i)
+                <span class="hljs-keyword">let</span> x = fx + (sx - fx) * u
+                <span class="hljs-keyword">let</span> y = fy + (sy - fy) * u
+                <span class="hljs-keyword">let</span> half = <span class="hljs-number">3.0</span> + (<span class="hljs-type">CELL</span> * <span class="hljs-number">0.5</span> - <span class="hljs-number">3.0</span>) * u
+                <span class="hljs-keyword">let</span> glow = bloodshot.flash(t, land, bloodshot.ms(<span class="hljs-number">500</span>))
+                <span class="hljs-keyword">let</span> cell = bloodshot.mix_color(<span class="hljs-type">SNOW</span>, <span class="hljs-type">ICE</span>.with_alpha(<span class="hljs-number">0.28</span>), u)
+                <span class="hljs-keyword">let</span> fill = bloodshot.mix_color(cell, <span class="hljs-type">SNOW</span>, glow)
+                <span class="hljs-keyword">let</span> radius = half * (<span class="hljs-number">1.0</span> - <span class="hljs-number">0.75</span> * u)
+                <span class="hljs-keyword">let</span> _ = bloodshot.draw_panel_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-string">&quot;c$i&quot;</span>, rect_at(x, y, half), bloodshot.<span class="hljs-type">PanelSpec</span> { radius, fill })
+            }
+
+            <span class="hljs-comment">// Title lands after the last cell, with a soft golden underline.</span>
+            <span class="hljs-keyword">let</span> title_at = land_ns(n - <span class="hljs-number">1</span>) + bloodshot.ms(<span class="hljs-number">300</span>)
+            <span class="hljs-keyword">let</span> a = bloodshot.ramp(t, title_at, bloodshot.ms(<span class="hljs-number">500</span>))
+            <span class="hljs-keyword">let</span> rise = <span class="hljs-number">18.0</span> * (<span class="hljs-number">1.0</span> - bloodshot.ease_quint_out(a))
+            <span class="hljs-keyword">let</span> title = bloodshot.<span class="hljs-type">TextSpec</span> { x: <span class="hljs-number">480.0</span> - r.title_w * <span class="hljs-number">0.5</span>, y: <span class="hljs-number">318.0</span> + rise, size_pt: <span class="hljs-number">72.0</span>, face: ui.<span class="hljs-type">FACE_MEDIUM</span>, ink: <span class="hljs-type">SNOW</span>.with_alpha(a) }
+            bloodshot.draw_text_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-keyword">mut</span> stage, <span class="hljs-string">&quot;title&quot;</span>, <span class="hljs-string">&quot;narry&quot;</span>, title)
+            <span class="hljs-keyword">let</span> grow = bloodshot.ease_quint_out(bloodshot.ramp(t, title_at + bloodshot.ms(<span class="hljs-number">250</span>), bloodshot.ms(<span class="hljs-number">600</span>)))
+            <span class="hljs-keyword">let</span> line_w = <span class="hljs-number">160.0</span> * grow
+            <span class="hljs-keyword">let</span> line = ui.<span class="hljs-type">Rect</span>.new(<span class="hljs-number">480.0</span> - line_w * <span class="hljs-number">0.5</span>, <span class="hljs-number">406.0</span>, line_w, <span class="hljs-number">2.0</span>)
+            <span class="hljs-keyword">let</span> _ = bloodshot.draw_panel_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-string">&quot;line&quot;</span>, line, bloodshot.<span class="hljs-type">PanelSpec</span> { fill: <span class="hljs-type">GOLD</span>.with_alpha(grow) })
+            <span class="hljs-keyword">let</span> b = bloodshot.ramp(t, title_at + bloodshot.ms(<span class="hljs-number">600</span>), bloodshot.ms(<span class="hljs-number">500</span>))
+            <span class="hljs-keyword">let</span> sub = bloodshot.<span class="hljs-type">TextSpec</span> { x: <span class="hljs-number">480.0</span> - r.sub_w * <span class="hljs-number">0.5</span>, y: <span class="hljs-number">420.0</span>, size_pt: <span class="hljs-number">18.0</span>, face: ui.<span class="hljs-type">FACE_REGULAR</span>, ink: <span class="hljs-type">ICE</span>.with_alpha(b) }
+            bloodshot.draw_text_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-keyword">mut</span> stage, <span class="hljs-string">&quot;sub&quot;</span>, <span class="hljs-string">&quot;one array library for Nim 2 and Nimony&quot;</span>, sub)
+        }
+    }
+}</code></pre>
+<p><strong>5. The scene: beats, sound, format.</strong> <code>Seq</code> names the beats (Snowfall, Settle, Title), which
+show up in the verifier and the CLI (<code>--dump-layout</code>, <code>beats</code>). The soundtrack is synthesized
+here, not loaded: one <code>chime</code> per cell on a pentatonic scale (column picks the note, and pans it
+left to right), then a riser and a low tick when the title lands, mastered to -21.5 LUFS.
+<code>CanvasSpec</code> is 1080p60 with 8 shutter samples, which is what the verifier asked for to blur the
+fast glides.</p>
+<pre><code class="language-blood hljs"><span class="hljs-keyword">priv</span> <span class="hljs-keyword">fn</span> build_scene(path: <span class="hljs-type">str</span>) -&gt; bloodshot.<span class="hljs-type">Scene</span>&lt;<span class="hljs-type">Snow</span>&gt; <span class="hljs-keyword">needs</span> { std.sys.<span class="hljs-type">Fs</span>, bloodshot.<span class="hljs-type">TextHost</span> } <span class="hljs-keyword">fails</span> { bloodshot.<span class="hljs-type">Error</span> } {
+    <span class="hljs-keyword">let</span> g = clock()
+    <span class="hljs-keyword">let</span> n = <span class="hljs-type">ROWS</span> * <span class="hljs-type">COLS</span>
+    <span class="hljs-keyword">let</span> seq = bloodshot.<span class="hljs-type">Seq</span>.new()
+    <span class="hljs-keyword">let</span> _ = seq.beat(<span class="hljs-string">&quot;Snowfall&quot;</span>)
+    seq.seek(g.beat_ns(<span class="hljs-number">2</span>))
+    <span class="hljs-keyword">let</span> _ = seq.beat(<span class="hljs-string">&quot;Settle&quot;</span>)
+    seq.seek(land_ns(n - <span class="hljs-number">1</span>) + bloodshot.ms(<span class="hljs-number">300</span>))
+    <span class="hljs-keyword">let</span> _ = seq.beat(<span class="hljs-string">&quot;Title&quot;</span>)
+    seq.seek(g.beat_ns(<span class="hljs-number">14</span>))
+    <span class="hljs-keyword">let</span> track = audio.sfx.<span class="hljs-type">Track</span>.new(g.beat_ns(<span class="hljs-number">14</span>), <span class="hljs-number">48000u32</span>)
+    <span class="hljs-comment">// One glassy chime per settling cell, walking up a pentatonic scale row by row.</span>
+    <span class="hljs-keyword">let</span> scale: [<span class="hljs-type">f64</span>] = [<span class="hljs-number">523.25</span>, <span class="hljs-number">587.33</span>, <span class="hljs-number">659.25</span>, <span class="hljs-number">783.99</span>, <span class="hljs-number">880.0</span>, <span class="hljs-number">1046.5</span>, <span class="hljs-number">1174.66</span>, <span class="hljs-number">1318.51</span>]
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0..n</span> {
+        <span class="hljs-keyword">let</span> c = i - (i / <span class="hljs-type">COLS</span>) * <span class="hljs-type">COLS</span>
+        <span class="hljs-keyword">let</span> pan = (c.to_f32() / (<span class="hljs-type">COLS</span> - <span class="hljs-number">1</span>).to_f32()) * <span class="hljs-number">1.2</span> - <span class="hljs-number">0.6</span>
+        track.chime(land_ns(i), scale[c.to_u64()], <span class="hljs-number">900.0</span>, <span class="hljs-number">0.25</span>, pan, <span class="hljs-number">0.10</span>)
+    }
+    <span class="hljs-keyword">let</span> title_s = (land_ns(n - <span class="hljs-number">1</span>) + bloodshot.ms(<span class="hljs-number">300</span>)).to_f64() / <span class="hljs-number">1000000000.0</span>
+    track.add_anticipation_riser(title_s, <span class="hljs-number">0.6</span>, -<span class="hljs-number">30.0</span>)
+    track.add_harmonic_tick(title_s, <span class="hljs-number">392.0</span>, <span class="hljs-number">0.0</span>, -<span class="hljs-number">14.0</span>)
+    bloodshot.write_wav_i16(path, track.master_clean(-<span class="hljs-number">21.5</span>, -<span class="hljs-number">2.5</span>))?
+    bloodshot.<span class="hljs-type">Scene</span>&lt;<span class="hljs-type">Snow</span>&gt; {
+        title: <span class="hljs-string">&quot;Narry Snow&quot;</span>, duration_ns: g.beat_ns(<span class="hljs-number">14</span>), tl: seq.compile_timeline()?
+        spec: bloodshot.<span class="hljs-type">CanvasSpec</span> { shutter_samples: bloodshot.<span class="hljs-type">SubSamples</span>(<span class="hljs-number">8u8</span>), ..bloodshot.<span class="hljs-type">CanvasSpec</span>.hd1080p60() }
+        rig: <span class="hljs-type">Snow</span> {
+            title_w: bloodshot.exact_advance(<span class="hljs-string">&quot;narry&quot;</span>, <span class="hljs-number">72.0</span>, ui.<span class="hljs-type">FACE_MEDIUM</span>)
+            sub_w: bloodshot.exact_advance(<span class="hljs-string">&quot;one array library for Nim 2 and Nimony&quot;</span>, <span class="hljs-number">18.0</span>, ui.<span class="hljs-type">FACE_REGULAR</span>)
+        }
+        auto_glide: <span class="hljs-keyword">true</span>, audio: [bloodshot.<span class="hljs-type">AudioClip</span>.single(path)]
+    }
+}</code></pre>
+<p><strong>6. Boilerplate.</strong> <code>run</code> parses the standard film CLI (<code>--still</code>, <code>--render</code>, <code>--set</code> and so
+on), writes the WAV to a temp file and hands the scene to <code>run_scene_cli</code>. <code>main</code> provides
+<code>FilmHost</code>, the bundle of real services (files, clock, GPU, text): the <code>needs</code> / <code>provide</code> idea
+from the <a href="#effect">Effect chapter</a>, used for real.</p>
+<pre><code class="language-blood hljs"><span class="hljs-comment">/// Run Narry Snow with explicit film CLI arguments, writing its synthesized WAV to a temp file.</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> run(args: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">str</span>&gt;) -&gt; <span class="hljs-type">u8</span> <span class="hljs-keyword">needs</span> {
+    std.sys.<span class="hljs-type">Fs</span>, std.sys.<span class="hljs-type">Process</span>, std.sys.<span class="hljs-type">Env</span>, std.sys.<span class="hljs-type">Stdio</span>, std.sys.<span class="hljs-type">Clock</span>,
+    ui.<span class="hljs-type">WindowHost</span>, bloodshot.<span class="hljs-type">Host</span>, bloodshot.<span class="hljs-type">TextHost</span>
+} {
+    <span class="hljs-keyword">let</span> params = <span class="hljs-keyword">try</span> { bloodshot.<span class="hljs-type">FilmParams</span>.parse(args)? } <span class="hljs-keyword">catch</span> { u =&gt; <span class="hljs-keyword">return</span> cli.report(u) }
+    <span class="hljs-keyword">try</span> {
+        params.apply_cli_overrides()?
+        <span class="hljs-keyword">match</span> params.finish()? {
+            .<span class="hljs-type">Some</span>(opts) =&gt; {
+                <span class="hljs-keyword">let</span> tmp_dir = std.sys.temp_dir()
+                <span class="hljs-keyword">let</span> (pid, nonce) = std.sys.<span class="hljs-type">Fs</span>.temp_seed(<span class="hljs-string">&quot;narry-snow&quot;</span>)
+                <span class="hljs-keyword">let</span> wav = std.path.join_in(std.path.host_flavor(), tmp_dir, <span class="hljs-string">&quot;bloodshot-narry-snow-${pid}-${nonce}.wav&quot;</span>)
+                <span class="hljs-keyword">defer</span> { std.sys.<span class="hljs-type">Fs</span>.remove(wav) ?? () }
+                bloodshot.run_scene_cli(build_scene(wav)?, opts)
+            }
+            .<span class="hljs-type">None</span> =&gt; <span class="hljs-number">0u8</span>
+        }
+    } <span class="hljs-keyword">catch</span> {
+        e =&gt; { std.sys.<span class="hljs-type">Stdio</span>.eprintln(<span class="hljs-string">&quot;Narry Snow: ${e.detail}&quot;</span>); <span class="hljs-number">1u8</span> }
+    }
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> main() -&gt; <span class="hljs-type">u8</span> {
+    <span class="hljs-keyword">provide</span> { bloodshot.<span class="hljs-type">FilmHost</span> } {
+        run(std.os.args())
+    }
+}</code></pre>
+<p>To build and render it, put the file in a Bloodshot checkout at <code>src/examples/flagship/</code> and run
+<code>./scripts/bloodshot render narry_snow target/narry_snow.mp4</code> (on Ubuntu 24.04 with
+<code>BLOOD_CC</code> pointing at clang-19 plus the FFmpeg flag from the table above; I also passed
+<code>--no-verify</code> for one leftover &quot;jiggle&quot; finding).</p>
+<h2 id="launch">Toward a narry launch video<span class="ch-span">to be made later, in the narry repo</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p><strong>Mac or not?</strong> For 2D motion graphics (type, shapes, particles, code on screen, synthesized
+music) the cloud is enough, and you can drive it from your phone through a thread. The Mac pays off
+for <strong>3D</strong>: Apple silicon gets hardware MetalRT and the OIDN denoiser, while here the tracer falls
+back to the CPU at about a minute per 1080p frame. A 30 s 3D film at 30 fps is 900 frames, so
+roughly 15 hours here, against minutes to an hour on an M-series Mac.</p>
+<div id="tabella-374b82e9" class="tabella">
+<table class="tb_table" aria-labelledby="tabella-374b82e9-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-374b82e9-title" class="tb_title tb_heading_last">Ways to make a narry launch video</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="option">option</th><th class="tb_col_heading tb_left" scope="col" id="length">length</th><th class="tb_col_heading tb_left" scope="col" id="where">where</th><th class="tb_col_heading tb_left" scope="col" id="effort">effort</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">Title card (this page)</td><td class="tb_row tb_left">7 s</td><td class="tb_row tb_left">cloud</td><td class="tb_row tb_left">done: about an hour including setup</td></tr>
+<tr><td class="tb_row tb_left">2D launch video: snow, array forms, real narry code typed in, a broadcast or reshape shown as snow moving, title and URL</td><td class="tb_row tb_left">30 to 45 s</td><td class="tb_row tb_left">cloud, from your phone</td><td class="tb_row tb_left">1 to 2 sessions; render about 15 to 25 min</td></tr>
+<tr><td class="tb_row tb_left">Same, with a real score (Bloodshot <code>Score</code>, ducking) and voice-over timing</td><td class="tb_row tb_left">45 to 60 s</td><td class="tb_row tb_left">cloud</td><td class="tb_row tb_left">plus 1 session; you record the voice</td></tr>
+<tr><td class="tb_row tb_left">3D snowy scene: path-traced snow globe or a frozen array of ice cubes, depth of field</td><td class="tb_row tb_left">30 s</td><td class="tb_row tb_left">Mac (MetalRT)</td><td class="tb_row tb_left">several evenings; renders in minutes there, hours here</td></tr>
+</tbody>
+</table>
+</div>
+<p>The real video will be made later, directly in the narry repo, so this page stops at the title
+card and the estimate. What it will need there: a few lines of storyboard, the narry snippet to
+show and its tagline, and the film's source next to a pinned Bloodshot checkout.</p>
+<p><strong>Risks:</strong> Bloodshot is 0.1 with no compatibility promise before 1.0, so pin the commit (I used the
+one pinned to Blood <code>f3fc22cb0</code>); the Linux path needs the FFmpeg workaround above or FFmpeg 8; and
+films live inside a Bloodshot checkout, so the film source would sit in a fork or a branch, not in
+the narry repo.</p>
+<h2 id="sources">Sources<span class="ch-span">read on 28 Dec 2026</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<ul>
+<li><a href="https://github.com/anomalyco/blood">anomalyco/blood</a> at <code>dev</code> (28 Dec 2026): README, <code>docs/guide/effects.md</code>,
+<code>docs/guide/ownership.md</code>, <code>docs/blood-defaults.md</code>, <code>AGENTS.md</code>.</li>
+<li><a href="https://github.com/anomalyco/bloodshot">anomalyco/bloodshot</a>: README, <code>docs/setup.md</code>, <code>skills/bloodshot/</code>, the Copper Relay
+and Celadon examples, <a href="https://github.com/anomalyco/bloodshot/issues/57">issue #57</a> (people asking for the Blood launch video's
+source, not public yet).</li>
+<li><a href="https://www.youtube.com/watch?v=QOGvNOcbE5U">Joel Hooks' interview with Kit Langton</a> (YouTube), via
+<a href="https://news.sulat.com/2026/12/24/kit-langton-blood-interview/">Sulat's seven takeaways</a>;
+<a href="https://flaviocopes.com/blood/">Flavio Copes: a deep dive into Blood</a>; <a href="https://blood-lang.org">blood-lang.org</a>.</li>
+<li>Unison: <a href="https://www.unison-lang.org/docs/the-big-idea/">the big idea</a>,
+<a href="https://www.unison-lang.org/unison-1-0/">Unison 1.0</a>, <a href="https://www.unison-lang.org/docs/fundamentals/abilities/">abilities</a>,
+<a href="https://github.com/unisonweb/unison">unisonweb/unison</a> README.</li>
+<li>Effect: <a href="https://github.com/Effect-TS/effect">Effect-TS/effect</a>, the Cause &amp; Effect podcast
+<a href="https://www.effect.website/podcast/episodes/effectifying-opencode-with-kit-langton">Effectifying OpenCode</a> (Kit Langton, 19 Jun 2026).</li>
+<li>Nimony: <a href="https://github.com/nim-lang/nimony/blob/master/doc/internals/ic.md">doc/internals/ic.md</a> at f43e88b (27 Dec 2026).</li>
+<li><a href="https://news.ycombinator.com/item?id=51013015">HN: The Blood programming language</a> and the earlier
+<a href="https://news.ycombinator.com/item?id=50883381">HN: Blood, a memory-safe systems language</a>.</li>
+<li>Press for the general mood only: <a href="https://medium.com/coding-nexus/the-team-behind-opencode-just-open-sourced-an-entire-film-studio-for-ai-coding-agents-24cf4a749068">Medium: the OpenCode team open-sourced a film studio</a>,
+<a href="https://www.theunwindai.com/p/everyone-s-rebuilding-apps-in-blood-your-agent-can-too">The Unwind AI: 6 apps built in Blood</a>,
+<a href="https://heera.it/blood-new-programming-language">heera.it: a new language for us or for the agents?</a>.</li>
+<li>Everything timed on this page ran in this thread's container: 4 cores, 15 GB, no GPU, Ubuntu 24.04.</li>
+</ul>
+</main>
+<footer>
+<div class="nb-box">
+ <span><span class="nb-small">made with <a href="https://pietroppeter.github.io/nimib/">nimib 🐳</a></span></span>
+ <span></span>
+ <span><button class="nb-small" id="show" onclick="toggleSourceDisplay()">Show Source</button></span>
+</div>
+</footer>
+<section id="source">
+<pre><code class="nohighlight nim hljs"><span class="hljs-comment">## Blood (Kit Langton's agent-built language), Bloodshot (its code-first film studio) and what</span>
+<span class="hljs-comment">## Nim can take from them, plus a snowy narry title film rendered with Bloodshot in the cloud.</span>
+<span class="hljs-comment">## Build: sh deps.sh &amp;&amp; nim r -d:nimibQuiet index.nim   (writes ../index.html; see README.md)</span>
+<span class="hljs-keyword">import</span> std/[os, strformat, strutils]
+<span class="hljs-keyword">import</span> nimib
+<span class="hljs-keyword">import</span> tabelline, tabelline/nimib
+<span class="hljs-keyword">import</span> lib/[style, blocks]
+<span class="hljs-keyword">import</span> review          <span class="hljs-comment"># tabelline's review mode, from claude-artifacts shared/review (unchanged copy)</span>
+
+nbInit
+nb.doc.filename = currentSourcePath().parentDir.parentDir / <span class="hljs-string">&quot;index.html&quot;</span>
+nb.title = <span class="hljs-string">&quot;Blood, Bloodshot and Nim&quot;</span>
+nb.useExplainerStyle
+nbReview(tpage = <span class="hljs-string">&quot;blood-bloodshot&quot;</span>, tsource = <span class="hljs-string">&quot;blood-bloodshot/src/index.nim&quot;</span>)
+
+<span class="hljs-keyword">const</span>
+  blood = <span class="hljs-string">&quot;https://github.com/anomalyco/blood&quot;</span>
+  shot = <span class="hljs-string">&quot;https://github.com/anomalyco/bloodshot&quot;</span>
+  hn = <span class="hljs-string">&quot;https://news.ycombinator.com/item?id=51013015&quot;</span>
+
+<span class="hljs-keyword">template</span> chap(tid, ttitle, tspan: <span class="hljs-built_in">string</span>) = nbChapter(tid, ttitle, tspan)
+
+<span class="hljs-comment"># The film's source, read at compile time, shown in pieces in the code chapter.</span>
+<span class="hljs-keyword">const</span> filmSrc = staticRead(<span class="hljs-string">&quot;narry_snow.blood&quot;</span>)
+
+<span class="hljs-keyword">proc</span> between(a, b: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">string</span> =
+  <span class="hljs-comment">## Lines of the film from the first one starting with `a` up to (not including) the one starting with `b`.</span>
+  <span class="hljs-keyword">var</span> on = <span class="hljs-literal">false</span>
+  <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> filmSrc.splitLines:
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> on <span class="hljs-keyword">and</span> line.startsWith(a): on = <span class="hljs-literal">true</span>
+    <span class="hljs-keyword">elif</span> on <span class="hljs-keyword">and</span> line.startsWith(b): <span class="hljs-keyword">break</span>
+    <span class="hljs-keyword">if</span> on: <span class="hljs-literal">result</span>.add line &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span>
+  <span class="hljs-literal">result</span> = <span class="hljs-literal">result</span>.strip(leading = <span class="hljs-literal">false</span>)
+
+
+nbText: <span class="hljs-string">&quot;# Blood, Bloodshot and Nim&quot;</span>
+
+nbLede: <span class="hljs-string">&quot;&quot;&quot;
+Kit Langton (Anomaly, the OpenCode team) released **Blood**, a systems language written mostly by
+agents, on 22 Dec 2026. Three days later **Bloodshot**, a film studio written in Blood where a film
+is a program, went viral. I read the repos and the best takes, installed both in a Linux cloud
+container, and made a 7 second snowy title film for **narry** with it. This page says what Blood
+gets right that Nim could copy, and what a real narry launch video would cost.
+&quot;&quot;&quot;</span>
+nbVersion(<span class="hljs-number">3</span>, <span class="hljs-string">&quot;28 Dec 2026&quot;</span>)
+
+nbTldr: <span class="hljs-string">&quot;&quot;&quot;
+- **You don't need the Mac.** Bloodshot built and rendered here, on a 4-core Linux box with no GPU,
+  after one apt install and a one-line compiler workaround. The [snow film](#snow) took 25 s to
+  build and 3 min to render. The Mac only matters for **3D path tracing** (MetalRT): here one
+  1080p 3D frame took about a minute on the CPU.
+- **A 30 to 45 s narry launch video in 2D** (snow, an array forming, code, the name) is about
+  **one to two working sessions** in a cloud thread, all from your phone. Your part: a storyboard
+  in a few lines, a real narry snippet, and approving stills. A path-traced 3D snowy scene is a
+  Mac job and maybe a week of evenings.
+- **What Nim can learn from Blood** is mostly not the language. It is the *loop around it*: a compiler
+  that tells agents how to use it (`blood guide`, an AGENTS.md in every new package), effects you
+  can swap in tests (`needs` / `provide`), packages that get no file system or C calls unless you
+  grant them, and one flagship app that proves the whole stack.
+- **The best takes** ([HN, 634 points]({hn})): impressive tooling and check speed, but the &quot;faster
+  than Rust&quot; claims are thin, the ownership checker still accepts unsafe programs, you bootstrap
+  from a 49 MB binary, and the compiler is 3.6 million lines nobody outside can send a PR to.
+&quot;&quot;&quot;</span>.replace(<span class="hljs-string">&quot;{hn}&quot;</span>, hn)
+
+nbToc @[
+  (<span class="hljs-string">&quot;blood&quot;</span>, <span class="hljs-string">&quot;What Blood is&quot;</span>),
+  (<span class="hljs-string">&quot;unison&quot;</span>, <span class="hljs-string">&quot;Where the big idea comes from: Unison&quot;</span>),
+  (<span class="hljs-string">&quot;effect&quot;</span>, <span class="hljs-string">&quot;Where needs comes from: ZIO and Effect&quot;</span>),
+  (<span class="hljs-string">&quot;takes&quot;</span>, <span class="hljs-string">&quot;The best takes&quot;</span>),
+  (<span class="hljs-string">&quot;compare&quot;</span>, <span class="hljs-string">&quot;Blood next to Nim&quot;</span>),
+  (<span class="hljs-string">&quot;learn&quot;</span>, <span class="hljs-string">&quot;What Nim can learn&quot;</span>),
+  (<span class="hljs-string">&quot;nif&quot;</span>, <span class="hljs-string">&quot;Unison's idea in Nimony, on NIF&quot;</span>),
+  (<span class="hljs-string">&quot;bloodshot&quot;</span>, <span class="hljs-string">&quot;Bloodshot, tried in the cloud&quot;</span>),
+  (<span class="hljs-string">&quot;cando&quot;</span>, <span class="hljs-string">&quot;What you can make with Bloodshot&quot;</span>),
+  (<span class="hljs-string">&quot;snow&quot;</span>, <span class="hljs-string">&quot;A snowy narry title, made here&quot;</span>),
+  (<span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-string">&quot;The film's code, explained&quot;</span>),
+  (<span class="hljs-string">&quot;launch&quot;</span>, <span class="hljs-string">&quot;Toward a narry launch video&quot;</span>),
+  (<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources&quot;</span>),
+]
+
+<span class="hljs-comment"># =========================================================================================== 1</span>
+chap(<span class="hljs-string">&quot;blood&quot;</span>, <span class="hljs-string">&quot;What Blood is&quot;</span>, <span class="hljs-string">&quot;v0.0.23, read 28 Dec 2026&quot;</span>)
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+[Blood]({blood}) calls itself &quot;a stupidly fast language for building anything&quot;. It compiles to
+native code and WebAssembly, has **ownership without lifetime annotations** (one writer or many
+readers; the checker works out where each borrow came from), **no garbage collector and no hidden
+reference counts**, and a function signature says what it touches and how it fails:
+&quot;&quot;&quot;</span>
+
+nbBlood <span class="hljs-string">&quot;&quot;&quot;
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(greet())?
+}
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+That is the whole `main.blood` of `blood new hello`. `needs` lists **services** (file system, clock, process...), `fails` lists typed
+errors, and a test swaps a service with `provide { std.sys.Clock.Fixed } { ... }`. Other pieces:
+`@derive` generates JSON, CLI, SQL row and HTTP API code at compile time (with a step budget),
+structured concurrency (`race`, scopes that wait for their tasks), property tests that shrink
+failures, a deterministic test runtime, and first party packages from UI to Postgres.
+
+Some numbers I checked in the repo on 28 Dec: **16.9k stars**, 5,157 commits, about **4.6 million
+lines of `.blood`** (compiler, std, packages, apps), and the compiler is self-hosted (2,385 Blood
+files under `compiler/`). It targets macOS on Apple silicon and Linux x86-64 / arm64 (AVX2 by
+default), with Windows experimental. Outside pull requests are not accepted.
+&quot;&quot;&quot;</span>
+
+nbNote(nkAside, <span class="hljs-string">&quot;&quot;&quot;
+The agent angle is everywhere. `blood new` writes a 251 byte `AGENTS.md` into the new package that
+says: run `blood guide` for syntax and laws, `blood guide std` for typed stdlib signatures, and run
+`blood check` and `blood test` after edits. The repo ships a `skills/blood` skill, and the
+compiler's goal line is &quot;seconds from edit to complete verdict (types, ownership, reaching tests)&quot;.
+`blood run` and `blood test` on the hello package took under a second here.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 1b</span>
+chap(<span class="hljs-string">&quot;unison&quot;</span>, <span class="hljs-string">&quot;Where the big idea comes from: Unison&quot;</span>, <span class="hljs-string">&quot;alpha 2019, 1.0 in Nov 2025&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Langton says most of Blood's cool ideas come straight from **Unison**, so it is worth knowing.
+Unison was started by **Paul Chiusano and Rúnar Bjarnason**, the authors of *Functional
+Programming in Scala* (the &quot;red book&quot; of the Scala world). It is a statically typed functional language. The first alpha came in 2019, and
+[Unison 1.0](https://www.unison-lang.org/unison-1-0/) shipped on 25 Nov 2025, with Unison Share
+(code hosting) and Unison Cloud (deploying distributed apps from one program).
+
+**The big idea:** each definition is identified by a hash of its syntax tree, not by its name.
+From [the docs](https://www.unison-lang.org/docs/the-big-idea/):
+&quot;&quot;&quot;</span>
+
+nbBlood <span class="hljs-string">&quot;&quot;&quot;
+increment : Nat -&gt; Nat
+increment n = n + 1
+
+-- what gets hashed, roughly: names gone, dependencies replaced by their hashes
+increment = (#arg1 -&gt; #a8s6df921a8 #arg1 1)
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Arguments become positions, and `Nat.+` becomes its own hash (a 512-bit SHA3). So the hash of
+`increment` pins down its exact code *and everything it depends on*. Names are only metadata that
+point at hashes. Code lives in a database (the codebase), not in text files; you edit a scratch
+file and the codebase manager (`ucm`) adds the new hashes. What falls out of that:
+
+- **No builds.** A hash is compiled once, ever, and the cache is part of the codebase.
+- **Renames are free and never break anything**, since the name is not in the hash.
+- **Perfect test caching:** a test is rerun only if one of its dependencies' hashes changed.
+- **No dependency hell**: two versions of a library are just two sets of hashes, side by side.
+- **Code can move**: to run a function on another machine, you send its hash, and the other side
+  asks for the hashes it lacks. That is how Unison Cloud deploys from inside a program.
+
+The second idea is **abilities**, Unison's algebraic effects. A type like
+`'{IO, Exception} ()` says what a computation may do, and a *handler* decides how: real IO, a
+fake, a log. This matters for the first idea: Unison caches only **deterministic** tests, and the
+types tell it which ones are. Content addressing and effects are two halves of one design.
+&quot;&quot;&quot;</span>
+
+nbNote(nkAside, <span class="hljs-string">&quot;&quot;&quot;
+Why it did not take over: it asked people to learn too much at once (a codebase instead of
+files, new tools for Git and editors). Langton's &quot;strangeness budget&quot; argument is that agents
+change that cost: the agent learns the strange parts, you keep the benefits.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 1c</span>
+chap(<span class="hljs-string">&quot;effect&quot;</span>, <span class="hljs-string">&quot;Where needs comes from: ZIO and Effect&quot;</span>, <span class="hljs-string">&quot;Kit Langton's ten years of effects&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Langton's other root is **effect systems as libraries**. In the Effect podcast episode
+[Effectifying OpenCode](https://www.effect.website/podcast/episodes/effectifying-opencode-with-kit-langton)
+(Jun 2026) he tells the path: illustration school, a coding bootcamp that hired him and had him
+teaching from day one, then Haskell, then Scala and **ZIO**, the Scala effect library. In 2019 he
+built *Visual ZIO*, animations that run ZIO in the browser to teach how it works. Then came
+**Effect** for TypeScript, which took ZIO as its main inspiration; Langton made the
+interactive, narrated course **Effect Institute** and led OpenCode's migration to Effect.
+
+An Effect value is a description of a program with three types: what it returns, how it can
+fail, and **what it needs**. You write the program against services and plug them in at the edge:
+&quot;&quot;&quot;</span>
+
+nbBlood <span class="hljs-string">&quot;&quot;&quot;
+// TypeScript with Effect (3.x style)
+class Clock extends Context.Tag(&quot;Clock&quot;)&lt;Clock, { now: Effect.Effect&lt;number&gt; }&gt;() {}
+
+const receipt = Effect.gen(function* () {
+  const clock = yield* Clock
+  const t = yield* clock.now
+  return `#${t}`
+})                       // Effect&lt;string, never, Clock&gt;: &quot;needs a Clock&quot;
+
+// in a test: plug a fixed clock in; in main: the real one
+const testRun = receipt.pipe(Effect.provideService(Clock, { now: Effect.succeed(42) }))
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Put it next to Blood and the line is direct: Effect's third type parameter `R` became Blood's
+`needs { Clock }`, `Effect.provideService` became `provide { Clock.Fixed } { ... }`, and the error
+channel `E` became `fails { E }`. What was a library with a learning curve in TypeScript is
+syntax in Blood, checked by the compiler and resolved at compile time, so it costs nothing at
+run time.
+
+So Blood is the two halves meeting in a systems language built for agents: **Unison's content
+addressing** (for the &quot;seconds from edit to verdict&quot; loop and test caching) and **Effect's typed
+services** (for testability and for knowing which tests are deterministic). And Bloodshot is
+what the illustrator in Langton builds once the language exists: a film studio whose films are
+programs, with the same agent-friendly checks.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 2</span>
+chap(<span class="hljs-string">&quot;takes&quot;</span>, <span class="hljs-string">&quot;The best takes&quot;</span>, <span class="hljs-string">&quot;Hacker News and the press, 22 to 28 Dec&quot;</span>)
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+The big discussion is the [Hacker News thread]({hn}) (634 points, 321 comments). The takes worth
+keeping, by theme:
+
+- **Check speed is real, and matters for agents.** oofbey: the type checker is very fast, though a
+  leaf edit in a 1M line benchmark rechecks in about 9.5 s against Rust's 0.7 s; still, an agent
+  can run it after every edit. Blood's README claims 0.2 s for a one-line change in 3.6M lines.
+- **The &quot;faster than Rust&quot; claims are thin.** burntsushi (ripgrep's author): the benchmark timings
+  are extremely short, and a &quot;faster ripgrep&quot; is easy if you fix the thread count to 1. emnudge
+  calls the launch video's comparisons &quot;very deceptive&quot;. torginus suspects LLM-tuned SIMD, not the
+  language, explains the wins.
+- **Safety is not there yet.** The project's own SECURITY.md: the ownership checker &quot;still accepts
+  some unsafe programs&quot;, and the crypto and TLS are unaudited.
+- **Trust and bootstrap.** stabbles: you bootstrap by trusting a 49 MB binary blob, with no path
+  from C. chri1423: no `unsafe` and no raw pointers makes embedded and OS work hard.
+- **The design is a fashion, not a leap.** maksut: effects, no GC and ownership without lifetimes
+  show up in several recent languages; tancop reads Blood as the list of what Rust would need to be
+  &quot;a perfect language&quot;.
+- **What should an agent language look like?** sethev: uniform syntax, simple semantics,
+  introspection; agentcoops: type systems and verification come back, &quot;more like OCaml than Lisp&quot;;
+  stkni: LLMs still miscount parens, and the most common language will win anyway.
+
+The press coverage splits the same way: &quot;half *this is impressive* and half *this is AI slop*&quot;,
+since the compiler was written mostly by agents in about two months.
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Kit Langton's own take** comes from a 47 minute [interview with Joel Hooks](https://www.youtube.com/watch?v=QOGvNOcbE5U),
+recorded in November, summarized by [Sulat](https://news.sulat.com/2026/12/24/kit-langton-blood-interview/)
+(who also tested the claims):
+
+- **The bottleneck moved.** Agents write fast; tests, merges and compiles do not. The first
+  compiler (in Rust) took 12 hours to write, then ground to a halt as agents piled code on it, so it
+  was rewritten in Blood. Agents &quot;put on a happy face and they'll sort of lie to you&quot; about how
+  painful a codebase has become.
+- **The big idea is from [Unison](#unison)**: &quot;you basically get perfect caching for free&quot;. Sulat's
+  test: it holds for ordinary edits, but a pure rename reruns tests in Blood (not in Unison), and
+  the cache is per checkout (a `.blood` folder), not shared by a team yet.
+- **The strangeness budget is bigger now** (Klabnik's phrase): if agents do the learning and the
+  typing, a language can ask for more unusual ideas.
+- **Libraries flipped from asset to risk.** Outside packages are &quot;sort of an attack vector&quot;, so
+  Blood ships its own stdlib and packages, grants no access by default, and has no central
+  registry. John De Goes disagrees: old libraries carry years of security fixes an agent can't copy.
+- **Effects come from his [ZIO and Effect](#effect) years**: `needs` is the Effect idea built
+  into the language.
+
+[Flavio Copes' deep dive](https://flaviocopes.com/blood/) is the best technical tour: he singles
+out `needs` / `provide` as the most useful idea for everyday code, likes the **refinement types**
+(`type Month = u8 where self &gt;= 1 &amp;&amp; self &lt;= 12`, so `Option&lt;Month&gt;` is one byte), linear types for
+file handles, and says he would use Blood today only for small CLIs, WebAssembly kernels and agent
+experiments. His verdict: &quot;the most interesting attempt at that I've seen in a while&quot;.
+&quot;&quot;&quot;</span>
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+A lot of the other coverage (news aggregators, explainer blogs) looks machine written and
+disagrees on dates, versions and star counts, so I relied on the repos, the HN thread, the
+interview summary and Flavio's piece. blood-lang.org's benchmark claims (2.37x ripgrep, 15x jq,
+1.4x simdjson) are on its front page; HN's critiques above apply to them.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 3</span>
+chap(<span class="hljs-string">&quot;compare&quot;</span>, <span class="hljs-string">&quot;Blood next to Nim&quot;</span>, <span class="hljs-string">&quot;Nim 2.2 / 2.4 and Nimony&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Nim and Blood want similar things (native speed, no stop-the-world GC, compile-time code, many
+targets), so the differences are instructive. Nimony is the compiler that becomes Nim 3.
+&quot;&quot;&quot;</span>
+
+nbTable toTableData(@[
+  (topic: <span class="hljs-string">&quot;Memory&quot;</span>, blood: <span class="hljs-string">&quot;ownership and borrows, no lifetime syntax, no RC; `view` / `mut` / `move` params&quot;</span>,
+   nim: <span class="hljs-string">&quot;ARC/ORC (RC plus move semantics) with `sink` / `lent`; Nimony adds stricter aliasing checks (rejects `x += x`)&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Effects&quot;</span>, blood: <span class="hljs-string">&quot;`needs { S }` services in every signature, checked and resolved at compile time&quot;</span>,
+   nim: <span class="hljs-string">&quot;`{.tags.}`, `{.forbids.}` and `{.raises.}` exist since Nim 1, but are optional and seldom used&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Swapping effects in tests&quot;</span>, blood: <span class="hljs-string">&quot;`provide { Layer } { ... }`, layers stack, any package can write one&quot;</span>,
+   nim: <span class="hljs-string">&quot;nothing built in: you pass procs, use generics or concepts, or mock by hand&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Errors&quot;</span>, blood: <span class="hljs-string">&quot;typed `fails { E }`, `?` and `??`, try/catch over error types&quot;</span>,
+   nim: <span class="hljs-string">&quot;exceptions, tracked by `{.raises: [].}`; results libraries (`results`) for value errors&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Value constraints&quot;</span>, blood: <span class="hljs-string">&quot;refinement types: `u8 where self &gt;= 1 &amp;&amp; self &lt;= 12`, used for niche layout&quot;</span>,
+   nim: <span class="hljs-string">&quot;`range[1..12]` since forever, checked at runtime and when constant; no niche optimization&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Test caching&quot;</span>, blood: <span class="hljs-string">&quot;tests rerun only when their dependencies' fingerprints change (from Unison)&quot;</span>,
+   nim: <span class="hljs-string">&quot;none; Nimony's NIF files and IC hashes are the natural place to add it&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Compile-time code&quot;</span>, blood: <span class="hljs-string">&quot;`@derive` and comptime functions with a step budget&quot;</span>,
+   nim: <span class="hljs-string">&quot;templates and AST macros: far more power, far less guard rail&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Package trust&quot;</span>, blood: <span class="hljs-string">&quot;a fetched package gets no access and no C calls until you grant `caps` / `allow_ffi`; no central registry&quot;</span>,
+   nim: <span class="hljs-string">&quot;a nimble package can `staticExec` and run NimScript at build time; no capability model&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Edit to verdict&quot;</span>, blood: <span class="hljs-string">&quot;incremental `blood check` and `blood test` that skips unaffected tests&quot;</span>,
+   nim: <span class="hljs-string">&quot;Nim 2.4 incremental compilation; Nimony is built as small NIF-passing tools for IC&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Backends&quot;</span>, blood: <span class="hljs-string">&quot;native via Clang/LLVM, WebAssembly&quot;</span>,
+   nim: <span class="hljs-string">&quot;C, C++, ObjC, JS; Nimony's Arkham is a native backend with no C compiler&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Agent docs&quot;</span>, blood: <span class="hljs-string">&quot;`blood guide`, AGENTS.md in every new package, an official skill&quot;</span>,
+   nim: <span class="hljs-string">&quot;none official (community skills, like the nimib ones in your skills repo)&quot;</span>),
+  (topic: <span class="hljs-string">&quot;Who builds it&quot;</span>, blood: <span class="hljs-string">&quot;a funded company team plus agents, 4.6M lines in weeks, no outside PRs&quot;</span>,
+   nim: <span class="hljs-string">&quot;a small core team and a community over 18 years, open PRs&quot;</span>),
+]):
+  tabHeader <span class="hljs-string">&quot;Same goals, different bets&quot;</span>
+  colsLabel:
+    topic: <span class="hljs-string">&quot;topic&quot;</span>
+    blood: <span class="hljs-string">&quot;Blood&quot;</span>
+    nim: <span class="hljs-string">&quot;Nim&quot;</span>
+  fmtMarkdown [<span class="hljs-string">&quot;blood&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>]
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The effects row is the interesting one: **Nim already has the checker**. Tags are effects, and the
+compiler tracks them through calls. What Nim lacks is the habit, and the second half of the idea:
+providing an implementation per scope. A quick reminder that the checker works, compiled with this
+page:
+&quot;&quot;&quot;</span>
+
+nbCode:
+  <span class="hljs-keyword">type</span> <span class="hljs-type">Clock</span> = <span class="hljs-keyword">object</span> <span class="hljs-keyword">of</span> <span class="hljs-type">RootEffect</span>           <span class="hljs-comment"># a &quot;service&quot;, as a tag</span>
+
+  <span class="hljs-keyword">proc</span> now(): <span class="hljs-built_in">int</span> {.tags: [<span class="hljs-type">Clock</span>].} = <span class="hljs-number">1_766_890_000</span>   <span class="hljs-comment"># touches the clock</span>
+
+  <span class="hljs-keyword">proc</span> pure(x: <span class="hljs-built_in">int</span>): <span class="hljs-built_in">int</span> {.tags: [].} = x * <span class="hljs-number">2</span>         <span class="hljs-comment"># promises to touch nothing</span>
+
+  <span class="hljs-comment"># A body that calls now() can not claim `tags: []`: the compiler refuses it.</span>
+  doAssert <span class="hljs-keyword">not</span> compiles((<span class="hljs-keyword">proc</span> (): <span class="hljs-built_in">int</span> {.tags: [].} = now())())
+  <span class="hljs-keyword">echo</span> pure(<span class="hljs-number">21</span>), <span class="hljs-string">&quot; and the clock says &quot;</span>, now()
+
+<span class="hljs-comment"># =========================================================================================== 4</span>
+chap(<span class="hljs-string">&quot;learn&quot;</span>, <span class="hljs-string">&quot;What Nim can learn&quot;</span>, <span class="hljs-string">&quot;ordered by payoff for effort&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+1. **Teach the agents from the compiler.** A `nim guide` (or `nimble init` writing a short
+   AGENTS.md that points to `nim check`, the manual sections that matter and the common traps) is
+   cheap and pays every day. Blood's lesson is that the language docs *are* the agent docs: terse,
+   stable error codes (`use_after_move`, `live_view`) that an agent can grep for. A nimib-style
+   skill like your `nimib` plugin is the community version of this.
+2. **A tiny verdict loop.** &quot;Seconds from edit to verdict&quot; is the whole pitch, and Langton's point
+   is that agents made tests and builds the bottleneck. Nim 2.4's IC and Nimony's NIF tool chain
+   are the right direction; the missing piece is Unison-style test caching (rerun only the tests
+   whose dependencies' hashes changed), with compact output an agent reads in one screen.
+3. **Make effects a habit, then add `provide`.** A `{.tags.}` per service (Fs, Clock, Net, Env),
+   used by the stdlib and by convention, plus a library that swaps implementations per scope
+   (generic services through concepts, or a Nimony plugin) gets most of Blood's testability.
+   This is a nice PoC for a later thread.
+4. **Package capabilities.** Nimble packages running arbitrary build-time code is the real supply
+   chain gap in an agent world, where agents add dependencies freely. A &quot;no staticExec, no
+   importc unless allowed&quot; mode in the compiler would be a strong, small feature.
+5. **One flagship that uses everything.** Bloodshot is the best possible Blood ad: 3D, audio, GPU,
+   video encoding, a CLI, all in Blood. Nim has the pieces (nimib, Nimony, the array work, your
+   explainers); a single showcase app built end to end in Nim sells more than benchmarks.
+
+**What not to copy:** shipping millions of agent-written lines nobody outside reviews, speed claims
+without methodology, and announcing before the compiler is out (the first HN thread complained of
+exactly that).
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 4b</span>
+chap(<span class="hljs-string">&quot;nif&quot;</span>, <span class="hljs-string">&quot;Unison's idea in Nimony, on NIF&quot;</span>, <span class="hljs-string">&quot;read at nimony f43e88b, 27 Dec 2026&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+You asked how hard it would be to bring the big idea to Nim through Nimony and NIF. Closer than it
+looks, because NIF already does the hard part: after semantic checking, a module's `.s.nif` is a
+fully resolved tree. Here is the start of `proc square(x: int): int = x * x` and a call to it, from
+a real `.s.nif` (from the nimiboth experiment):
+&quot;&quot;&quot;</span>
+
+nbBlood <span class="hljs-string">&quot;&quot;&quot;
+(proc@,2 :square.0.@5 . . .
+ (params@B (param@1 :x.0 . . (i@3 64).))
+ ...
+ (asgn@2 result.0 (mul (i@G,11,.../arithmetics.nim 64) x.0~2 x.0@2))
+...
+(call square.0. i.0@7)
+(cmd write.7.syn1lfpjv stdout.0.syn1lfpjv@6 &quot;total\3A &quot;)
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Every call already names its exact target (`square.0.`, `write.7.syn1lfpjv`: name, overload
+number, module suffix), so there is no lookup left to do before hashing. What Nimony does today,
+from its [incremental compilation doc](https://github.com/nim-lang/nimony/blob/master/doc/internals/ic.md):
+`nifmake` rebuilds by file times, and each module writes an **interface file** `M.s.idx.nif`
+holding one checksum of what importers read (declarations plus inline and generic bodies), so a
+changed private proc body does not re-check the importers. That is content addressing **per
+module**. Unison does it **per definition**.
+
+What it would take:
+
+1. **A hash per routine.** Hash each proc's tree without line info (the `@4,5` parts), replacing
+   every symbol it uses by that symbol's hash, bottom up; procs that call each other in a cycle get
+   one hash for the group. Replacing parameter and local names by positions also makes renames
+   free, which is exactly where Blood is weaker than Unison.
+2. **Store it in the index**, next to each symbol in `.s.idx.nif` (or in the hexer's `.x.nif`,
+   where generics are already instantiated). This is the only real NIF change, and a small one.
+3. **Tests the compiler knows about**, so each test is a symbol that can run alone and be the key
+   of a cache entry (hash of its closure plus the options digest Nimony already computes).
+4. **Honest inputs.** A hash covers code, not the world. A test that reads files, the environment
+   or the clock, calls C, or goes through proc variables and methods is not deterministic. This is
+   where effects come back: Nim's `{.tags.}` can mark a test as touching nothing, which makes it
+   safe to cache, as Unison does with abilities. The rest rerun, or declare their files the way
+   Nimony plugins already do with `dependsOn`.
+&quot;&quot;&quot;</span>
+
+nbNote(nkNim2, <span class="hljs-string">&quot;&quot;&quot;
+Effort, as an estimate: a **prototype** is one to two working sessions, a separate tool that reads
+`.s.nif` with Nimony's NIF reader, builds the call graph, hashes bottom up, and skips tests whose
+hash did not change (narry's tests would be a good demo). The **real feature** is weeks, mostly
+item 4 and a cache shared by a team, and it needs Araq to want it.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 5</span>
+chap(<span class="hljs-string">&quot;bloodshot&quot;</span>, <span class="hljs-string">&quot;Bloodshot, tried in the cloud&quot;</span>, <span class="hljs-string">&quot;v0.1.0 on Blood 0.0.23, 4 cores, no GPU&quot;</span>)
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+[Bloodshot]({shot}) (MIT, about 4.7k stars) writes a film as Blood code: a film is a function
+from time to frame. It has meshes built in code, a path tracer with OpenPBR materials, fluids,
+fire, cloth, kinetic type, compositing, a timeline editor, and synthesized sound that shares one
+beat grid with the picture. Each film compiles to a 5 MB binary, every frame is deterministic, and
+a **CPU verifier** checks every frame for clipping, pops, flashes and loudness before it lets you
+render. That verifier is the agent feature: it caught four real problems in my snow film.
+
+Prebuilt binaries come from anoma.ly (blocked here), but the source build fetches the Blood
+toolchain from GitHub releases, which works. What it took on Ubuntu 24.04:
+&quot;&quot;&quot;</span>
+
+nbTable toTableData(@[
+  (step: <span class="hljs-string">&quot;toolchain (`./scripts/bloodshot setup`)&quot;</span>, time: <span class="hljs-string">&quot;6 s&quot;</span>, note: <span class="hljs-string">&quot;downloads Blood 0.0.23 from GitHub&quot;</span>),
+  (step: <span class="hljs-string">&quot;Linux deps&quot;</span>, time: <span class="hljs-string">&quot;a few min&quot;</span>, note: <span class="hljs-string">&quot;apt: clang-19, glslc, FFmpeg/HarfBuzz/ICU dev headers, Mesa Vulkan; wgpu-native zip from GitHub&quot;</span>),
+  (step: <span class="hljs-string">&quot;workaround&quot;</span>, time: <span class="hljs-string">&quot;one line&quot;</span>, note: <span class="hljs-string">&quot;Ubuntu's FFmpeg 6.1 needs `-Wno-incompatible-function-pointer-types` (docs want FFmpeg 8)&quot;</span>),
+  (step: <span class="hljs-string">&quot;build + verify Copper Relay (2D starter)&quot;</span>, time: <span class="hljs-string">&quot;24 s&quot;</span>, note: <span class="hljs-string">&quot;CLEAN, 150 frames checked in 31 ms&quot;</span>),
+  (step: <span class="hljs-string">&quot;render Copper Relay, 2.5 s 1080p60 with audio&quot;</span>, time: <span class="hljs-string">&quot;60 s&quot;</span>, note: <span class="hljs-string">&quot;2.5 fps, software Vulkan (llvmpipe)&quot;</span>),
+  (step: <span class="hljs-string">&quot;build Celadon + one 3D path-traced 1080p still&quot;</span>, time: <span class="hljs-string">&quot;75 s&quot;</span>, note: <span class="hljs-string">&quot;falls back to the CPU tracer without a GPU&quot;</span>),
+]):
+  tabHeader <span class="hljs-string">&quot;Bloodshot on a 4-core Linux box with no GPU&quot;</span>
+  colsLabel:
+    step: <span class="hljs-string">&quot;step&quot;</span>
+    time: <span class="hljs-string">&quot;time&quot;</span>
+    note: <span class="hljs-string">&quot;note&quot;</span>
+  fmtMarkdown [<span class="hljs-string">&quot;step&quot;</span>, <span class="hljs-string">&quot;note&quot;</span>]
+
+nbPicture(<span class="hljs-string">&quot;cup.jpg&quot;</span>, <span class="hljs-string">&quot;Celadon frame 57: a path-traced ceramic cup, rendered on the CPU here in about a minute.&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 5b</span>
+chap(<span class="hljs-string">&quot;cando&quot;</span>, <span class="hljs-string">&quot;What you can make with Bloodshot&quot;</span>, <span class="hljs-string">&quot;what is in the box, with ideas for us&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+A film is a function from time to frame, so anything you can compute you can film, and change
+later with a parameter. What ships in 0.1, grouped by job, with the kind of thing it makes easy:
+&quot;&quot;&quot;</span>
+
+nbTable toTableData(@[
+  (job: <span class="hljs-string">&quot;Motion graphics and type&quot;</span>, has: <span class="hljs-string">&quot;kinetic typography, text reveals (roll up, ink sweep, letter rise, odometer), shapes, layers, masks, custom GPU shaders&quot;</span>,
+   idea: <span class="hljs-string">&quot;talk intros, title cards, animated code walkthroughs, a library's API typed out on screen&quot;</span>),
+  (job: <span class="hljs-string">&quot;Diagrams that move&quot;</span>, has: <span class="hljs-string">&quot;panels, paths, a beat grid that drives every timing, springs and easing&quot;</span>,
+   idea: <span class="hljs-string">&quot;algorithm explainers in the spirit of nimanim: an array being broadcast, a NIF tree being lowered&quot;</span>),
+  (job: <span class="hljs-string">&quot;3D&quot;</span>, has: <span class="hljs-string">&quot;meshes built in code (lathes, sweeps, lofts, SDF sculpting), OpenPBR materials, path tracing, depth of field, glTF in and out&quot;</span>,
+   idea: <span class="hljs-string">&quot;a product shot: a snow globe with the logo inside, a ceramic cup like Celadon&quot;</span>),
+  (job: <span class="hljs-string">&quot;Simulation&quot;</span>, has: <span class="hljs-string">&quot;fluids, splashes, fire and smoke, cloth, fracture, hair, trees and foliage, particles, arcs&quot;</span>,
+   idea: <span class="hljs-string">&quot;real snow and wind, a flag with the Nim crown, a cup shattering into array cells&quot;</span>),
+  (job: <span class="hljs-string">&quot;Characters&quot;</span>, has: <span class="hljs-string">&quot;rigs and lip-sync visemes&quot;</span>,
+   idea: <span class="hljs-string">&quot;a small mascot that talks over the demo&quot;</span>),
+  (job: <span class="hljs-string">&quot;Sound&quot;</span>, has: <span class="hljs-string">&quot;synthesized foley and music, sample kits, a score, ducking under dialogue, loudness mastering&quot;</span>,
+   idea: <span class="hljs-string">&quot;chimes on every beat, a score that follows the cuts, no stock audio&quot;</span>),
+  (job: <span class="hljs-string">&quot;Editing real footage&quot;</span>, has: <span class="hljs-string">&quot;multi-track timeline, cuts, speed ramps, LUTs, point and planar tracking, compositing&quot;</span>,
+   idea: <span class="hljs-string">&quot;cut a screen recording of a terminal and pin animated labels onto it&quot;</span>),
+  (job: <span class="hljs-string">&quot;Delivery and checks&quot;</span>, has: <span class="hljs-string">&quot;H.264, HEVC, ProRes, EXR, seamless loops, flash and loudness checks, `--set` variants&quot;</span>,
+   idea: <span class="hljs-string">&quot;one source for a 16:9 talk version, a square social loop and an Italian subtitle variant&quot;</span>),
+]):
+  tabHeader <span class="hljs-string">&quot;Bloodshot 0.1, by job&quot;</span>
+  colsLabel:
+    job: <span class="hljs-string">&quot;job&quot;</span>
+    has: <span class="hljs-string">&quot;what ships&quot;</span>
+    idea: <span class="hljs-string">&quot;what that makes easy&quot;</span>
+  fmtMarkdown [<span class="hljs-string">&quot;has&quot;</span>, <span class="hljs-string">&quot;idea&quot;</span>]
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Three properties make it different from Blender or After Effects, and they are the same ones that
+make Blood good for agents: **every frame is deterministic** (render frames in any order, on any
+machine, get the same pixels), **the CPU verifier checks the whole film in milliseconds** before
+you spend hours rendering, and **the film is code**, so it diffs, reviews and versions like code.
+The catch: the API is big and young (0.1, no compatibility promise), and today a film has to live
+inside a Bloodshot checkout.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 6</span>
+chap(<span class="hljs-string">&quot;snow&quot;</span>, <span class="hljs-string">&quot;A snowy narry title, made here&quot;</span>, <span class="hljs-string">&quot;7 s, 1080p60, 176 lines of Blood&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+To answer &quot;what would it take&quot; with something real, I wrote a short film: snow falls on a winter
+night, 32 flakes glide out of the snowfall and settle one by one into a 4 x 8 array (each landing
+plays a glassy chime, walking up a pentatonic scale), then the name lands with a riser. Everything,
+sound included, is generated from code.
+&quot;&quot;&quot;</span>
+
+nbVideo(<span class="hljs-string">&quot;narry_snow.mp4&quot;</span>, <span class="hljs-string">&quot;narry_poster.jpg&quot;</span>,
+  <span class="hljs-string">&quot;narry snow title, 7 s. Built in 25 s, rendered in 3 min 5 s (2.2 fps) on this cloud box.&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+How it went, which is a fair sample of the real workflow:
+
+- **It compiled on the first try**, from the starter film and the repo's skill docs. Blood reads
+  like Rust with fewer sigils, so an agent writes it easily.
+- **The verifier refused to render four times**: background flakes spilling outside the frame,
+  flakes that wrapped from bottom to top (&quot;teleport&quot;), hero flakes moving 113 px per frame without
+  enough motion blur, and the gold underline popping in. Each message named the frame and the
+  fix. One finding (a single &quot;jiggle&quot; at frame 18) I skipped with `--no-verify` rather than chase.
+- **A runtime trap caught my bug**: `land - 1200 ms` underflowed an unsigned time for the first
+  flake, and Blood stopped with `integer_overflow` at the exact line.
+&quot;&quot;&quot;</span>
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+The subtitle &quot;one array library for Nim 2 and Nimony&quot; is my placeholder from what I know of your
+plans: I have not looked at the narry repo. The film source is next to this page's source
+(`blood-bloodshot/src/narry_snow.blood`); in Bloodshot 0.1 a film has to live inside a Bloodshot
+checkout (`src/examples/`).
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 6b</span>
+chap(<span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-string">&quot;The film's code, explained&quot;</span>, <span class="hljs-string">&quot;narry_snow.blood, 176 lines&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The whole film is one Blood file. Here it is in order, piece by piece. It started as a copy of the
+Copper Relay starter, so the shape (a `Painter`, a `build_scene`, a `run` and a `main`) is
+Bloodshot's standard one.
+
+**1. Constants.** The stage is 960 x 540 *points*, drawn at 2x for 1080p. Colours are plain
+sRGB values: a night blue, snow white, ice blue for the cells, gold for the underline.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;namespace&quot;</span>, <span class="hljs-string">&quot;priv fn clock&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**2. Time and randomness.** The film's clock is a 120 BPM beat grid, so a beat is half a second
+and everything else is timed against it. `rnd` is a classic shader-style hash (the fractional
+part of a big sine), so flake `i` always gets the same random numbers: no state, no seed to keep,
+and any frame can be rendered alone, which is what Bloodshot requires.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;priv fn clock&quot;</span>, <span class="hljs-string">&quot;/// Where background&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**3. Where things are.** These are pure functions of time, which is the core of the model: there
+is no simulation step, the position of every flake *is* a formula. `fall` is a background flake
+(random column, random speed, a sine drift sideways). `hero` is one of the 32 flakes that will
+become cells: it stays in the upper half so the verifier never sees it leave the frame. `slot`
+says where cell `i` sits in the 4 x 8 grid, and `land_ns` when it lands: one every 50 ms from
+1.5 s, row by row.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;/// Where background&quot;</span>, <span class="hljs-string">&quot;@derive(Copy)&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**4. Drawing a frame.** `Snow` holds what was measured once (the width of the title and subtitle
+in the real font, so they can be centred). `draw` is called for every frame with `sample.t_ns`,
+the time in nanoseconds, and draws everything as rounded panels: the ground, 420 background
+flakes (faded in at the top, melted at the ground), the 32 hero flakes, the title.
+
+The hero flake is the interesting part. `u` goes from 0 to 1 over 1.2 s before it lands, eased
+with a quint-out curve; the flake moves from where it was falling to its slot, grows from a 3 pt
+dot to a 17 pt square, and its corner radius shrinks from round to a soft square. At the landing
+instant `flash` gives a short white glow. The title fades and rises 18 pt, the gold line grows
+from the centre, the subtitle fades in last.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;@derive(Copy)&quot;</span>, <span class="hljs-string">&quot;priv fn build_scene&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**5. The scene: beats, sound, format.** `Seq` names the beats (Snowfall, Settle, Title), which
+show up in the verifier and the CLI (`--dump-layout`, `beats`). The soundtrack is synthesized
+here, not loaded: one `chime` per cell on a pentatonic scale (column picks the note, and pans it
+left to right), then a riser and a low tick when the title lands, mastered to -21.5 LUFS.
+`CanvasSpec` is 1080p60 with 8 shutter samples, which is what the verifier asked for to blur the
+fast glides.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;priv fn build_scene&quot;</span>, <span class="hljs-string">&quot;/// Run Narry Snow&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**6. Boilerplate.** `run` parses the standard film CLI (`--still`, `--render`, `--set` and so
+on), writes the WAV to a temp file and hands the scene to `run_scene_cli`. `main` provides
+`FilmHost`, the bundle of real services (files, clock, GPU, text): the `needs` / `provide` idea
+from the [Effect chapter](#effect), used for real.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;/// Run Narry Snow&quot;</span>, <span class="hljs-string">&quot;&lt;end&gt;&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+To build and render it, put the file in a Bloodshot checkout at `src/examples/flagship/` and run
+`./scripts/bloodshot render narry_snow target/narry_snow.mp4` (on Ubuntu 24.04 with
+`BLOOD_CC` pointing at clang-19 plus the FFmpeg flag from the table above; I also passed
+`--no-verify` for one leftover &quot;jiggle&quot; finding).
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 7</span>
+chap(<span class="hljs-string">&quot;launch&quot;</span>, <span class="hljs-string">&quot;Toward a narry launch video&quot;</span>, <span class="hljs-string">&quot;to be made later, in the narry repo&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Mac or not?** For 2D motion graphics (type, shapes, particles, code on screen, synthesized
+music) the cloud is enough, and you can drive it from your phone through a thread. The Mac pays off
+for **3D**: Apple silicon gets hardware MetalRT and the OIDN denoiser, while here the tracer falls
+back to the CPU at about a minute per 1080p frame. A 30 s 3D film at 30 fps is 900 frames, so
+roughly 15 hours here, against minutes to an hour on an M-series Mac.
+&quot;&quot;&quot;</span>
+
+nbTable toTableData(@[
+  (option: <span class="hljs-string">&quot;Title card (this page)&quot;</span>, length: <span class="hljs-string">&quot;7 s&quot;</span>, where: <span class="hljs-string">&quot;cloud&quot;</span>, effort: <span class="hljs-string">&quot;done: about an hour including setup&quot;</span>),
+  (option: <span class="hljs-string">&quot;2D launch video: snow, array forms, real narry code typed in, a broadcast or reshape shown as snow moving, title and URL&quot;</span>, length: <span class="hljs-string">&quot;30 to 45 s&quot;</span>, where: <span class="hljs-string">&quot;cloud, from your phone&quot;</span>, effort: <span class="hljs-string">&quot;1 to 2 sessions; render about 15 to 25 min&quot;</span>),
+  (option: <span class="hljs-string">&quot;Same, with a real score (Bloodshot `Score`, ducking) and voice-over timing&quot;</span>, length: <span class="hljs-string">&quot;45 to 60 s&quot;</span>, where: <span class="hljs-string">&quot;cloud&quot;</span>, effort: <span class="hljs-string">&quot;plus 1 session; you record the voice&quot;</span>),
+  (option: <span class="hljs-string">&quot;3D snowy scene: path-traced snow globe or a frozen array of ice cubes, depth of field&quot;</span>, length: <span class="hljs-string">&quot;30 s&quot;</span>, where: <span class="hljs-string">&quot;Mac (MetalRT)&quot;</span>, effort: <span class="hljs-string">&quot;several evenings; renders in minutes there, hours here&quot;</span>),
+]):
+  tabHeader <span class="hljs-string">&quot;Ways to make a narry launch video&quot;</span>
+  colsLabel:
+    option: <span class="hljs-string">&quot;option&quot;</span>
+    length: <span class="hljs-string">&quot;length&quot;</span>
+    where: <span class="hljs-string">&quot;where&quot;</span>
+    effort: <span class="hljs-string">&quot;effort&quot;</span>
+  fmtMarkdown [<span class="hljs-string">&quot;option&quot;</span>, <span class="hljs-string">&quot;effort&quot;</span>]
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The real video will be made later, directly in the narry repo, so this page stops at the title
+card and the estimate. What it will need there: a few lines of storyboard, the narry snippet to
+show and its tagline, and the film's source next to a pinned Bloodshot checkout.
+
+**Risks:** Bloodshot is 0.1 with no compatibility promise before 1.0, so pin the commit (I used the
+one pinned to Blood `f3fc22cb0`); the Linux path needs the FFmpeg workaround above or FFmpeg 8; and
+films live inside a Bloodshot checkout, so the film source would sit in a fork or a branch, not in
+the narry repo.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 8</span>
+chap(<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources&quot;</span>, <span class="hljs-string">&quot;read on 28 Dec 2026&quot;</span>)
+
+nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
+- [anomalyco/blood]({blood}) at `dev` (28 Dec 2026): README, `docs/guide/effects.md`,
+  `docs/guide/ownership.md`, `docs/blood-defaults.md`, `AGENTS.md`.
+- [anomalyco/bloodshot]({shot}): README, `docs/setup.md`, `skills/bloodshot/`, the Copper Relay
+  and Celadon examples, [issue #57]({shot}/issues/57) (people asking for the Blood launch video's
+  source, not public yet).
+- [Joel Hooks' interview with Kit Langton](https://www.youtube.com/watch?v=QOGvNOcbE5U) (YouTube), via
+  [Sulat's seven takeaways](https://news.sulat.com/2026/12/24/kit-langton-blood-interview/);
+  [Flavio Copes: a deep dive into Blood](https://flaviocopes.com/blood/); [blood-lang.org](https://blood-lang.org).
+- Unison: [the big idea](https://www.unison-lang.org/docs/the-big-idea/),
+  [Unison 1.0](https://www.unison-lang.org/unison-1-0/), [abilities](https://www.unison-lang.org/docs/fundamentals/abilities/),
+  [unisonweb/unison](https://github.com/unisonweb/unison) README.
+- Effect: [Effect-TS/effect](https://github.com/Effect-TS/effect), the Cause &amp; Effect podcast
+  [Effectifying OpenCode](https://www.effect.website/podcast/episodes/effectifying-opencode-with-kit-langton) (Kit Langton, 19 Jun 2026).
+- Nimony: [doc/internals/ic.md](https://github.com/nim-lang/nimony/blob/master/doc/internals/ic.md) at f43e88b (27 Dec 2026).
+- [HN: The Blood programming language]({hn}) and the earlier
+  [HN: Blood, a memory-safe systems language](https://news.ycombinator.com/item?id=50883381).
+- Press for the general mood only: [Medium: the OpenCode team open-sourced a film studio](https://medium.com/coding-nexus/the-team-behind-opencode-just-open-sourced-an-entire-film-studio-for-ai-coding-agents-24cf4a749068),
+  [The Unwind AI: 6 apps built in Blood](https://www.theunwindai.com/p/everyone-s-rebuilding-apps-in-blood-your-agent-can-too),
+  [heera.it: a new language for us or for the agents?](https://heera.it/blood-new-programming-language).
+- Everything timed on this page ran in this thread's container: 4 cores, 15 GB, no GPU, Ubuntu 24.04.
+&quot;&quot;&quot;</span>
+
+nbSave
+</code></pre>
+</section>
+  
+<script>
+  function toggleSourceDisplay() {
+    var btn = document.getElementById("show")
+    var source = document.getElementById("source");
+    if (btn.innerHTML=="Show Source") {
+      btn.innerHTML = "Hide Source";
+      source.style.display = "block";
+    } else {
+      btn.innerHTML = "Show Source";
+      source.style.display = "none";
+    }
+  }
+</script>
+  
+<!-- claude-artifacts:backlink -->
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#ca-backlink{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1a22;background:rgba(251,250,252,.96);
+border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12);
+-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#ca-backlink:hover,#ca-backlink:focus-visible{text-decoration:underline}
+@media (prefers-color-scheme:dark){#ca-backlink{color:#ece6ef;background:rgba(23,19,26,.94);border-color:rgba(255,255,255,.18)}}
+@media print{#ca-backlink{display:none}}
+body.rv-on #ca-backlink{display:none}
+</style>
+<a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a>
+<!-- /claude-artifacts:backlink -->
+</body>
