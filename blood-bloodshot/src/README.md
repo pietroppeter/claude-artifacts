@@ -27,3 +27,7 @@ tables by [tabelline](https://pietroppeter.github.io/tabelline/).
   `pybridge.nim` (staticlib that replaces libnimfilm.a and embeds Python), `shot.py`, `narry_title.py`.
   Run with `NIMSHOT_FILM=/abs/path/narry_title.py` set; pyshot.so must sit next to the film.
 - Needs nimpy (github.com/yglukhov/nimpy, b95e7ca) on the path.
+- `tsshot/`: `tsbridge.nim` (nimshot + QuickJS-ng in one staticlib: `nim c --app:staticlib --noMain --mm:arc -d:release
+  --path:../nimshot -d:qjsDir=/path/to/quickjs -o:libnimfilm.a tsbridge.nim`), `tsshot.ts` (the typed API),
+  `narry_title.ts`. Check with `tsc -p .`, bundle with `bun build narry_title.ts --format=iife --outfile=film.js`,
+  run with `NIMSHOT_FILM=/abs/path/film.js`.

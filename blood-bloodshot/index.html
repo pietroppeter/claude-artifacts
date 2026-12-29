@@ -827,7 +827,7 @@ is a program, went viral. I read the repos and the best takes, installed both in
 container, and made a 7 second snowy title film for <strong>narry</strong> with it. This page says what Blood
 gets right that Nim could copy, and what a real narry launch video would cost.</p>
 </div>
-<p class="rv-enter"><span class="rv-version">Version 4 · updated 29 Dec 2026</span></p>
+<p class="rv-enter"><span class="rv-version">Version 5 · updated 29 Dec 2026</span></p>
 <div class="tldr"><span class="tldr-label">The short version</span><ul>
 <li><strong>You don't need the Mac.</strong> Bloodshot built and rendered here, on a 4-core Linux box with no GPU,
 after one apt install and a one-line compiler workaround. The <a href="#snow">snow film</a> took 25 s to
@@ -843,7 +843,8 @@ generic Blood player: Nim says what is where at each instant, Bloodshot does eve
 and a <a href="#scenes">15 s announcement</a> shows transpose, broadcast and sum, all written in Nim.
 Through nimpy the same library also makes <a href="#python">films in Python</a>; nobody has bound
 Bloodshot to Python before, and <a href="#pyways">which way is best</a> depends on whether Nim users
-share the library.</li>
+share the library. v5 adds <a href="#typescript">TypeScript</a>, through QuickJS embedded in the same
+Nim library, and a sketch of <a href="#announce">how to announce it</a>.</li>
 <li><strong>What Nim can learn from Blood</strong> is mostly not the language. It is the <em>loop around it</em>: a compiler
 that tells agents how to use it (<code>blood guide</code>, an AGENTS.md in every new package), effects you
 can swap in tests (<code>needs</code> / <code>provide</code>), packages that get no file system or C calls unless you
@@ -853,7 +854,7 @@ than Rust&quot; claims are thin, the ownership checker still accepts unsafe prog
 from a 49 MB binary, and the compiler is 3.6 million lines nobody outside can send a PR to.</li>
 </ul>
 </div>
-<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol><li><a href="#blood">What Blood is</a></li><li><a href="#unison">Where the big idea comes from: Unison</a></li><li><a href="#effect">Where needs comes from: ZIO and Effect</a></li><li><a href="#takes">The best takes</a></li><li><a href="#compare">Blood next to Nim</a></li><li><a href="#learn">What Nim can learn</a></li><li><a href="#nif">Unison's idea in Nimony, on NIF</a></li><li><a href="#bloodshot">Bloodshot, tried in the cloud</a></li><li><a href="#cando">What you can make with Bloodshot</a></li><li><a href="#snow">A snowy narry title, made here</a></li><li><a href="#code">The film's code, explained</a></li><li><a href="#nimshot">Films in Nim: nimshot</a></li><li><a href="#nimcode">The same title, in Nim</a></li><li><a href="#scenes">More for the announcement</a></li><li><a href="#player">How the Blood side works</a></li><li><a href="#python">Films in Python, through Nim</a></li><li><a href="#pyways">Bloodshot for Python: which way?</a></li><li><a href="#launch">Toward a narry launch video</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol><li><a href="#blood">What Blood is</a></li><li><a href="#unison">Where the big idea comes from: Unison</a></li><li><a href="#effect">Where needs comes from: ZIO and Effect</a></li><li><a href="#takes">The best takes</a></li><li><a href="#compare">Blood next to Nim</a></li><li><a href="#learn">What Nim can learn</a></li><li><a href="#nif">Unison's idea in Nimony, on NIF</a></li><li><a href="#bloodshot">Bloodshot, tried in the cloud</a></li><li><a href="#cando">What you can make with Bloodshot</a></li><li><a href="#snow">A snowy narry title, made here</a></li><li><a href="#code">The film's code, explained</a></li><li><a href="#nimshot">Films in Nim: nimshot</a></li><li><a href="#nimcode">The same title, in Nim</a></li><li><a href="#scenes">More for the announcement</a></li><li><a href="#player">How the Blood side works</a></li><li><a href="#python">Films in Python, through Nim</a></li><li><a href="#pyways">Bloodshot for Python: which way?</a></li><li><a href="#typescript">Films in TypeScript, through Nim</a></li><li><a href="#announce">Announcing it?</a></li><li><a href="#launch">Toward a narry launch video</a></li><li><a href="#sources">Sources</a></li></ol></nav>
 <h2 id="blood">What Blood is<span class="ch-span">v0.0.23, read 28 Dec 2026</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
 <p><a href="https://github.com/anomalyco/blood">Blood</a> calls itself &quot;a stupidly fast language for building anything&quot;. It compiles to
 native code and WebAssembly, has <strong>ownership without lifetime annotations</strong> (one writer or many
@@ -1948,6 +1949,111 @@ same by hand against the C API would be ctypes structs and a lot of care.</li>
 <p>C is the &quot;real&quot; Bloodshot-for-Python, and the wrong first step: most of the API would be wrapped
 before the first film, against a moving target. D is the honest answer for someone who just
 wants Python videos today. A is the fun one, and it is the one that already renders.</p>
+<h2 id="typescript">Films in TypeScript, through Nim<span class="ch-span">tsshot: 145 lines of Nim, 54 of TypeScript</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>The same trick works for TypeScript, and it is even tidier than Python. <strong>tsbridge</strong> is one Nim
+file that compiles <a href="https://github.com/quickjs-ng/quickjs">QuickJS</a> (a small JavaScript engine
+written in C, about 1.9 MB in the library) into nimshot's own static library. Your film is
+TypeScript, type-checked by <code>tsc</code> and bundled to one JavaScript file by <code>bun build</code>; at start the
+bridge runs it, and every <code>panel(...)</code> lands directly in nimshot. There is no second Nim runtime
+and no buffer copy, unlike the Python path: the JavaScript engine lives inside the Nim library.</p>
+<p>The draw function, now with typed option objects instead of keyword arguments:</p>
+<pre><code class="language-typescript">film(beat(<span class="hljs-number">14</span>), (t) =&gt; {
+  panel([<span class="hljs-string">"sky"</span>, <span class="hljs-number">0</span>], { x: <span class="hljs-type">0</span>, y: <span class="hljs-type">0</span>, w: <span class="hljs-type">W</span>, h: <span class="hljs-type">H</span> }, { fill: <span class="hljs-type">NIGHT</span> })
+  <span class="hljs-keyword">const</span> ground = <span class="hljs-number">26</span> + <span class="hljs-number">10</span> * ramp(t, <span class="hljs-number">0</span>, beat(<span class="hljs-number">12</span>))
+  panel([<span class="hljs-string">"ground"</span>, <span class="hljs-number">0</span>], { x: <span class="hljs-type">0</span>, y: <span class="hljs-type">H</span> - ground, w: <span class="hljs-type">W</span>, h: <span class="hljs-type">ground</span> }, { fill: <span class="hljs-type">SNOW</span>, alpha: <span class="hljs-type">0.92</span> })
+  snowfall(t, H - ground)
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; ROWS * COLS; i++) {
+    <span class="hljs-keyword">const</span> land = landAt(i), start = land - <span class="hljs-number">1.2</span>
+    <span class="hljs-keyword">const</span> u = easeOutCubic(ramp(t, start, <span class="hljs-number">1.2</span>)) <span class="hljs-comment">// 0 falling ... 1 seated in its slot</span>
+    <span class="hljs-keyword">const</span> [fx, fy] = hero(i, <span class="hljs-built_in">Math</span>.min(t, start))
+    <span class="hljs-keyword">const</span> [sx, sy] = slot(i)
+    <span class="hljs-keyword">const</span> half = <span class="hljs-number">3</span> + (CELL / <span class="hljs-number">2</span> - <span class="hljs-number">3</span>) * u <span class="hljs-comment">// a 3 pt dot grows to a 17 pt half-cell</span>
+    <span class="hljs-keyword">const</span> fill = mix(mix(SNOW, <span class="hljs-string">`</span><span class="hljs-string">${</span>ICE<span class="hljs-string">}</span><span class="hljs-string">47</span><span class="hljs-string">`</span>, u), SNOW, flash(t, land, <span class="hljs-number">0.5</span>)) <span class="hljs-comment">// "47": ice at 28% alpha</span>
+    panel([<span class="hljs-string">"cell"</span>, i], { x: <span class="hljs-type">fx</span> + (sx - fx) * u - half, y: <span class="hljs-type">fy</span> + (sy - fy) * u - half, w: <span class="hljs-type">2</span> * half, h: <span class="hljs-type">2</span> * half },
+          { fill, radius: <span class="hljs-type">half</span> * (<span class="hljs-number">1</span> - <span class="hljs-number">0.75</span> * u) })
+  }
+  <span class="hljs-keyword">const</span> titleAt = landAt(ROWS * COLS - <span class="hljs-number">1</span>) + <span class="hljs-number">0.3</span>
+  <span class="hljs-keyword">const</span> a = ramp(t, titleAt, <span class="hljs-number">0.5</span>)
+  text(<span class="hljs-string">"title"</span>, title, { x: <span class="hljs-type">W</span> / <span class="hljs-number">2</span>, y: <span class="hljs-type">318</span> + <span class="hljs-number">18</span> * (<span class="hljs-number">1</span> - easeOut(a)), center: <span class="hljs-type">true</span> }, { fill: <span class="hljs-type">SNOW</span>, alpha: <span class="hljs-type">a</span> })
+  <span class="hljs-keyword">const</span> grow = easeOut(ramp(t, titleAt + <span class="hljs-number">0.25</span>, <span class="hljs-number">0.6</span>))
+  panel([<span class="hljs-string">"line"</span>, <span class="hljs-number">0</span>], { x: <span class="hljs-type">W</span> / <span class="hljs-number">2</span> - <span class="hljs-number">80</span> * grow, y: <span class="hljs-type">406</span>, w: <span class="hljs-type">160</span> * grow, h: <span class="hljs-type">2</span> }, { fill: <span class="hljs-type">GOLD</span>, alpha: <span class="hljs-type">grow</span> })
+  text(<span class="hljs-string">"tagline"</span>, tagline, { x: <span class="hljs-type">W</span> / <span class="hljs-number">2</span>, y: <span class="hljs-type">420</span>, center: <span class="hljs-type">true</span> }, { fill: <span class="hljs-type">ICE</span>, alpha: <span class="hljs-type">ramp</span>(t, titleAt + <span class="hljs-number">0.6</span>, <span class="hljs-number">0.5</span>) })
+})
+</code></pre>
+<p>The API is a typed TypeScript module, <code>tsshot.ts</code>, over the natives the bridge installs. Colours
+are template-literal types, faces a union, and shapes take a <code>Box</code> and a <code>Paint</code>, so <code>tsc</code>
+catches a misspelt face or a missing height before anything renders:</p>
+<pre><code class="language-typescript"><span class="hljs-comment">/** A colour: "#rrggbb", or "#rrggbbaa" with alpha. */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> Color = <span class="hljs-string">`</span><span class="hljs-string">#</span><span class="hljs-string">${</span><span class="hljs-type">string</span><span class="hljs-string">}</span><span class="hljs-string">`</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> Face = <span class="hljs-string">"regular"</span> | <span class="hljs-string">"medium"</span> | <span class="hljs-string">"bold"</span> | <span class="hljs-string">"mono"</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> Label { <span class="hljs-keyword">readonly</span> id: <span class="hljs-type">number</span> }
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> Box { x: <span class="hljs-type">number</span>; y: <span class="hljs-type">number</span>; w: <span class="hljs-type">number</span>; h: <span class="hljs-type">number</span> }
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> Paint { fill: <span class="hljs-type">Color</span>; alpha?: <span class="hljs-type">number</span>; radius?: <span class="hljs-type">number</span> }
+
+<span class="hljs-comment">/** A rounded rectangle. `key` gives it an identity across frames ("cell", 3). */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> panel(key: [<span class="hljs-type">string</span>, <span class="hljs-type">number</span>], box: <span class="hljs-type">Box</span>, paint: <span class="hljs-type">Paint</span>): <span class="hljs-keyword">void</span> {
+  __nf.panel(key[<span class="hljs-number">0</span>], key[<span class="hljs-number">1</span>], box.x, box.y, box.w, box.h, paint.fill, paint.alpha ?? <span class="hljs-number">1</span>, paint.radius ?? <span class="hljs-number">0</span>)
+}
+</code></pre>
+<p>On the Nim side each native is a few lines: read the JavaScript arguments, call nimshot. A
+template hides the C signature QuickJS wants:</p>
+<pre><code class="language-nim">native(nPanel):   <span class="hljs-comment"># panel(name, i, x, y, w, h, fill, alpha, radius)</span>
+  panel(strAt(c, argc, argv, <span class="hljs-number">0</span>), int32At(<span class="hljs-number">1</span>), num(<span class="hljs-number">2</span>), num(<span class="hljs-number">3</span>), num(<span class="hljs-number">4</span>), num(<span class="hljs-number">5</span>),
+        parse(strAt(c, argc, argv, <span class="hljs-number">6</span>), num(<span class="hljs-number">7</span>)), num(<span class="hljs-number">8</span>))
+  jsUndefined
+</code></pre>
+<p><strong>Result.</strong> The TypeScript title gives the same frames as the Python one (67 dB PSNR against
+Nim, the same number as Python, since both write colours as hex while Nim used a float alpha)
+and the same single verifier finding. So the snow title now exists four times: Blood, Nim,
+Python, TypeScript, and all three non-Blood versions go through one Nim library and one Blood
+player.</p>
+<div id="tabella-675b24f3" class="tabella">
+<table class="tb_table" aria-labelledby="tabella-675b24f3-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-675b24f3-title" class="tb_title tb_heading_last">One snowy title, four languages</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="lang">language</th><th class="tb_col_heading tb_left" scope="col" id="file">file</th><th class="tb_col_heading tb_left" scope="col" id="lines">lines</th><th class="tb_col_heading tb_left" scope="col" id="through">how it reaches Bloodshot</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">Blood</td><td class="tb_row tb_left">narry_snow.blood</td><td class="tb_row tb_left">176</td><td class="tb_row tb_left">Bloodshot directly</td></tr>
+<tr><td class="tb_row tb_left">Nim</td><td class="tb_row tb_left">nimshot/narry_film.nim</td><td class="tb_row tb_left">73</td><td class="tb_row tb_left">nimshot (staticlib)</td></tr>
+<tr><td class="tb_row tb_left">Python</td><td class="tb_row tb_left">pyshot/narry_title.py</td><td class="tb_row tb_left">69</td><td class="tb_row tb_left">pyshot (nimpy) + pybridge (embeds CPython)</td></tr>
+<tr><td class="tb_row tb_left">TypeScript</td><td class="tb_row tb_left">tsshot/narry_title.ts</td><td class="tb_row tb_left">68</td><td class="tb_row tb_left">tsshot.ts + tsbridge (embeds QuickJS)</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="note aside"><span class="note-label">Aside</span><p>Why QuickJS and not Node? Node would be the natural host for a TypeScript user, but then Node is
+the main program and Bloodshot is not, so the film would have to go the other way (Node writes a
+tape file, way B below). Embedding an engine keeps one shape for every language: something
+answers the nine <code>bloodshot_nf_*</code> calls. QuickJS has no JIT, which does not matter here: the
+whole 7 s tape is a few thousand calls into <code>draw</code>.</p>
+</aside>
+<h2 id="announce">Announcing it?<span class="ch-span">an idea to prepare, not posted anywhere</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>&quot;Bloodshot for Python and TypeScript, in Nim&quot; makes a good headline, and the demo is real: one
+film, four languages, identical frames. Before announcing, three things are worth being honest
+about, and fixing where we can:</p>
+<ul>
+<li><strong>The name.</strong> Bloodshot is Anomaly's project, and its repo keeps a &quot;Zero Python&quot; rule.
+&quot;Bloodshot for Python&quot; would read as official. Better: <strong>nimshot, films for Bloodshot from Nim,
+Python and TypeScript</strong>, with a clear &quot;not affiliated&quot; line.</li>
+<li><strong>The setup.</strong> Today you need a Bloodshot checkout, a one-word patch to its <code>package.blood</code>, a
+Linux toolchain recipe, and an environment variable naming the film. To announce, it should be
+one command: a <code>nimshot</code> CLI (in Nim) that clones and pins Bloodshot, applies the patch, builds
+the right bridge and renders: <code>nimshot render film.ts</code>.</li>
+<li><strong>The coverage.</strong> Panels, text and synthesized sound cover the snow title and the array scenes,
+but not paths, gradients, images, 3D or <code>Score</code> music. One or two of those (paths and gradients)
+would make the demo films look less like rectangles.</li>
+</ul>
+<p>Effort to get there: the CLI and packaging are about <strong>one session</strong>; paths and gradients another;
+a short launch film showing the same scene from all four files, side by side, a third (it is made
+with nimshot itself, which is the best demo). A draft of the post:</p>
+<blockquote class="quote"><p><strong>nimshot: films for Bloodshot, from Nim, Python and TypeScript.</strong> Bloodshot (by Anomaly) made
+&quot;a film is a program&quot; real, in Blood. nimshot lets you write that program in Nim, Python or
+TypeScript: your <code>draw(t)</code> describes one instant, Bloodshot still does motion blur, its frame
+verifier, sound and encoding. Python goes through nimpy, TypeScript through an embedded QuickJS,
+both into one small Nim library, so a new primitive written once in Nim shows up in all three.
+Here is the same snowy title in four languages, with identical frames. Not affiliated with
+Anomaly.</p>
+<cite>a possible post, <a href="#announce">draft, 29 Dec 2026</a></cite></blockquote>
 <h2 id="launch">Toward a narry launch video<span class="ch-span">to be made later, in the narry repo</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
 <p><strong>Mac or not?</strong> For 2D motion graphics (type, shapes, particles, code on screen, synthesized
 music) the cloud is enough, and you can drive it from your phone through a thread. The Mac pays off
@@ -1999,6 +2105,8 @@ source, not public yet).</li>
 <li>nimshot sources: <code>blood-bloodshot/src/nimshot/</code> next to this page (nimshot.nim, narry_film.nim,
 narry_ops.nim, nimfilm.blood, build.nims, package.blood.patch) and <code>src/pyshot/</code> (pyshot.nim,
 pybridge.nim, shot.py, narry_title.py); <a href="https://github.com/yglukhov/nimpy">nimpy</a> at b95e7ca.</li>
+<li><code>src/tsshot/</code> (tsbridge.nim, tsshot.ts, narry_title.ts); <a href="https://github.com/quickjs-ng/quickjs">QuickJS-ng</a>
+0.19.0 at f7a7f07; TypeScript checked with <code>tsc</code> (strict), bundled with <code>bun build --format=iife</code>.</li>
 <li>Bloodshot ARCHITECTURE.md (&quot;Zero Python&quot;), and a web search on 29 Dec 2026 for Bloodshot
 bindings (none found; Blood issue #6526 &quot;Embed Python in Blood&quot; seen only as a search result).</li>
 <li>Everything timed on this page ran in this thread's container: 4 cores, 15 GB, no GPU, Ubuntu 24.04.</li>
@@ -2044,6 +2152,9 @@ nbReview(tpage = <span class="hljs-string">&quot;blood-bloodshot&quot;</span>, t
   pySrc = staticRead(<span class="hljs-string">&quot;pyshot/narry_title.py&quot;</span>)
   shotPySrc = staticRead(<span class="hljs-string">&quot;pyshot/shot.py&quot;</span>)
   bridgeSrc = staticRead(<span class="hljs-string">&quot;pyshot/pybridge.nim&quot;</span>)
+  tsSrc = staticRead(<span class="hljs-string">&quot;tsshot/narry_title.ts&quot;</span>)
+  tsApiSrc = staticRead(<span class="hljs-string">&quot;tsshot/tsshot.ts&quot;</span>)
+  tsBridgeSrc = staticRead(<span class="hljs-string">&quot;tsshot/tsbridge.nim&quot;</span>)
 
 <span class="hljs-keyword">proc</span> between(a, b: <span class="hljs-built_in">string</span>; src = filmSrc): <span class="hljs-built_in">string</span> =
   <span class="hljs-comment">## Lines of `src` from the first one starting with `a` up to (not including) the one starting with `b`.</span>
@@ -2064,7 +2175,7 @@ is a program, went viral. I read the repos and the best takes, installed both in
 container, and made a 7 second snowy title film for **narry** with it. This page says what Blood
 gets right that Nim could copy, and what a real narry launch video would cost.
 &quot;&quot;&quot;</span>
-nbVersion(<span class="hljs-number">4</span>, <span class="hljs-string">&quot;29 Dec 2026&quot;</span>)
+nbVersion(<span class="hljs-number">5</span>, <span class="hljs-string">&quot;29 Dec 2026&quot;</span>)
 
 nbTldr: <span class="hljs-string">&quot;&quot;&quot;
 - **You don't need the Mac.** Bloodshot built and rendered here, on a 4-core Linux box with no GPU,
@@ -2081,7 +2192,8 @@ nbTldr: <span class="hljs-string">&quot;&quot;&quot;
   and a [15 s announcement](#scenes) shows transpose, broadcast and sum, all written in Nim.
   Through nimpy the same library also makes [films in Python](#python); nobody has bound
   Bloodshot to Python before, and [which way is best](#pyways) depends on whether Nim users
-  share the library.
+  share the library. v5 adds [TypeScript](#typescript), through QuickJS embedded in the same
+  Nim library, and a sketch of [how to announce it](#announce).
 - **What Nim can learn from Blood** is mostly not the language. It is the *loop around it*: a compiler
   that tells agents how to use it (`blood guide`, an AGENTS.md in every new package), effects you
   can swap in tests (`needs` / `provide`), packages that get no file system or C calls unless you
@@ -2109,6 +2221,8 @@ nbToc @[
   (<span class="hljs-string">&quot;player&quot;</span>, <span class="hljs-string">&quot;How the Blood side works&quot;</span>),
   (<span class="hljs-string">&quot;python&quot;</span>, <span class="hljs-string">&quot;Films in Python, through Nim&quot;</span>),
   (<span class="hljs-string">&quot;pyways&quot;</span>, <span class="hljs-string">&quot;Bloodshot for Python: which way?&quot;</span>),
+  (<span class="hljs-string">&quot;typescript&quot;</span>, <span class="hljs-string">&quot;Films in TypeScript, through Nim&quot;</span>),
+  (<span class="hljs-string">&quot;announce&quot;</span>, <span class="hljs-string">&quot;Announcing it?&quot;</span>),
   (<span class="hljs-string">&quot;launch&quot;</span>, <span class="hljs-string">&quot;Toward a narry launch video&quot;</span>),
   (<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources&quot;</span>),
 ]
@@ -2939,6 +3053,96 @@ before the first film, against a moving target. D is the honest answer for someo
 wants Python videos today. A is the fun one, and it is the one that already renders.
 &quot;&quot;&quot;</span>
 
+<span class="hljs-comment"># =========================================================================================== 6i</span>
+chap(<span class="hljs-string">&quot;typescript&quot;</span>, <span class="hljs-string">&quot;Films in TypeScript, through Nim&quot;</span>, <span class="hljs-string">&quot;tsshot: 145 lines of Nim, 54 of TypeScript&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The same trick works for TypeScript, and it is even tidier than Python. **tsbridge** is one Nim
+file that compiles [QuickJS](https://github.com/quickjs-ng/quickjs) (a small JavaScript engine
+written in C, about 1.9 MB in the library) into nimshot's own static library. Your film is
+TypeScript, type-checked by `tsc` and bundled to one JavaScript file by `bun build`; at start the
+bridge runs it, and every `panel(...)` lands directly in nimshot. There is no second Nim runtime
+and no buffer copy, unlike the Python path: the JavaScript engine lives inside the Nim library.
+
+The draw function, now with typed option objects instead of keyword arguments:
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```typescript</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;film(beat(14)&quot;</span>, <span class="hljs-string">&quot;// The soundtrack&quot;</span>, tsSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The API is a typed TypeScript module, `tsshot.ts`, over the natives the bridge installs. Colours
+are template-literal types, faces a union, and shapes take a `Box` and a `Paint`, so `tsc`
+catches a misspelt face or a missing height before anything renders:
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```typescript</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;/** A colour&quot;</span>, <span class="hljs-string">&quot;/** A round dot&quot;</span>, tsApiSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+On the Nim side each native is a few lines: read the JavaScript arguments, call nimshot. A
+template hides the C signature QuickJS wants:
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;native(nPanel)&quot;</span>, <span class="hljs-string">&quot;native(nLabel)&quot;</span>, tsBridgeSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Result.** The TypeScript title gives the same frames as the Python one (67 dB PSNR against
+Nim, the same number as Python, since both write colours as hex while Nim used a float alpha)
+and the same single verifier finding. So the snow title now exists four times: Blood, Nim,
+Python, TypeScript, and all three non-Blood versions go through one Nim library and one Blood
+player.
+&quot;&quot;&quot;</span>
+
+nbTable toTableData(@[
+  (lang: <span class="hljs-string">&quot;Blood&quot;</span>, file: <span class="hljs-string">&quot;narry_snow.blood&quot;</span>, lines: <span class="hljs-string">&quot;176&quot;</span>, through: <span class="hljs-string">&quot;Bloodshot directly&quot;</span>),
+  (lang: <span class="hljs-string">&quot;Nim&quot;</span>, file: <span class="hljs-string">&quot;nimshot/narry_film.nim&quot;</span>, lines: <span class="hljs-string">&quot;73&quot;</span>, through: <span class="hljs-string">&quot;nimshot (staticlib)&quot;</span>),
+  (lang: <span class="hljs-string">&quot;Python&quot;</span>, file: <span class="hljs-string">&quot;pyshot/narry_title.py&quot;</span>, lines: <span class="hljs-string">&quot;69&quot;</span>, through: <span class="hljs-string">&quot;pyshot (nimpy) + pybridge (embeds CPython)&quot;</span>),
+  (lang: <span class="hljs-string">&quot;TypeScript&quot;</span>, file: <span class="hljs-string">&quot;tsshot/narry_title.ts&quot;</span>, lines: <span class="hljs-string">&quot;68&quot;</span>, through: <span class="hljs-string">&quot;tsshot.ts + tsbridge (embeds QuickJS)&quot;</span>),
+]):
+  tabHeader <span class="hljs-string">&quot;One snowy title, four languages&quot;</span>
+  colsLabel:
+    lang: <span class="hljs-string">&quot;language&quot;</span>
+    file: <span class="hljs-string">&quot;file&quot;</span>
+    lines: <span class="hljs-string">&quot;lines&quot;</span>
+    through: <span class="hljs-string">&quot;how it reaches Bloodshot&quot;</span>
+
+nbNote(nkAside, <span class="hljs-string">&quot;&quot;&quot;
+Why QuickJS and not Node? Node would be the natural host for a TypeScript user, but then Node is
+the main program and Bloodshot is not, so the film would have to go the other way (Node writes a
+tape file, way B below). Embedding an engine keeps one shape for every language: something
+answers the nine `bloodshot_nf_*` calls. QuickJS has no JIT, which does not matter here: the
+whole 7 s tape is a few thousand calls into `draw`.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 6j</span>
+chap(<span class="hljs-string">&quot;announce&quot;</span>, <span class="hljs-string">&quot;Announcing it?&quot;</span>, <span class="hljs-string">&quot;an idea to prepare, not posted anywhere&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+&quot;Bloodshot for Python and TypeScript, in Nim&quot; makes a good headline, and the demo is real: one
+film, four languages, identical frames. Before announcing, three things are worth being honest
+about, and fixing where we can:
+
+- **The name.** Bloodshot is Anomaly's project, and its repo keeps a &quot;Zero Python&quot; rule.
+  &quot;Bloodshot for Python&quot; would read as official. Better: **nimshot, films for Bloodshot from Nim,
+  Python and TypeScript**, with a clear &quot;not affiliated&quot; line.
+- **The setup.** Today you need a Bloodshot checkout, a one-word patch to its `package.blood`, a
+  Linux toolchain recipe, and an environment variable naming the film. To announce, it should be
+  one command: a `nimshot` CLI (in Nim) that clones and pins Bloodshot, applies the patch, builds
+  the right bridge and renders: `nimshot render film.ts`.
+- **The coverage.** Panels, text and synthesized sound cover the snow title and the array scenes,
+  but not paths, gradients, images, 3D or `Score` music. One or two of those (paths and gradients)
+  would make the demo films look less like rectangles.
+
+Effort to get there: the CLI and packaging are about **one session**; paths and gradients another;
+a short launch film showing the same scene from all four files, side by side, a third (it is made
+with nimshot itself, which is the best demo). A draft of the post:
+&quot;&quot;&quot;</span>
+
+nbQuote(<span class="hljs-string">&quot;&quot;&quot;
+**nimshot: films for Bloodshot, from Nim, Python and TypeScript.** Bloodshot (by Anomaly) made
+&quot;a film is a program&quot; real, in Blood. nimshot lets you write that program in Nim, Python or
+TypeScript: your `draw(t)` describes one instant, Bloodshot still does motion blur, its frame
+verifier, sound and encoding. Python goes through nimpy, TypeScript through an embedded QuickJS,
+both into one small Nim library, so a new primitive written once in Nim shows up in all three.
+Here is the same snowy title in four languages, with identical frames. Not affiliated with
+Anomaly.
+&quot;&quot;&quot;</span>, <span class="hljs-string">&quot;#announce&quot;</span>, <span class="hljs-string">&quot;draft, 29 Dec 2026&quot;</span>, <span class="hljs-string">&quot;a possible post&quot;</span>)
 <span class="hljs-comment"># =========================================================================================== 7</span>
 chap(<span class="hljs-string">&quot;launch&quot;</span>, <span class="hljs-string">&quot;Toward a narry launch video&quot;</span>, <span class="hljs-string">&quot;to be made later, in the narry repo&quot;</span>)
 
@@ -3001,6 +3205,8 @@ nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 - nimshot sources: `blood-bloodshot/src/nimshot/` next to this page (nimshot.nim, narry_film.nim,
   narry_ops.nim, nimfilm.blood, build.nims, package.blood.patch) and `src/pyshot/` (pyshot.nim,
   pybridge.nim, shot.py, narry_title.py); [nimpy](https://github.com/yglukhov/nimpy) at b95e7ca.
+- `src/tsshot/` (tsbridge.nim, tsshot.ts, narry_title.ts); [QuickJS-ng](https://github.com/quickjs-ng/quickjs)
+  0.19.0 at f7a7f07; TypeScript checked with `tsc` (strict), bundled with `bun build --format=iife`.
 - Bloodshot ARCHITECTURE.md (&quot;Zero Python&quot;), and a web search on 29 Dec 2026 for Bloodshot
   bindings (none found; Blood issue #6526 &quot;Embed Python in Blood&quot; seen only as a search result).
 - Everything timed on this page ran in this thread's container: 4 cores, 15 GB, no GPU, Ubuntu 24.04.
