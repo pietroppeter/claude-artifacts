@@ -1,0 +1,96 @@
+/// Clay Ball. One snowball sculpted in Nim (argilla.nim: a narry grid, lumps, thumb dents,
+/// fingerprints, Surface Nets), path-traced here with subsurface light: does it read as clay?
+namespace bloodshot.clayball
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+@derive(Copy)
+pub struct Table {
+    priv ball: bloodshot.MeshId
+    priv eye: bloodshot.MeshId
+    priv pupil: bloodshot.MeshId
+    priv sweep: bloodshot.MeshId
+    priv card: bloodshot.MeshId
+    /// Light under the surface, or none (CLAY_SSS=0): the comparison on the page.
+    priv sss: f32
+}
+
+priv fn expose(t: Table, mut s: bloodshot.Scene3D, cam: bloodshot.Camera3D) {
+    s.begin_shutter(cam, cam, bloodshot.Trace3D {
+        spp: 64u32, bounces: 6u32, sample_key: .Some(7u64)
+        denoise_passes: 3u32, coverage_filter: 0.62
+        environment: v(0.20, 0.23, 0.27), exposure: 1.0
+    })
+    // Plasticine: a waxy dielectric whose light wanders a millimetre or two under the surface.
+    let clay = bloodshot.Material3D {
+        albedo: v(0.09, 0.33, 0.55), roughness: 0.62, base_ior: 1.45
+        subsurface_radius: v(0.010, 0.016, 0.026).mul(t.sss)
+    }
+    s.instance(t.ball, bloodshot.Transform3D {}, clay)
+    for side in [-1.0f32, 1.0] {
+        let e = v(side * 0.07, 0.25, 0.165)
+        s.instance(t.eye, bloodshot.Transform3D.at(e), bloodshot.Material3D { albedo: v(0.92, 0.91, 0.88), roughness: 0.5 })
+        s.instance(t.pupil, bloodshot.Transform3D.at(e.add(v(0.0, 0.0, 0.032))), bloodshot.Material3D {
+            albedo: v(0.02, 0.02, 0.025), roughness: 0.08, clearcoat: 1.0, coat_roughness: 0.05
+        })
+    }
+    s.instance(t.sweep, bloodshot.Transform3D {}, bloodshot.Material3D { albedo: v(0.78, 0.84, 0.9), roughness: 0.85 })
+    let target = v(0.0, 0.18, 0.0)
+    let up = v(0.0, 1.0, 0.0)
+    s.area_light(t.card, v(-1.2, 1.6, 1.3), target, up, 1.0, 1.0, v(60.0, 58.0, 52.0))
+    s.area_light(t.card, v(1.5, 0.8, 0.8), target, up, 1.2, 1.2, v(12.0, 14.0, 18.0))
+}
+
+impl bloodshot.Painter for Table {
+    fn draw(r: Table, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("still", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let eye = bloodshot.v3(0.42, 0.38, 0.95)
+            let aim = bloodshot.v3(0.0, 0.2, 0.0)
+            // A macro lens: 100 mm at f/4 on a small sensor, focused on the eyes.
+            let cam = bloodshot.Camera3D.photograph(eye, aim, 0.95, 0.024, 0.045, 4.0)
+            expose(r, mut stage.scene3d, cam)
+        }
+    }
+}
+
+priv fn build_scene(obj: str, sss: f32) -> bloodshot.Scene<Table> needs { std.sys.Fs, std.sys.Env } fails { bloodshot.Error } {
+    let raw = try { std.sys.Fs.read(obj)? } catch { _ => fail bloodshot.err(bloodshot.ErrorKind.Io, "clayball: cannot read '$obj'") }
+    let text = std.text.from_utf8(raw) ?? ""
+    let g = bloodshot.Geometry3D {}
+    let table = Table {
+        ball: g.add(bloodshot.Mesh3D.obj(text)?)
+        eye: g.add(bloodshot.Mesh3D.sphere(0.042, 3u64))
+        pupil: g.add(bloodshot.Mesh3D.sphere(0.017, 2u64))
+        sweep: g.add(bloodshot.Mesh3D.cyclorama(8.0, 3.0, -2.0, 0.8, 3.0))
+        card: g.add(bloodshot.Mesh3D.panel()), sss
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Ball")
+    seq.seek(bloodshot.ms(1000))
+    bloodshot.Scene<Table> {
+        title: "Clay Ball", duration_ns: bloodshot.ms(1000), rig: move table, geometry: move g
+        spec: if (std.sys.Env.var("CLAY_SMALL") ?? "0") == "1" { bloodshot.CanvasSpec { scale: bloodshot.BackingScale.OneX, ..bloodshot.CanvasSpec.hd1080p60().with_size_px(bloodshot.EvenPx(960u32), bloodshot.EvenPx(540u32)) } } else { bloodshot.CanvasSpec.hd1080p60() }, tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => bloodshot.run_scene_cli(build_scene(std.sys.Env.var("CLAY_OBJ") ?? "ball.obj", if (std.sys.Env.var("CLAY_SSS") ?? "1") == "0" { 0.0 } else { 1.0 })?, opts)
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("Clay Ball: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}
