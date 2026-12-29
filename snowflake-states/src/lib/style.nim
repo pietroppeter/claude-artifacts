@@ -88,6 +88,8 @@ figure.file figcaption,figure.fig figcaption{font:700 .82rem/1.4 var(--font);col
 figure.fig{margin:1.2rem 0}
 figure.fig svg,figure.fig img{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
 figure.fig img.shot{max-width:22rem;margin:0 auto}
+.open-app{margin:1rem 0;font-size:.88rem;color:var(--muted)}
+.open-app a:first-child{display:inline-block;font:700 15px/1.2 var(--font);background:var(--ice);color:#fff;text-decoration:none;padding:.6rem .9rem;border-radius:8px;margin:0 .5rem .3rem 0}
 /* diagrams (diagrams.nim) */
 .dg-node{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
 .dg-label{font:700 12px var(--font);fill:var(--ink)}

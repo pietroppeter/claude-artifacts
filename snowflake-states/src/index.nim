@@ -49,8 +49,9 @@ nbText: """
 # Seven states, or 126,116? <span class="flake">❄</span>
 """
 
-nbLede """
-narry's snowflake app has a table of its states: seven of them, drawn as a diagram in its post.
+nbLede &"""
+[narry's snowflake app]({narryPost}) (the *A snowflake generating app* box in the post *narry 0.1*:
+type a text, press grow) has a table of its states: seven of them, drawn as a diagram in its post.
 Here is what a state machine is, played with a pot of water; what mratsim's **Synthesis** does with
 one in Nim; and then the snowflake app modelled whole, every state it can really be in visited by a
 small model checker written for this page, with what it found replayed in the real app.
@@ -89,6 +90,8 @@ nbTldr &"""
   stay small. For an agent it is the same, with one more gift: a counterexample is a test it can
   replay.
 """
+
+nbRawHtml &"""<p class="open-app"><a href="{narryPost}">❄ Open the snowflake app</a> <span>in the post <i>narry 0.1</i>, the app this page models · <a href="{appNim}">app.nim</a> · <a href="{statesNim}">states.nim</a></span></p>"""
 
 nbTocHere
 
@@ -219,7 +222,7 @@ rest of this page is about what that table does not see.
 nbText: &"""
 ## The snowflake app: the table says seven
 
-The app is the snowflake to press of the post [*narry 0.1*]({narryPost}): type a text, press
+The app is the snowflake to press of the post [*narry 0.1*]({narryPost}) ([open it]({narryPost}), it is the first box of the post): type a text, press
 *grow*, a crystal grows from it; after three different texts a button makes a batch of twelve small
 ones, then another lets it snow, in front of the page or behind it. Its moves are in
 [`states.nim`]({statesNim}), and the post draws them:
