@@ -67,6 +67,8 @@ figure.file figcaption,figure.fig figcaption{font:700 .82rem/1.4 var(--font);col
 figure.fig{margin:1.2rem 0}
 figure.fig svg,figure.fig img{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
 figure.fig img.shot{max-width:22rem;margin:0 auto}
+.open-app{margin:1rem 0;font-size:.88rem;color:var(--muted)}
+.open-app a:first-child{display:inline-block;font:700 15px/1.2 var(--font);background:var(--ice);color:#fff;text-decoration:none;padding:.6rem .9rem;border-radius:8px;margin:0 .5rem .3rem 0}
 /* diagrams (diagrams.nim) */
 .dg-node{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
 .dg-label{font:700 12px var(--font);fill:var(--ink)}
@@ -882,7 +884,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <h1>Seven states, or 126,116? <span class="flake">❄</span></h1>
-<div class="lede"><p>narry's snowflake app has a table of its states: seven of them, drawn as a diagram in its post.
+<div class="lede"><p><a href="https://pietroppeter.github.io/narry/devlog/narry-0-1/">narry's snowflake app</a> (the <em>A snowflake generating app</em> box in the post <em>narry 0.1</em>:
+type a text, press grow) has a table of its states: seven of them, drawn as a diagram in its post.
 Here is what a state machine is, played with a pot of water; what mratsim's <strong>Synthesis</strong> does with
 one in Nim; and then the snowflake app modelled whole, every state it can really be in visited by a
 small model checker written for this page, with what it found replayed in the real app.</p>
@@ -918,6 +921,7 @@ stay small. For an agent it is the same, with one more gift: a counterexample is
 replay.</li>
 </ul>
 </div>
+<p class="open-app"><a href="https://pietroppeter.github.io/narry/devlog/narry-0-1/">❄ Open the snowflake app</a> <span>in the post <i>narry 0.1</i>, the app this page models · <a href="https://github.com/pietroppeter/narry/blob/87bb22cd6019589a114f2126ad013884c8f42436/docs/devlog/data/narry_0_1/app.nim">app.nim</a> · <a href="https://github.com/pietroppeter/narry/blob/87bb22cd6019589a114f2126ad013884c8f42436/docs/devlog/data/narry_0_1/states.nim">states.nim</a></span></p>
 <nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#a-pot-of-water">A pot of water</a></li><li><a href="#synthesis-in-one-sitting">Synthesis, in one sitting</a><ol><li><a href="#what-you-write">What you write</a></li><li><a href="#run-it">Run it</a></li><li><a href="#what-it-writes-for-you">What it writes for you</a></li><li><a href="#where-it-shines-and-where-it-does-not">Where it shines, and where it does not</a></li></ol></li><li><a href="#the-snowflake-app-the-table-says-seven">The snowflake app: the table says seven</a></li><li><a href="#walk-every-path">Walk every path</a><ol><li><a href="#eight-rules">Eight rules</a></li></ol></li><li><a href="#explore-it">Explore it</a></li><li><a href="#back-in-the-real-app">Back in the real app</a></li><li><a href="#draw-it-so-it-stays-small">Draw it so it stays small</a></li><li><a href="#does-it-help">Does it help?</a><ol><li><a href="#and-for-an-agent">And for an agent</a></li></ol></li><li><a href="#other-things-like-this">Other things like this</a><ol><li><a href="#drawing-machines">Drawing machines</a></li><li><a href="#checking-machines">Checking machines</a></li><li><a href="#testing-from-a-model">Testing from a model</a></li><li><a href="#making-states-impossible">Making states impossible</a></li><li><a href="#in-nim">In Nim</a></li><li><a href="#state-machines-and-agents">State machines and agents</a></li></ol></li><li><a href="#what-it-would-take-in-narry">What it would take in narry</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="a-pot-of-water">A pot of water <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>A state machine is a few <strong>states</strong>, the <strong>events</strong> that can happen, and a rule for each state
 that says, for each event, which state comes next. Water is the example Synthesis itself uses: it
@@ -1100,7 +1104,7 @@ can feed Synthesis a tape of presses, as above, but the app does not live in one
 over is the habit it forces: <strong>name the states, name the events, write the moves in one place, and
 let a tool draw and check them.</strong> narry's <code>states.nim</code> already does that for the snowflake app. The
 rest of this page is about what that table does not see.</p><h2 id="the-snowflake-app-the-table-says-seven">The snowflake app: the table says seven <a class="toc-up" href="#contents">↑ Contents</a></h2>
-<p>The app is the snowflake to press of the post <a href="https://pietroppeter.github.io/narry/devlog/narry-0-1/"><em>narry 0.1</em></a>: type a text, press
+<p>The app is the snowflake to press of the post <a href="https://pietroppeter.github.io/narry/devlog/narry-0-1/"><em>narry 0.1</em></a> (<a href="https://pietroppeter.github.io/narry/devlog/narry-0-1/">open it</a>, it is the first box of the post): type a text, press
 <em>grow</em>, a crystal grows from it; after three different texts a button makes a batch of twelve small
 ones, then another lets it snow, in front of the page or behind it. Its moves are in
 <a href="https://github.com/pietroppeter/narry/blob/87bb22cd6019589a114f2126ad013884c8f42436/docs/devlog/data/narry_0_1/states.nim"><code>states.nim</code></a>, and the post draws them:</p>
@@ -7380,8 +7384,9 @@ nbText: <span class="hljs-string">&quot;&quot;&quot;
 # Seven states, or 126,116? &lt;span class=&quot;flake&quot;&gt;❄&lt;/span&gt;
 &quot;&quot;&quot;</span>
 
-nbLede <span class="hljs-string">&quot;&quot;&quot;
-narry's snowflake app has a table of its states: seven of them, drawn as a diagram in its post.
+nbLede &amp;<span class="hljs-string">&quot;&quot;&quot;
+[narry's snowflake app]({narryPost}) (the *A snowflake generating app* box in the post *narry 0.1*:
+type a text, press grow) has a table of its states: seven of them, drawn as a diagram in its post.
 Here is what a state machine is, played with a pot of water; what mratsim's **Synthesis** does with
 one in Nim; and then the snowflake app modelled whole, every state it can really be in visited by a
 small model checker written for this page, with what it found replayed in the real app.
@@ -7420,6 +7425,8 @@ nbTldr &amp;<span class="hljs-string">&quot;&quot;&quot;
   stay small. For an agent it is the same, with one more gift: a counterexample is a test it can
   replay.
 &quot;&quot;&quot;</span>
+
+nbRawHtml &amp;<span class="hljs-string">&quot;&quot;&quot;&lt;p class=&quot;open-app&quot;&gt;&lt;a href=&quot;{narryPost}&quot;&gt;❄ Open the snowflake app&lt;/a&gt; &lt;span&gt;in the post &lt;i&gt;narry 0.1&lt;/i&gt;, the app this page models · &lt;a href=&quot;{appNim}&quot;&gt;app.nim&lt;/a&gt; · &lt;a href=&quot;{statesNim}&quot;&gt;states.nim&lt;/a&gt;&lt;/span&gt;&lt;/p&gt;&quot;&quot;&quot;</span>
 
 nbTocHere
 
@@ -7550,7 +7557,7 @@ rest of this page is about what that table does not see.
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 ## The snowflake app: the table says seven
 
-The app is the snowflake to press of the post [*narry 0.1*]({narryPost}): type a text, press
+The app is the snowflake to press of the post [*narry 0.1*]({narryPost}) ([open it]({narryPost}), it is the first box of the post): type a text, press
 *grow*, a crystal grows from it; after three different texts a button makes a batch of twelve small
 ones, then another lets it snow, in front of the page or behind it. Its moves are in
 [`states.nim`]({statesNim}), and the post draws them:
