@@ -18,12 +18,5 @@ tables by [tabelline](https://pietroppeter.github.io/tabelline/).
 - `../narry_snow.mp4`, `../narry_poster.jpg`, `../cup.jpg`: the rendered film, its poster frame, a Celadon still.
 - Then run the post-build tools of AGENTS.md.
 
-## nimshot and pyshot (films in Nim and Python)
 
-- `nimshot/`: the Nim library (`nimshot.nim`), two films (`narry_film.nim`, `narry_ops.nim`), the generic
-  Blood player (`nimfilm.blood`), the one-line Bloodshot patch (`package.blood.patch`) and `build.nims`:
-  `BLOODSHOT=/path/to/bloodshot BLOOD_CC=/path/to/cc19 nim e nimshot/build.nims narry_ops render`.
-- `pyshot/`: `pyshot.nim` (nimpy module, `nim c --app:lib --mm:arc -d:release --path:../nimshot -o:pyshot.so`),
-  `pybridge.nim` (staticlib that replaces libnimfilm.a and embeds Python), `shot.py`, `narry_title.py`.
-  Run with `NIMSHOT_FILM=/abs/path/narry_title.py` set; pyshot.so must sit next to the film.
-- Needs nimpy (github.com/yglukhov/nimpy, b95e7ca) on the path.
+Films written in Nim, Python and TypeScript (nimshot) moved to `nimshot/` on 29 Dec 2026.
