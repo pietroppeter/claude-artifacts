@@ -106,6 +106,11 @@ details.file pre{margin:.4rem 0 .5rem}
 figure.film{margin:1.2rem 0}
 figure.film video,.stage canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#dfe9f3;
   box-shadow:6px 7px 0 var(--clay-shadow)}
+figure.film{position:relative}
+figure.film .sound{position:absolute;top:.6rem;right:.6rem;font:600 .9rem/1 var(--round);padding:.6rem .9rem;min-height:44px;
+  border-radius:99px;border:0;background:var(--porphyry);color:#fff;cursor:pointer;box-shadow:2px 3px 0 var(--clay-shadow)}
+figure.film .sound[aria-pressed=true]{background:var(--glass)}
+figure.film .sound:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stage{margin:1.2rem 0}
 .stage canvas{aspect-ratio:1/1;max-height:80vh;background:#dfe9f3 url(media/dance.jpg) center/cover}
 .stage .start{display:block;margin:.6rem 0;font:600 1rem/1 var(--round);padding:.8rem 1.2rem;border-radius:99px;border:0;

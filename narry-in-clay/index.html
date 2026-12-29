@@ -75,6 +75,11 @@ details.file pre{margin:.4rem 0 .5rem}
 figure.film{margin:1.2rem 0}
 figure.film video,.stage canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#dfe9f3;
   box-shadow:6px 7px 0 var(--clay-shadow)}
+figure.film{position:relative}
+figure.film .sound{position:absolute;top:.6rem;right:.6rem;font:600 .9rem/1 var(--round);padding:.6rem .9rem;min-height:44px;
+  border-radius:99px;border:0;background:var(--porphyry);color:#fff;cursor:pointer;box-shadow:2px 3px 0 var(--clay-shadow)}
+figure.film .sound[aria-pressed=true]{background:var(--glass)}
+figure.film .sound:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stage{margin:1.2rem 0}
 .stage canvas{aspect-ratio:1/1;max-height:80vh;background:#dfe9f3 url(media/dance.jpg) center/cover}
 .stage .start{display:block;margin:.6rem 0;font:600 1rem/1 var(--round);padding:.8rem 1.2rem;border-radius:99px;border:0;
@@ -840,7 +845,7 @@ announcement of <a href="https://pietroppeter.github.io/narry/">narry</a>: a cla
 an array operation puts them, a snow crystal that is only a Nim function, and a playground where
 you press narry and the clay follows.</p>
 </div>
-<figure class="film"><video src="media/title.mp4" poster="media/title.jpg" autoplay muted loop playsinline controls preload="metadata"></video><figcaption><code>scenes/title.nim</code>: rolled clay letters, firs, a snowman with a porphyry scarf, snow on twos. Rendered headless in the cloud with the kit's own command line.</figcaption></figure>
+<figure class="film"><video src="media/title.mp4" poster="media/title.jpg" autoplay muted loop playsinline controls preload="metadata"></video><button class="sound" type="button" aria-pressed="false">♪ Sound on</button><figcaption><code>scenes/title.nim</code>: rolled clay letters, firs, a snowman with a porphyry scarf, snow on twos. Rendered headless in the cloud with the kit's own command line.</figcaption></figure>
 <figure class="prompt"><figcaption><span class="prompt-who">Pietro</span> asked, 29 Dec 2026</figcaption><blockquote><p><a href="https://github.com/fournarin/claymation">https://github.com/fournarin/claymation</a> Wow, this is so cool. Go wild, nimib, whatever. [...] show me also the code in
 some ways. Show me what it takes, what kind of control we can have on this kind of things. I guess
 the first thing, this is a JS library. Let's do a wrapper in nim [...]</p>
@@ -857,12 +862,14 @@ then turns a Nim file into a scene that both the headless renderer and a web pag
 <li><strong>Three films</strong>, all in Nim: the title, the <a href="#the-snowballs-are-an-array">array dance</a> where
 narry computes where each ball goes (<code>A.T</code>, <code>reshape</code>, <code>flip</code>), and a <a href="#a-crystal-that-is-only-nim">crystal</a>
 whose shape is a Nim proc, not the kit's.</li>
+<li><strong>Music</strong>, synthesized in Nim from the scenes' own timing: in the dance every ball <a href="#the-music-also-in-nim">plays its own
+note</a> as it lands. Tap ♪ Sound on.</li>
 <li><strong>Control</strong>: from tweaking <code>meta</code> to writing your own distance functions and keeping state in
 Nim. The <a href="#play-with-the-array">playground</a> is the far end: Nim owns the array, the buttons and
 the scene. What it costs, in lines, bytes and seconds, is <a href="#what-it-takes">in a table</a>.</li>
 </ul>
 </div>
-<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#what-claymation-is">What claymation is</a><ol><li><a href="#what-hacker-news-said">What Hacker News said</a></li></ol></li><li><a href="#a-wrapper-in-nim-plastilina">A wrapper in Nim: plastilina</a></li><li><a href="#the-title">The title</a></li><li><a href="#the-snowballs-are-an-array">The snowballs are an array</a></li><li><a href="#a-crystal-that-is-only-nim">A crystal that is only Nim</a></li><li><a href="#play-with-the-array">Play with the array</a></li><li><a href="#what-it-takes">What it takes</a><ol><li><a href="#how-much-control">How much control</a></li></ol></li><li><a href="#for-the-narry-announcement">For the narry announcement</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="what-claymation-is">What claymation is <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<nav class="toc" id="contents" aria-label="Contents"><span class="toc-label">Contents</span><ol><li><a href="#what-claymation-is">What claymation is</a><ol><li><a href="#what-hacker-news-said">What Hacker News said</a></li></ol></li><li><a href="#a-wrapper-in-nim-plastilina">A wrapper in Nim: plastilina</a></li><li><a href="#the-title">The title</a></li><li><a href="#the-snowballs-are-an-array">The snowballs are an array</a></li><li><a href="#a-crystal-that-is-only-nim">A crystal that is only Nim</a></li><li><a href="#play-with-the-array">Play with the array</a></li><li><a href="#what-it-takes">What it takes</a><ol><li><a href="#how-much-control">How much control</a></li></ol></li><li><a href="#the-music-also-in-nim">The music, also in Nim</a></li><li><a href="#for-the-narry-announcement">For the narry announcement</a></li><li><a href="#sources">Sources</a></li></ol></nav><h2 id="what-claymation-is">What claymation is <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>A real clay model reads as clay because of four things together, and the kit's
 <a href="https://github.com/fournarin/claymation/blob/main/skills/claymation/SKILL.md">skill file</a> is a good read on why: lumpy, pressed
 shapes whose joins melt; a matte, waxy material that lets a little light in at the edges; stop-motion
@@ -1069,7 +1076,7 @@ clayScene(meta(seconds = <span class="hljs-number">4</span>, light = <span class
 <p>Twenty-four snowballs with eyes, coloured from blue glass through porphyry to gold, so you can see which
 value each one is. They start as <code>A = arange(24.0).reshape([4, 6])</code>. Then narry transposes, reshapes and
 flips the array, and each ball hops to wherever its value went.</p>
-<figure class="film"><video src="media/dance.mp4" poster="media/dance.jpg" autoplay muted loop playsinline controls preload="metadata"></video><figcaption><code>scenes/dance.nim</code>: A, then A.T, a reshape to 3 by 8, a flip along the rows, and back. The captions are replacement pieces: one is shown at a time.</figcaption></figure>
+<figure class="film"><video src="media/dance.mp4" poster="media/dance.jpg" autoplay muted loop playsinline controls preload="metadata"></video><button class="sound" type="button" aria-pressed="false">♪ Sound on</button><figcaption><code>scenes/dance.nim</code>: A, then A.T, a reshape to 3 by 8, a flip along the rows, and back. The captions are replacement pieces: one is shown at a time.</figcaption></figure>
 <p>The whole trick is one function. Where does ball <code>k</code> go when the balls are laid out as an array <code>m</code>?
 Wherever the value <code>k</code> is in <code>m</code>. <code>argsort</code> of the flattened array answers that for every ball at once:</p>
 <pre><code class="nohighlight nim hljs"><span class="hljs-keyword">let</span> <span class="hljs-type">A</span> = arange(<span class="hljs-number">24.0</span>).reshape([<span class="hljs-number">4</span>, <span class="hljs-number">6</span>])
@@ -1206,7 +1213,7 @@ pairs of branches draws all six arms, mirrored; then it turns the flat shape int
 edges. narry's own <a href="https://pietroppeter.github.io/narry/devlog/how-snow-crystals-grow/">snow crystals</a> grow by physics; this one grows by <strong>replacement</strong>, the
 way real stop motion does it: six crystals, each a little bigger, are sculpted once, and each frame shows
 one of them.</p>
-<figure class="film"><video src="media/crystal.mp4" poster="media/crystal.jpg" autoplay muted loop playsinline controls preload="metadata"></video><figcaption><code>scenes/crystal.nim</code>: six replacement crystals on a blue-glass stand, and ball number 0, watching.</figcaption></figure>
+<figure class="film"><video src="media/crystal.mp4" poster="media/crystal.jpg" autoplay muted loop playsinline controls preload="metadata"></video><button class="sound" type="button" aria-pressed="false">♪ Sound on</button><figcaption><code>scenes/crystal.nim</code>: six replacement crystals on a blue-glass stand, and ball number 0, watching.</figcaption></figure>
 <figure class="file"><figcaption><code>scenes/crystal.nim</code>: the distance function</figcaption><pre><code class="language-nim"><span class="hljs-keyword">func</span> <span class="hljs-title function_">crystal</span>(size: <span class="hljs-built_in">float</span>): Shape =
   <span class="hljs-string">## A six-armed crystal in the xy plane, `size` long arms, each with side branches that shrink to the tip.</span>
   <span class="hljs-keyword">let</span> width = <span class="hljs-number">0</span><span class="hljs-number">.045</span> + <span class="hljs-number">0</span><span class="hljs-number">.02</span> * size
@@ -1445,7 +1452,7 @@ show()
 <p>All of it, measured while building this page. The lines are Nim; the bytes are the JavaScript <code>nim js</code>
 wrote; the render is the kit's command line on a cloud machine with four cores and no GPU, 1280 by 720,
 24 frames a second (twelve poses, each shown twice).</p>
-<div id="tabella-cb59ce46" class="tabella tb_css_theme">
+<div id="tabella-d74dbb2b" class="tabella tb_css_theme">
 <style>
 :where(.tabella):not(#_) { overflow-x: var(--tb-container-overflow-x, auto); overflow-y: var(--tb-container-overflow-y, auto); width: var(--tb-container-width, auto);
   height: var(--tb-container-height, auto); padding: var(--tb-container-padding-y, 0px) var(--tb-container-padding-x, 0px); }
@@ -1545,9 +1552,9 @@ wrote; the render is the kit's command line on a cloud machine with four cores a
 :where(.tabella):not(#_) .tb_nanoplot_static .y-axis-line text { stroke: white; stroke-width: 0.20em; fill: #1A1C1F; }
 :where(.tabella.tb_css_theme) { --tb-table-font-color: var(--ink, #1C1C1C); --tb-table-font-names: var(--font, system-ui, sans-serif); --tb-table-background-color: var(--paper, #FFFFFF); --tb-table-border-top-width: 3px; --tb-table-border-top-color: var(--ink, #1C1C1C); --tb-table-border-bottom-width: 3px; --tb-table-border-bottom-color: var(--ink, #1C1C1C); --tb-heading-border-bottom-color: var(--primary, var(--ink, #1C1C1C)); --tb-column-labels-font-weight: bold; --tb-column-labels-border-bottom-color: var(--ink, #1C1C1C); --tb-row-group-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-row-group-border-color: var(--ink, #1C1C1C); --tb-table-body-hlines-color: var(--line, color-mix(in oklab, var(--ink, #1C1C1C) 14%, var(--paper, #FFFFFF))); --tb-row-striping-background-color: var(--shade, color-mix(in oklab, var(--ink, #1C1C1C) 4%, var(--paper, #FFFFFF))); --tb-summary-row-border-width: 1px; --tb-summary-row-border-color: var(--ink, #1C1C1C); --tb-grand-summary-row-border-width: 4px; --tb-grand-summary-row-border-color: var(--ink, #1C1C1C); }
 </style>
-<table class="tb_table" aria-labelledby="tabella-cb59ce46-title">
+<table class="tb_table" aria-labelledby="tabella-d74dbb2b-title">
 <thead>
-<tr class="tb_heading"><th colspan="4" id="tabella-cb59ce46-title" class="tb_title">Nim, JavaScript and render time</th></tr>
+<tr class="tb_heading"><th colspan="4" id="tabella-d74dbb2b-title" class="tb_title">Nim, JavaScript and render time</th></tr>
 <tr class="tb_heading"><th colspan="4" class="tb_subtitle tb_heading_last">each scene, and the wrapper they share</th></tr>
 <tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left tb_stubhead" scope="col"></th><th class="tb_col_heading tb_left" scope="col" id="nim">Nim</th><th class="tb_col_heading tb_left" scope="col" id="js">JavaScript</th><th class="tb_col_heading tb_left" scope="col" id="render">Render</th></tr>
 </thead>
@@ -1557,6 +1564,7 @@ wrote; the render is the kit's command line on a cloud machine with four cores a
 <tr><th scope="row" class="tb_row tb_left tb_stub">snowball dance, 6 s</th><td class="tb_row tb_left">94 lines</td><td class="tb_row tb_left">2.9 MB</td><td class="tb_row tb_left">77 s</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">crystal, 6 s</th><td class="tb_row tb_left tb_striped">80 lines</td><td class="tb_row tb_left tb_striped">40 KB</td><td class="tb_row tb_left tb_striped">44 s</td></tr>
 <tr><th scope="row" class="tb_row tb_left tb_stub">playground</th><td class="tb_row tb_left">98 lines</td><td class="tb_row tb_left">2.9 MB</td><td class="tb_row tb_left">live</td></tr>
+<tr><th scope="row" class="tb_row tb_left tb_stub">music, all three films</th><td class="tb_row tb_left tb_striped">132 lines</td><td class="tb_row tb_left tb_striped"></td><td class="tb_row tb_left tb_striped">&lt; 1 s</td></tr>
 </tbody>
 </table>
 </div>
@@ -1579,7 +1587,161 @@ storyboard.</li>
 <p>The next step, not taken here, would be to bring the kit's core into Nim: sampling a distance function
 on a grid is an array operation, so narry could hold the grid (as the <a href="https://pietroppeter.github.io/narry/devlog/drawing-with-distances/">valley drawn with distances</a>
 already does), and Surface Nets on a narry array would give the mesh natively, with no browser and no
-Node. Then a Nim program could sculpt the clay, and only the drawing would stay in three.js.</p><h2 id="for-the-narry-announcement">For the narry announcement <a class="toc-up" href="#contents">↑ Contents</a></h2>
+Node. Then a Nim program could sculpt the clay, and only the drawing would stay in three.js.</p><h2 id="the-music-also-in-nim">The music, also in Nim <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<p>Every film has its own music, and it is not a track laid on top: <code>music.nim</code> synthesizes it from the
+scenes' own timing, with no samples and no libraries, and writes a WAV that <code>make.nim</code> puts into the
+MP4. A bell (two sines, one modulating the other, fading) plays each letter of the title as it hops,
+N, A, R, R, Y going up a pentatonic scale; sleigh bells are a burst of high partials; a soft bass marks
+the bars. In the dance each arrangement is one bar of 3/4, and <strong>every ball plays its own note as it
+lands</strong>, pitched by its value: <code>A</code> is heard as a run going up, and after a transpose or a flip you hear
+the same 24 notes in a new order. The crystal chimes once for each replacement piece, the watcher's
+hops are two boings, and the notes fall back as it melts.</p>
+<figure class="file"><figcaption><code>music.nim</code>: the dance, heard</figcaption><pre><code class="language-nim"><span class="hljs-keyword">proc</span> <span class="hljs-title function_">dance</span>(): Track =
+  <span class="hljs-string">## 6 s: four bars of 3/4, one for each arrangement (scenes/dance.nim: hold 0.5, move 1.0).</span>
+  <span class="hljs-string">## Each ball k lands at hold + 0.012 k + 0.7 into its bar and plays degree k of the scale.</span>
+  result = newTrack(<span class="hljs-number">6</span>)
+  <span class="hljs-keyword">for</span> bar <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">4</span>:
+    <span class="hljs-keyword">let</span> t0 = bar.<span class="hljs-built_in">float</span> * <span class="hljs-number">1</span><span class="hljs-number">.5</span>
+    <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">24</span>:
+      result.bell(t0 + <span class="hljs-number">0</span><span class="hljs-number">.5</span> + <span class="hljs-number">0</span><span class="hljs-number">.012</span> * k.<span class="hljs-built_in">float</span> + <span class="hljs-number">0</span><span class="hljs-number">.7</span>, note(k <span class="hljs-keyword">div</span> <span class="hljs-number">2</span> - <span class="hljs-number">2</span>, <span class="hljs-number">72</span>) * (<span class="hljs-number">1</span> + <span class="hljs-number">0</span><span class="hljs-number">.003</span> * (k <span class="hljs-keyword">mod</span> <span class="hljs-number">2</span>).<span class="hljs-built_in">float</span>), loud = <span class="hljs-number">0</span><span class="hljs-number">.06</span>, length = <span class="hljs-number">1</span><span class="hljs-number">.2</span>)
+    result.jingle(t0, <span class="hljs-number">0</span><span class="hljs-number">.09</span>, seed = bar)
+    result.jingle(t0 + <span class="hljs-number">0</span><span class="hljs-number">.5</span>, <span class="hljs-number">0</span><span class="hljs-number">.05</span>, seed = <span class="hljs-number">10</span> + bar)
+    result.jingle(t0 + <span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.05</span>, seed = <span class="hljs-number">20</span> + bar)
+    <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">3</span>: result.pluck(t0 + <span class="hljs-number">0</span><span class="hljs-number">.5</span> * k.<span class="hljs-built_in">float</span>, note([<span class="hljs-number">0</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>][k] + [<span class="hljs-number">0</span>, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>][bar], <span class="hljs-number">48</span>), loud = <span class="hljs-keyword">if</span> k == <span class="hljs-number">0</span>: <span class="hljs-number">0</span><span class="hljs-number">.16</span> <span class="hljs-keyword">else</span>: <span class="hljs-number">0</span><span class="hljs-number">.07</span>)</code></pre></figure>
+<p>Each loop ends where it starts: the last notes ring past the end, and <code>wrap</code> folds that tail back onto
+the beginning, so a film can play on a loop with no gap or click. Tap <strong>♪ Sound on</strong> on any film.</p>
+<details class="file"><summary><code>music.nim</code>, all 132 lines</summary><pre><code class="language-nim"><span class="hljs-string">## The films' music, synthesized here in Nim: no samples, no libraries. Each film gets a loop as long</span>
+<span class="hljs-string">## as the film, written as a WAV that make.nim puts into the MP4.</span>
+<span class="hljs-string">##</span>
+<span class="hljs-string">## The notes come from the scenes' own timing, so the sound is the motion heard:</span>
+<span class="hljs-string">## - title: a plink for each letter as it hops (N A R R Y going up), sleigh bells, a bass under it;</span>
+<span class="hljs-string">## - dance: one bar of 3/4 for each arrangement (1.5 s); every ball plays its own note as it lands,</span>
+<span class="hljs-string">##   pitched by its value (two balls a note, the odd one a hair sharp), so a transpose is heard as a new order of the same 24 notes;</span>
+<span class="hljs-string">## - crystal: a chime for each replacement crystal, going up, two boings for the watcher's hops, and</span>
+<span class="hljs-string">##   the notes falling back when it melts.</span>
+<span class="hljs-string">##</span>
+<span class="hljs-string">##   nim r music.nim &lt;outDir&gt;     (writes title.wav, dance.wav, crystal.wav)</span>
+<span class="hljs-keyword">import</span> std/[math, os, random]
+
+<span class="hljs-keyword">const</span>
+  rate = <span class="hljs-number">44100</span>
+  beat = <span class="hljs-number">0</span><span class="hljs-number">.5</span>                                       <span class="hljs-comment"># 120 beats a minute</span>
+  scale = [<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">7</span>, <span class="hljs-number">9</span>]                          <span class="hljs-comment"># a major pentatonic: no note clashes with another</span>
+
+<span class="hljs-keyword">type</span> Track = <span class="hljs-keyword">object</span>
+  buf: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">float</span>]
+  seconds: <span class="hljs-built_in">float</span>
+
+<span class="hljs-keyword">func</span> <span class="hljs-title function_">newTrack</span>(seconds: <span class="hljs-built_in">float</span>): Track =
+  <span class="hljs-string">## A loop of `seconds`, with room for the last notes to ring; `wrap` folds that tail back to the start.</span>
+  Track(buf: newSeq[<span class="hljs-built_in">float</span>](<span class="hljs-built_in">int</span>((seconds + <span class="hljs-number">3</span>) * rate)), seconds: seconds)
+
+<span class="hljs-keyword">func</span> <span class="hljs-title function_">note</span>(degree: <span class="hljs-built_in">int</span>, base = <span class="hljs-number">72</span>): <span class="hljs-built_in">float</span> =
+  <span class="hljs-string">## The frequency of a degree of the pentatonic scale above MIDI note `base` (72 is C5).</span>
+  <span class="hljs-keyword">let</span> octave = floorDiv(degree, scale.len)
+  <span class="hljs-keyword">let</span> midi = base + <span class="hljs-number">12</span> * octave + scale[floorMod(degree, scale.len)]
+  <span class="hljs-number">440</span><span class="hljs-number">.0</span> * pow(<span class="hljs-number">2</span><span class="hljs-number">.0</span>, (midi - <span class="hljs-number">69</span>).<span class="hljs-built_in">float</span> / <span class="hljs-number">12</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">add</span>(t: <span class="hljs-keyword">var</span> Track, at: <span class="hljs-built_in">float</span>, sound: proc (s: <span class="hljs-built_in">float</span>): <span class="hljs-built_in">float</span>, length: <span class="hljs-built_in">float</span>) =
+  <span class="hljs-keyword">let</span> start = <span class="hljs-built_in">int</span>(at * rate)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-built_in">int</span>(length * rate):
+    <span class="hljs-keyword">if</span> start + i &lt; t.buf.len: t.buf[start + i] += sound(i / rate)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">bell</span>(t: <span class="hljs-keyword">var</span> Track, at, freq: <span class="hljs-built_in">float</span>, loud = <span class="hljs-number">0</span><span class="hljs-number">.25</span>, length = <span class="hljs-number">1</span><span class="hljs-number">.6</span>) =
+  <span class="hljs-string">## A celesta-like bell: FM with a modulator at 3.5 times the note, fading fast, then slowly.</span>
+  t.add(at, proc (s: <span class="hljs-built_in">float</span>): <span class="hljs-built_in">float</span> =
+    <span class="hljs-keyword">let</span> env = exp(-s * <span class="hljs-number">3</span><span class="hljs-number">.2</span>) * min(<span class="hljs-number">1</span><span class="hljs-number">.0</span>, s * <span class="hljs-number">400</span>)
+    <span class="hljs-keyword">let</span> index = <span class="hljs-number">2</span><span class="hljs-number">.2</span> * exp(-s * <span class="hljs-number">9</span>)
+    loud * env * sin(TAU * freq * s + index * sin(TAU * freq * <span class="hljs-number">3</span><span class="hljs-number">.5</span> * s)), length)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">pluck</span>(t: <span class="hljs-keyword">var</span> Track, at, freq: <span class="hljs-built_in">float</span>, loud = <span class="hljs-number">0</span><span class="hljs-number">.22</span>, length = <span class="hljs-number">0</span><span class="hljs-number">.9</span>) =
+  <span class="hljs-string">## A soft bass: a sine and its octave, fading.</span>
+  t.add(at, proc (s: <span class="hljs-built_in">float</span>): <span class="hljs-built_in">float</span> =
+    loud * exp(-s * <span class="hljs-number">4</span>) * min(<span class="hljs-number">1</span><span class="hljs-number">.0</span>, s * <span class="hljs-number">300</span>) * (sin(TAU * freq * s) + <span class="hljs-number">0</span><span class="hljs-number">.3</span> * sin(TAU * <span class="hljs-number">2</span> * freq * s)), length)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">jingle</span>(t: <span class="hljs-keyword">var</span> Track, at: <span class="hljs-built_in">float</span>, loud = <span class="hljs-number">0</span><span class="hljs-number">.07</span>, seed = <span class="hljs-number">1</span>) =
+  <span class="hljs-string">## Sleigh bells: a short burst of a few high partials, each with its own little wobble.</span>
+  <span class="hljs-keyword">var</span> r = initRand(seed)
+  <span class="hljs-keyword">var</span> parts: <span class="hljs-built_in">seq</span>[(<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>)]
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">6</span>: parts.add (<span class="hljs-number">5200</span><span class="hljs-number">.0</span> + r.rand(<span class="hljs-number">4200</span><span class="hljs-number">.0</span>), r.rand(TAU))
+  t.add(at, proc (s: <span class="hljs-built_in">float</span>): <span class="hljs-built_in">float</span> =
+    <span class="hljs-keyword">var</span> x = <span class="hljs-number">0</span><span class="hljs-number">.0</span>
+    <span class="hljs-keyword">for</span> (f, ph) <span class="hljs-keyword">in</span> parts: x += sin(TAU * f * s + ph + <span class="hljs-number">3</span> * sin(TAU * <span class="hljs-number">31</span> * s))
+    loud * exp(-s * <span class="hljs-number">26</span>) * min(<span class="hljs-number">1</span><span class="hljs-number">.0</span>, s * <span class="hljs-number">2000</span>) * x / <span class="hljs-number">6</span>, <span class="hljs-number">0</span><span class="hljs-number">.25</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">boing</span>(t: <span class="hljs-keyword">var</span> Track, at: <span class="hljs-built_in">float</span>, loud = <span class="hljs-number">0</span><span class="hljs-number">.2</span>) =
+  <span class="hljs-string">## A hop: a sine that slides up an octave and back, like a spring.</span>
+  t.add(at, proc (s: <span class="hljs-built_in">float</span>): <span class="hljs-built_in">float</span> =
+    <span class="hljs-keyword">let</span> f = <span class="hljs-number">220</span> * (<span class="hljs-number">1</span> + <span class="hljs-number">0</span><span class="hljs-number">.9</span> * sin(PI * min(s / <span class="hljs-number">0</span><span class="hljs-number">.22</span>, <span class="hljs-number">1</span>)))
+    loud * exp(-s * <span class="hljs-number">7</span>) * sin(TAU * f * s), <span class="hljs-number">0</span><span class="hljs-number">.4</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">wrap</span>(t: <span class="hljs-keyword">var</span> Track): <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int16</span>] =
+  <span class="hljs-string">## Folds the tail onto the start, so the loop has no gap, and scales it to 16 bits.</span>
+  <span class="hljs-keyword">let</span> n = <span class="hljs-built_in">int</span>(t.seconds * rate)
+  <span class="hljs-keyword">var</span> loop = t.buf[<span class="hljs-number">0</span> ..&lt; n]
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> n ..&lt; t.buf.len: loop[i <span class="hljs-keyword">mod</span> n] += t.buf[i]
+  <span class="hljs-keyword">var</span> peak = <span class="hljs-number">1</span><span class="hljs-number">e-9</span>
+  <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> loop: peak = max(peak, abs(x))
+  <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> loop: result.add <span class="hljs-built_in">int16</span>(x / peak * <span class="hljs-number">0</span><span class="hljs-number">.8</span> * <span class="hljs-number">32767</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">writeWav</span>(path: <span class="hljs-built_in">string</span>, data: <span class="hljs-built_in">seq</span>[<span class="hljs-built_in">int16</span>]) =
+  <span class="hljs-string">## A mono 16-bit PCM WAV.</span>
+  <span class="hljs-keyword">var</span> f = open(path, fmWrite)
+  <span class="hljs-keyword">defer</span>: f.close()
+  <span class="hljs-keyword">proc</span> <span class="hljs-title function_">u32</span>(x: <span class="hljs-built_in">int</span>) = (<span class="hljs-keyword">var</span> v = uint32(x); <span class="hljs-keyword">discard</span> f.writeBuffer(v.<span class="hljs-keyword">addr</span>, <span class="hljs-number">4</span>))
+  <span class="hljs-keyword">proc</span> <span class="hljs-title function_">u16</span>(x: <span class="hljs-built_in">int</span>) = (<span class="hljs-keyword">var</span> v = uint16(x); <span class="hljs-keyword">discard</span> f.writeBuffer(v.<span class="hljs-keyword">addr</span>, <span class="hljs-number">2</span>))
+  f.write <span class="hljs-string">"</span><span class="hljs-string">RIFF</span><span class="hljs-string">"</span>; u32(<span class="hljs-number">36</span> + data.len * <span class="hljs-number">2</span>); f.write <span class="hljs-string">"</span><span class="hljs-string">WAVEfmt </span><span class="hljs-string">"</span>
+  u32(<span class="hljs-number">16</span>); u16(<span class="hljs-number">1</span>); u16(<span class="hljs-number">1</span>); u32(rate); u32(rate * <span class="hljs-number">2</span>); u16(<span class="hljs-number">2</span>); u16(<span class="hljs-number">16</span>)
+  f.write <span class="hljs-string">"</span><span class="hljs-string">data</span><span class="hljs-string">"</span>; u32(data.len * <span class="hljs-number">2</span>)
+  <span class="hljs-keyword">if</span> data.len &gt; <span class="hljs-number">0</span>: <span class="hljs-keyword">discard</span> f.writeBuffer(data[<span class="hljs-number">0</span>].unsafeAddr, data.len * <span class="hljs-number">2</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">bass</span>(t: <span class="hljs-keyword">var</span> Track, roots: openArray[<span class="hljs-built_in">int</span>], beatsEach: <span class="hljs-built_in">int</span>) =
+  <span class="hljs-string">## A root on each beat, one root per bar, two octaves down.</span>
+  <span class="hljs-keyword">var</span> b = <span class="hljs-number">0</span>
+  <span class="hljs-keyword">for</span> root <span class="hljs-keyword">in</span> roots:
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; beatsEach:
+      t.pluck((b + i).<span class="hljs-built_in">float</span> * beat, note(root, <span class="hljs-number">48</span>), loud = <span class="hljs-keyword">if</span> i == <span class="hljs-number">0</span>: <span class="hljs-number">0</span><span class="hljs-number">.16</span> <span class="hljs-keyword">else</span>: <span class="hljs-number">0</span><span class="hljs-number">.08</span>)
+    b += beatsEach
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">title</span>(): Track =
+  <span class="hljs-string">## 4 s: two bars of 4. The letters hop a quarter second apart from t = 0 (scenes/title.nim).</span>
+  result = newTrack(<span class="hljs-number">4</span>)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">5</span>: result.bell(<span class="hljs-number">0</span><span class="hljs-number">.25</span> * i.<span class="hljs-built_in">float</span> + <span class="hljs-number">0</span><span class="hljs-number">.12</span>, note([<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>, <span class="hljs-number">7</span>][i]))   <span class="hljs-comment"># a hop's top: N A R R Y</span>
+  <span class="hljs-keyword">for</span> i, d <span class="hljs-keyword">in</span> [<span class="hljs-number">4</span>, <span class="hljs-number">2</span>, <span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>, <span class="hljs-number">4</span>]: result.bell(<span class="hljs-number">2</span><span class="hljs-number">.0</span> + <span class="hljs-number">0</span><span class="hljs-number">.25</span> * i.<span class="hljs-built_in">float</span>, note(d), loud = <span class="hljs-number">0</span><span class="hljs-number">.16</span>)   <span class="hljs-comment"># the wave</span>
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">16</span>: result.jingle(i.<span class="hljs-built_in">float</span> * beat / <span class="hljs-number">2</span>, <span class="hljs-keyword">if</span> i <span class="hljs-keyword">mod</span> <span class="hljs-number">2</span> == <span class="hljs-number">0</span>: <span class="hljs-number">0</span><span class="hljs-number">.08</span> <span class="hljs-keyword">else</span>: <span class="hljs-number">0</span><span class="hljs-number">.045</span>, seed = i)
+  result.bass([<span class="hljs-number">0</span>, <span class="hljs-number">3</span>], <span class="hljs-number">4</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">dance</span>(): Track =
+  <span class="hljs-string">## 6 s: four bars of 3/4, one for each arrangement (scenes/dance.nim: hold 0.5, move 1.0).</span>
+  <span class="hljs-string">## Each ball k lands at hold + 0.012 k + 0.7 into its bar and plays degree k of the scale.</span>
+  result = newTrack(<span class="hljs-number">6</span>)
+  <span class="hljs-keyword">for</span> bar <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">4</span>:
+    <span class="hljs-keyword">let</span> t0 = bar.<span class="hljs-built_in">float</span> * <span class="hljs-number">1</span><span class="hljs-number">.5</span>
+    <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">24</span>:
+      result.bell(t0 + <span class="hljs-number">0</span><span class="hljs-number">.5</span> + <span class="hljs-number">0</span><span class="hljs-number">.012</span> * k.<span class="hljs-built_in">float</span> + <span class="hljs-number">0</span><span class="hljs-number">.7</span>, note(k <span class="hljs-keyword">div</span> <span class="hljs-number">2</span> - <span class="hljs-number">2</span>, <span class="hljs-number">72</span>) * (<span class="hljs-number">1</span> + <span class="hljs-number">0</span><span class="hljs-number">.003</span> * (k <span class="hljs-keyword">mod</span> <span class="hljs-number">2</span>).<span class="hljs-built_in">float</span>), loud = <span class="hljs-number">0</span><span class="hljs-number">.06</span>, length = <span class="hljs-number">1</span><span class="hljs-number">.2</span>)
+    result.jingle(t0, <span class="hljs-number">0</span><span class="hljs-number">.09</span>, seed = bar)
+    result.jingle(t0 + <span class="hljs-number">0</span><span class="hljs-number">.5</span>, <span class="hljs-number">0</span><span class="hljs-number">.05</span>, seed = <span class="hljs-number">10</span> + bar)
+    result.jingle(t0 + <span class="hljs-number">1</span><span class="hljs-number">.0</span>, <span class="hljs-number">0</span><span class="hljs-number">.05</span>, seed = <span class="hljs-number">20</span> + bar)
+    <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">3</span>: result.pluck(t0 + <span class="hljs-number">0</span><span class="hljs-number">.5</span> * k.<span class="hljs-built_in">float</span>, note([<span class="hljs-number">0</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>][k] + [<span class="hljs-number">0</span>, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>][bar], <span class="hljs-number">48</span>), loud = <span class="hljs-keyword">if</span> k == <span class="hljs-number">0</span>: <span class="hljs-number">0</span><span class="hljs-number">.16</span> <span class="hljs-keyword">else</span>: <span class="hljs-number">0</span><span class="hljs-number">.07</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">crystal</span>(): Track =
+  <span class="hljs-string">## 6 s: a chime for each of the six crystals (one each half second up to 3 s, scenes/crystal.nim),</span>
+  <span class="hljs-string">## two boings for the hops (3.0 and 3.6), and the notes falling back as it melts (5.5 to 6).</span>
+  result = newTrack(<span class="hljs-number">6</span>)
+  <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">6</span>: result.bell(<span class="hljs-number">0</span><span class="hljs-number">.5</span> * s.<span class="hljs-built_in">float</span>, note(s * <span class="hljs-number">2</span>), loud = <span class="hljs-number">0</span><span class="hljs-number">.22</span>)
+  result.bell(<span class="hljs-number">3</span><span class="hljs-number">.0</span>, note(<span class="hljs-number">12</span>), loud = <span class="hljs-number">0</span><span class="hljs-number">.18</span>, length = <span class="hljs-number">2</span><span class="hljs-number">.5</span>)
+  result.bell(<span class="hljs-number">3</span><span class="hljs-number">.0</span>, note(<span class="hljs-number">14</span>), loud = <span class="hljs-number">0</span><span class="hljs-number">.12</span>, length = <span class="hljs-number">2</span><span class="hljs-number">.5</span>)
+  result.boing(<span class="hljs-number">3</span><span class="hljs-number">.0</span>); result.boing(<span class="hljs-number">3</span><span class="hljs-number">.6</span>)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">5</span>: result.bell(<span class="hljs-number">5</span><span class="hljs-number">.5</span> + <span class="hljs-number">0</span><span class="hljs-number">.1</span> * i.<span class="hljs-built_in">float</span>, note(<span class="hljs-number">10</span> - <span class="hljs-number">2</span> * i), loud = <span class="hljs-number">0</span><span class="hljs-number">.1</span>)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; <span class="hljs-number">12</span>: result.jingle(i.<span class="hljs-built_in">float</span> * beat, <span class="hljs-number">0</span><span class="hljs-number">.04</span>, seed = <span class="hljs-number">40</span> + i)
+  result.bass([<span class="hljs-number">0</span>, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>], <span class="hljs-number">4</span>)
+
+<span class="hljs-keyword">when</span> isMainModule:
+  <span class="hljs-keyword">let</span> dir = <span class="hljs-keyword">if</span> paramCount() &gt; <span class="hljs-number">0</span>: paramStr(<span class="hljs-number">1</span>) <span class="hljs-keyword">else</span>: <span class="hljs-string">"</span><span class="hljs-string">.</span><span class="hljs-string">"</span>
+  <span class="hljs-keyword">for</span> (name, track) <span class="hljs-keyword">in</span> [(<span class="hljs-string">"</span><span class="hljs-string">title</span><span class="hljs-string">"</span>, title()), (<span class="hljs-string">"</span><span class="hljs-string">dance</span><span class="hljs-string">"</span>, dance()), (<span class="hljs-string">"</span><span class="hljs-string">crystal</span><span class="hljs-string">"</span>, crystal())]:
+    <span class="hljs-keyword">var</span> t = track
+    writeWav(dir / name &amp; <span class="hljs-string">"</span><span class="hljs-string">.wav</span><span class="hljs-string">"</span>, t.wrap)
+    echo name, <span class="hljs-string">"</span><span class="hljs-string">.wav </span><span class="hljs-string">"</span>, t.seconds, <span class="hljs-string">"</span><span class="hljs-string"> s</span><span class="hljs-string">"</span></code></pre></details><h2 id="for-the-narry-announcement">For the narry announcement <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>Some ways these could be used, all cheap now that the scenes exist:</p>
 <ul>
 <li><strong>A hero for narry's home page</strong>: the title scene live, with <code>mountStage(... clear: true)</code> so the
@@ -1587,8 +1749,14 @@ clay floats on the page's own colour, 40 KB of scene plus the kit and three.js (
 <li><strong>A side quest</strong>: &quot;<a href="https://pietroppeter.github.io/narry/side-quests/">Side quests</a>&quot; already has a snow globe and crystals; the snowball
 dance is one more, and it explains <code>reshape</code> and <code>.T</code> better than a diagram.</li>
 <li><strong>The playground on the guide's page about views and reshaping</strong>, where the buttons are the code of the page.</li>
-<li><strong>A short film for the post</strong>: the three films cut together, 16 seconds, with <code>--webp</code> for a README.</li>
-</ul><h2 id="sources">Sources <a class="toc-up" href="#contents">↑ Contents</a></h2>
+<li><strong>A short film for the post</strong>: the three films cut together with their music, below, 20 seconds and
+1 MB, made by <code>make.nim</code> with ffmpeg.</li>
+</ul>
+<figure class="film"><video src="media/launch.mp4" poster="media/launch.jpg" autoplay muted loop playsinline controls preload="metadata"></video><button class="sound" type="button" aria-pressed="false">♪ Sound on</button><figcaption>The launch film: the title twice, the snowball dance, the crystal.</figcaption></figure>
+<script>document.querySelectorAll('figure.film').forEach(f => { const v = f.querySelector('video'), b = f.querySelector('.sound');
+  b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) v.play().catch(() => {});
+    b.textContent = v.muted ? '♪ Sound on' : '♪ Sound off'; b.setAttribute('aria-pressed', String(!v.muted)); });
+  v.addEventListener('volumechange', () => { b.textContent = v.muted ? '♪ Sound on' : '♪ Sound off'; }); });</script><h2 id="sources">Sources <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <ul>
 <li>claymation: <a href="https://github.com/fournarin/claymation">repository</a> (MIT; the copy in <code>kit/</code> is at commit <code>e0e7413</code>), <a href="https://fournarin.github.io/claymation/">site</a>, its
 <a href="https://github.com/fournarin/claymation/blob/main/skills/claymation/SKILL.md">skill file</a> and <a href="https://news.ycombinator.com/item?id=51090336">Hacker News thread</a>.</li>
@@ -1703,6 +1871,8 @@ nbTldr &amp;<span class="hljs-string">&quot;&quot;&quot;
 - **Three films**, all in Nim: the title, the [array dance](#the-snowballs-are-an-array) where
   narry computes where each ball goes (`A.T`, `reshape`, `flip`), and a [crystal](#a-crystal-that-is-only-nim)
   whose shape is a Nim proc, not the kit's.
+- **Music**, synthesized in Nim from the scenes' own timing: in the dance every ball [plays its own
+  note](#the-music-also-in-nim) as it lands. Tap ♪ Sound on.
 - **Control**: from tweaking `meta` to writing your own distance functions and keeping state in
   Nim. The [playground](#play-with-the-array) is the far end: Nim owns the array, the buttons and
   the scene. What it costs, in lines, bytes and seconds, is [in a table](#what-it-takes).
@@ -1925,7 +2095,8 @@ wrote; the render is the kit's command line on a cloud machine with four cores a
     (<span class="hljs-string">&quot;title film, 4 s&quot;</span>, $lineCount(<span class="hljs-string">&quot;scenes/title.nim&quot;</span>) &amp; <span class="hljs-string">&quot; lines&quot;</span>, kb(outDir / <span class="hljs-string">&quot;title.mjs&quot;</span>), filmSeconds(<span class="hljs-string">&quot;title&quot;</span>)),
     (<span class="hljs-string">&quot;snowball dance, 6 s&quot;</span>, $(lineCount(<span class="hljs-string">&quot;scenes/dance.nim&quot;</span>) + lineCount(<span class="hljs-string">&quot;snowballs.nim&quot;</span>)) &amp; <span class="hljs-string">&quot; lines&quot;</span>, kb(outDir / <span class="hljs-string">&quot;dance.mjs&quot;</span>), filmSeconds(<span class="hljs-string">&quot;dance&quot;</span>)),
     (<span class="hljs-string">&quot;crystal, 6 s&quot;</span>, $lineCount(<span class="hljs-string">&quot;scenes/crystal.nim&quot;</span>) &amp; <span class="hljs-string">&quot; lines&quot;</span>, kb(outDir / <span class="hljs-string">&quot;crystal.mjs&quot;</span>), filmSeconds(<span class="hljs-string">&quot;crystal&quot;</span>)),
-    (<span class="hljs-string">&quot;playground&quot;</span>, $lineCount(<span class="hljs-string">&quot;app/play.nim&quot;</span>) &amp; <span class="hljs-string">&quot; lines&quot;</span>, kb(src.parentDir / <span class="hljs-string">&quot;play.js&quot;</span>), <span class="hljs-string">&quot;live&quot;</span>)]
+    (<span class="hljs-string">&quot;playground&quot;</span>, $lineCount(<span class="hljs-string">&quot;app/play.nim&quot;</span>) &amp; <span class="hljs-string">&quot; lines&quot;</span>, kb(src.parentDir / <span class="hljs-string">&quot;play.js&quot;</span>), <span class="hljs-string">&quot;live&quot;</span>),
+    (<span class="hljs-string">&quot;music, all three films&quot;</span>, $lineCount(<span class="hljs-string">&quot;music.nim&quot;</span>) &amp; <span class="hljs-string">&quot; lines&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;&lt; 1 s&quot;</span>)]
   tabella(rows, rownameCol = <span class="hljs-string">&quot;what&quot;</span>):
     optCssTheme()
     optRowStriping()
@@ -1960,6 +2131,28 @@ already does), and Surface Nets on a narry array would give the mesh natively, w
 Node. Then a Nim program could sculpt the clay, and only the drawing would stay in three.js.
 &quot;&quot;&quot;</span>
 
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+## The music, also in Nim
+
+Every film has its own music, and it is not a track laid on top: `music.nim` synthesizes it from the
+scenes' own timing, with no samples and no libraries, and writes a WAV that `make.nim` puts into the
+MP4. A bell (two sines, one modulating the other, fading) plays each letter of the title as it hops,
+N, A, R, R, Y going up a pentatonic scale; sleigh bells are a burst of high partials; a soft bass marks
+the bars. In the dance each arrangement is one bar of 3/4, and **every ball plays its own note as it
+lands**, pitched by its value: `A` is heard as a run going up, and after a transpose or a flip you hear
+the same 24 notes in a new order. The crystal chimes once for each replacement piece, the watcher's
+hops are two boings, and the notes fall back as it melts.
+&quot;&quot;&quot;</span>
+
+nbFile(<span class="hljs-string">&quot;`music.nim`: the dance, heard&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, source(<span class="hljs-string">&quot;music.nim&quot;</span>).lines(<span class="hljs-string">&quot;proc dance&quot;</span>, <span class="hljs-string">&quot;for k in 0 ..&lt; 3&quot;</span>))
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Each loop ends where it starts: the last notes ring past the end, and `wrap` folds that tail back onto
+the beginning, so a film can play on a loop with no gap or click. Tap **♪ Sound on** on any film.
+&quot;&quot;&quot;</span>
+
+nbFile(&amp;<span class="hljs-string">&quot;`music.nim`, all {lineCount(</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">music.nim</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">)} lines&quot;</span>, <span class="hljs-string">&quot;nim&quot;</span>, source(<span class="hljs-string">&quot;music.nim&quot;</span>), tfolded = <span class="hljs-literal">true</span>)
+
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 ## For the narry announcement
 
@@ -1970,8 +2163,12 @@ Some ways these could be used, all cheap now that the scenes exist:
 - **A side quest**: &quot;[Side quests]({sideQuests})&quot; already has a snow globe and crystals; the snowball
   dance is one more, and it explains `reshape` and `.T` better than a diagram.
 - **The playground on the guide's page about views and reshaping**, where the buttons are the code of the page.
-- **A short film for the post**: the three films cut together, 16 seconds, with `--webp` for a README.
+- **A short film for the post**: the three films cut together with their music, below, 20 seconds and
+  1 MB, made by `make.nim` with ffmpeg.
 &quot;&quot;&quot;</span>
+
+nbFilm(<span class="hljs-string">&quot;launch&quot;</span>, <span class="hljs-string">&quot;The launch film: the title twice, the snowball dance, the crystal.&quot;</span>)
+nbSoundButtons()
 
 nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 ## Sources
