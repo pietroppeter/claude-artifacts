@@ -14,6 +14,7 @@ nbInit
 nb.doc.filename = src.parentDir / "index.html"
 nb.title = "Loglines, the nimib way"
 nb.useAlmanacStyle
+nb.doc.context["stylesheet"] = %("""<meta name="claude:search" content="An explainer page that rebuilds loglines, stacked vertical timelines that act as scrollbars for each other, over a developer's public commit history: drag and tap four loglines from a day to 512 days, search commits. Also a Tabloid clickbait programming language interpreter ported to Nim with a playground, and a read-wear scrollbar. Almanac style with sky tints.">""" & nb.doc.context["stylesheet"].getStr)
 nbReview(tpage = "loglines-nim", tsource = "loglines-nim/src/index.nim")
 
 const
