@@ -4,6 +4,7 @@
 ## events of the state in the order they were declared, then the steady (default) behaviour.
 import std/[dom, strutils, strformat, sugar]
 import canvas
+import ../lib/potmoves
 
 type
   Phase = enum Solid = "ice", Liquid = "water", Gas = "steam", Plasma = "plasma", Exit = "exit"
@@ -31,12 +32,17 @@ var
   timer = -1
   running = false
 
-proc light(p: Phase; edge = "") =
-  for q in Phase:
-    let n = el("wt-node-" & $q)
-    if n != nil: n.setAttribute("class", cstring("wt-node" & (if q == p: " on" else: "") & (if q == Plasma: " never" else: "")))
-  for e in document.querySelectorAll(".wt-edge"):
-    e.setAttribute("class", cstring("wt-edge" & (if $e.getAttribute("data-e") == edge: " on" else: "")))
+const ids: array[Phase, string] = ["Solid", "Liquid", "Gas", "Plasma", "Exit"]
+
+proc light(p: Phase; came = Exit) =
+  ## Light the state `p` in nimaki's drawing, and the edge from `came` to it if one is given.
+  let pot = el("pot")
+  for e in pot.querySelectorAll(".pele-node, .pele-edge, .pele-edge-label"): e.classList.remove("on")
+  for e in pot.querySelectorAll(cstring("[data-id=\"" & ids[p] & "\"]")): e.classList.add("on")
+  if came != Exit:
+    for i, (a, b, _) in waterMoves:
+      if a == ids[came] and b == ids[p]:
+        for e in pot.querySelectorAll(cstring("[data-id=\"edge" & $(i + 1) & "\"]")): e.classList.add("on")
   el("wt-now").textContent = cstring(icon[p] & " " & $p)
 
 func deg(t: float): string = (if t == float(int(t)): $int(t) else: $t) & "°"
@@ -85,14 +91,14 @@ proc run() =
         for (a, b, w) in verb:
           if a == $at and b == $to: v = w
         say(&"<b>{deg(t)}</b> in {icon[at]} {at} · " & checked.join(" · ") & &" → {icon[to]} {at} {v} into {to}", "move")
-        light(to, $at & "-" & $to)
+        light(to, at)
         at = to
         moved = true
         break
     if not moved:
       say(&"<b>{deg(t)}</b> in {icon[at]} {at} · " & checked.join(" · ") & " → <i>steady</i>: still " & $at &
         (if t == 100 or t == 0: " (the events are strict: exactly " & $int(t) & "° matches none)" else: ""), "steady")
-      light(at, $at & "-" & $at)
+      light(at, at)
     timer = setTimeoutMs(step, 1100)
   timer = setTimeoutMs(step, 700)
 

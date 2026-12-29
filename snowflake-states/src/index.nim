@@ -228,7 +228,7 @@ ones, then another lets it snow, in front of the page or behind it. Its moves ar
 [`states.nim`]({statesNim}), and the post draws them:
 """
 
-nbFigure(tableSvg(), "The table of `states.nim`: seven states, twelve rows (↺ marks a row that comes back to its state). Same layout as the map further down.")
+nbFigure(tableSvg(), "The table of `states.nim`, from its own `diagram()` (Mermaid text), drawn by nimaki: seven states, twelve rows.")
 
 nbText &"""
 > **3. What it can be doing.** These are all its states and what moves it from one to the next.
@@ -341,7 +341,7 @@ nbText: """
 ## Explore it
 
 Here is the same model in your browser, with three texts (*ana*, *bo*, *cy*): 598 states. Every
-dot is one, grouped by its phase in the layout of the table. Blue buttons are what you can type or
+dot is one, grouped by its phase in the shape of the table. Blue buttons are what you can type or
 press; dashed ones are what the timers do. Tap a dot to replay the shortest way to it, or a rule's
 ▶ to watch its counterexample.
 """
@@ -400,10 +400,19 @@ nbText &"""
 126,116 dots are no diagram. The usual answer is David Harel's: in 1987 he gave state diagrams
 [depth and orthogonality]({harel}), *statecharts*. A state can hold a machine, and regions can run
 side by side, so a product of machines is drawn as its parts. The snowflake app is three regions,
-and one line of text they all write:
+and one line of text they all write. The three regions run side by side; the broken rule is where B writes the hint while A has hidden the field:
 """
 
-nbFigure(statechartSvg(), "The snowflake app as a statechart: A, the phase (the table); B, the big crystal; C, the small crystals. The dashed red line is the broken rule: B writes the hint while A has hidden the form.")
+for (title, svg) in regionSvgs():
+  nbFigure(svg, "**" & title & "**")
+
+nbNote(nkNim, """
+Drawn by nimaki from Mermaid text. Mermaid can put the three regions in one diagram, side by side
+(a `--` between them inside a composite state), and nimaki draws that too; on a phone it is too
+small to read, so here they are three diagrams, one under the other. They run at the same time.
+The map of all states in the explorer below stays a canvas of its own: it is hundreds of dots, a
+scatter, not a diagram.
+""")
 
 nbText: """
 This drawing is the useful one. Seven plus two plus two boxes, and the places where regions touch
