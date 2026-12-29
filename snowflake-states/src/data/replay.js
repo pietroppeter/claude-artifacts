@@ -1,0 +1,24 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await p.goto('https://pietroppeter.github.io/narry/devlog/narry-0-1/', { waitUntil: 'networkidle' });
+  const app = p.locator('.app[data-app="flake"]').first();
+  await app.scrollIntoViewIfNeeded();
+  const hint = app.locator('[data-part="hint"]');
+  const grow = async (t) => { await app.locator('.app-name').fill(t); await app.locator('form button[type=submit]').click(); };
+  const waitHint = async (h) => { await p.waitForFunction(([h]) => document.querySelector('.app[data-app="flake"] [data-part="hint"]').textContent === h, [h], { timeout: 60000 }); };
+  const t0 = Date.now();
+  await grow('ana'); await waitHint('Two more, with other texts.'); console.log('ana grown in', Date.now()-t0, 'ms');
+  await grow('bo'); await waitHint('One more.');
+  await grow('cy'); await waitHint('No two alike. Now you can make a batch of snow.');
+  await app.locator('[data-do=batch]').click();
+  console.log('hint:', await hint.textContent());
+  await grow('ana');
+  await app.locator('[data-do=snow]').click();
+  console.log('after snow, hint:', JSON.stringify(await hint.textContent()), 'form hidden:', await app.locator('form').getAttribute('hidden'));
+  await waitHint('You have that one already. Try another text.');
+  console.log('BUG reproduced: hint =', await hint.textContent(), '| form hidden attr =', await app.locator('form').getAttribute('hidden'));
+  await app.screenshot({ path: 'dup-hint.jpg' });
+  await b.close();
+})();
