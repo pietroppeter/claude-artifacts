@@ -96,6 +96,8 @@ nbTldr &"""
 - **Three films**, all in Nim: the title, the [array dance](#the-snowballs-are-an-array) where
   narry computes where each ball goes (`A.T`, `reshape`, `flip`), and a [crystal](#a-crystal-that-is-only-nim)
   whose shape is a Nim proc, not the kit's.
+- **Music**, synthesized in Nim from the scenes' own timing: in the dance every ball [plays its own
+  note](#the-music-also-in-nim) as it lands. Tap ♪ Sound on.
 - **Control**: from tweaking `meta` to writing your own distance functions and keeping state in
   Nim. The [playground](#play-with-the-array) is the far end: Nim owns the array, the buttons and
   the scene. What it costs, in lines, bytes and seconds, is [in a table](#what-it-takes).
@@ -318,7 +320,8 @@ proc costs(): Tabella =
     ("title film, 4 s", $lineCount("scenes/title.nim") & " lines", kb(outDir / "title.mjs"), filmSeconds("title")),
     ("snowball dance, 6 s", $(lineCount("scenes/dance.nim") + lineCount("snowballs.nim")) & " lines", kb(outDir / "dance.mjs"), filmSeconds("dance")),
     ("crystal, 6 s", $lineCount("scenes/crystal.nim") & " lines", kb(outDir / "crystal.mjs"), filmSeconds("crystal")),
-    ("playground", $lineCount("app/play.nim") & " lines", kb(src.parentDir / "play.js"), "live")]
+    ("playground", $lineCount("app/play.nim") & " lines", kb(src.parentDir / "play.js"), "live"),
+    ("music, all three films", $lineCount("music.nim") & " lines", "", "< 1 s")]
   tabella(rows, rownameCol = "what"):
     optCssTheme()
     optRowStriping()
@@ -353,6 +356,28 @@ already does), and Surface Nets on a narry array would give the mesh natively, w
 Node. Then a Nim program could sculpt the clay, and only the drawing would stay in three.js.
 """
 
+nbText: """
+## The music, also in Nim
+
+Every film has its own music, and it is not a track laid on top: `music.nim` synthesizes it from the
+scenes' own timing, with no samples and no libraries, and writes a WAV that `make.nim` puts into the
+MP4. A bell (two sines, one modulating the other, fading) plays each letter of the title as it hops,
+N, A, R, R, Y going up a pentatonic scale; sleigh bells are a burst of high partials; a soft bass marks
+the bars. In the dance each arrangement is one bar of 3/4, and **every ball plays its own note as it
+lands**, pitched by its value: `A` is heard as a run going up, and after a transpose or a flip you hear
+the same 24 notes in a new order. The crystal chimes once for each replacement piece, the watcher's
+hops are two boings, and the notes fall back as it melts.
+"""
+
+nbFile("`music.nim`: the dance, heard", "nim", source("music.nim").lines("proc dance", "for k in 0 ..< 3"))
+
+nbText: """
+Each loop ends where it starts: the last notes ring past the end, and `wrap` folds that tail back onto
+the beginning, so a film can play on a loop with no gap or click. Tap **♪ Sound on** on any film.
+"""
+
+nbFile(&"`music.nim`, all {lineCount(\"music.nim\")} lines", "nim", source("music.nim"), tfolded = true)
+
 nbText: &"""
 ## For the narry announcement
 
@@ -363,8 +388,12 @@ Some ways these could be used, all cheap now that the scenes exist:
 - **A side quest**: "[Side quests]({sideQuests})" already has a snow globe and crystals; the snowball
   dance is one more, and it explains `reshape` and `.T` better than a diagram.
 - **The playground on the guide's page about views and reshaping**, where the buttons are the code of the page.
-- **A short film for the post**: the three films cut together, 16 seconds, with `--webp` for a README.
+- **A short film for the post**: the three films cut together with their music, below, 20 seconds and
+  1 MB, made by `make.nim` with ffmpeg.
 """
+
+nbFilm("launch", "The launch film: the title twice, the snowball dance, the crystal.")
+nbSoundButtons()
 
 nbText: &"""
 ## Sources

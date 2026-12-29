@@ -89,7 +89,19 @@ newNbBlock(NbFilm):
   name: string
   caption: string
   toHtml:
-    &"""<figure class="film"><video src="media/{blk.name}.mp4" poster="media/{blk.name}.jpg" autoplay muted loop playsinline controls preload="metadata"></video><figcaption>{inlineMd(blk.caption)}</figcaption></figure>"""
+    &"""<figure class="film"><video src="media/{blk.name}.mp4" poster="media/{blk.name}.jpg" autoplay muted loop playsinline controls preload="metadata"></video><button class="sound" type="button" aria-pressed="false">♪ Sound on</button><figcaption>{inlineMd(blk.caption)}</figcaption></figure>"""
+
+newNbBlock(NbSoundButtons):
+  toHtml:
+    # Browsers play a film by itself only when it is muted: each film's button turns its music on.
+    """<script>document.querySelectorAll('figure.film').forEach(f => { const v = f.querySelector('video'), b = f.querySelector('.sound');
+  b.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) v.play().catch(() => {});
+    b.textContent = v.muted ? '♪ Sound on' : '♪ Sound off'; b.setAttribute('aria-pressed', String(!v.muted)); });
+  v.addEventListener('volumechange', () => { b.textContent = v.muted ? '♪ Sound on' : '♪ Sound off'; }); });</script>"""
+
+template nbSoundButtons* =
+  ## Wires the "Sound on" buttons of every film on the page; call it once, after the last film.
+  nb.add newNbSoundButtons()
 
 template nbFilm*(tname, tcaption: string) =
   ## A film the claymation CLI rendered headless from scenes/<name>.nim (make.nim films).
