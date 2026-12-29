@@ -1,0 +1,186 @@
+/// Nim Film. A generic Bloodshot film whose picture and sound come from Nim, through the C ABI of
+/// nimshot.nim (`bloodshot_nf_*`, linked as libnimfilm.a). Blood draws, blurs, checks and encodes.
+namespace bloodshot.nimfilm
+
+/// One shape for one instant, as Nim wrote it (must match `Cmd` in nimshot.nim).
+@repr(C) @derive(Copy)
+pub struct NfCmd {
+    pub kind: u32, pub key: u32, pub rgb: u32, pub label: u32
+    pub x: f32, pub y: f32, pub w: f32, pub h: f32, pub r: f32, pub a: f32
+}
+
+/// One sound cue (must match `Cue` in nimshot.nim).
+@repr(C) @derive(Copy)
+pub struct NfCue { pub kind: f64, pub at: f64, pub freq: f64, pub dur_ms: f64, pub pan: f64, pub gain: f64 }
+
+priv extern service NimFilm {
+    fn init() -> u32 = "bloodshot_nf_init"
+    fn duration_ns() -> u64 = "bloodshot_nf_duration_ns"
+    fn label_count() -> u32 = "bloodshot_nf_label_count"
+    fn label_text(i: u32, mut out: [u8]) -> u32 = "bloodshot_nf_label_text"
+    fn label_style(i: u32, mut out: [f32]) -> u32 = "bloodshot_nf_label_style"
+    fn set_label_width(i: u32, w: f32) -> u32 = "bloodshot_nf_set_label_width"
+    fn frame(t_ns: u64, mut out: [NfCmd]) -> u32 = "bloodshot_nf_frame"
+    fn cue_count() -> u32 = "bloodshot_nf_cue_count"
+    fn cues(mut out: [NfCue]) -> u32 = "bloodshot_nf_cues"
+}
+
+priv const MAX_CMDS: u64 = 4096
+
+priv fn color_of(c: NfCmd) -> ui.Color {
+    let r = ((c.rgb >> 16) & 255u32).to_u8()
+    let g = ((c.rgb >> 8) & 255u32).to_u8()
+    let b = (c.rgb & 255u32).to_u8()
+    ui.Color.srgb(r, g, b, c.a)
+}
+
+/// The film as Nim recorded it: every shape at `TAPE_HZ` instants, plus the label texts.
+/// Bloodshot's `draw` cannot call C (it holds no services), so `build_scene` records a tape
+/// from Nim first and `draw` plays it back, blending the two nearest instants.
+pub struct Film {
+    pub cmds: Vec<NfCmd>
+    pub starts: Vec<u64>
+    pub texts: Vec<str>
+    pub sizes: Vec<f32>
+    pub faces: Vec<u8>
+}
+
+priv const TAPE_HZ: u64 = 240
+
+priv fn lerp(a: f32, b: f32, u: f32) -> f32 { a + (b - a) * u }
+
+/// The same shape at the next instant: same position in the list when nothing appeared or
+/// went away before it, otherwise a short search around it. Missing means it is about to go.
+priv fn partner(f: Film, key: u32, guess: u64, lo: u64, hi: u64, c: NfCmd) -> NfCmd {
+    if guess < hi && f.cmds[guess].key == key { return f.cmds[guess] }
+    let from = if guess > lo + 48 { guess - 48 } else { lo }
+    let to = std.num.min(guess + 48, hi)
+    for k in from..to {
+        if f.cmds[k].key == key { return f.cmds[k] }
+    }
+    c
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(f: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let last = f.starts.len() - 2
+        let pos = sample.t_ns.to_f64() * TAPE_HZ.to_f64() / 1000000000.0
+        let i0 = std.num.min(std.f64.floor(pos).to_u64(), last)
+        let u = std.num.min((pos - i0.to_f64()).to_f32(), 1.0)
+        let a0 = f.starts[i0]
+        let a1 = f.starts[i0 + 1]
+        let b0 = f.starts[i0 + 1]
+        let b1 = f.starts[std.num.min(i0 + 2, last + 1)]
+        let root_st = v.style(ui.Style { bg: .Some(ui.Color.srgb(0u8, 0u8, 0u8, 1.0)) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())
+            for j in a0..a1 {
+                let c = f.cmds[j]
+                // Blend with the same shape at the next instant when it is still there.
+                let n = partner(f, c.key, b0 + (j - a0), b0, b1, c)
+                let ink = color_of(NfCmd { a: lerp(c.a, n.a, u), ..c })
+                if c.kind == 0u32 {
+                    let rect = ui.Rect.new(lerp(c.x, n.x, u), lerp(c.y, n.y, u), lerp(c.w, n.w, u), lerp(c.h, n.h, u))
+                    let _ = bloodshot.draw_panel_spec(mut v, "k${c.key}", rect, bloodshot.PanelSpec { radius: lerp(c.r, n.r, u), fill: ink })
+                } else {
+                    let l = c.label.to_u64()
+                    let spec = bloodshot.TextSpec { x: lerp(c.x, n.x, u), y: lerp(c.y, n.y, u), size_pt: f.sizes[l], face: f.faces[l], ink }
+                    bloodshot.draw_text_spec(mut v, mut stage, "k${c.key}", f.texts[l], spec)
+                }
+            }
+        }
+    }
+}
+
+priv fn label(i: u32) -> str needs { NimFilm } {
+    let buf: [u8; 256] = [0u8; 256]
+    let n = std.num.min(NimFilm.label_text(i, mut buf).to_u64(), 256u64)
+    std.text.from_utf8_slice(buf[0..n]) ?? ""
+}
+
+priv fn style(i: u32) -> (f32, u8) needs { NimFilm } {
+    let st: [f32; 2] = [0.0; 2]
+    let _ = NimFilm.label_style(i, mut st)
+    (st[0], st[1].to_u8())
+}
+
+priv fn build_scene(path: str) -> bloodshot.Scene<Film> needs { std.sys.Fs, bloodshot.TextHost, NimFilm } fails { bloodshot.Error } {
+    let _ = NimFilm.init()
+    let n_labels = NimFilm.label_count()
+    let texts: Vec<str> = []
+    let sizes: Vec<f32> = []
+    let faces: Vec<u8> = []
+    // Measure every label in the real font, so Nim can centre text.
+    for i in 0..n_labels {
+        let st = style(i)
+        let text = label(i)
+        let _ = NimFilm.set_label_width(i, bloodshot.exact_advance(text, st.0, st.1))
+        texts.push(move text)
+        sizes.push(st.0)
+        faces.push(st.1)
+    }
+    let dur = NimFilm.duration_ns()
+    // Record the tape: ask Nim for every shape at TAPE_HZ instants (one past the end too).
+    let zero = NfCmd { kind: 0u32, key: 0u32, rgb: 0u32, label: 0u32, x: 0.0, y: 0.0, w: 0.0, h: 0.0, r: 0.0, a: 0.0 }
+    let buf = Vec.filled<NfCmd>(MAX_CMDS, zero)
+    let cmds: Vec<NfCmd> = []
+    let starts: Vec<u64> = [0u64]
+    let steps = dur * TAPE_HZ / 1000000000u64 + 2
+    for s in 0..steps {
+        let t_ns = s * 1000000000u64 / TAPE_HZ
+        let n = std.num.min(NimFilm.frame(t_ns, mut buf).to_u64(), MAX_CMDS)
+        for j in 0..n { cmds.push(buf[j]) }
+        starts.push(cmds.len())
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Film")
+    seq.seek(dur)
+    // Sound: the cues Nim asked for, synthesized by Bloodshot's sfx track.
+    let n_cues = NimFilm.cue_count().to_u64()
+    let none = NfCue { kind: 0.0, at: 0.0, freq: 0.0, dur_ms: 0.0, pan: 0.0, gain: 0.0 }
+    let cues = Vec.filled<NfCue>(n_cues, none)
+    let _ = NimFilm.cues(mut cues)
+    let track = audio.sfx.Track.new(dur, 48000u32)
+    for c in cues {
+        let at_ns = (c.at * 1000000000.0).to_u64()
+        if c.kind == 0.0 { track.chime(at_ns, c.freq, c.dur_ms, 0.25, c.pan.to_f32(), c.gain) }
+        else if c.kind == 1.0 { track.add_anticipation_riser(c.at, c.dur_ms / 1000.0, c.gain.to_f32()) }
+        else { track.add_harmonic_tick(c.at, c.freq, c.pan.to_f32(), c.gain.to_f32()) }
+    }
+    bloodshot.write_wav_i16(path, track.master_clean(-21.5, -2.5))?
+    bloodshot.Scene<Film> {
+        title: "Nim Film", duration_ns: dur, tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec { shutter_samples: bloodshot.SubSamples(8u8), ..bloodshot.CanvasSpec.hd1080p60() }
+        rig: Film { cmds, starts, texts, sizes, faces }
+        auto_glide: true, audio: [bloodshot.AudioClip.single(path)]
+    }
+}
+
+/// Run the Nim film with the standard film CLI, writing its synthesized WAV to a temp file.
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost, NimFilm
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let tmp_dir = std.sys.temp_dir()
+                let (pid, nonce) = std.sys.Fs.temp_seed("nim-film")
+                let wav = std.path.join_in(std.path.host_flavor(), tmp_dir, "bloodshot-nim-film-${pid}-${nonce}.wav")
+                defer { std.sys.Fs.remove(wav) ?? () }
+                bloodshot.run_scene_cli(build_scene(wav)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("Nim Film: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost, NimFilm } {
+        run(std.os.args())
+    }
+}
