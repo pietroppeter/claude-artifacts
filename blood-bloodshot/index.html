@@ -827,7 +827,7 @@ is a program, went viral. I read the repos and the best takes, installed both in
 container, and made a 7 second snowy title film for <strong>narry</strong> with it. This page says what Blood
 gets right that Nim could copy, and what a real narry launch video would cost.</p>
 </div>
-<p class="rv-enter"><span class="rv-version">Version 3 · updated 28 Dec 2026</span></p>
+<p class="rv-enter"><span class="rv-version">Version 4 · updated 29 Dec 2026</span></p>
 <div class="tldr"><span class="tldr-label">The short version</span><ul>
 <li><strong>You don't need the Mac.</strong> Bloodshot built and rendered here, on a 4-core Linux box with no GPU,
 after one apt install and a one-line compiler workaround. The <a href="#snow">snow film</a> took 25 s to
@@ -837,6 +837,13 @@ build and 3 min to render. The Mac only matters for <strong>3D path tracing</str
 <strong>one to two working sessions</strong> in a cloud thread, all from your phone. Your part: a storyboard
 in a few lines, a real narry snippet, and approving stills. A path-traced 3D snowy scene is a
 Mac job and maybe a week of evenings.</li>
+<li><strong>New in v4: you can write the film in Nim.</strong> <a href="#nimshot">nimshot</a> is a small Nim library plus a
+generic Blood player: Nim says what is where at each instant, Bloodshot does everything else
+(blur, checks, sound, encoding). The <a href="#nimcode">snow title in Nim</a> is 73 lines instead of 176,
+and a <a href="#scenes">15 s announcement</a> shows transpose, broadcast and sum, all written in Nim.
+Through nimpy the same library also makes <a href="#python">films in Python</a>; nobody has bound
+Bloodshot to Python before, and <a href="#pyways">which way is best</a> depends on whether Nim users
+share the library.</li>
 <li><strong>What Nim can learn from Blood</strong> is mostly not the language. It is the <em>loop around it</em>: a compiler
 that tells agents how to use it (<code>blood guide</code>, an AGENTS.md in every new package), effects you
 can swap in tests (<code>needs</code> / <code>provide</code>), packages that get no file system or C calls unless you
@@ -846,7 +853,7 @@ than Rust&quot; claims are thin, the ownership checker still accepts unsafe prog
 from a 49 MB binary, and the compiler is 3.6 million lines nobody outside can send a PR to.</li>
 </ul>
 </div>
-<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol><li><a href="#blood">What Blood is</a></li><li><a href="#unison">Where the big idea comes from: Unison</a></li><li><a href="#effect">Where needs comes from: ZIO and Effect</a></li><li><a href="#takes">The best takes</a></li><li><a href="#compare">Blood next to Nim</a></li><li><a href="#learn">What Nim can learn</a></li><li><a href="#nif">Unison's idea in Nimony, on NIF</a></li><li><a href="#bloodshot">Bloodshot, tried in the cloud</a></li><li><a href="#cando">What you can make with Bloodshot</a></li><li><a href="#snow">A snowy narry title, made here</a></li><li><a href="#code">The film's code, explained</a></li><li><a href="#launch">Toward a narry launch video</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<nav class="toc" id="toc"><span class="toc-label">Contents</span><ol><li><a href="#blood">What Blood is</a></li><li><a href="#unison">Where the big idea comes from: Unison</a></li><li><a href="#effect">Where needs comes from: ZIO and Effect</a></li><li><a href="#takes">The best takes</a></li><li><a href="#compare">Blood next to Nim</a></li><li><a href="#learn">What Nim can learn</a></li><li><a href="#nif">Unison's idea in Nimony, on NIF</a></li><li><a href="#bloodshot">Bloodshot, tried in the cloud</a></li><li><a href="#cando">What you can make with Bloodshot</a></li><li><a href="#snow">A snowy narry title, made here</a></li><li><a href="#code">The film's code, explained</a></li><li><a href="#nimshot">Films in Nim: nimshot</a></li><li><a href="#nimcode">The same title, in Nim</a></li><li><a href="#scenes">More for the announcement</a></li><li><a href="#player">How the Blood side works</a></li><li><a href="#python">Films in Python, through Nim</a></li><li><a href="#pyways">Bloodshot for Python: which way?</a></li><li><a href="#launch">Toward a narry launch video</a></li><li><a href="#sources">Sources</a></li></ol></nav>
 <h2 id="blood">What Blood is<span class="ch-span">v0.0.23, read 28 Dec 2026</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
 <p><a href="https://github.com/anomalyco/blood">Blood</a> calls itself &quot;a stupidly fast language for building anything&quot;. It compiles to
 native code and WebAssembly, has <strong>ownership without lifetime annotations</strong> (one writer or many
@@ -1478,6 +1485,469 @@ from the <a href="#effect">Effect chapter</a>, used for real.</p>
 <code>./scripts/bloodshot render narry_snow target/narry_snow.mp4</code> (on Ubuntu 24.04 with
 <code>BLOOD_CC</code> pointing at clang-19 plus the FFmpeg flag from the table above; I also passed
 <code>--no-verify</code> for one leftover &quot;jiggle&quot; finding).</p>
+<h2 id="nimshot">Films in Nim: nimshot<span class="ch-span">a Nim wrapper for Bloodshot, 29 Dec 2026</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>Can Blood and Nim talk? Yes, through C, which both speak well. Blood calls C with an
+<code>extern service</code> (a block of function signatures, each bound to a C symbol), and Nim can build
+itself into a C static library with exported functions. So the wrapper is two small pieces:</p>
+<ul>
+<li><strong>nimshot.nim</strong>, a Nim library. A film is a Nim proc <code>draw(t)</code> that, for an instant <code>t</code> in
+seconds, calls <code>panel</code>, <code>disc</code> and <code>text</code>. nimshot collects those shapes in a list and hands the
+list to C callers.</li>
+<li><strong>nimfilm.blood</strong>, one generic Blood film (the <em>player</em>). It knows nothing about snow or
+arrays: it asks Nim for the shapes and draws them with Bloodshot's own panels and text.</li>
+</ul>
+<p>Bloodshot still does all the hard parts: motion blur, the verifier, the sound synthesis and
+mastering, the encoding. Nim only says what is where, when. Here is the path from your Nim file to
+an mp4:</p>
+<figure class="pipeline"><figcaption>From a Nim film to an mp4</figcaption><ol><li><span class="st-tool"><code>nim c --app:staticlib</code></span><span class="st-what">compiles the film and nimshot into a C library with nine <code>bloodshot_nf_*</code> functions</span><span class="st-makes">libnimfilm.a</span></li><li><span class="st-tool">Bloodshot's <code>package.blood</code></span><span class="st-what">one word added to the C libraries Bloodshot links (<code>&quot;nimfilm&quot;</code>)</span><span class="st-makes">package.blood.patch</span></li><li><span class="st-tool"><code>bloodshot verify nimfilm</code></span><span class="st-what">builds the Blood player, which calls Nim: labels to measure, then every shape at 240 instants a second, then the sound cues</span><span class="st-makes">a tape of shapes</span></li><li><span class="st-tool">the verifier</span><span class="st-what">checks every frame of the tape on the CPU: clipping, teleports, pop-ins, blur</span><span class="st-makes">CLEAN or a frame number</span></li><li><span class="st-tool"><code>bloodshot render nimfilm</code></span><span class="st-what">draws the tape with motion blur on the GPU path, mixes the sound</span><span class="st-makes">nimfilm.mp4</span></li></ol></figure>
+<p>Each step is one command in <a href="#nimcode">build.nims</a> (<code>nim e build.nims narry_ops render</code>). The
+one rough edge: in Bloodshot 0.1 a film must live inside a Bloodshot checkout, and the C library
+has to be named in Bloodshot's own package file. Both are fine for a fork; an upstream &quot;extra
+libs&quot; field would make it clean.</p>
+<aside class="note nim2"><span class="note-label">For Nim</span><p>Nothing here needs Nimony or anything unusual: Nim 2 with <code>--mm:arc</code> builds the library, and
+<code>NimMain()</code> runs once, when Blood calls <code>bloodshot_nf_init</code>, which executes the film module's top
+level (declaring labels, scheduling sounds, registering <code>draw</code>). The same file would compile with
+Nimony once its <code>exportc</code> and static-library output are in place.</p>
+</aside>
+<h2 id="nimcode">The same title, in Nim<span class="ch-span">narry_film.nim, 73 lines</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>The snowy title from <a href="#code">the Blood chapter</a>, rewritten with nimshot. Same timings, same
+colours, same sound, and the verifier gives the same result (one &quot;jiggle&quot; at frame 18, as for the
+Blood version, so that one is in the motion itself, not in either language). The frames are
+compared, with a Python version too, in <a href="#python">Films in Python</a>.</p>
+<p><strong>Why it reads easier.</strong> The Blood version spends many lines on things that are not the film:
+nanosecond <code>u64</code> times (<code>bloodshot.ms(1200)</code>, <code>.to_f64().to_f32()</code>), a <code>Painter</code> impl with
+<code>mut stage, mut v</code>, a <code>build_scene</code> that measures text and builds a sound track, a <code>run</code> that
+parses the CLI. In Nim the time is a <code>float</code> of seconds, text centring is one call, and all the
+plumbing lives once in nimshot and the player. Here are the hero flakes, first in Blood:</p>
+<pre><code class="language-blood hljs">            <span class="hljs-comment">// Hero flakes: each falls, then glides into its slot and turns into an array cell.</span>
+            <span class="hljs-keyword">let</span> n = <span class="hljs-type">ROWS</span> * <span class="hljs-type">COLS</span>
+            <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0..n</span> {
+                <span class="hljs-keyword">let</span> land = land_ns(i)
+                <span class="hljs-keyword">let</span> start = land - bloodshot.ms(<span class="hljs-number">1200</span>)
+                <span class="hljs-keyword">let</span> u = bloodshot.ease_at(bloodshot.<span class="hljs-type">Ease</span>.<span class="hljs-type">CubicOut</span>, bloodshot.ramp(t, start, bloodshot.ms(<span class="hljs-number">1200</span>)))
+                <span class="hljs-keyword">let</span> (fx, fy) = hero(i, std.<span class="hljs-type">f32</span>.min(t_s, start.to_f64().to_f32() / <span class="hljs-number">1000000000.0</span>))
+                <span class="hljs-keyword">let</span> (sx, sy) = slot(i)
+                <span class="hljs-keyword">let</span> x = fx + (sx - fx) * u
+                <span class="hljs-keyword">let</span> y = fy + (sy - fy) * u
+                <span class="hljs-keyword">let</span> half = <span class="hljs-number">3.0</span> + (<span class="hljs-type">CELL</span> * <span class="hljs-number">0.5</span> - <span class="hljs-number">3.0</span>) * u
+                <span class="hljs-keyword">let</span> glow = bloodshot.flash(t, land, bloodshot.ms(<span class="hljs-number">500</span>))
+                <span class="hljs-keyword">let</span> cell = bloodshot.mix_color(<span class="hljs-type">SNOW</span>, <span class="hljs-type">ICE</span>.with_alpha(<span class="hljs-number">0.28</span>), u)
+                <span class="hljs-keyword">let</span> fill = bloodshot.mix_color(cell, <span class="hljs-type">SNOW</span>, glow)
+                <span class="hljs-keyword">let</span> radius = half * (<span class="hljs-number">1.0</span> - <span class="hljs-number">0.75</span> * u)
+                <span class="hljs-keyword">let</span> _ = bloodshot.draw_panel_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-string">&quot;c$i&quot;</span>, rect_at(x, y, half), bloodshot.<span class="hljs-type">PanelSpec</span> { radius, fill })
+            }</code></pre>
+<p>and in Nim:</p>
+<pre><code class="language-nim">  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Rows * Cols:
+    <span class="hljs-keyword">let</span> land = landAt(i)
+    <span class="hljs-keyword">let</span> start = land - <span class="hljs-number">1</span><span class="hljs-number">.2</span>
+    <span class="hljs-keyword">let</span> u = easeOutCubic(ramp(t, start, <span class="hljs-number">1</span><span class="hljs-number">.2</span>))       <span class="hljs-comment"># 0 falling ... 1 seated in its slot</span>
+    <span class="hljs-keyword">let</span> (fx, fy) = hero(i, min(t, start))
+    <span class="hljs-keyword">let</span> (sx, sy) = slot(i)
+    <span class="hljs-keyword">let</span> half = <span class="hljs-number">3</span> + (Cell / <span class="hljs-number">2</span> - <span class="hljs-number">3</span>) * u                <span class="hljs-comment"># a 3 pt dot grows to a 17 pt half-cell</span>
+    <span class="hljs-keyword">let</span> fill = mix(mix(snow, ice.alpha(<span class="hljs-number">0</span><span class="hljs-number">.28</span>), u), snow, flash(t, land, <span class="hljs-number">0</span><span class="hljs-number">.5</span>))
+    panel(<span class="hljs-string">"</span><span class="hljs-string">cell</span><span class="hljs-string">"</span>, i, fx + (sx - fx) * u - half, fy + (sy - fy) * u - half, <span class="hljs-number">2</span> * half, <span class="hljs-number">2</span> * half,
+          fill, radius = half * (<span class="hljs-number">1</span> - <span class="hljs-number">0</span><span class="hljs-number">.75</span> * u))
+</code></pre>
+<p>The whole Nim film, top to bottom. <strong>Setup:</strong> sizes, colours, and the two lines of text.
+<code>label</code> declares text before the first frame, because Bloodshot measures it in the real font
+(Inter) and tells Nim the width, so <code>textCentered</code> can centre it.</p>
+<pre><code class="language-nim"><span class="hljs-keyword">import</span> std/math
+<span class="hljs-keyword">import</span> nimshot
+
+<span class="hljs-keyword">const</span>
+  Rows = <span class="hljs-number">4</span>
+  Cols = <span class="hljs-number">8</span>
+  Cell = <span class="hljs-number">34</span><span class="hljs-number">.0</span>
+  Gap = <span class="hljs-number">10</span><span class="hljs-number">.0</span>
+  GridY = <span class="hljs-number">105</span><span class="hljs-number">.0</span>
+  Flakes = <span class="hljs-number">420</span>
+<span class="hljs-keyword">let</span>
+  night = rgb(<span class="hljs-number">10</span>, <span class="hljs-number">18</span>, <span class="hljs-number">38</span>)
+  snow = rgb(<span class="hljs-number">236</span>, <span class="hljs-number">244</span>, <span class="hljs-number">255</span>)
+  ice = rgb(<span class="hljs-number">150</span>, <span class="hljs-number">205</span>, <span class="hljs-number">255</span>)
+  gold = rgb(<span class="hljs-number">255</span>, <span class="hljs-number">196</span>, <span class="hljs-number">92</span>)
+  title = label(<span class="hljs-string">"</span><span class="hljs-string">narry</span><span class="hljs-string">"</span>, <span class="hljs-number">72</span>, FaceMedium)
+  tagline = label(<span class="hljs-string">"</span><span class="hljs-string">one array library for Nim 2 and Nimony</span><span class="hljs-string">"</span>, <span class="hljs-number">18</span>)
+</code></pre>
+<p><strong>Where things are</strong>, as pure functions of time, exactly as in Blood: <code>slot</code> is a cell's place in
+the 4 x 8 array, <code>landAt</code> when it lands (from beat 3, one every 50 ms), <code>hero</code> the flake's drift
+before it glides, and <code>snowfall</code> the 420 background flakes. <code>rnd(i, k)</code> is the same sine hash, so
+any instant can be drawn alone.</p>
+<pre><code class="language-nim"><span class="hljs-keyword">proc</span> <span class="hljs-title function_">slot</span>(i: <span class="hljs-built_in">int</span>): (<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>) =
+  <span class="hljs-string">## Where cell `i` of the 4 x 8 array sits.</span>
+  <span class="hljs-keyword">let</span> (r, c) = (i <span class="hljs-keyword">div</span> Cols, i <span class="hljs-keyword">mod</span> Cols)
+  <span class="hljs-keyword">let</span> w = Cols * Cell + (Cols - <span class="hljs-number">1</span>) * Gap
+  (StageW / <span class="hljs-number">2</span> - w / <span class="hljs-number">2</span> + c.<span class="hljs-built_in">float</span> * (Cell + Gap) + Cell / <span class="hljs-number">2</span>, GridY + r.<span class="hljs-built_in">float</span> * (Cell + Gap) + Cell / <span class="hljs-number">2</span>)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">landAt</span>(i: <span class="hljs-built_in">int</span>): Time = beat(<span class="hljs-number">3</span>) + ms(<span class="hljs-number">50</span><span class="hljs-number">.0</span> * i.<span class="hljs-built_in">float</span>)   <span class="hljs-string">## one cell every 50 ms from 1.5 s</span>
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">hero</span>(i: <span class="hljs-built_in">int</span>; t: Time): (<span class="hljs-built_in">float</span>, <span class="hljs-built_in">float</span>) =
+  <span class="hljs-string">## A flake that will become a cell: drifts down gently in the upper half.</span>
+  (<span class="hljs-number">40</span> + <span class="hljs-number">880</span> * rnd(i, <span class="hljs-number">0</span>) + <span class="hljs-number">12</span> * sin(t * (<span class="hljs-number">0</span><span class="hljs-number">.6</span> + rnd(i, <span class="hljs-number">3</span>)) + <span class="hljs-number">6</span><span class="hljs-number">.28</span> * rnd(i, <span class="hljs-number">4</span>)),
+   <span class="hljs-number">30</span> + <span class="hljs-number">240</span> * rnd(i, <span class="hljs-number">1</span>) + (<span class="hljs-number">14</span> + <span class="hljs-number">10</span> * rnd(i, <span class="hljs-number">2</span>)) * t)
+
+<span class="hljs-keyword">proc</span> <span class="hljs-title function_">snowfall</span>(t: Time; groundTop: <span class="hljs-built_in">float</span>) =
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Flakes:
+    <span class="hljs-keyword">let</span> k = i + <span class="hljs-number">100</span>
+    <span class="hljs-keyword">let</span> x = <span class="hljs-number">20</span> + <span class="hljs-number">920</span> * rnd(k, <span class="hljs-number">0</span>) + <span class="hljs-number">14</span> * sin(t * (<span class="hljs-number">0</span><span class="hljs-number">.6</span> + rnd(k, <span class="hljs-number">3</span>)) + <span class="hljs-number">6</span><span class="hljs-number">.28</span> * rnd(k, <span class="hljs-number">4</span>))
+    <span class="hljs-keyword">let</span> y = <span class="hljs-number">1020</span> * rnd(k, <span class="hljs-number">1</span>) - <span class="hljs-number">480</span> + (<span class="hljs-number">22</span> + <span class="hljs-number">46</span> * rnd(k, <span class="hljs-number">2</span>)) * t
+    <span class="hljs-keyword">let</span> size = <span class="hljs-number">1</span><span class="hljs-number">.2</span> + <span class="hljs-number">2</span><span class="hljs-number">.8</span> * rnd(k, <span class="hljs-number">5</span>)
+    <span class="hljs-keyword">if</span> y &lt; size + <span class="hljs-number">2</span> <span class="hljs-keyword">or</span> y &gt; groundTop: <span class="hljs-keyword">continue</span>
+    <span class="hljs-keyword">let</span> edge = min(<span class="hljs-number">1</span><span class="hljs-number">.0</span>, min((y - size - <span class="hljs-number">2</span>) / <span class="hljs-number">40</span>, (groundTop - y) / <span class="hljs-number">12</span>))   <span class="hljs-comment"># fade in, melt</span>
+    disc(<span class="hljs-string">"</span><span class="hljs-string">flake</span><span class="hljs-string">"</span>, i, x, y, size, snow.alpha((<span class="hljs-number">0</span><span class="hljs-number">.35</span> + <span class="hljs-number">0</span><span class="hljs-number">.6</span> * rnd(k, <span class="hljs-number">6</span>)) * edge))
+</code></pre>
+<p><strong>The draw proc</strong> paints one instant: sky, a ground that slowly fills up with snow, the snowfall,
+the 32 cells (each glides for 1.2 s, grows from a dot to a square and glows when it lands), and
+the title with its gold line. Each shape has a name and an index (<code>&quot;cell&quot;, i</code>), which becomes the
+key Bloodshot follows from frame to frame for motion blur and for its checks.</p>
+<pre><code class="language-nim"><span class="hljs-keyword">proc</span> <span class="hljs-title function_">draw</span>(t: Time) =
+  panel(<span class="hljs-string">"</span><span class="hljs-string">sky</span><span class="hljs-string">"</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, StageW, StageH, night)
+  <span class="hljs-keyword">let</span> groundH = <span class="hljs-number">26</span> + <span class="hljs-number">10</span> * ramp(t, <span class="hljs-number">0</span>, beat(<span class="hljs-number">12</span>))
+  panel(<span class="hljs-string">"</span><span class="hljs-string">ground</span><span class="hljs-string">"</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, StageH - groundH, StageW, groundH, snow.alpha(<span class="hljs-number">0</span><span class="hljs-number">.92</span>))
+  snowfall(t, StageH - groundH)
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Rows * Cols:
+    <span class="hljs-keyword">let</span> land = landAt(i)
+    <span class="hljs-keyword">let</span> start = land - <span class="hljs-number">1</span><span class="hljs-number">.2</span>
+    <span class="hljs-keyword">let</span> u = easeOutCubic(ramp(t, start, <span class="hljs-number">1</span><span class="hljs-number">.2</span>))       <span class="hljs-comment"># 0 falling ... 1 seated in its slot</span>
+    <span class="hljs-keyword">let</span> (fx, fy) = hero(i, min(t, start))
+    <span class="hljs-keyword">let</span> (sx, sy) = slot(i)
+    <span class="hljs-keyword">let</span> half = <span class="hljs-number">3</span> + (Cell / <span class="hljs-number">2</span> - <span class="hljs-number">3</span>) * u                <span class="hljs-comment"># a 3 pt dot grows to a 17 pt half-cell</span>
+    <span class="hljs-keyword">let</span> fill = mix(mix(snow, ice.alpha(<span class="hljs-number">0</span><span class="hljs-number">.28</span>), u), snow, flash(t, land, <span class="hljs-number">0</span><span class="hljs-number">.5</span>))
+    panel(<span class="hljs-string">"</span><span class="hljs-string">cell</span><span class="hljs-string">"</span>, i, fx + (sx - fx) * u - half, fy + (sy - fy) * u - half, <span class="hljs-number">2</span> * half, <span class="hljs-number">2</span> * half,
+          fill, radius = half * (<span class="hljs-number">1</span> - <span class="hljs-number">0</span><span class="hljs-number">.75</span> * u))
+  <span class="hljs-keyword">let</span> titleAt = landAt(Rows * Cols - <span class="hljs-number">1</span>) + <span class="hljs-number">0</span><span class="hljs-number">.3</span>
+  <span class="hljs-keyword">let</span> a = ramp(t, titleAt, <span class="hljs-number">0</span><span class="hljs-number">.5</span>)
+  textCentered(<span class="hljs-string">"</span><span class="hljs-string">title</span><span class="hljs-string">"</span>, title, StageW / <span class="hljs-number">2</span>, <span class="hljs-number">318</span> + <span class="hljs-number">18</span> * (<span class="hljs-number">1</span> - easeOut(a)), snow.alpha(a))
+  <span class="hljs-keyword">let</span> grow = easeOut(ramp(t, titleAt + <span class="hljs-number">0</span><span class="hljs-number">.25</span>, <span class="hljs-number">0</span><span class="hljs-number">.6</span>))
+  panel(<span class="hljs-string">"</span><span class="hljs-string">line</span><span class="hljs-string">"</span>, <span class="hljs-number">0</span>, StageW / <span class="hljs-number">2</span> - <span class="hljs-number">80</span> * grow, <span class="hljs-number">406</span>, <span class="hljs-number">160</span> * grow, <span class="hljs-number">2</span>, gold.alpha(grow))
+  textCentered(<span class="hljs-string">"</span><span class="hljs-string">tagline</span><span class="hljs-string">"</span>, tagline, StageW / <span class="hljs-number">2</span>, <span class="hljs-number">420</span>, ice.alpha(ramp(t, titleAt + <span class="hljs-number">0</span><span class="hljs-number">.6</span>, <span class="hljs-number">0</span><span class="hljs-number">.5</span>)))
+</code></pre>
+<p><strong>Sound and registration.</strong> Sounds are cues at a time: a chime per cell walking up a pentatonic
+scale, panned by column, then a riser and a tick under the title. Bloodshot synthesizes them and
+masters the mix to -21.5 LUFS. The last line registers the film: 7 seconds (14 beats at 120 BPM)
+and the proc to draw it.</p>
+<pre><code class="language-nim"><span class="hljs-comment"># The soundtrack: a chime per cell walking up a pentatonic scale, a riser and a tick for the title.</span>
+<span class="hljs-keyword">const</span> scale = [<span class="hljs-number">523</span><span class="hljs-number">.25</span>, <span class="hljs-number">587</span><span class="hljs-number">.33</span>, <span class="hljs-number">659</span><span class="hljs-number">.25</span>, <span class="hljs-number">783</span><span class="hljs-number">.99</span>, <span class="hljs-number">880</span><span class="hljs-number">.0</span>, <span class="hljs-number">1046</span><span class="hljs-number">.5</span>, <span class="hljs-number">1174</span><span class="hljs-number">.66</span>, <span class="hljs-number">1318</span><span class="hljs-number">.51</span>]
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Rows * Cols:
+  <span class="hljs-keyword">let</span> c = i <span class="hljs-keyword">mod</span> Cols
+  chime(landAt(i), scale[c], pan = c / (Cols - <span class="hljs-number">1</span>) * <span class="hljs-number">1</span><span class="hljs-number">.2</span> - <span class="hljs-number">0</span><span class="hljs-number">.6</span>, gain = <span class="hljs-number">0</span><span class="hljs-number">.10</span>)
+riser(landAt(Rows * Cols - <span class="hljs-number">1</span>) + <span class="hljs-number">0</span><span class="hljs-number">.3</span>)
+tick(landAt(Rows * Cols - <span class="hljs-number">1</span>) + <span class="hljs-number">0</span><span class="hljs-number">.3</span>, <span class="hljs-number">392</span><span class="hljs-number">.0</span>)
+
+film(seconds = beat(<span class="hljs-number">14</span>), draw)
+</code></pre>
+<p><strong>The library itself</strong> is 142 lines. The part a film uses is a handful of procs; the rest is the
+C side. A shape is a plain C struct that both languages agree on:</p>
+<pre><code class="language-nim">  CmdKind = <span class="hljs-keyword">enum</span> ckPanel = <span class="hljs-number">0</span>, ckText = <span class="hljs-number">1</span>
+  Cmd <span class="hljs-string">{.</span><span class="hljs-string">bycopy</span><span class="hljs-string">.}</span> = <span class="hljs-keyword">object</span>  <span class="hljs-string">## must match `NfCmd` in nimfilm.blood (@repr(C))</span>
+    kind, key, rgb, label: uint32
+    x, y, w, h, r, a: <span class="hljs-built_in">float32</span>
+  Cue <span class="hljs-string">{.</span><span class="hljs-string">bycopy</span><span class="hljs-string">.}</span> = <span class="hljs-keyword">object</span>  <span class="hljs-string">## must match `NfCue` in nimfilm.blood</span>
+    kind, at, freq, durMs, pan, gain: <span class="hljs-built_in">float</span>
+</code></pre>
+<p>and this is the function Blood calls for every instant: clear the list, run your <code>draw</code>, copy the
+shapes into Blood's buffer.</p>
+<pre><code class="language-nim"><span class="hljs-keyword">proc</span> <span class="hljs-title function_">bloodshot_nf_frame</span>(tNs: uint64; buf: <span class="hljs-keyword">ptr</span> UncheckedArray[Cmd]; cap: csize_t): uint32 <span class="hljs-string">{.</span><span class="hljs-string">exportc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span> =
+  <span class="hljs-string">## Draw the instant `tNs` into the caller's buffer; returns how many shapes there are.</span>
+  cmds.setLen <span class="hljs-number">0</span>
+  <span class="hljs-keyword">if</span> drawProc != <span class="hljs-keyword">nil</span>: drawProc(tNs.<span class="hljs-built_in">float</span> / <span class="hljs-number">1</span><span class="hljs-number">e9</span>)
+  <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; min(cmds.len, cap.<span class="hljs-built_in">int</span>): buf[j] = cmds[j]
+  cmds.len.uint32
+</code></pre>
+<h2 id="scenes">More for the announcement<span class="ch-span">narry_ops.nim, 15 s</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>With the plumbing done, a new scene is just Nim. This one shows three things narry does on the
+same 4 x 8 array, in the same snow, with the line of code under each:</p>
+<ul>
+<li><strong><code>a.T</code></strong>: every cell (r, c) travels to (c, r), turning the 4 x 8 array into an 8 x 4 one, and
+back. Cells are coloured by column, so you can see the columns become rows.</li>
+<li><strong><code>a + row</code></strong>: a gold row appears above the array, and a copy of it slides onto each row in
+turn, which then glows and turns a little gold. That is broadcasting: the row is stretched along
+the first axis without being copied in memory.</li>
+<li><strong><code>a.sum(axis = 0)</code></strong>: every column falls into one cell below the array, which grows as each
+cell lands, with a falling note per row.</li>
+</ul>
+<p>Then the name and tagline. The verifier passed it on the first run (900 frames, 0 findings).</p>
+<figure class="fig"><video controls playsinline preload="metadata" poster="narry_ops_poster.jpg" src="narry_ops.mp4"></video><figcaption>narry: transpose, broadcast, sum. 15 s, 1080p60, written in Nim with nimshot, rendered on this cloud box.</figcaption></figure>
+<p><strong>How the transpose works.</strong> One number, <code>flip</code>, goes from 0 to 1 and back. Each cell sits at
+<code>lerp(at(r, c), at(c, r, 8, 4), flip)</code>: its place in the 4 x 8 grid blended with its place in the
+8 x 4 grid. A small lag by <code>r + c</code> makes the cells peel off from the top-left corner instead of
+all moving at once, and <code>easeInOut</code> makes each one start and stop softly. The sum is the same
+trick a second time: blend the result with the cell's place in the sum row.</p>
+<pre><code class="language-nim">  <span class="hljs-comment"># Scene 1: transpose. Cell (r, c) of the 4 x 8 array goes to (c, r) of an 8 x 4 one, and back.</span>
+  <span class="hljs-comment"># Scene 3: sum. Every cell of a column falls into that column's sum below the array.</span>
+  <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Rows:
+    <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Cols:
+      <span class="hljs-keyword">let</span> i = r * Cols + c
+      <span class="hljs-keyword">let</span> lag = <span class="hljs-number">0</span><span class="hljs-number">.04</span> * (r + c).<span class="hljs-built_in">float</span>
+      <span class="hljs-keyword">let</span> flip = easeInOut(ramp(t, tT + lag, <span class="hljs-number">1</span><span class="hljs-number">.1</span>)) - easeInOut(ramp(t, tBack + lag, <span class="hljs-number">1</span><span class="hljs-number">.1</span>))
+      <span class="hljs-keyword">var</span> p = lerp(at(r, c), at(c, r, Cols, Rows), flip)
+      <span class="hljs-keyword">let</span> fall = easeInOut(ramp(t, tSum + <span class="hljs-number">0</span><span class="hljs-number">.18</span> * (Rows - <span class="hljs-number">1</span> - r).<span class="hljs-built_in">float</span>, <span class="hljs-number">0</span><span class="hljs-number">.7</span>))
+      p = lerp(p, at(Rows + <span class="hljs-number">1</span>, c), fall)
+      <span class="hljs-comment"># After the broadcast the cell holds a + row: it turns a little gold.</span>
+      <span class="hljs-keyword">let</span> added = ramp(t, tCopy + <span class="hljs-number">0</span><span class="hljs-number">.35</span> * r.<span class="hljs-built_in">float</span> + <span class="hljs-number">0</span><span class="hljs-number">.6</span>, <span class="hljs-number">0</span><span class="hljs-number">.3</span>)
+      <span class="hljs-keyword">var</span> fill = mix(colour(c).alpha(<span class="hljs-number">0</span><span class="hljs-number">.55</span>), gold.alpha(<span class="hljs-number">0</span><span class="hljs-number">.6</span>), <span class="hljs-number">0</span><span class="hljs-number">.45</span> * added)
+      fill = mix(fill, snow, flash(t, tCopy + <span class="hljs-number">0</span><span class="hljs-number">.35</span> * r.<span class="hljs-built_in">float</span> + <span class="hljs-number">0</span><span class="hljs-number">.6</span>, <span class="hljs-number">0</span><span class="hljs-number">.45</span>))
+      <span class="hljs-keyword">let</span> a = ramp(t, tIn + <span class="hljs-number">0</span><span class="hljs-number">.02</span> * i.<span class="hljs-built_in">float</span>, <span class="hljs-number">0</span><span class="hljs-number">.5</span>) * (<span class="hljs-number">1</span> - ramp(t, tSum + <span class="hljs-number">0</span><span class="hljs-number">.18</span> * (Rows - <span class="hljs-number">1</span> - r).<span class="hljs-built_in">float</span> + <span class="hljs-number">0</span><span class="hljs-number">.6</span>, <span class="hljs-number">0</span><span class="hljs-number">.15</span>))
+      panel(<span class="hljs-string">"</span><span class="hljs-string">cell</span><span class="hljs-string">"</span>, i, p[<span class="hljs-number">0</span>] - Cell / <span class="hljs-number">2</span>, p[<span class="hljs-number">1</span>] - Cell / <span class="hljs-number">2</span>, Cell, Cell, fill.alpha(a), radius = <span class="hljs-number">6</span>)
+</code></pre>
+<p><strong>The broadcast</strong> is a row of 8 gold cells and 32 smaller copies. Copy (r, c) starts under row
+cell c and slides down to cell (r, c) at <code>tCopy + 0.35 r</code>, fading in at the start and out on
+arrival, the moment the cell above starts to glow.</p>
+<pre><code class="language-nim">  <span class="hljs-comment"># Scene 2: broadcast. One row shows up above the array, then a copy of it slides down</span>
+  <span class="hljs-comment"># onto every row (it is "stretched" along axis 0 without being copied in memory).</span>
+  <span class="hljs-keyword">let</span> rowA = ramp(t, tRow, <span class="hljs-number">0</span><span class="hljs-number">.4</span>) * (<span class="hljs-number">1</span> - ramp(t, tSum - <span class="hljs-number">0</span><span class="hljs-number">.6</span>, <span class="hljs-number">0</span><span class="hljs-number">.4</span>))
+  <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Cols:
+    <span class="hljs-keyword">let</span> (x, y) = at(-<span class="hljs-number">1</span>, c)
+    panel(<span class="hljs-string">"</span><span class="hljs-string">row</span><span class="hljs-string">"</span>, c, x - Cell / <span class="hljs-number">2</span>, y - <span class="hljs-number">18</span> - Cell / <span class="hljs-number">2</span>, Cell, Cell, gold.alpha(<span class="hljs-number">0</span><span class="hljs-number">.85</span> * rowA), radius = <span class="hljs-number">6</span>)
+    <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Rows:
+      <span class="hljs-keyword">let</span> go = tCopy + <span class="hljs-number">0</span><span class="hljs-number">.35</span> * r.<span class="hljs-built_in">float</span>
+      <span class="hljs-keyword">let</span> u = easeInOut(ramp(t, go, <span class="hljs-number">0</span><span class="hljs-number">.6</span>))
+      <span class="hljs-keyword">let</span> a = ramp(t, go, <span class="hljs-number">0</span><span class="hljs-number">.12</span>) * (<span class="hljs-number">1</span> - ramp(t, go + <span class="hljs-number">0</span><span class="hljs-number">.6</span>, <span class="hljs-number">0</span><span class="hljs-number">.25</span>))
+      <span class="hljs-keyword">let</span> (tx, ty) = at(r, c)
+      <span class="hljs-keyword">let</span> py = y - <span class="hljs-number">18</span> + (ty - y + <span class="hljs-number">18</span>) * u
+      panel(<span class="hljs-string">"</span><span class="hljs-string">copy</span><span class="hljs-string">"</span>, r * Cols + c, tx - Cell / <span class="hljs-number">2</span> + <span class="hljs-number">4</span>, py - Cell / <span class="hljs-number">2</span> + <span class="hljs-number">4</span>, Cell - <span class="hljs-number">8</span>, Cell - <span class="hljs-number">8</span>,
+            gold.alpha(<span class="hljs-number">0</span><span class="hljs-number">.9</span> * a), radius = <span class="hljs-number">4</span>)
+</code></pre>
+<p><strong>The snow never jumps.</strong> The verifier flags any shape that moves too far between two frames, so
+a flake that reaches the ground cannot simply restart at the top. Instead it becomes a <em>new</em>
+flake (index <code>i + Flakes * lap</code>), which fades in at the top while the old one has already melted:</p>
+<pre><code class="language-nim"><span class="hljs-keyword">proc</span> <span class="hljs-title function_">snowfall</span>(t: Time) =
+  <span class="hljs-string">## Light snow. A flake that reaches the ground comes back at the top as a new flake (new key),</span>
+  <span class="hljs-string">## so nothing ever jumps.</span>
+  <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> ..&lt; Flakes:
+    <span class="hljs-keyword">let</span> k = i + <span class="hljs-number">300</span>
+    <span class="hljs-keyword">let</span> speed = <span class="hljs-number">18</span> + <span class="hljs-number">30</span> * rnd(k, <span class="hljs-number">2</span>)
+    <span class="hljs-keyword">let</span> travel = <span class="hljs-number">640</span><span class="hljs-number">.0</span>
+    <span class="hljs-keyword">let</span> s = <span class="hljs-number">640</span> * rnd(k, <span class="hljs-number">1</span>) + speed * t
+    <span class="hljs-keyword">let</span> lap = <span class="hljs-built_in">int</span>(s / travel)
+    <span class="hljs-keyword">let</span> y = s - lap.<span class="hljs-built_in">float</span> * travel - <span class="hljs-number">60</span>
+    <span class="hljs-keyword">let</span> x = <span class="hljs-number">20</span> + <span class="hljs-number">920</span> * rnd(k + <span class="hljs-number">7</span> * lap, <span class="hljs-number">0</span>) + <span class="hljs-number">12</span> * sin(t * (<span class="hljs-number">0</span><span class="hljs-number">.6</span> + rnd(k, <span class="hljs-number">3</span>)) + <span class="hljs-number">6</span><span class="hljs-number">.28</span> * rnd(k, <span class="hljs-number">4</span>))
+    <span class="hljs-keyword">let</span> size = <span class="hljs-number">1</span><span class="hljs-number">.0</span> + <span class="hljs-number">2</span><span class="hljs-number">.2</span> * rnd(k, <span class="hljs-number">5</span>)
+    <span class="hljs-keyword">let</span> edge = clamp(min((y + <span class="hljs-number">40</span>) / <span class="hljs-number">60</span>, (StageH - <span class="hljs-number">30</span> - y) / <span class="hljs-number">20</span>), <span class="hljs-number">0</span>, <span class="hljs-number">1</span>)
+    disc(<span class="hljs-string">"</span><span class="hljs-string">flake</span><span class="hljs-string">"</span>, i + Flakes * lap, x, y, size, snow.alpha((<span class="hljs-number">0</span><span class="hljs-number">.25</span> + <span class="hljs-number">0</span><span class="hljs-number">.45</span> * rnd(k, <span class="hljs-number">6</span>)) * edge))
+</code></pre>
+<p>The timeline is a block of constants at the top, so moving a scene is changing one number.
+Captions use Bloodshot's mono face (JetBrains Mono). The code lines are what the scenes show;
+narry's real API may spell them differently, which is a one-line change per caption.</p>
+<pre><code class="language-nim"><span class="hljs-comment"># ------------------------------------------------------------------ the timeline (seconds)</span>
+<span class="hljs-keyword">const</span>
+  tIn = <span class="hljs-number">0</span><span class="hljs-number">.4</span>         <span class="hljs-comment"># the array fades in</span>
+  tT = <span class="hljs-number">1</span><span class="hljs-number">.6</span>          <span class="hljs-comment"># transpose ...</span>
+  tBack = <span class="hljs-number">3</span><span class="hljs-number">.6</span>       <span class="hljs-comment"># ... and back</span>
+  tRow = <span class="hljs-number">4</span><span class="hljs-number">.8</span>        <span class="hljs-comment"># a row appears above the array</span>
+  tCopy = <span class="hljs-number">5</span><span class="hljs-number">.6</span>       <span class="hljs-comment"># copies of it slide down, one array row at a time</span>
+  tSum = <span class="hljs-number">8</span><span class="hljs-number">.8</span>        <span class="hljs-comment"># columns fall into their sums</span>
+  tOut = <span class="hljs-number">11</span><span class="hljs-number">.6</span>       <span class="hljs-comment"># sums fade, title comes in</span>
+  tEnd = <span class="hljs-number">15</span><span class="hljs-number">.0</span>
+</code></pre>
+<aside class="note careful"><span class="note-label">Careful</span><p>The code in the captions (<code>a.T</code>, <code>a + row</code>, <code>a.sum(axis = 0)</code>) is NumPy-style and my guess at
+narry's spelling: I have not looked at the narry repo. The tagline is the same placeholder as in
+the title.</p>
+</aside>
+<h2 id="player">How the Blood side works<span class="ch-span">nimfilm.blood, 186 lines</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>You never have to touch this file to make a Nim film, but it is where the two languages meet.
+First, the C functions, declared as an <code>extern service</code>. This is Blood's FFI: each line is a
+signature and the C symbol behind it. <code>mut out: [NfCmd]</code> passes a pointer and a length, which on
+the Nim side is <code>ptr UncheckedArray[Cmd]</code> and <code>csize_t</code>. <code>NfCmd</code> is <code>@repr(C)</code>, laid out exactly
+like Nim's <code>Cmd</code>.</p>
+<pre><code class="language-blood hljs"><span class="hljs-comment">/// One shape for one instant, as Nim wrote it (must match `Cmd` in nimshot.nim).</span>
+<span class="hljs-meta">@repr</span>(<span class="hljs-type">C</span>) <span class="hljs-meta">@derive</span>(<span class="hljs-type">Copy</span>)
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-type">NfCmd</span> {
+    <span class="hljs-keyword">pub</span> kind: <span class="hljs-type">u32</span>, <span class="hljs-keyword">pub</span> key: <span class="hljs-type">u32</span>, <span class="hljs-keyword">pub</span> rgb: <span class="hljs-type">u32</span>, <span class="hljs-keyword">pub</span> label: <span class="hljs-type">u32</span>
+    <span class="hljs-keyword">pub</span> x: <span class="hljs-type">f32</span>, <span class="hljs-keyword">pub</span> y: <span class="hljs-type">f32</span>, <span class="hljs-keyword">pub</span> w: <span class="hljs-type">f32</span>, <span class="hljs-keyword">pub</span> h: <span class="hljs-type">f32</span>, <span class="hljs-keyword">pub</span> r: <span class="hljs-type">f32</span>, <span class="hljs-keyword">pub</span> a: <span class="hljs-type">f32</span>
+}
+
+<span class="hljs-comment">/// One sound cue (must match `Cue` in nimshot.nim).</span>
+<span class="hljs-meta">@repr</span>(<span class="hljs-type">C</span>) <span class="hljs-meta">@derive</span>(<span class="hljs-type">Copy</span>)
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-type">NfCue</span> { <span class="hljs-keyword">pub</span> kind: <span class="hljs-type">f64</span>, <span class="hljs-keyword">pub</span> at: <span class="hljs-type">f64</span>, <span class="hljs-keyword">pub</span> freq: <span class="hljs-type">f64</span>, <span class="hljs-keyword">pub</span> dur_ms: <span class="hljs-type">f64</span>, <span class="hljs-keyword">pub</span> pan: <span class="hljs-type">f64</span>, <span class="hljs-keyword">pub</span> gain: <span class="hljs-type">f64</span> }
+
+<span class="hljs-keyword">priv</span> extern service <span class="hljs-type">NimFilm</span> {
+    <span class="hljs-keyword">fn</span> init() -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_init&quot;</span>
+    <span class="hljs-keyword">fn</span> duration_ns() -&gt; <span class="hljs-type">u64</span> = <span class="hljs-string">&quot;bloodshot_nf_duration_ns&quot;</span>
+    <span class="hljs-keyword">fn</span> label_count() -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_label_count&quot;</span>
+    <span class="hljs-keyword">fn</span> label_text(i: <span class="hljs-type">u32</span>, <span class="hljs-keyword">mut</span> out: [<span class="hljs-type">u8</span>]) -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_label_text&quot;</span>
+    <span class="hljs-keyword">fn</span> label_style(i: <span class="hljs-type">u32</span>, <span class="hljs-keyword">mut</span> out: [<span class="hljs-type">f32</span>]) -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_label_style&quot;</span>
+    <span class="hljs-keyword">fn</span> set_label_width(i: <span class="hljs-type">u32</span>, w: <span class="hljs-type">f32</span>) -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_set_label_width&quot;</span>
+    <span class="hljs-keyword">fn</span> frame(t_ns: <span class="hljs-type">u64</span>, <span class="hljs-keyword">mut</span> out: [<span class="hljs-type">NfCmd</span>]) -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_frame&quot;</span>
+    <span class="hljs-keyword">fn</span> cue_count() -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_cue_count&quot;</span>
+    <span class="hljs-keyword">fn</span> cues(<span class="hljs-keyword">mut</span> out: [<span class="hljs-type">NfCue</span>]) -&gt; <span class="hljs-type">u32</span> = <span class="hljs-string">&quot;bloodshot_nf_cues&quot;</span>
+}</code></pre>
+<p><strong>The surprise: <code>draw</code> cannot call Nim.</strong> Because C calls are a <em>service</em>, any function that
+calls Nim must say <code>needs { NimFilm }</code>, and Bloodshot's <code>Painter.draw</code> has no <code>needs</code> at all: it
+must be a pure function of time, so frames can be drawn in any order. The compiler refused both
+my attempts (calling Nim from <code>draw</code>, and <code>provide</code>-ing the service inside it), with the error
+naming the exact fix. That is the <a href="#effect">Effect idea</a> doing its job.</p>
+<p>So the player records a <strong>tape</strong>: in <code>build_scene</code>, which may hold services, it asks Nim for
+every shape at 240 instants per second (3,600 calls for 15 s, under a second) and stores them.
+<code>draw</code> then plays the tape back, blending each shape between the two nearest instants, so the
+8 motion-blur samples per frame stay smooth.</p>
+<pre><code class="language-blood hljs">    <span class="hljs-keyword">let</span> dur = <span class="hljs-type">NimFilm</span>.duration_ns()
+    <span class="hljs-comment">// Record the tape: ask Nim for every shape at TAPE_HZ instants (one past the end too).</span>
+    <span class="hljs-keyword">let</span> zero = <span class="hljs-type">NfCmd</span> { kind: <span class="hljs-number">0u32</span>, key: <span class="hljs-number">0u32</span>, rgb: <span class="hljs-number">0u32</span>, label: <span class="hljs-number">0u32</span>, x: <span class="hljs-number">0.0</span>, y: <span class="hljs-number">0.0</span>, w: <span class="hljs-number">0.0</span>, h: <span class="hljs-number">0.0</span>, r: <span class="hljs-number">0.0</span>, a: <span class="hljs-number">0.0</span> }
+    <span class="hljs-keyword">let</span> buf = <span class="hljs-type">Vec</span>.filled&lt;<span class="hljs-type">NfCmd</span>&gt;(<span class="hljs-type">MAX_CMDS</span>, zero)
+    <span class="hljs-keyword">let</span> cmds: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">NfCmd</span>&gt; = []
+    <span class="hljs-keyword">let</span> starts: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u64</span>&gt; = [<span class="hljs-number">0u64</span>]
+    <span class="hljs-keyword">let</span> steps = dur * <span class="hljs-type">TAPE_HZ</span> / <span class="hljs-number">1000000000u64</span> + <span class="hljs-number">2</span>
+    <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-number">0..steps</span> {
+        <span class="hljs-keyword">let</span> t_ns = s * <span class="hljs-number">1000000000u64</span> / <span class="hljs-type">TAPE_HZ</span>
+        <span class="hljs-keyword">let</span> n = std.num.min(<span class="hljs-type">NimFilm</span>.frame(t_ns, <span class="hljs-keyword">mut</span> buf).to_u64(), <span class="hljs-type">MAX_CMDS</span>)
+        <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-number">0..n</span> { cmds.push(buf[j]) }
+        starts.push(cmds.len())
+    }</code></pre>
+<p>Playback finds the same shape (by key) in the next instant and blends position, size, radius
+and alpha. Panels become Bloodshot panels, text becomes Bloodshot text in the face and size Nim
+declared:</p>
+<pre><code class="language-blood hljs"><span class="hljs-keyword">impl</span> bloodshot.<span class="hljs-type">Painter</span> <span class="hljs-keyword">for</span> <span class="hljs-type">Film</span> {
+    <span class="hljs-keyword">fn</span> draw(f: <span class="hljs-type">Film</span>, sample: bloodshot.<span class="hljs-type">Sample</span>, <span class="hljs-keyword">mut</span> stage: bloodshot.<span class="hljs-type">Stage</span>, <span class="hljs-keyword">mut</span> v: ui.<span class="hljs-type">View</span>&lt;bloodshot.<span class="hljs-type">PreviewMsg</span>&gt;) {
+        <span class="hljs-keyword">let</span> last = f.starts.len() - <span class="hljs-number">2</span>
+        <span class="hljs-keyword">let</span> pos = sample.t_ns.to_f64() * <span class="hljs-type">TAPE_HZ</span>.to_f64() / <span class="hljs-number">1000000000.0</span>
+        <span class="hljs-keyword">let</span> i0 = std.num.min(std.<span class="hljs-type">f64</span>.floor(pos).to_u64(), last)
+        <span class="hljs-keyword">let</span> u = std.num.min((pos - i0.to_f64()).to_f32(), <span class="hljs-number">1.0</span>)
+        <span class="hljs-keyword">let</span> a0 = f.starts[i0]
+        <span class="hljs-keyword">let</span> a1 = f.starts[i0 + <span class="hljs-number">1</span>]
+        <span class="hljs-keyword">let</span> b0 = f.starts[i0 + <span class="hljs-number">1</span>]
+        <span class="hljs-keyword">let</span> b1 = f.starts[std.num.min(i0 + <span class="hljs-number">2</span>, last + <span class="hljs-number">1</span>)]
+        <span class="hljs-keyword">let</span> root_st = v.style(ui.<span class="hljs-type">Style</span> { bg: .<span class="hljs-type">Some</span>(ui.<span class="hljs-type">Color</span>.srgb(<span class="hljs-number">0u8</span>, <span class="hljs-number">0u8</span>, <span class="hljs-number">0u8</span>, <span class="hljs-number">1.0</span>)) })
+        v.stack(<span class="hljs-string">&quot;root&quot;</span>, ui.<span class="hljs-type">Box</span> { style: root_st, w: ui.<span class="hljs-type">Sizing</span>.<span class="hljs-type">Fill</span>, h: ui.<span class="hljs-type">Sizing</span>.<span class="hljs-type">Fill</span> }) { <span class="hljs-keyword">mut</span> v =&gt;
+            stage.set_cinema_grade(bloodshot.gpu.<span class="hljs-type">CinemaGrade</span>.apple_dark())
+            <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> a0..a1 {
+                <span class="hljs-keyword">let</span> c = f.cmds[j]
+                <span class="hljs-comment">// Blend with the same shape at the next instant when it is still there.</span>
+                <span class="hljs-keyword">let</span> n = partner(f, c.key, b0 + (j - a0), b0, b1, c)
+                <span class="hljs-keyword">let</span> ink = color_of(<span class="hljs-type">NfCmd</span> { a: lerp(c.a, n.a, u), ..c })
+                <span class="hljs-keyword">if</span> c.kind == <span class="hljs-number">0u32</span> {
+                    <span class="hljs-keyword">let</span> rect = ui.<span class="hljs-type">Rect</span>.new(lerp(c.x, n.x, u), lerp(c.y, n.y, u), lerp(c.w, n.w, u), lerp(c.h, n.h, u))
+                    <span class="hljs-keyword">let</span> _ = bloodshot.draw_panel_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-string">&quot;k${c.key}&quot;</span>, rect, bloodshot.<span class="hljs-type">PanelSpec</span> { radius: lerp(c.r, n.r, u), fill: ink })
+                } <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">let</span> l = c.label.to_u64()
+                    <span class="hljs-keyword">let</span> spec = bloodshot.<span class="hljs-type">TextSpec</span> { x: lerp(c.x, n.x, u), y: lerp(c.y, n.y, u), size_pt: f.sizes[l], face: f.faces[l], ink }
+                    bloodshot.draw_text_spec(<span class="hljs-keyword">mut</span> v, <span class="hljs-keyword">mut</span> stage, <span class="hljs-string">&quot;k${c.key}&quot;</span>, f.texts[l], spec)
+                }
+            }
+        }
+    }
+}</code></pre>
+<div id="tabella-0b568081" class="tabella">
+<table class="tb_table" aria-labelledby="tabella-0b568081-title">
+<thead>
+<tr class="tb_heading"><th colspan="3" id="tabella-0b568081-title" class="tb_title tb_heading_last">What the wrapper took</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="what">piece</th><th class="tb_col_heading tb_left" scope="col" id="lines">lines</th><th class="tb_col_heading tb_left" scope="col" id="note">note</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left">Nim wrapper (nimshot.nim)</td><td class="tb_row tb_left">142</td><td class="tb_row tb_left">shapes, text, sound cues, time helpers, the C ABI</td></tr>
+<tr><td class="tb_row tb_left">Blood player (nimfilm.blood)</td><td class="tb_row tb_left">186</td><td class="tb_row tb_left">generic: written once, never edited per film</td></tr>
+<tr><td class="tb_row tb_left">Snow title in Nim</td><td class="tb_row tb_left">73</td><td class="tb_row tb_left">same film as the 176-line Blood one</td></tr>
+<tr><td class="tb_row tb_left">Transpose, broadcast, sum</td><td class="tb_row tb_left">138</td><td class="tb_row tb_left">15 s, verifier clean on the first run</td></tr>
+<tr><td class="tb_row tb_left">Build script (build.nims)</td><td class="tb_row tb_left">30</td><td class="tb_row tb_left">staticlib, patch, verify / render / still</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Limits, today.</strong> nimshot draws rounded panels and text, which covers most 2D motion graphics,
+but not yet Bloodshot's paths, gradients, images, 3D scenes or its <code>Score</code> music: each would be one
+more command kind in <code>Cmd</code> and one more branch in the player. The tape is recorded at 240 Hz,
+so motion faster than that would need a higher rate. And <code>--set</code> overrides from the CLI do not
+reach Nim yet.</p>
+<h2 id="python">Films in Python, through Nim<span class="ch-span">pyshot: 72 lines of Nim, 13 of Python</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p>Once the film is a Nim library behind a C ABI, Python is one more layer. <strong>pyshot</strong> is nimshot
+turned into a Python module with <a href="https://github.com/yglukhov/nimpy">nimpy</a>: each <code>{.exportpy.}</code>
+proc becomes a Python function, keyword arguments and defaults included. The snow title in Python
+then reads like this (the whole draw function):</p>
+<pre><code class="language-python"><span class="hljs-meta">@film</span>(beat(<span class="hljs-number">14</span>))
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">draw</span>(t):
+    panel(<span class="hljs-string">"</span><span class="hljs-string">sky</span><span class="hljs-string">"</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, W, H, NIGHT)
+    ground = <span class="hljs-number">26</span> + <span class="hljs-number">10</span> * ramp(t, <span class="hljs-number">0</span>, beat(<span class="hljs-number">12</span>))
+    panel(<span class="hljs-string">"</span><span class="hljs-string">ground</span><span class="hljs-string">"</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, H - ground, W, ground, SNOW, alpha=<span class="hljs-number">0.92</span>)
+    snowfall(t, H - ground)
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(ROWS * COLS):
+        land = land_at(i)
+        start = land - <span class="hljs-number">1.2</span>
+        u = ease_out_cubic(ramp(t, start, <span class="hljs-number">1.2</span>))  <span class="hljs-comment"># 0 falling ... 1 seated in its slot</span>
+        fx, fy = hero(i, <span class="hljs-built_in">min</span>(t, start))
+        sx, sy = slot(i)
+        half = <span class="hljs-number">3</span> + (CELL / <span class="hljs-number">2</span> - <span class="hljs-number">3</span>) * u  <span class="hljs-comment"># a 3 pt dot grows to a 17 pt half-cell</span>
+        fill = mix(mix(SNOW, ICE + <span class="hljs-string">"</span><span class="hljs-string">47</span><span class="hljs-string">"</span>, u), SNOW, flash(t, land, <span class="hljs-number">0.5</span>))  <span class="hljs-comment"># "47": ice at 28% alpha</span>
+        panel(<span class="hljs-string">"</span><span class="hljs-string">cell</span><span class="hljs-string">"</span>, i, fx + (sx - fx) * u - half, fy + (sy - fy) * u - half, <span class="hljs-number">2</span> * half, <span class="hljs-number">2</span> * half,
+              fill, radius=half * (<span class="hljs-number">1</span> - <span class="hljs-number">0.75</span> * u))
+    title_at = land_at(ROWS * COLS - <span class="hljs-number">1</span>) + <span class="hljs-number">0.3</span>
+    a = ramp(t, title_at, <span class="hljs-number">0.5</span>)
+    text(<span class="hljs-string">"</span><span class="hljs-string">title</span><span class="hljs-string">"</span>, title, W / <span class="hljs-number">2</span>, <span class="hljs-number">318</span> + <span class="hljs-number">18</span> * (<span class="hljs-number">1</span> - ease_out(a)), SNOW, alpha=a, center=<span class="hljs-literal">True</span>)
+    grow = ease_out(ramp(t, title_at + <span class="hljs-number">0.25</span>, <span class="hljs-number">0.6</span>))
+    panel(<span class="hljs-string">"</span><span class="hljs-string">line</span><span class="hljs-string">"</span>, <span class="hljs-number">0</span>, W / <span class="hljs-number">2</span> - <span class="hljs-number">80</span> * grow, <span class="hljs-number">406</span>, <span class="hljs-number">160</span> * grow, <span class="hljs-number">2</span>, GOLD, alpha=grow)
+    text(<span class="hljs-string">"</span><span class="hljs-string">tagline</span><span class="hljs-string">"</span>, tagline, W / <span class="hljs-number">2</span>, <span class="hljs-number">420</span>, ICE, alpha=ramp(t, title_at + <span class="hljs-number">0.6</span>, <span class="hljs-number">0.5</span>), center=<span class="hljs-literal">True</span>)
+</code></pre>
+<p>That is the same film a third time, and it gives the same pixels: the Nim and Python frames match
+to 67 dB PSNR (identical to the eye), and the verifier reports the same single &quot;jiggle&quot; at frame
+18 for all three. The Blood frames differ by a hair of colour (48 dB), from how Blood and Nim blend
+colours.</p>
+<figure class="fig"><img src="blood_nim_python.jpg" alt="The same title three ways, at 2.5 s (top) and 6.7 s (bottom). Left Blood, middle Nim, right Python."><figcaption>The same title three ways, at 2.5 s (top) and 6.7 s (bottom). Left Blood, middle Nim, right Python.</figcaption></figure>
+<p><strong>How it runs.</strong> Python cannot be the library that Bloodshot links, so a second small Nim file,
+<strong>pybridge</strong>, takes nimshot's place in <code>libnimfilm.a</code>. When Blood calls <code>bloodshot_nf_init</code>,
+pybridge starts Python (nimpy loads libpython at run time), imports the film named by
+<code>NIMSHOT_FILM</code>, and from then on answers every <code>bloodshot_nf_*</code> call by calling into pyshot.
+For each instant, Python's <code>draw</code> runs and pyshot fills its shape buffer in Nim; pybridge copies
+that buffer straight into Blood's memory, with no Python objects in between. Recording the
+7 s tape (1,680 instants, about 240 shapes each) takes 1.4 s.</p>
+<figure class="pipeline"><figcaption>A Python film, played by Bloodshot</figcaption><ol><li><span class="st-tool">film.py</span><span class="st-what">your <code>draw(t)</code> calls <code>panel</code>, <code>disc</code>, <code>text</code>, <code>chime</code></span></li><li><span class="st-tool">pyshot.so (Nim, nimpy)</span><span class="st-what">turns those calls into nimshot shapes; easing, hashing and colour mixing run in Nim</span><span class="st-makes">a shape buffer</span></li><li><span class="st-tool">libnimfilm.a = pybridge (Nim)</span><span class="st-what">embeds Python, imports film.py, copies the buffer into Blood's for each instant</span><span class="st-makes">the <code>bloodshot_nf_*</code> C ABI</span></li><li><span class="st-tool">nimfilm.blood</span><span class="st-what">the same player as for Nim films: tape, verifier, blur, sound, encoding</span><span class="st-makes">an mp4</span></li></ol></figure>
+<p>The bridge's frame function, the only interesting one:</p>
+<pre><code class="language-nim"><span class="hljs-keyword">proc</span> <span class="hljs-title function_">bloodshot_nf_frame</span>(tNs: uint64; buf: <span class="hljs-keyword">ptr</span> UncheckedArray[Cmd]; cap: csize_t): uint32 <span class="hljs-string">{.</span><span class="hljs-string">exportc</span>, <span class="hljs-string">cdecl</span><span class="hljs-string">.}</span> =
+  <span class="hljs-string">## Python draws the instant into pyshot's buffer; copy it straight into Blood's.</span>
+  <span class="hljs-keyword">let</span> (p, n) = shot.bridge_frame(tNs.<span class="hljs-built_in">float</span> / <span class="hljs-number">1</span><span class="hljs-number">e9</span>).to((<span class="hljs-built_in">int</span>, <span class="hljs-built_in">int</span>))
+  <span class="hljs-keyword">if</span> n &gt; <span class="hljs-number">0</span>: copyMem(buf[<span class="hljs-number">0</span>].<span class="hljs-keyword">addr</span>, <span class="hljs-keyword">cast</span>[pointer](p), min(n, cap.<span class="hljs-built_in">int</span>) * sizeof(Cmd))
+  n.uint32
+</code></pre>
+<p>and the &quot;Pythonic&quot; part is a decorator in plain Python, since nimpy gives functions, not
+decorators:</p>
+<pre><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">film</span>(seconds):
+    <span class="hljs-string">"""Decorator: @film(7.0) on def draw(t) registers the film."""</span>
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">register</span>(draw):
+        pyshot.film(seconds, draw)
+        <span class="hljs-keyword">return</span> draw
+    <span class="hljs-keyword">return</span> register
+</code></pre>
+<aside class="note careful"><span class="note-label">Careful</span><p>One bite from Nim's style insensitivity: in pyshot, <code>proc ease_out(u)</code> calling <code>easeOut(u)</code> calls
+<em>itself</em>, because Nim treats <code>ease_out</code> and <code>easeOut</code> as the same name. The first Python test hung
+forever on it. Qualifying the call (<code>nimshot.easeOut(u)</code>) fixed it; it is worth a lint for any
+nimpy module that mirrors Nim names in snake case.</p>
+</aside>
+<h2 id="pyways">Bloodshot for Python: which way?<span class="ch-span">a short debate, 29 Dec 2026</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
+<p><strong>Has anyone done it?</strong> Not that I could find, on 29 Dec 2026: no Python, TypeScript or other
+binding of Anomaly's Bloodshot. The project points the other way. Its ARCHITECTURE.md has a
+&quot;Zero Python&quot; rule (<code>tools/python_files.blood</code> rejects any Python file, shebang or inline Python
+in the repo), and its skill says every engine module, tool and test is Blood. On the Blood side
+there is an open proposal, issue #6526 &quot;Embed Python in Blood&quot;, about calling Python <em>from</em>
+Blood (I could only read its search summary: GitHub refused the page from here). Several
+unrelated projects share the name (a code-screenshot tool, a terminal recorder, a network
+monitor), and the &quot;port to Blood&quot; tools (blood-anything, paint2blood) go from Python <em>into</em> Blood.</p>
+<p>So, four ways to get a &quot;Bloodshot in Python&quot;:</p>
+<div id="tabella-e1a46e8d" class="tabella">
+<table class="tb_table" aria-labelledby="tabella-e1a46e8d-title">
+<thead>
+<tr class="tb_heading"><th colspan="4" id="tabella-e1a46e8d-title" class="tb_title tb_heading_last">Four ways to make films from Python</th></tr>
+<tr class="tb_col_headings tb_col_headings_last"><th class="tb_col_heading tb_left" scope="col" id="way">way</th><th class="tb_col_heading tb_left" scope="col" id="how">how</th><th class="tb_col_heading tb_left" scope="col" id="good">good</th><th class="tb_col_heading tb_left" scope="col" id="bad">bad</th></tr>
+</thead>
+<tbody class="tb_table_body">
+<tr><td class="tb_row tb_left"><strong>A. Python → Nim → Blood</strong> (pyshot, this page)</td><td class="tb_row tb_left">nimpy module + a Nim bridge linked into the generic Blood player</td><td class="tb_row tb_left">works today; Nim and Python films share one library and one C ABI; heavy helpers run compiled</td><td class="tb_row tb_left">two small Nim pieces to build; Python still runs <code>draw</code> for every instant</td></tr>
+<tr><td class="tb_row tb_left"><strong>B. Python writes a tape file</strong></td><td class="tb_row tb_left">plain Python records shapes to a file; a Blood player reads it with the <code>Fs</code> service</td><td class="tb_row tb_left">no FFI, no Nim, any language can write the file</td><td class="tb_row tb_left">no live measuring of text (two passes), and every shape crosses a file; a format to keep in step</td></tr>
+<tr><td class="tb_row tb_left"><strong>C. Bind Bloodshot itself</strong></td><td class="tb_row tb_left">export Bloodshot's API from Blood as C, wrap it with cffi or ctypes</td><td class="tb_row tb_left">the whole studio: paths, 3D, <code>Score</code>, editing</td><td class="tb_row tb_left">a huge, unstable 0.1 API; <code>draw</code> must be pure, so Python would still need a tape; upstream bans Python</td></tr>
+<tr><td class="tb_row tb_left"><strong>D. A Python-native tool</strong></td><td class="tb_row tb_left">Manim (Python), or Motion Canvas / Remotion in TypeScript</td><td class="tb_row tb_left">mature, big communities, documented</td><td class="tb_row tb_left">no frame verifier, not agent-first, slower renders, a different look</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>My take.</strong> If the goal were <em>only</em> Python, B is the simplest and Nim adds little: Python
+writes a file, Blood plays it. Nim earns its place when the same core serves <strong>both</strong> Nim and
+Python, which is narry's own story (one array library, used from Nim and maybe from Python). Then
+A gives three things B does not:</p>
+<ul>
+<li><strong>one library</strong>, so a new primitive (a gradient, a path, a <code>snowfall(...)</code> particle field)
+is written once in Nim and appears in Nim films and Python films the same day;</li>
+<li><strong>speed where it matters</strong>: push the bulk (hundreds of flakes, an array of cells) into Nim
+procs and Python only describes the scene, which is the NumPy pattern applied to video;</li>
+<li><strong>almost no binding code</strong>: pyshot is 72 lines, mostly one-line <code>exportpy</code> wrappers. Writing the
+same by hand against the C API would be ctypes structs and a lot of care.</li>
+</ul>
+<p>C is the &quot;real&quot; Bloodshot-for-Python, and the wrong first step: most of the API would be wrapped
+before the first film, against a moving target. D is the honest answer for someone who just
+wants Python videos today. A is the fun one, and it is the one that already renders.</p>
 <h2 id="launch">Toward a narry launch video<span class="ch-span">to be made later, in the narry repo</span><a class="ch-top" href="#toc">↑ Contents</a></h2>
 <p><strong>Mac or not?</strong> For 2D motion graphics (type, shapes, particles, code on screen, synthesized
 music) the cloud is enough, and you can drive it from your phone through a thread. The Mac pays off
@@ -1498,8 +1968,8 @@ roughly 15 hours here, against minutes to an hour on an M-series Mac.</p>
 </tbody>
 </table>
 </div>
-<p>The real video will be made later, directly in the narry repo, so this page stops at the title
-card and the estimate. What it will need there: a few lines of storyboard, the narry snippet to
+<p>The real video will be made later, directly in the narry repo. With <a href="#nimshot">nimshot</a> it can be
+written in Nim: the two films on this page are a start (title, plus three array operations). What it will need there: a few lines of storyboard, the narry snippet to
 show and its tagline, and the film's source next to a pinned Bloodshot checkout.</p>
 <p><strong>Risks:</strong> Bloodshot is 0.1 with no compatibility promise before 1.0, so pin the commit (I used the
 one pinned to Blood <code>f3fc22cb0</code>); the Linux path needs the FFmpeg workaround above or FFmpeg 8; and
@@ -1526,6 +1996,11 @@ source, not public yet).</li>
 <li>Press for the general mood only: <a href="https://medium.com/coding-nexus/the-team-behind-opencode-just-open-sourced-an-entire-film-studio-for-ai-coding-agents-24cf4a749068">Medium: the OpenCode team open-sourced a film studio</a>,
 <a href="https://www.theunwindai.com/p/everyone-s-rebuilding-apps-in-blood-your-agent-can-too">The Unwind AI: 6 apps built in Blood</a>,
 <a href="https://heera.it/blood-new-programming-language">heera.it: a new language for us or for the agents?</a>.</li>
+<li>nimshot sources: <code>blood-bloodshot/src/nimshot/</code> next to this page (nimshot.nim, narry_film.nim,
+narry_ops.nim, nimfilm.blood, build.nims, package.blood.patch) and <code>src/pyshot/</code> (pyshot.nim,
+pybridge.nim, shot.py, narry_title.py); <a href="https://github.com/yglukhov/nimpy">nimpy</a> at b95e7ca.</li>
+<li>Bloodshot ARCHITECTURE.md (&quot;Zero Python&quot;), and a web search on 29 Dec 2026 for Bloodshot
+bindings (none found; Blood issue #6526 &quot;Embed Python in Blood&quot; seen only as a search result).</li>
 <li>Everything timed on this page ran in this thread's container: 4 cores, 15 GB, no GPU, Ubuntu 24.04.</li>
 </ul>
 </main>
@@ -1559,13 +2034,21 @@ nbReview(tpage = <span class="hljs-string">&quot;blood-bloodshot&quot;</span>, t
 
 <span class="hljs-keyword">template</span> chap(tid, ttitle, tspan: <span class="hljs-built_in">string</span>) = nbChapter(tid, ttitle, tspan)
 
-<span class="hljs-comment"># The film's source, read at compile time, shown in pieces in the code chapter.</span>
-<span class="hljs-keyword">const</span> filmSrc = staticRead(<span class="hljs-string">&quot;narry_snow.blood&quot;</span>)
+<span class="hljs-comment"># The films' sources, read at compile time, shown in pieces in the code chapters.</span>
+<span class="hljs-keyword">const</span>
+  filmSrc = staticRead(<span class="hljs-string">&quot;narry_snow.blood&quot;</span>)
+  shotSrc = staticRead(<span class="hljs-string">&quot;nimshot/nimshot.nim&quot;</span>)
+  titleSrc = staticRead(<span class="hljs-string">&quot;nimshot/narry_film.nim&quot;</span>)
+  opsSrc = staticRead(<span class="hljs-string">&quot;nimshot/narry_ops.nim&quot;</span>)
+  playerSrc = staticRead(<span class="hljs-string">&quot;nimshot/nimfilm.blood&quot;</span>)
+  pySrc = staticRead(<span class="hljs-string">&quot;pyshot/narry_title.py&quot;</span>)
+  shotPySrc = staticRead(<span class="hljs-string">&quot;pyshot/shot.py&quot;</span>)
+  bridgeSrc = staticRead(<span class="hljs-string">&quot;pyshot/pybridge.nim&quot;</span>)
 
-<span class="hljs-keyword">proc</span> between(a, b: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">string</span> =
-  <span class="hljs-comment">## Lines of the film from the first one starting with `a` up to (not including) the one starting with `b`.</span>
+<span class="hljs-keyword">proc</span> between(a, b: <span class="hljs-built_in">string</span>; src = filmSrc): <span class="hljs-built_in">string</span> =
+  <span class="hljs-comment">## Lines of `src` from the first one starting with `a` up to (not including) the one starting with `b`.</span>
   <span class="hljs-keyword">var</span> on = <span class="hljs-literal">false</span>
-  <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> filmSrc.splitLines:
+  <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> src.splitLines:
     <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> on <span class="hljs-keyword">and</span> line.startsWith(a): on = <span class="hljs-literal">true</span>
     <span class="hljs-keyword">elif</span> on <span class="hljs-keyword">and</span> line.startsWith(b): <span class="hljs-keyword">break</span>
     <span class="hljs-keyword">if</span> on: <span class="hljs-literal">result</span>.add line &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span>
@@ -1581,7 +2064,7 @@ is a program, went viral. I read the repos and the best takes, installed both in
 container, and made a 7 second snowy title film for **narry** with it. This page says what Blood
 gets right that Nim could copy, and what a real narry launch video would cost.
 &quot;&quot;&quot;</span>
-nbVersion(<span class="hljs-number">3</span>, <span class="hljs-string">&quot;28 Dec 2026&quot;</span>)
+nbVersion(<span class="hljs-number">4</span>, <span class="hljs-string">&quot;29 Dec 2026&quot;</span>)
 
 nbTldr: <span class="hljs-string">&quot;&quot;&quot;
 - **You don't need the Mac.** Bloodshot built and rendered here, on a 4-core Linux box with no GPU,
@@ -1592,6 +2075,13 @@ nbTldr: <span class="hljs-string">&quot;&quot;&quot;
   **one to two working sessions** in a cloud thread, all from your phone. Your part: a storyboard
   in a few lines, a real narry snippet, and approving stills. A path-traced 3D snowy scene is a
   Mac job and maybe a week of evenings.
+- **New in v4: you can write the film in Nim.** [nimshot](#nimshot) is a small Nim library plus a
+  generic Blood player: Nim says what is where at each instant, Bloodshot does everything else
+  (blur, checks, sound, encoding). The [snow title in Nim](#nimcode) is 73 lines instead of 176,
+  and a [15 s announcement](#scenes) shows transpose, broadcast and sum, all written in Nim.
+  Through nimpy the same library also makes [films in Python](#python); nobody has bound
+  Bloodshot to Python before, and [which way is best](#pyways) depends on whether Nim users
+  share the library.
 - **What Nim can learn from Blood** is mostly not the language. It is the *loop around it*: a compiler
   that tells agents how to use it (`blood guide`, an AGENTS.md in every new package), effects you
   can swap in tests (`needs` / `provide`), packages that get no file system or C calls unless you
@@ -1613,6 +2103,12 @@ nbToc @[
   (<span class="hljs-string">&quot;cando&quot;</span>, <span class="hljs-string">&quot;What you can make with Bloodshot&quot;</span>),
   (<span class="hljs-string">&quot;snow&quot;</span>, <span class="hljs-string">&quot;A snowy narry title, made here&quot;</span>),
   (<span class="hljs-string">&quot;code&quot;</span>, <span class="hljs-string">&quot;The film's code, explained&quot;</span>),
+  (<span class="hljs-string">&quot;nimshot&quot;</span>, <span class="hljs-string">&quot;Films in Nim: nimshot&quot;</span>),
+  (<span class="hljs-string">&quot;nimcode&quot;</span>, <span class="hljs-string">&quot;The same title, in Nim&quot;</span>),
+  (<span class="hljs-string">&quot;scenes&quot;</span>, <span class="hljs-string">&quot;More for the announcement&quot;</span>),
+  (<span class="hljs-string">&quot;player&quot;</span>, <span class="hljs-string">&quot;How the Blood side works&quot;</span>),
+  (<span class="hljs-string">&quot;python&quot;</span>, <span class="hljs-string">&quot;Films in Python, through Nim&quot;</span>),
+  (<span class="hljs-string">&quot;pyways&quot;</span>, <span class="hljs-string">&quot;Bloodshot for Python: which way?&quot;</span>),
   (<span class="hljs-string">&quot;launch&quot;</span>, <span class="hljs-string">&quot;Toward a narry launch video&quot;</span>),
   (<span class="hljs-string">&quot;sources&quot;</span>, <span class="hljs-string">&quot;Sources&quot;</span>),
 ]
@@ -2126,6 +2622,323 @@ To build and render it, put the file in a Bloodshot checkout at `src/examples/fl
 `--no-verify` for one leftover &quot;jiggle&quot; finding).
 &quot;&quot;&quot;</span>
 
+<span class="hljs-comment"># =========================================================================================== 6c</span>
+chap(<span class="hljs-string">&quot;nimshot&quot;</span>, <span class="hljs-string">&quot;Films in Nim: nimshot&quot;</span>, <span class="hljs-string">&quot;a Nim wrapper for Bloodshot, 29 Dec 2026&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Can Blood and Nim talk? Yes, through C, which both speak well. Blood calls C with an
+`extern service` (a block of function signatures, each bound to a C symbol), and Nim can build
+itself into a C static library with exported functions. So the wrapper is two small pieces:
+
+- **nimshot.nim**, a Nim library. A film is a Nim proc `draw(t)` that, for an instant `t` in
+  seconds, calls `panel`, `disc` and `text`. nimshot collects those shapes in a list and hands the
+  list to C callers.
+- **nimfilm.blood**, one generic Blood film (the *player*). It knows nothing about snow or
+  arrays: it asks Nim for the shapes and draws them with Bloodshot's own panels and text.
+
+Bloodshot still does all the hard parts: motion blur, the verifier, the sound synthesis and
+mastering, the encoding. Nim only says what is where, when. Here is the path from your Nim file to
+an mp4:
+&quot;&quot;&quot;</span>
+
+nbPipeline <span class="hljs-string">&quot;From a Nim film to an mp4&quot;</span>, @[
+  (<span class="hljs-string">&quot;`nim c --app:staticlib`&quot;</span>, <span class="hljs-string">&quot;compiles the film and nimshot into a C library with nine `bloodshot_nf_*` functions&quot;</span>, <span class="hljs-string">&quot;libnimfilm.a&quot;</span>),
+  (<span class="hljs-string">&quot;Bloodshot's `package.blood`&quot;</span>, <span class="hljs-string">&quot;one word added to the C libraries Bloodshot links (`</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">nimfilm</span><span class="hljs-meta">\&quot;</span><span class="hljs-string">`)&quot;</span>, <span class="hljs-string">&quot;package.blood.patch&quot;</span>),
+  (<span class="hljs-string">&quot;`bloodshot verify nimfilm`&quot;</span>, <span class="hljs-string">&quot;builds the Blood player, which calls Nim: labels to measure, then every shape at 240 instants a second, then the sound cues&quot;</span>, <span class="hljs-string">&quot;a tape of shapes&quot;</span>),
+  (<span class="hljs-string">&quot;the verifier&quot;</span>, <span class="hljs-string">&quot;checks every frame of the tape on the CPU: clipping, teleports, pop-ins, blur&quot;</span>, <span class="hljs-string">&quot;CLEAN or a frame number&quot;</span>),
+  (<span class="hljs-string">&quot;`bloodshot render nimfilm`&quot;</span>, <span class="hljs-string">&quot;draws the tape with motion blur on the GPU path, mixes the sound&quot;</span>, <span class="hljs-string">&quot;nimfilm.mp4&quot;</span>),
+]
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Each step is one command in [build.nims](#nimcode) (`nim e build.nims narry_ops render`). The
+one rough edge: in Bloodshot 0.1 a film must live inside a Bloodshot checkout, and the C library
+has to be named in Bloodshot's own package file. Both are fine for a fork; an upstream &quot;extra
+libs&quot; field would make it clean.
+&quot;&quot;&quot;</span>
+
+nbNote(nkNim2, <span class="hljs-string">&quot;&quot;&quot;
+Nothing here needs Nimony or anything unusual: Nim 2 with `--mm:arc` builds the library, and
+`NimMain()` runs once, when Blood calls `bloodshot_nf_init`, which executes the film module's top
+level (declaring labels, scheduling sounds, registering `draw`). The same file would compile with
+Nimony once its `exportc` and static-library output are in place.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 6d</span>
+chap(<span class="hljs-string">&quot;nimcode&quot;</span>, <span class="hljs-string">&quot;The same title, in Nim&quot;</span>, <span class="hljs-string">&quot;narry_film.nim, 73 lines&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The snowy title from [the Blood chapter](#code), rewritten with nimshot. Same timings, same
+colours, same sound, and the verifier gives the same result (one &quot;jiggle&quot; at frame 18, as for the
+Blood version, so that one is in the motion itself, not in either language). The frames are
+compared, with a Python version too, in [Films in Python](#python).
+&quot;&quot;&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Why it reads easier.** The Blood version spends many lines on things that are not the film:
+nanosecond `u64` times (`bloodshot.ms(1200)`, `.to_f64().to_f32()`), a `Painter` impl with
+`mut stage, mut v`, a `build_scene` that measures text and builds a sound track, a `run` that
+parses the CLI. In Nim the time is a `float` of seconds, text centring is one call, and all the
+plumbing lives once in nimshot and the player. Here are the hero flakes, first in Blood:
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;            // Hero flakes&quot;</span>, <span class="hljs-string">&quot;            // Title lands&quot;</span>)
+nbText: <span class="hljs-string">&quot;and in Nim:&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;  for i in 0 ..&lt; Rows * Cols:&quot;</span>, <span class="hljs-string">&quot;  let titleAt&quot;</span>, titleSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The whole Nim film, top to bottom. **Setup:** sizes, colours, and the two lines of text.
+`label` declares text before the first frame, because Bloodshot measures it in the real font
+(Inter) and tells Nim the width, so `textCentered` can centre it.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;import std/math&quot;</span>, <span class="hljs-string">&quot;proc slot&quot;</span>, titleSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Where things are**, as pure functions of time, exactly as in Blood: `slot` is a cell's place in
+the 4 x 8 array, `landAt` when it lands (from beat 3, one every 50 ms), `hero` the flake's drift
+before it glides, and `snowfall` the 420 background flakes. `rnd(i, k)` is the same sine hash, so
+any instant can be drawn alone.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;proc slot&quot;</span>, <span class="hljs-string">&quot;proc draw&quot;</span>, titleSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**The draw proc** paints one instant: sky, a ground that slowly fills up with snow, the snowfall,
+the 32 cells (each glides for 1.2 s, grows from a dot to a square and glows when it lands), and
+the title with its gold line. Each shape has a name and an index (`&quot;cell&quot;, i`), which becomes the
+key Bloodshot follows from frame to frame for motion blur and for its checks.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;proc draw&quot;</span>, <span class="hljs-string">&quot;# The soundtrack&quot;</span>, titleSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Sound and registration.** Sounds are cues at a time: a chime per cell walking up a pentatonic
+scale, panned by column, then a riser and a tick under the title. Bloodshot synthesizes them and
+masters the mix to -21.5 LUFS. The last line registers the film: 7 seconds (14 beats at 120 BPM)
+and the proc to draw it.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;# The soundtrack&quot;</span>, <span class="hljs-string">&quot;&lt;end&gt;&quot;</span>, titleSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**The library itself** is 142 lines. The part a film uses is a handful of procs; the rest is the
+C side. A shape is a plain C struct that both languages agree on:
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;  CmdKind&quot;</span>, <span class="hljs-string">&quot;  CueKind&quot;</span>, shotSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+and this is the function Blood calls for every instant: clear the list, run your `draw`, copy the
+shapes into Blood's buffer.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;proc bloodshot_nf_frame&quot;</span>, <span class="hljs-string">&quot;proc bloodshot_nf_cue_count&quot;</span>, shotSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 6e</span>
+chap(<span class="hljs-string">&quot;scenes&quot;</span>, <span class="hljs-string">&quot;More for the announcement&quot;</span>, <span class="hljs-string">&quot;narry_ops.nim, 15 s&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+With the plumbing done, a new scene is just Nim. This one shows three things narry does on the
+same 4 x 8 array, in the same snow, with the line of code under each:
+
+- **`a.T`**: every cell (r, c) travels to (c, r), turning the 4 x 8 array into an 8 x 4 one, and
+  back. Cells are coloured by column, so you can see the columns become rows.
+- **`a + row`**: a gold row appears above the array, and a copy of it slides onto each row in
+  turn, which then glows and turns a little gold. That is broadcasting: the row is stretched along
+  the first axis without being copied in memory.
+- **`a.sum(axis = 0)`**: every column falls into one cell below the array, which grows as each
+  cell lands, with a falling note per row.
+
+Then the name and tagline. The verifier passed it on the first run (900 frames, 0 findings).
+&quot;&quot;&quot;</span>
+
+nbVideo(<span class="hljs-string">&quot;narry_ops.mp4&quot;</span>, <span class="hljs-string">&quot;narry_ops_poster.jpg&quot;</span>,
+  <span class="hljs-string">&quot;narry: transpose, broadcast, sum. 15 s, 1080p60, written in Nim with nimshot, rendered on this cloud box.&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**How the transpose works.** One number, `flip`, goes from 0 to 1 and back. Each cell sits at
+`lerp(at(r, c), at(c, r, 8, 4), flip)`: its place in the 4 x 8 grid blended with its place in the
+8 x 4 grid. A small lag by `r + c` makes the cells peel off from the top-left corner instead of
+all moving at once, and `easeInOut` makes each one start and stop softly. The sum is the same
+trick a second time: blend the result with the cell's place in the sum row.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;  # Scene 1: transpose&quot;</span>, <span class="hljs-string">&quot;  # Scene 2: broadcast&quot;</span>, opsSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**The broadcast** is a row of 8 gold cells and 32 smaller copies. Copy (r, c) starts under row
+cell c and slides down to cell (r, c) at `tCopy + 0.35 r`, fading in at the start and out on
+arrival, the moment the cell above starts to glow.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;  # Scene 2: broadcast&quot;</span>, <span class="hljs-string">&quot;  # The sums&quot;</span>, opsSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**The snow never jumps.** The verifier flags any shape that moves too far between two frames, so
+a flake that reaches the ground cannot simply restart at the top. Instead it becomes a *new*
+flake (index `i + Flakes * lap`), which fades in at the top while the old one has already melted:
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;proc snowfall&quot;</span>, <span class="hljs-string">&quot;proc draw&quot;</span>, opsSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The timeline is a block of constants at the top, so moving a scene is changing one number.
+Captions use Bloodshot's mono face (JetBrains Mono). The code lines are what the scenes show;
+narry's real API may spell them differently, which is a one-line change per caption.
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;# ------------------------------------------------------------------ the timeline&quot;</span>, <span class="hljs-string">&quot;proc at(&quot;</span>, opsSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+The code in the captions (`a.T`, `a + row`, `a.sum(axis = 0)`) is NumPy-style and my guess at
+narry's spelling: I have not looked at the narry repo. The tagline is the same placeholder as in
+the title.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 6f</span>
+chap(<span class="hljs-string">&quot;player&quot;</span>, <span class="hljs-string">&quot;How the Blood side works&quot;</span>, <span class="hljs-string">&quot;nimfilm.blood, 186 lines&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+You never have to touch this file to make a Nim film, but it is where the two languages meet.
+First, the C functions, declared as an `extern service`. This is Blood's FFI: each line is a
+signature and the C symbol behind it. `mut out: [NfCmd]` passes a pointer and a length, which on
+the Nim side is `ptr UncheckedArray[Cmd]` and `csize_t`. `NfCmd` is `@repr(C)`, laid out exactly
+like Nim's `Cmd`.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;/// One shape for one instant&quot;</span>, <span class="hljs-string">&quot;priv const MAX_CMDS&quot;</span>, playerSrc)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**The surprise: `draw` cannot call Nim.** Because C calls are a *service*, any function that
+calls Nim must say `needs { NimFilm }`, and Bloodshot's `Painter.draw` has no `needs` at all: it
+must be a pure function of time, so frames can be drawn in any order. The compiler refused both
+my attempts (calling Nim from `draw`, and `provide`-ing the service inside it), with the error
+naming the exact fix. That is the [Effect idea](#effect) doing its job.
+
+So the player records a **tape**: in `build_scene`, which may hold services, it asks Nim for
+every shape at 240 instants per second (3,600 calls for 15 s, under a second) and stores them.
+`draw` then plays the tape back, blending each shape between the two nearest instants, so the
+8 motion-blur samples per frame stay smooth.
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;    let dur = NimFilm.duration_ns()&quot;</span>, <span class="hljs-string">&quot;    let seq = bloodshot.Seq.new()&quot;</span>, playerSrc)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Playback finds the same shape (by key) in the next instant and blends position, size, radius
+and alpha. Panels become Bloodshot panels, text becomes Bloodshot text in the face and size Nim
+declared:
+&quot;&quot;&quot;</span>
+nbBlood between(<span class="hljs-string">&quot;impl bloodshot.Painter for Film&quot;</span>, <span class="hljs-string">&quot;priv fn label(i: u32)&quot;</span>, playerSrc)
+
+nbTable toTableData(@[
+  (what: <span class="hljs-string">&quot;Nim wrapper (nimshot.nim)&quot;</span>, lines: <span class="hljs-string">&quot;142&quot;</span>, note: <span class="hljs-string">&quot;shapes, text, sound cues, time helpers, the C ABI&quot;</span>),
+  (what: <span class="hljs-string">&quot;Blood player (nimfilm.blood)&quot;</span>, lines: <span class="hljs-string">&quot;186&quot;</span>, note: <span class="hljs-string">&quot;generic: written once, never edited per film&quot;</span>),
+  (what: <span class="hljs-string">&quot;Snow title in Nim&quot;</span>, lines: <span class="hljs-string">&quot;73&quot;</span>, note: <span class="hljs-string">&quot;same film as the 176-line Blood one&quot;</span>),
+  (what: <span class="hljs-string">&quot;Transpose, broadcast, sum&quot;</span>, lines: <span class="hljs-string">&quot;138&quot;</span>, note: <span class="hljs-string">&quot;15 s, verifier clean on the first run&quot;</span>),
+  (what: <span class="hljs-string">&quot;Build script (build.nims)&quot;</span>, lines: <span class="hljs-string">&quot;30&quot;</span>, note: <span class="hljs-string">&quot;staticlib, patch, verify / render / still&quot;</span>),
+]):
+  tabHeader <span class="hljs-string">&quot;What the wrapper took&quot;</span>
+  colsLabel:
+    what: <span class="hljs-string">&quot;piece&quot;</span>
+    lines: <span class="hljs-string">&quot;lines&quot;</span>
+    note: <span class="hljs-string">&quot;note&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Limits, today.** nimshot draws rounded panels and text, which covers most 2D motion graphics,
+but not yet Bloodshot's paths, gradients, images, 3D scenes or its `Score` music: each would be one
+more command kind in `Cmd` and one more branch in the player. The tape is recorded at 240 Hz,
+so motion faster than that would need a higher rate. And `--set` overrides from the CLI do not
+reach Nim yet.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-comment"># =========================================================================================== 6g</span>
+chap(<span class="hljs-string">&quot;python&quot;</span>, <span class="hljs-string">&quot;Films in Python, through Nim&quot;</span>, <span class="hljs-string">&quot;pyshot: 72 lines of Nim, 13 of Python&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+Once the film is a Nim library behind a C ABI, Python is one more layer. **pyshot** is nimshot
+turned into a Python module with [nimpy](https://github.com/yglukhov/nimpy): each `{.exportpy.}`
+proc becomes a Python function, keyword arguments and defaults included. The snow title in Python
+then reads like this (the whole draw function):
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```python</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;@film(beat(14))&quot;</span>, <span class="hljs-string">&quot;# The soundtrack&quot;</span>, pySrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+That is the same film a third time, and it gives the same pixels: the Nim and Python frames match
+to 67 dB PSNR (identical to the eye), and the verifier reports the same single &quot;jiggle&quot; at frame
+18 for all three. The Blood frames differ by a hair of colour (48 dB), from how Blood and Nim blend
+colours.
+&quot;&quot;&quot;</span>
+nbPicture(<span class="hljs-string">&quot;blood_nim_python.jpg&quot;</span>, <span class="hljs-string">&quot;The same title three ways, at 2.5 s (top) and 6.7 s (bottom). Left Blood, middle Nim, right Python.&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**How it runs.** Python cannot be the library that Bloodshot links, so a second small Nim file,
+**pybridge**, takes nimshot's place in `libnimfilm.a`. When Blood calls `bloodshot_nf_init`,
+pybridge starts Python (nimpy loads libpython at run time), imports the film named by
+`NIMSHOT_FILM`, and from then on answers every `bloodshot_nf_*` call by calling into pyshot.
+For each instant, Python's `draw` runs and pyshot fills its shape buffer in Nim; pybridge copies
+that buffer straight into Blood's memory, with no Python objects in between. Recording the
+7 s tape (1,680 instants, about 240 shapes each) takes 1.4 s.
+&quot;&quot;&quot;</span>
+
+nbPipeline <span class="hljs-string">&quot;A Python film, played by Bloodshot&quot;</span>, @[
+  (<span class="hljs-string">&quot;film.py&quot;</span>, <span class="hljs-string">&quot;your `draw(t)` calls `panel`, `disc`, `text`, `chime`&quot;</span>, <span class="hljs-string">&quot;&quot;</span>),
+  (<span class="hljs-string">&quot;pyshot.so (Nim, nimpy)&quot;</span>, <span class="hljs-string">&quot;turns those calls into nimshot shapes; easing, hashing and colour mixing run in Nim&quot;</span>, <span class="hljs-string">&quot;a shape buffer&quot;</span>),
+  (<span class="hljs-string">&quot;libnimfilm.a = pybridge (Nim)&quot;</span>, <span class="hljs-string">&quot;embeds Python, imports film.py, copies the buffer into Blood's for each instant&quot;</span>, <span class="hljs-string">&quot;the `bloodshot_nf_*` C ABI&quot;</span>),
+  (<span class="hljs-string">&quot;nimfilm.blood&quot;</span>, <span class="hljs-string">&quot;the same player as for Nim films: tape, verifier, blur, sound, encoding&quot;</span>, <span class="hljs-string">&quot;an mp4&quot;</span>),
+]
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+The bridge's frame function, the only interesting one:
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```nim</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;proc bloodshot_nf_frame&quot;</span>, <span class="hljs-string">&quot;proc bloodshot_nf_cue_count&quot;</span>, bridgeSrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+and the &quot;Pythonic&quot; part is a decorator in plain Python, since nimpy gives functions, not
+decorators:
+&quot;&quot;&quot;</span>
+nbText: <span class="hljs-string">&quot;```python</span><span class="hljs-meta">\n</span><span class="hljs-string">&quot;</span> &amp; between(<span class="hljs-string">&quot;def film&quot;</span>, <span class="hljs-string">&quot;&lt;end&gt;&quot;</span>, shotPySrc) &amp; <span class="hljs-string">&quot;</span><span class="hljs-meta">\n</span><span class="hljs-string">```&quot;</span>
+
+nbNote(nkCareful, <span class="hljs-string">&quot;&quot;&quot;
+One bite from Nim's style insensitivity: in pyshot, `proc ease_out(u)` calling `easeOut(u)` calls
+*itself*, because Nim treats `ease_out` and `easeOut` as the same name. The first Python test hung
+forever on it. Qualifying the call (`nimshot.easeOut(u)`) fixed it; it is worth a lint for any
+nimpy module that mirrors Nim names in snake case.
+&quot;&quot;&quot;</span>)
+
+<span class="hljs-comment"># =========================================================================================== 6h</span>
+chap(<span class="hljs-string">&quot;pyways&quot;</span>, <span class="hljs-string">&quot;Bloodshot for Python: which way?&quot;</span>, <span class="hljs-string">&quot;a short debate, 29 Dec 2026&quot;</span>)
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**Has anyone done it?** Not that I could find, on 29 Dec 2026: no Python, TypeScript or other
+binding of Anomaly's Bloodshot. The project points the other way. Its ARCHITECTURE.md has a
+&quot;Zero Python&quot; rule (`tools/python_files.blood` rejects any Python file, shebang or inline Python
+in the repo), and its skill says every engine module, tool and test is Blood. On the Blood side
+there is an open proposal, issue #6526 &quot;Embed Python in Blood&quot;, about calling Python *from*
+Blood (I could only read its search summary: GitHub refused the page from here). Several
+unrelated projects share the name (a code-screenshot tool, a terminal recorder, a network
+monitor), and the &quot;port to Blood&quot; tools (blood-anything, paint2blood) go from Python *into* Blood.
+
+So, four ways to get a &quot;Bloodshot in Python&quot;:
+&quot;&quot;&quot;</span>
+
+nbTable toTableData(@[
+  (way: <span class="hljs-string">&quot;**A. Python → Nim → Blood** (pyshot, this page)&quot;</span>, how: <span class="hljs-string">&quot;nimpy module + a Nim bridge linked into the generic Blood player&quot;</span>, good: <span class="hljs-string">&quot;works today; Nim and Python films share one library and one C ABI; heavy helpers run compiled&quot;</span>, bad: <span class="hljs-string">&quot;two small Nim pieces to build; Python still runs `draw` for every instant&quot;</span>),
+  (way: <span class="hljs-string">&quot;**B. Python writes a tape file**&quot;</span>, how: <span class="hljs-string">&quot;plain Python records shapes to a file; a Blood player reads it with the `Fs` service&quot;</span>, good: <span class="hljs-string">&quot;no FFI, no Nim, any language can write the file&quot;</span>, bad: <span class="hljs-string">&quot;no live measuring of text (two passes), and every shape crosses a file; a format to keep in step&quot;</span>),
+  (way: <span class="hljs-string">&quot;**C. Bind Bloodshot itself**&quot;</span>, how: <span class="hljs-string">&quot;export Bloodshot's API from Blood as C, wrap it with cffi or ctypes&quot;</span>, good: <span class="hljs-string">&quot;the whole studio: paths, 3D, `Score`, editing&quot;</span>, bad: <span class="hljs-string">&quot;a huge, unstable 0.1 API; `draw` must be pure, so Python would still need a tape; upstream bans Python&quot;</span>),
+  (way: <span class="hljs-string">&quot;**D. A Python-native tool**&quot;</span>, how: <span class="hljs-string">&quot;Manim (Python), or Motion Canvas / Remotion in TypeScript&quot;</span>, good: <span class="hljs-string">&quot;mature, big communities, documented&quot;</span>, bad: <span class="hljs-string">&quot;no frame verifier, not agent-first, slower renders, a different look&quot;</span>),
+]):
+  tabHeader <span class="hljs-string">&quot;Four ways to make films from Python&quot;</span>
+  colsLabel:
+    way: <span class="hljs-string">&quot;way&quot;</span>
+    how: <span class="hljs-string">&quot;how&quot;</span>
+    good: <span class="hljs-string">&quot;good&quot;</span>
+    bad: <span class="hljs-string">&quot;bad&quot;</span>
+  fmtMarkdown [<span class="hljs-string">&quot;way&quot;</span>, <span class="hljs-string">&quot;how&quot;</span>, <span class="hljs-string">&quot;good&quot;</span>, <span class="hljs-string">&quot;bad&quot;</span>]
+
+nbText: <span class="hljs-string">&quot;&quot;&quot;
+**My take.** If the goal were *only* Python, B is the simplest and Nim adds little: Python
+writes a file, Blood plays it. Nim earns its place when the same core serves **both** Nim and
+Python, which is narry's own story (one array library, used from Nim and maybe from Python). Then
+A gives three things B does not:
+
+- **one library**, so a new primitive (a gradient, a path, a `snowfall(...)` particle field)
+  is written once in Nim and appears in Nim films and Python films the same day;
+- **speed where it matters**: push the bulk (hundreds of flakes, an array of cells) into Nim
+  procs and Python only describes the scene, which is the NumPy pattern applied to video;
+- **almost no binding code**: pyshot is 72 lines, mostly one-line `exportpy` wrappers. Writing the
+  same by hand against the C API would be ctypes structs and a lot of care.
+
+C is the &quot;real&quot; Bloodshot-for-Python, and the wrong first step: most of the API would be wrapped
+before the first film, against a moving target. D is the honest answer for someone who just
+wants Python videos today. A is the fun one, and it is the one that already renders.
+&quot;&quot;&quot;</span>
+
 <span class="hljs-comment"># =========================================================================================== 7</span>
 chap(<span class="hljs-string">&quot;launch&quot;</span>, <span class="hljs-string">&quot;Toward a narry launch video&quot;</span>, <span class="hljs-string">&quot;to be made later, in the narry repo&quot;</span>)
 
@@ -2152,8 +2965,8 @@ nbTable toTableData(@[
   fmtMarkdown [<span class="hljs-string">&quot;option&quot;</span>, <span class="hljs-string">&quot;effort&quot;</span>]
 
 nbText: <span class="hljs-string">&quot;&quot;&quot;
-The real video will be made later, directly in the narry repo, so this page stops at the title
-card and the estimate. What it will need there: a few lines of storyboard, the narry snippet to
+The real video will be made later, directly in the narry repo. With [nimshot](#nimshot) it can be
+written in Nim: the two films on this page are a start (title, plus three array operations). What it will need there: a few lines of storyboard, the narry snippet to
 show and its tagline, and the film's source next to a pinned Bloodshot checkout.
 
 **Risks:** Bloodshot is 0.1 with no compatibility promise before 1.0, so pin the commit (I used the
@@ -2185,6 +2998,11 @@ nbText: &amp;<span class="hljs-string">&quot;&quot;&quot;
 - Press for the general mood only: [Medium: the OpenCode team open-sourced a film studio](https://medium.com/coding-nexus/the-team-behind-opencode-just-open-sourced-an-entire-film-studio-for-ai-coding-agents-24cf4a749068),
   [The Unwind AI: 6 apps built in Blood](https://www.theunwindai.com/p/everyone-s-rebuilding-apps-in-blood-your-agent-can-too),
   [heera.it: a new language for us or for the agents?](https://heera.it/blood-new-programming-language).
+- nimshot sources: `blood-bloodshot/src/nimshot/` next to this page (nimshot.nim, narry_film.nim,
+  narry_ops.nim, nimfilm.blood, build.nims, package.blood.patch) and `src/pyshot/` (pyshot.nim,
+  pybridge.nim, shot.py, narry_title.py); [nimpy](https://github.com/yglukhov/nimpy) at b95e7ca.
+- Bloodshot ARCHITECTURE.md (&quot;Zero Python&quot;), and a web search on 29 Dec 2026 for Bloodshot
+  bindings (none found; Blood issue #6526 &quot;Embed Python in Blood&quot; seen only as a search result).
 - Everything timed on this page ran in this thread's container: 4 cores, 15 GB, no GPU, Ubuntu 24.04.
 &quot;&quot;&quot;</span>
 

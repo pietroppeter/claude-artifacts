@@ -1,0 +1,13 @@
+diff --git a/src/package.blood b/src/package.blood
+index 9345db6..6383865 100644
+--- a/src/package.blood
++++ b/src/package.blood
+@@ -59,7 +59,7 @@ Package {
+                 "linux/trace/surface.c"
+             ]
+             c_flags: ["-std=c23", "-Wall", "-Wextra", "-Werror", "-I/usr/include/fribidi", "-I/usr/include/freetype2", "-I/usr/include/harfbuzz", "-I/usr/local/include"]
+-            libs: ["GLU", "fribidi", "exif", "cairo", "swscale", "avformat", "avcodec", "avutil", "z", "png", "harfbuzz", "fontconfig", "freetype", "wgpu_native", "m"]
++            libs: ["GLU", "fribidi", "exif", "cairo", "swscale", "avformat", "avcodec", "avutil", "z", "png", "harfbuzz", "fontconfig", "freetype", "wgpu_native", "nimfilm", "m"]
+             ld_flags: ["-L/usr/local/lib", "-Wl,-rpath,/usr/local/lib"]
+         }
+         // Windows keeps the Linux host's shape: the CPU reference passes (canvas, layer, stamps,
