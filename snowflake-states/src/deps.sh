@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fetches nimib, tabelline, Synthesis and their dependencies at pinned commits into
+# Fetches nimib, tabelline, nimaki, Synthesis and their dependencies at pinned commits into
 # $SNOWSTATES_DEPS (default ./deps, not committed); config.nims puts them on the path.
 
 set -e
@@ -21,5 +21,8 @@ markdown soasme/nim-markdown 5a7a7bafd1da23b25332316a7b888e6586f4177a
 parsetoml NimParsers/parsetoml d297f5a81be2472905d367aa675dcbbca6e7a5d2
 jsony treeform/jsony bb647e1ca21af25ffdc423bcb96feeeeae963ca2
 zippy treeform/zippy c625c0cee926c30126493581b237aeb861d8849c
+regex nitely/nim-regex a0f1df6a6512340df9ababe59f55140c94a2200f
+unicodedb nitely/nim-unicodedb b70aac15a3fdc7647997bd6cd10bccd8b2c00e54
+nimaki pietroppeter/nimaki 0b210ad9d906fe0e39ac98a0926746001d63f952
 synthesis mratsim/Synthesis 09bef6df051b13baeb3a83d03f08b8886354839f
 DEPS

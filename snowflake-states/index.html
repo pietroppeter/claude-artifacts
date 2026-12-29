@@ -69,29 +69,18 @@ figure.fig svg,figure.fig img{display:block;width:100%;height:auto;background:va
 figure.fig img.shot{max-width:22rem;margin:0 auto}
 .open-app{margin:1rem 0;font-size:.88rem;color:var(--muted)}
 .open-app a:first-child{display:inline-block;font:700 15px/1.2 var(--font);background:var(--ice);color:#fff;text-decoration:none;padding:.6rem .9rem;border-radius:8px;margin:0 .5rem .3rem 0}
-/* diagrams (diagrams.nim) */
-.dg-node{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
-.dg-label{font:700 12px var(--font);fill:var(--ink)}
-.dg-small{font:400 10.5px var(--font);fill:var(--muted)}
-.dg-edge{stroke:var(--ink);stroke-width:1.3;fill:none}
-.dg-arrow{fill:var(--ink)}
-.dg-region{fill:var(--frost);stroke:var(--ice);stroke-width:1.2;stroke-dasharray:5 4}
-.dg-title{font:700 11px var(--font);fill:var(--ice);letter-spacing:.06em;text-transform:uppercase}
-.dg-bug{stroke:var(--bug);stroke-width:2;fill:none;stroke-dasharray:4 3}
-.dg-bugtext{font:700 11px var(--font);fill:var(--bug)}
+/* nimaki's drawings take the page's colours */
+.fig svg.pele,.app svg.pele{--pele-bg:var(--card);--pele-fg:var(--ink);--pele-muted:var(--muted);--pele-line:var(--ink);--pele-surface:var(--frost);--pele-surface-alt:var(--ice-soft);--pele-border:var(--ice);--pele-accent:var(--ice);--pele-font:var(--font);margin:0 auto}
+figure.fig svg.pele{padding:.4rem}
+#pot .pele-node rect{transition:fill .3s}
+#pot .pele-node.on rect{fill:var(--ice-soft);stroke:var(--ice);stroke-width:3}
+#pot .pele-edge.on path{stroke:var(--ice);stroke-width:3}
+#pot .pele-edge.on .pele-marker{fill:var(--ice)}
+#pot .pele-edge-label.on text{fill:var(--ice);font-weight:700}
 /* the pot (app/water.nim) */
 .app{margin:1.2rem -.4rem;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:.7rem .7rem .8rem;box-shadow:5px 5px 0 var(--ice-soft)}
 .app-title{font:700 .78rem/1.4 var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--ice);margin:0 0 .4rem}
 .app svg{display:block;width:100%;height:auto}
-.wt-node circle{fill:var(--card);stroke:var(--ink);stroke-width:1.6;transition:fill .3s}
-.wt-node.on circle{fill:var(--ice-soft);stroke:var(--ice);stroke-width:3}
-.wt-node.never{opacity:.4}
-.wt-node text{font:700 12px var(--font);fill:var(--ink);text-anchor:middle}
-.wt-node .em{font-size:20px}
-.wt-edge path{stroke:var(--dot);stroke-width:1.5;fill:none;transition:stroke .3s}
-.wt-edge text{font:400 9.5px var(--mono);fill:var(--muted)}
-.wt-edge.on path{stroke:var(--ice);stroke-width:3}
-.wt-edge.on text{fill:var(--ice);font-weight:600}
 .wt-now{font:700 1.05rem/1.3 var(--serif);text-align:center;margin:.1rem 0 .4rem}
 .wt-tape{display:flex;flex-wrap:wrap;gap:.3rem;min-height:1.8rem;margin:.4rem 0}
 .wt-t{font:600 13px/1 var(--mono);padding:.4rem .5rem;border-radius:6px;background:var(--ice-soft);color:var(--ink)}
@@ -928,7 +917,7 @@ that says, for each event, which state comes next. Water is the example Synthesi
 is ice, water or steam, and a new temperature can move it. Put temperatures on the tape and run it.</p>
 <div class="app" id="pot">
 <p class="app-title">The water machine, run like Synthesis runs it</p>
-<svg viewBox="0 0 340 285" role="img" aria-label="The water machine: ice, water and steam, and the moves between them"><g class="wt-edge" data-e="ice-water"><path class="" d="M85.1,150.0 Q133.1,136.3 142.9,87.4"/><path class="" d="M144.0,81.5 L146.8,88.2 L138.9,86.6 Z"/><text x="123.5" y="130.5" text-anchor="middle">0&lt;t&lt;100</text></g><g class="wt-edge" data-e="water-ice"><path class="" d="M146.9,83.0 Q98.9,96.7 89.1,145.6"/><path class="" d="M88.0,151.5 L85.2,144.8 L93.1,146.4 Z"/><text x="108.5" y="108.5" text-anchor="middle">t&lt;0</text></g><g class="wt-edge" data-e="water-steam"><path class="" d="M193.1,83.0 Q202.9,131.9 250.9,145.6"/><path class="" d="M256.6,147.3 L249.8,149.5 L252.0,141.8 Z"/><text x="212.4" y="126.1" text-anchor="middle">100&lt;t</text></g><g class="wt-edge" data-e="steam-water"><path class="" d="M254.9,150.0 Q245.1,101.1 197.1,87.4"/><path class="" d="M191.4,85.7 L198.2,83.5 L196.0,91.2 Z"/><text x="235.6" y="112.9" text-anchor="middle">0&lt;t&lt;100</text></g><g class="wt-edge" data-e="ice-steam"><path class="" d="M96.0,175.0 Q167.0,197.0 238.0,175.0"/><path class="" d="M243.7,173.2 L239.2,178.8 L236.8,171.2 Z"/><text x="167.0" y="189.0" text-anchor="middle">100&lt;t</text></g><g class="wt-edge" data-e="steam-ice"><path class="" d="M244.0,175.0 Q173.0,153.0 102.0,175.0"/><path class="" d="M96.3,176.8 L100.8,171.2 L103.2,178.8 Z"/><text x="173.0" y="167.0" text-anchor="middle">t&lt;0</text></g><g class="wt-edge" data-e="ice-ice"><path d="M48.0,205.0 C32.0,237.0 92.0,237.0 76.0,205.0"/><text x="62.0" y="241.0" text-anchor="middle">steady</text></g><g class="wt-edge" data-e="water-water"><path d="M156.0,28.0 C140.0,-4.0 200.0,-4.0 184.0,28.0"/><text x="170.0" y="-2.0" text-anchor="middle">steady</text></g><g class="wt-edge" data-e="steam-steam"><path d="M264.0,205.0 C248.0,237.0 308.0,237.0 292.0,205.0"/><text x="278.0" y="241.0" text-anchor="middle">steady</text></g><g class="wt-node" id="wt-node-Solid"><circle cx="62.0" cy="175.0" r="30"/><text class="em" x="62.0" y="177.0">🧊</text><text x="62.0" y="193.0">ice</text></g><g class="wt-node" id="wt-node-Liquid"><circle cx="170.0" cy="58.0" r="30"/><text class="em" x="170.0" y="60.0">💧</text><text x="170.0" y="76.0">water</text></g><g class="wt-node" id="wt-node-Gas"><circle cx="278.0" cy="175.0" r="30"/><text class="em" x="278.0" y="177.0">☁️</text><text x="278.0" y="193.0">steam</text></g><g class="wt-node never" id="wt-node-Plasma"><circle cx="170" cy="232" r="22"/><text class="em" x="170" y="234">⚡</text></g><text class="dg-small" x="170" y="278" text-anchor="middle">⚡ plasma: declared, but no move leads to it</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 472 478" width="472" height="478" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M185.73,52L185.73,89"/><path class="pele-marker" d="M185.73,96L182.37,88L189.09,88Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M176.78,426L176.78,413C176.78,376.38 47.47,376.38 47.47,339.75L47.47,214.25C47.47,183.63 162.17,183.63 162.17,153L162.17,147"/><path class="pele-marker" d="M162.17,140L165.53,148L158.81,148Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M187.45,426L187.45,413C187.45,379.5 219.98,379.5 219.98,346L219.98,306"/><path class="pele-marker" d="M219.98,299L223.34,307L216.62,307Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge3"><path d="M177.88,140L177.88,233C177.88,238.63 223.98,238.63 223.98,244.25L223.98,248"/><path class="pele-marker" d="M223.98,255L220.62,247L227.34,247Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge4"><path d="M209.29,140L209.29,152.25C209.29,162.01 244.92,168 303.06,168C361.19,168 396.82,185.58 396.82,214.25L396.82,339.75C396.82,375.87 361.09,398 302.8,398C244.51,398 208.78,403.99 208.78,413.75L208.78,419"/><path class="pele-marker" d="M208.78,426L205.42,418L212.15,418Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge5"><path d="M235.98,299L235.98,308.63C235.98,314.81 287.4,314.81 287.4,321L287.4,346C287.4,370.8 270.43,386 242.76,386C215.08,386 198.12,396.26 198.12,413L198.12,419"/><path class="pele-marker" d="M198.12,426L194.76,418L201.48,418Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge6"><path d="M239.98,255L239.98,245.38C239.98,239.19 260.95,239.19 260.95,233L260.95,208C260.95,190.64 248.15,180 227.27,180C206.38,180 193.58,169.74 193.58,153L193.58,147"/><path class="pele-marker" d="M193.58,140L196.94,148L190.22,148Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge7"><path d="M220.78,440C246.78,432 246.78,464 227.48,458.06"/><path class="pele-marker" d="M220.78,456L229.42,455.14L227.44,461.56Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge8"><path d="M221.29,110C247.29,102 247.29,134 227.98,128.06"/><path class="pele-marker" d="M221.29,126L229.92,125.14L227.95,131.56Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge9"><path d="M269.76,269C295.76,261 295.76,293 276.45,287.06"/><path class="pele-marker" d="M269.76,285L278.39,284.14L276.42,290.56Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="10" y="266.5" width="74.95" height="21" rx="3" fill="var(--_bg)"/><text x="47.47" y="281.9" text-anchor="middle">0 &lt; t &lt; 100</text></g><g class="pele-edge-label" data-id="edge2"><rect x="194.37" y="323" width="51.2" height="21" rx="3" fill="var(--_bg)"/><text x="219.98" y="338.4" text-anchor="middle">100 &lt; t</text></g><g class="pele-edge-label" data-id="edge3"><rect x="152.27" y="210" width="51.2" height="21" rx="3" fill="var(--_bg)"/><text x="177.88" y="225.4" text-anchor="middle">100 &lt; t</text></g><g class="pele-edge-label" data-id="edge4"><rect x="379" y="266.5" width="35.64" height="21" rx="3" fill="var(--_bg)"/><text x="396.82" y="281.9" text-anchor="middle">t &lt; 0</text></g><g class="pele-edge-label" data-id="edge5"><rect x="269.58" y="323" width="35.64" height="21" rx="3" fill="var(--_bg)"/><text x="287.4" y="338.4" text-anchor="middle">t &lt; 0</text></g><g class="pele-edge-label" data-id="edge6"><rect x="223.48" y="210" width="74.95" height="21" rx="3" fill="var(--_bg)"/><text x="260.95" y="225.4" text-anchor="middle">0 &lt; t &lt; 100</text></g><g class="pele-edge-label" data-id="edge7"><rect x="252.78" y="437.5" width="49.24" height="21" rx="3" fill="var(--_bg)"/><text x="277.41" y="452.9" text-anchor="middle">steady</text></g><g class="pele-edge-label" data-id="edge8"><rect x="253.29" y="107.5" width="49.24" height="21" rx="3" fill="var(--_bg)"/><text x="277.91" y="122.9" text-anchor="middle">steady</text></g><g class="pele-edge-label" data-id="edge9"><rect x="301.76" y="266.5" width="49.24" height="21" rx="3" fill="var(--_bg)"/><text x="326.38" y="281.9" text-anchor="middle">steady</text></g></g><g class="pele-nodes"><g class="pele-node pele-state" data-id="Solid" transform="translate(192.78,448)"><rect x="-28" y="-22" width="56" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">ice</text></g><g class="pele-node pele-state" data-id="Liquid" transform="translate(185.73,118)"><rect x="-35.56" y="-22" width="71.12" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">water</text></g><g class="pele-node pele-state" data-id="Gas" transform="translate(231.98,277)"><rect x="-37.78" y="-22" width="75.57" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">steam</text></g><g class="pele-node pele-state" data-id="Plasma" transform="translate(347.88,30)"><rect x="-115.15" y="-22" width="230.3" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">plasma (nothing leads here)</text></g><g class="pele-node pele-state-start" data-id="root_start" transform="translate(185.73,45)"><circle r="7" fill="var(--_l)"/></g></g></svg>
 <p class="wt-now" id="wt-now"></p>
 <div class="wt-tape" id="wt-tape"></div>
 <div class="row">
@@ -1108,7 +1097,7 @@ rest of this page is about what that table does not see.</p><h2 id="the-snowflak
 <em>grow</em>, a crystal grows from it; after three different texts a button makes a batch of twelve small
 ones, then another lets it snow, in front of the page or behind it. Its moves are in
 <a href="https://github.com/pietroppeter/narry/blob/87bb22cd6019589a114f2126ad013884c8f42436/docs/devlog/data/narry_0_1/states.nim"><code>states.nim</code></a>, and the post draws them:</p>
-<figure class="fig"><svg viewBox="0 -4 360.0 454" role="img" aria-label="The seven states of the snowflake app and the moves of its table"><path class="dg-edge" d="M104.0,62.0 Q115.0,62.0 126.0,62.0"/><path class="dg-arrow" d="M132.0,62.0 L126.0,66.0 L126.0,58.0 Z"/><text class="dg-small" x="115.0" y="37.0" text-anchor="middle">crystal</text><path class="dg-edge" d="M228.0,62.0 Q239.0,62.0 250.0,62.0"/><path class="dg-arrow" d="M256.0,62.0 L250.0,66.0 L250.0,58.0 Z"/><text class="dg-small" x="239.0" y="37.0" text-anchor="middle">crystal</text><path class="dg-edge" d="M304.0,84.0 Q304.0,147.0 304.0,210.0"/><path class="dg-arrow" d="M304.0,216.0 L300.0,210.0 L308.0,210.0 Z"/><text class="dg-small" x="310.0" y="142.0" text-anchor="start">crystal</text><path class="dg-edge" d="M256.0,238.0 Q245.0,238.0 234.0,238.0"/><path class="dg-arrow" d="M228.0,238.0 L234.0,234.0 L234.0,242.0 Z"/><text class="dg-small" x="245.0" y="213.0" text-anchor="middle">batch</text><path class="dg-edge" d="M132.0,238.0 Q121.0,238.0 110.0,238.0"/><path class="dg-arrow" d="M104.0,238.0 L110.0,234.0 L110.0,242.0 Z"/><text class="dg-small" x="121.0" y="213.0" text-anchor="middle">snow</text><path class="dg-edge" d="M56.0,260.0 Q40.0,315.0 56.0,370.0"/><path class="dg-arrow" d="M57.7,375.8 L52.2,371.1 L59.8,368.9 Z"/><text class="dg-small" x="54.0" y="310.0" text-anchor="start">behind</text><path class="dg-edge" d="M56.0,376.0 Q72.0,321.0 56.0,266.0"/><path class="dg-arrow" d="M54.3,260.2 L59.8,264.9 L52.2,267.1 Z"/><text class="dg-small" x="70.0" y="316.0" text-anchor="start">front</text><path class="dg-edge" d="M56.0,216.0 Q56.0,153.0 56.0,90.0"/><path class="dg-arrow" d="M56.0,84.0 L60.0,90.0 L52.0,90.0 Z"/><text class="dg-small" x="62.0" y="148.0" text-anchor="start">stop</text><path class="dg-edge" d="M16.0,381.0 C4,330 4,140 36.0,84.0"/><path class="dg-arrow" d="M36.3,84.0 L40.0,90.2 L32.0,89.8 Z"/><text class="dg-small" x="9" y="330">stop</text><rect class="dg-node" x="10.0" y="42.0" width="92.0" height="40.0" rx="9"/><text class="dg-label" x="56.0" y="60.0" text-anchor="middle">No crystal</text><text class="dg-label" x="56.0" y="74.0" text-anchor="middle">yet</text><rect class="dg-node" x="134.0" y="42.0" width="92.0" height="40.0" rx="9"/><text class="dg-label" x="180.0" y="60.0" text-anchor="middle">One</text><text class="dg-label" x="180.0" y="74.0" text-anchor="middle">crystal</text><rect class="dg-node" x="258.0" y="42.0" width="92.0" height="40.0" rx="9"/><text class="dg-label" x="304.0" y="60.0" text-anchor="middle">Two</text><text class="dg-label" x="304.0" y="74.0" text-anchor="middle">crystals</text><rect class="dg-node" x="258.0" y="218.0" width="92.0" height="40.0" rx="9"/><text class="dg-label" x="304.0" y="236.0" text-anchor="middle">Three or</text><text class="dg-label" x="304.0" y="250.0" text-anchor="middle">more</text><text class="dg-small" x="304.0" y="271.0" text-anchor="middle">↺ crystal</text><rect class="dg-node" x="134.0" y="218.0" width="92.0" height="40.0" rx="9"/><text class="dg-label" x="180.0" y="236.0" text-anchor="middle">Ready to</text><text class="dg-label" x="180.0" y="250.0" text-anchor="middle">snow</text><text class="dg-small" x="180.0" y="271.0" text-anchor="middle">↺ crystal, batch</text><rect class="dg-node" x="10.0" y="218.0" width="92.0" height="40.0" rx="9"/><text class="dg-label" x="56.0" y="242.0" text-anchor="middle">It snows</text><rect class="dg-node" x="10.0" y="378.0" width="92.0" height="40.0" rx="9"/><text class="dg-label" x="56.0" y="396.0" text-anchor="middle">It snows behind</text><text class="dg-label" x="56.0" y="410.0" text-anchor="middle">the text</text></svg><figcaption>The table of <code>states.nim</code>: seven states, twelve rows (↺ marks a row that comes back to its state). Same layout as the map further down.</figcaption></figure>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 557 796" width="557" height="796" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M454.81,22L454.81,59"/><path class="pele-marker" d="M454.81,66L451.45,58L458.17,58Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M442.35,110L442.35,118.09C442.35,120.7 220.97,125.9 220.97,128.5L220.97,172"/><path class="pele-marker" d="M220.97,179L217.61,171L224.33,171Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M220.97,223L220.97,285"/><path class="pele-marker" d="M220.97,292L217.61,284L224.33,284Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge3"><path d="M220.97,336L220.97,398"/><path class="pele-marker" d="M220.97,405L217.61,397L224.33,397Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge4"><path d="M287.65,419C313.65,411 313.65,443 294.34,437.06"/><path class="pele-marker" d="M287.65,435L296.28,434.14L294.31,440.56Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge5"><path d="M220.97,449L220.97,511"/><path class="pele-marker" d="M220.97,518L217.61,510L224.33,510Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge6"><path d="M289.88,532C315.88,524 315.88,556 296.57,550.06"/><path class="pele-marker" d="M289.88,548L298.51,547.14L296.54,553.56Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge7"><path d="M289.88,526C323.88,512 323.88,568 296.35,556.67"/><path class="pele-marker" d="M289.88,554L298.56,553.94L296,560.15Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge8"><path d="M220.97,562L220.97,605.5C220.97,612.44 315.66,612.44 315.66,619.38L315.66,624"/><path class="pele-marker" d="M315.66,631L312.3,623L319.02,623Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge9"><path d="M315.66,675L315.66,684.63C315.66,690.81 284.99,690.81 284.99,697L284.99,722C284.99,726.37 400.71,728.88 400.71,733.25L400.71,737"/><path class="pele-marker" d="M400.71,744L397.35,736L404.07,736Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge10"><path d="M449.96,744L449.96,697C449.96,692.72 331.66,690.03 331.66,685.75L331.66,682"/><path class="pele-marker" d="M331.66,675L335.02,683L328.3,683Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge11"><path d="M331.66,631L331.66,618C331.66,590 461.94,590 461.94,562L461.94,117"/><path class="pele-marker" d="M461.94,110L465.3,118L458.58,118Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge12"><path d="M520.38,744L520.38,179C520.38,151 477.94,151 477.94,123L477.94,117"/><path class="pele-marker" d="M477.94,110L481.3,118L474.58,118Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="176.12" y="130.5" width="89.69" height="21" rx="3" fill="var(--_bg)"/><text x="220.97" y="145.9" text-anchor="middle">a new crystal</text></g><g class="pele-edge-label" data-id="edge2"><rect x="176.12" y="243.5" width="89.69" height="21" rx="3" fill="var(--_bg)"/><text x="220.97" y="258.9" text-anchor="middle">a new crystal</text></g><g class="pele-edge-label" data-id="edge3"><rect x="176.12" y="356.5" width="89.69" height="21" rx="3" fill="var(--_bg)"/><text x="220.97" y="371.9" text-anchor="middle">a new crystal</text></g><g class="pele-edge-label" data-id="edge4"><rect x="319.65" y="416.5" width="89.69" height="21" rx="3" fill="var(--_bg)"/><text x="364.49" y="431.9" text-anchor="middle">a new crystal</text></g><g class="pele-edge-label" data-id="edge5"><rect x="167.94" y="469.5" width="106.06" height="21" rx="3" fill="var(--_bg)"/><text x="220.97" y="484.9" text-anchor="middle">a batch of snow</text></g><g class="pele-edge-label" data-id="edge6"><rect x="329.88" y="519" width="89.69" height="21" rx="3" fill="var(--_bg)"/><text x="374.73" y="534.4" text-anchor="middle">a new crystal</text></g><g class="pele-edge-label" data-id="edge7"><rect x="329.88" y="540" width="106.06" height="21" rx="3" fill="var(--_bg)"/><text x="382.91" y="555.4" text-anchor="middle">a batch of snow</text></g><g class="pele-edge-label" data-id="edge8"><rect x="185.85" y="582.5" width="70.24" height="21" rx="3" fill="var(--_bg)"/><text x="220.97" y="597.9" text-anchor="middle">let it snow</text></g><g class="pele-edge-label" data-id="edge9"><rect x="200.45" y="699" width="169.08" height="21" rx="3" fill="var(--_bg)"/><text x="284.99" y="714.4" text-anchor="middle">move it to the background</text></g><g class="pele-edge-label" data-id="edge10"><rect x="389.54" y="699" width="120.84" height="21" rx="3" fill="var(--_bg)"/><text x="449.96" y="714.4" text-anchor="middle">bring it to the front</text></g><g class="pele-edge-label" data-id="edge11"><rect x="444.71" y="416.5" width="34.46" height="21" rx="3" fill="var(--_bg)"/><text x="461.94" y="431.9" text-anchor="middle">stop</text></g><g class="pele-edge-label" data-id="edge12"><rect x="503.15" y="416.5" width="34.46" height="21" rx="3" fill="var(--_bg)"/><text x="520.38" y="431.9" text-anchor="middle">stop</text></g></g><g class="pele-nodes"><g class="pele-node pele-state" data-id="s0" transform="translate(454.81,88)"><rect x="-64.46" y="-22" width="128.91" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">No crystal yet</text></g><g class="pele-node pele-state" data-id="s1" transform="translate(220.97,201)"><rect x="-56.46" y="-22" width="112.91" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">One crystal</text></g><g class="pele-node pele-state" data-id="s2" transform="translate(220.97,314)"><rect x="-60.45" y="-22" width="120.9" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Two crystals</text></g><g class="pele-node pele-state" data-id="s3" transform="translate(220.97,427)"><rect x="-66.68" y="-22" width="133.36" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Three or more</text></g><g class="pele-node pele-state" data-id="s4" transform="translate(220.97,540)"><rect x="-68.91" y="-22" width="137.82" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Ready to snow</text></g><g class="pele-node pele-state" data-id="s5" transform="translate(323.66,653)"><rect x="-45.34" y="-22" width="90.69" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">It snows</text></g><g class="pele-node pele-state" data-id="s6" transform="translate(448.76,766)"><rect x="-100.05" y="-22" width="200.1" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">It snows behind the text</text></g><g class="pele-node pele-state-start" data-id="root_start" transform="translate(454.81,15)"><circle r="7" fill="var(--_l)"/></g></g></svg><figcaption>The table of <code>states.nim</code>, from its own <code>diagram()</code> (Mermaid text), drawn by nimaki: seven states, twelve rows.</figcaption></figure>
 <blockquote>
 <p><strong>3. What it can be doing.</strong> These are all its states and what moves it from one to the next.
 The program asks this table, and the diagram is drawn from it.</p>
@@ -1313,7 +1302,7 @@ finishes, is found in the row, and the hint says <em>try another text</em> to a 
 to type in. The phase did nothing wrong. The big crystal wrote to the hint while the phase
 had hidden the form.</p><h2 id="explore-it">Explore it <a class="toc-up" href="#contents">↑ Contents</a></h2>
 <p>Here is the same model in your browser, with three texts (<em>ana</em>, <em>bo</em>, <em>cy</em>): 598 states. Every
-dot is one, grouped by its phase in the layout of the table. Blue buttons are what you can type or
+dot is one, grouped by its phase in the shape of the table. Blue buttons are what you can type or
 press; dashed ones are what the timers do. Tap a dot to replay the shortest way to it, or a rule's
 ▶ to watch its counterexample.</p>
 <div class="app" id="explorer">
@@ -1356,8 +1345,16 @@ narry's.</p><h2 id="draw-it-so-it-stays-small">Draw it so it stays small <a clas
 <p>126,116 dots are no diagram. The usual answer is David Harel's: in 1987 he gave state diagrams
 <a href="https://www.sciencedirect.com/science/article/pii/0167642387900359">depth and orthogonality</a>, <em>statecharts</em>. A state can hold a machine, and regions can run
 side by side, so a product of machines is drawn as its parts. The snowflake app is three regions,
-and one line of text they all write:</p>
-<figure class="fig"><svg viewBox="0 0 360 560" role="img" aria-label="The snowflake app as a statechart with three parallel regions"><rect class="dg-region" x="4" y="4" width="352" height="200" rx="12"/><text class="dg-title" x="16" y="22">A · the phase (states.nim)</text><rect class="dg-node" x="14.0" y="34.0" width="74.0" height="30.0" rx="9"/><text class="dg-label" x="51.0" y="53.0" text-anchor="middle">none</text><rect class="dg-node" x="100.0" y="34.0" width="74.0" height="30.0" rx="9"/><text class="dg-label" x="137.0" y="53.0" text-anchor="middle">one</text><rect class="dg-node" x="186.0" y="34.0" width="74.0" height="30.0" rx="9"/><text class="dg-label" x="223.0" y="53.0" text-anchor="middle">two</text><rect class="dg-node" x="272.0" y="34.0" width="74.0" height="30.0" rx="9"/><text class="dg-label" x="309.0" y="53.0" text-anchor="middle">three+</text><path class="dg-edge" d="M88.0,49.0 Q91.0,49.0 94.0,49.0"/><path class="dg-arrow" d="M100.0,49.0 L94.0,53.0 L94.0,45.0 Z"/><path class="dg-edge" d="M174.0,49.0 Q177.0,49.0 180.0,49.0"/><path class="dg-arrow" d="M186.0,49.0 L180.0,53.0 L180.0,45.0 Z"/><path class="dg-edge" d="M260.0,49.0 Q263.0,49.0 266.0,49.0"/><path class="dg-arrow" d="M272.0,49.0 L266.0,53.0 L266.0,45.0 Z"/><rect class="dg-node" x="258.0" y="100.0" width="88.0" height="30.0" rx="9"/><text class="dg-label" x="302.0" y="119.0" text-anchor="middle">ready</text><path class="dg-edge" d="M309.0,64.0 Q306.0,79.0 303.0,94.0"/><path class="dg-arrow" d="M301.8,99.9 L299.1,93.2 L306.9,94.8 Z"/><text class="dg-small" x="324.0" y="83.0" text-anchor="middle">batch</text><rect class="dg-node" x="132.0" y="100.0" width="88.0" height="30.0" rx="9"/><text class="dg-label" x="176.0" y="119.0" text-anchor="middle">it snows</text><path class="dg-edge" d="M258.0,115.0 Q242.0,115.0 226.0,115.0"/><path class="dg-arrow" d="M220.0,115.0 L226.0,111.0 L226.0,119.0 Z"/><text class="dg-small" x="240" y="108" text-anchor="middle">snow</text><rect class="dg-node" x="132.0" y="160.0" width="88.0" height="30.0" rx="9"/><text class="dg-label" x="176.0" y="179.0" text-anchor="middle">behind</text><path class="dg-edge" d="M160.0,130.0 Q166.0,142.0 160.0,154.0"/><path class="dg-arrow" d="M157.3,159.4 L156.4,152.2 L163.6,155.8 Z"/><path class="dg-edge" d="M192.0,160.0 Q186.0,148.0 192.0,136.0"/><path class="dg-arrow" d="M194.7,130.6 L195.6,137.8 L188.4,134.2 Z"/><rect class="dg-node" x="14.0" y="130.0" width="90.0" height="34.0" rx="9"/><text class="dg-label" x="59.0" y="146.0" text-anchor="middle">form hidden</text><text class="dg-small" x="59.0" y="159.0" text-anchor="middle">while it snows</text><path class="dg-edge" d="M132.0,120.0 Q99.5,86.6 56.0,70.0"/><path class="dg-arrow" d="M50.4,67.9 L57.4,66.3 L54.6,73.7 Z"/><text class="dg-small" x="88.7" y="90.8" text-anchor="middle">stop</text><rect class="dg-region" x="4" y="214" width="352" height="134" rx="12"/><text class="dg-title" x="16" y="232">B · the big crystal (growing, next)</text><rect class="dg-node" x="20.0" y="250.0" width="96.0" height="34.0" rx="9"/><text class="dg-label" x="68.0" y="266.0" text-anchor="middle">idle</text><text class="dg-small" x="68.0" y="279.0" text-anchor="middle">shows “name”</text><rect class="dg-node" x="200.0" y="250.0" width="120.0" height="34.0" rx="9"/><text class="dg-label" x="260.0" y="266.0" text-anchor="middle">growing</text><text class="dg-small" x="260.0" y="279.0" text-anchor="middle">next: a queue</text><path class="dg-edge" d="M116.0,260.0 Q155.0,260.0 194.0,260.0"/><path class="dg-arrow" d="M200.0,260.0 L194.0,264.0 L194.0,256.0 Z"/><text class="dg-small" x="155.0" y="256.0" text-anchor="middle">you type, grow</text><path class="dg-edge" d="M200.0,278.0 Q161.0,278.0 122.0,278.0"/><path class="dg-arrow" d="M116.0,278.0 L122.0,274.0 L122.0,282.0 Z"/><text class="dg-small" x="161.0" y="290.0" text-anchor="middle">done</text><rect class="dg-node" x="70.0" y="302.0" width="150.0" height="34.0" rx="9"/><text class="dg-label" x="145.0" y="318.0" text-anchor="middle">done, but grown before</text><text class="dg-small" x="145.0" y="331.0" text-anchor="middle">writes the hint</text><rect class="dg-region" x="4" y="358" width="352" height="110" rx="12"/><text class="dg-title" x="16" y="376">C · the small crystals (waiting, littleOn)</text><rect class="dg-node" x="20.0" y="392.0" width="96.0" height="34.0" rx="9"/><text class="dg-label" x="68.0" y="408.0" text-anchor="middle">idle</text><text class="dg-small" x="68.0" y="421.0" text-anchor="middle">batch: none/some</text><rect class="dg-node" x="220.0" y="392.0" width="110.0" height="34.0" rx="9"/><text class="dg-label" x="275.0" y="413.0" text-anchor="middle">one growing</text><path class="dg-edge" d="M116.0,402.0 Q165.0,402.0 214.0,402.0"/><path class="dg-arrow" d="M220.0,402.0 L214.0,406.0 L214.0,398.0 Z"/><text class="dg-small" x="165.0" y="398.0" text-anchor="middle">if some, or it snows</text><path class="dg-edge" d="M220.0,420.0 Q171.0,420.0 122.0,420.0"/><path class="dg-arrow" d="M116.0,420.0 L122.0,416.0 L122.0,424.0 Z"/><text class="dg-small" x="171.0" y="432.0" text-anchor="middle">it falls</text><text class="dg-small" x="180" y="458" text-anchor="middle">runs only while B is idle</text><rect class="dg-node" x="80.0" y="488.0" width="200.0" height="40.0" rx="9"/><text class="dg-label" x="180.0" y="507.0" text-anchor="middle">the hint (one line of text)</text><text class="dg-small" x="180.0" y="520.0" text-anchor="middle">A, B and C all write it</text><path class="dg-edge" d="M58.0,164.0 Q108.7,319.1 100.0,482.0"/><path class="dg-arrow" d="M99.7,488.0 L96.0,481.8 L104.0,482.2 Z"/><path class="dg-edge" d="M145.0,336.0 Q152.5,409.0 160.0,482.0"/><path class="dg-arrow" d="M160.6,488.0 L156.0,482.4 L164.0,481.6 Z"/><path class="dg-bug" d="M220,318 C340,330 345,190 104,150"/><text class="dg-bugtext" x="350" y="300" text-anchor="end">“Try another text”</text><text class="dg-bugtext" x="350" y="313" text-anchor="end">while the form</text><text class="dg-bugtext" x="350" y="326" text-anchor="end">is hidden</text><text class="dg-small" x="180" y="550" text-anchor="middle">7 + 2 + 2 boxes, plus a queue and a row: not 126,116</text></svg><figcaption>The snowflake app as a statechart: A, the phase (the table); B, the big crystal; C, the small crystals. The dashed red line is the broken rule: B writes the hint while A has hidden the form.</figcaption></figure>
+and one line of text they all write. The three regions run side by side; the broken rule is where B writes the hint while A has hidden the field:</p>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 293 796" width="293" height="796" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M182.46,22L182.46,59"/><path class="pele-marker" d="M182.46,66L179.1,58L185.82,58Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M167.26,110L167.26,118.09C167.26,122.64 72.02,123.95 72.02,128.5L72.02,172"/><path class="pele-marker" d="M72.02,179L68.66,171L75.38,171Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M72.02,223L72.02,285"/><path class="pele-marker" d="M72.02,292L68.66,284L75.38,284Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge3"><path d="M72.02,336L72.02,398"/><path class="pele-marker" d="M72.02,405L68.66,397L75.38,397Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge4"><path d="M72.02,449L72.02,511"/><path class="pele-marker" d="M72.02,518L68.66,510L75.38,510Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge5"><path d="M72.02,562L72.02,624"/><path class="pele-marker" d="M72.02,631L68.66,623L75.38,623Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge6"><path d="M117.25,675L117.25,722C117.25,727.63 176.49,727.63 176.49,733.25L176.49,737"/><path class="pele-marker" d="M176.49,744L173.13,736L179.85,736Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge7"><path d="M192.49,744L192.49,682"/><path class="pele-marker" d="M192.49,675L195.85,683L189.13,683Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge8"><path d="M183.26,631L183.26,117"/><path class="pele-marker" d="M183.26,110L186.62,118L179.9,118Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge9"><path d="M208.49,744L208.49,731.69C208.49,723.72 264.85,723.72 264.85,715.75L264.85,179C264.85,151 199.26,151 199.26,123L199.26,117"/><path class="pele-marker" d="M199.26,110L202.62,118L195.9,118Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="47.79" y="130.5" width="48.45" height="21" rx="3" fill="var(--_bg)"/><text x="72.02" y="145.9" text-anchor="middle">crystal</text></g><g class="pele-edge-label" data-id="edge2"><rect x="47.79" y="243.5" width="48.45" height="21" rx="3" fill="var(--_bg)"/><text x="72.02" y="258.9" text-anchor="middle">crystal</text></g><g class="pele-edge-label" data-id="edge3"><rect x="47.79" y="356.5" width="48.45" height="21" rx="3" fill="var(--_bg)"/><text x="72.02" y="371.9" text-anchor="middle">crystal</text></g><g class="pele-edge-label" data-id="edge4"><rect x="50.89" y="469.5" width="42.24" height="21" rx="3" fill="var(--_bg)"/><text x="72.02" y="484.9" text-anchor="middle">batch</text></g><g class="pele-edge-label" data-id="edge5"><rect x="36.89" y="582.5" width="70.24" height="21" rx="3" fill="var(--_bg)"/><text x="72.02" y="597.9" text-anchor="middle">let it snow</text></g><g class="pele-edge-label" data-id="edge6"><rect x="92.23" y="699" width="50.03" height="21" rx="3" fill="var(--_bg)"/><text x="117.25" y="714.4" text-anchor="middle">behind</text></g><g class="pele-edge-label" data-id="edge7"><rect x="174.48" y="699" width="36.01" height="21" rx="3" fill="var(--_bg)"/><text x="192.49" y="714.4" text-anchor="middle">front</text></g><g class="pele-edge-label" data-id="edge8"><rect x="166.03" y="416.5" width="34.46" height="21" rx="3" fill="var(--_bg)"/><text x="183.26" y="431.9" text-anchor="middle">stop</text></g><g class="pele-edge-label" data-id="edge9"><rect x="247.62" y="416.5" width="34.46" height="21" rx="3" fill="var(--_bg)"/><text x="264.85" y="431.9" text-anchor="middle">stop</text></g></g><g class="pele-nodes"><g class="pele-node pele-state-start" data-id="root_start" transform="translate(182.46,15)"><circle r="7" fill="var(--_l)"/></g><g class="pele-node pele-state" data-id="none" transform="translate(182.46,88)"><rect x="-33.79" y="-22" width="67.58" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">none</text></g><g class="pele-node pele-state" data-id="one" transform="translate(72.02,201)"><rect x="-29.34" y="-22" width="58.69" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">one</text></g><g class="pele-node pele-state" data-id="two" transform="translate(72.02,314)"><rect x="-28.45" y="-22" width="56.9" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">two</text></g><g class="pele-node pele-state" data-id="three" transform="translate(72.02,427)"><rect x="-64.02" y="-22" width="128.03" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">three or more</text></g><g class="pele-node pele-state" data-id="ready" transform="translate(72.02,540)"><rect x="-36.01" y="-22" width="72.02" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">ready</text></g><g class="pele-node pele-state" data-id="snows" transform="translate(125.25,653)"><rect x="-111.6" y="-22" width="223.2" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">it snows: the field is hidden</text></g><g class="pele-node pele-state" data-id="behind" transform="translate(192.49,766)"><rect x="-40.02" y="-22" width="80.03" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">behind</text></g></g></svg><figcaption><strong>A · the phase (states.nim)</strong></figcaption></figure>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 485 383" width="485" height="383" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M348.74,22L348.74,59"/><path class="pele-marker" d="M348.74,66L345.38,58L352.1,58Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M332.74,110L332.74,119.63C332.74,124.89 216.5,126.73 216.5,132L216.5,172"/><path class="pele-marker" d="M216.5,179L213.14,171L219.86,171Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M272.5,193C298.5,185 298.5,217 279.19,211.06"/><path class="pele-marker" d="M272.5,209L281.14,208.14L279.16,214.56Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge3"><path d="M232.5,179L232.5,169.38C232.5,164.11 348.74,162.27 348.74,157L348.74,117"/><path class="pele-marker" d="M348.74,110L352.1,118L345.38,118Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge4"><path d="M228.5,223L228.5,266.5C228.5,273.44 300.33,273.44 300.33,280.38L300.33,285"/><path class="pele-marker" d="M300.33,292L296.97,284L303.69,284Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge5"><path d="M405.16,292L405.16,279C405.16,251 476.99,251 476.99,223L476.99,138.25C476.99,130.28 364.74,130.28 364.74,122.31L364.74,117"/><path class="pele-marker" d="M364.74,110L368.1,118L361.38,118Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="166.97" y="134" width="99.04" height="21" rx="3" fill="var(--_bg)"/><text x="216.5" y="149.4" text-anchor="middle">you type, grow</text></g><g class="pele-edge-label" data-id="edge2"><rect x="304.5" y="190.5" width="146.49" height="21" rx="3" fill="var(--_bg)"/><text x="377.75" y="205.9" text-anchor="middle">you type (waits in line)</text></g><g class="pele-edge-label" data-id="edge3"><rect x="329.18" y="134" width="39.14" height="21" rx="3" fill="var(--_bg)"/><text x="348.74" y="149.4" text-anchor="middle">done</text></g><g class="pele-edge-label" data-id="edge4"><rect x="152.51" y="243.5" width="151.98" height="21" rx="3" fill="var(--_bg)"/><text x="228.5" y="258.9" text-anchor="middle">done, but grown before</text></g></g><g class="pele-nodes"><g class="pele-node pele-state-start" data-id="root_start" transform="translate(348.74,15)"><circle r="7" fill="var(--_l)"/></g><g class="pele-node pele-state" data-id="idle" transform="translate(348.74,88)"><rect x="-28.45" y="-22" width="56.9" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">idle</text></g><g class="pele-node pele-state" data-id="growing" transform="translate(228.5,201)"><rect x="-44.01" y="-22" width="88.02" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">growing</text></g><g class="pele-node pele-state" data-id="dup" transform="translate(352.74,333.5)"><rect x="-104.42" y="-41.5" width="208.83" height="83" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-15.4">writes “Try another text”</tspan><tspan x="0" y="5.6">(even while A hides the</tspan><tspan x="0" y="26.6">field)</tspan></text></g></g></svg><figcaption><strong>B · the big crystal</strong></figcaption></figure>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 409 231" width="409" height="231" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state"><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M158.9,22L158.9,59"/><path class="pele-marker" d="M158.9,66L155.54,58L162.26,58Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M146.88,110L146.88,119.63C146.88,125.81 95.31,125.81 95.31,132L95.31,157C95.31,162.63 158.9,162.63 158.9,168.25L158.9,172"/><path class="pele-marker" d="M158.9,179L155.54,171L162.26,171Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M158.9,179L158.9,169.38C158.9,163.19 222.5,163.19 222.5,157L222.5,132C222.5,126.38 170.93,126.38 170.93,120.75L170.93,117"/><path class="pele-marker" d="M170.93,110L174.29,118L167.57,118Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-note-edge" stroke="var(--_b)" stroke-dasharray="3 4" data-id="little-little----note-3"><path d="M218.48,201L262.48,201"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="10" y="134" width="170.61" height="21" rx="3" fill="var(--_bg)"/><text x="95.31" y="149.4" text-anchor="middle">some to come, or it snows</text></g><g class="pele-edge-label" data-id="edge2"><rect x="200.61" y="134" width="43.78" height="21" rx="3" fill="var(--_bg)"/><text x="222.5" y="149.4" text-anchor="middle">it falls</text></g></g><g class="pele-nodes"><g class="pele-node pele-state-start" data-id="root_start" transform="translate(158.9,15)"><circle r="7" fill="var(--_l)"/></g><g class="pele-node pele-state" data-id="rest" transform="translate(158.9,88)"><rect x="-64.02" y="-22" width="128.05" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">none growing</text></g><g class="pele-node pele-state" data-id="little" transform="translate(158.9,201)"><rect x="-59.58" y="-22" width="119.15" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">one growing</text></g><g class="pele-note" data-id="little----note-3" transform="translate(331.66,201)"><path d="M-69.18,-18.5H61.18L69.18,-10.5V18.5H-69.18Z" fill="var(--_bg)" stroke="var(--_b)"/><path d="M61.18,-18.5V-10.5H69.18" fill="none" stroke="var(--_b)"/><text class="pele-label" font-size="14" fill="var(--_m)" x="0" y="4.9" text-anchor="middle">only while B is idle</text></g></g></svg><figcaption><strong>C · the small crystals</strong></figcaption></figure>
+<aside class="note nim"><span class="note-label">In Nim</span><p>Drawn by nimaki from Mermaid text. Mermaid can put the three regions in one diagram, side by side
+(a <code>--</code> between them inside a composite state), and nimaki draws that too; on a phone it is too
+small to read, so here they are three diagrams, one under the other. They run at the same time.
+The map of all states in the explorer below stays a canvas of its own: it is hundreds of dots, a
+scatter, not a diagram.</p>
+</aside>
 <p>This drawing is the useful one. Seven plus two plus two boxes, and the places where regions touch
 are few and visible: C runs only while B is idle; all three write the hint; A hides the field.
 Every bug the checker found sits on one of those touches. That is the general lesson: <strong>the hard
@@ -1478,9 +1475,9 @@ var NTI134217746 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
 var NTI1140850752 = {size: 0, kind: 18, base: null, node: null, finalizer: null};
 var NTI1140850692 = {size: 0, kind: 14, base: null, node: null, finalizer: null};
 var NTI134217742 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
-var NTI1140850878 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
-var NTI1140851202 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
-var NTI1140851173 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
+var NTI1140850901 = {size: 0,kind: 31,base: null,node: null,finalizer: null};
+var NTI1140851219 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
+var NTI1140851190 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
 var NTI1140850691 = {size: 0, kind: 14, base: null, node: null, finalizer: null};
 var NTI134217745 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
 var NTI134217749 = {size: 0, kind: 17, base: null, node: null, finalizer: null};
@@ -1529,12 +1526,12 @@ var NNI1140850691 = {kind: 2, offset: 0, typ: null, name: null, len: 5, sons: {"
 "3": {kind: 1, offset: 3, typ: NTI1140850691, name: "plasma", len: 0, sons: null}, 
 "4": {kind: 1, offset: 4, typ: NTI1140850691, name: "exit", len: 0, sons: null}}};
 NTI1140850691.node = NNI1140850691;
-var NNI1140851173 = {kind: 1, offset: "what0", len: 0, typ: NTI33554449, name: "what0", sons: null};
-NTI1140851173.node = NNI1140851173;
-NTI1140851173.base = NTI33555167;
-var NNI1140851202 = {kind: 1, offset: "i0", len: 0, typ: NTI1140850878, name: "i0", sons: null};
-NTI1140851202.node = NNI1140851202;
-NTI1140851202.base = NTI33555167;
+var NNI1140851190 = {kind: 1, offset: "what0", len: 0, typ: NTI33554449, name: "what0", sons: null};
+NTI1140851190.node = NNI1140851190;
+NTI1140851190.base = NTI33555167;
+var NNI1140851219 = {kind: 1, offset: "i0", len: 0, typ: NTI1140850901, name: "i0", sons: null};
+NTI1140851219.node = NNI1140851219;
+NTI1140851219.base = NTI33555167;
 var NNI134217742 = {kind: 2, len: 0, offset: 0, typ: null, name: null, sons: []};
 NTI134217742.node = NNI134217742;
 NTI134217742.base = NTI134217741;
@@ -1836,6 +1833,24 @@ function makeNimstrLit(c_p0) {
 
   
 }
+      var ids_1140850746 = [[83,111,108,105,100], [76,105,113,117,105,100], [71,97,115], [80,108,97,115,109,97], [69,120,105,116]];
+            var waterMoves_1392508929 = [{Field0: [83,111,108,105,100], Field1: [76,105,113,117,105,100], Field2: [48,32,60,32,116,32,60,32,49,48,48]}, {Field0: [83,111,108,105,100], Field1: [71,97,115], Field2: [49,48,48,32,60,32,116]}, {Field0: [76,105,113,117,105,100], Field1: [71,97,115], Field2: [49,48,48,32,60,32,116]}, {Field0: [76,105,113,117,105,100], Field1: [83,111,108,105,100], Field2: [116,32,60,32,48]}, {Field0: [71,97,115], Field1: [83,111,108,105,100], Field2: [116,32,60,32,48]}, {Field0: [71,97,115], Field1: [76,105,113,117,105,100], Field2: [48,32,60,32,116,32,60,32,49,48,48]}, {Field0: [83,111,108,105,100], Field1: [83,111,108,105,100], Field2: [115,116,101,97,100,121]}, {Field0: [76,105,113,117,105,100], Field1: [76,105,113,117,105,100], Field2: [115,116,101,97,100,121]}, {Field0: [71,97,115], Field1: [71,97,115], Field2: [115,116,101,97,100,121]}];
+
+function eqStrings(a_p0, b_p1) {
+        if (a_p0 == b_p1) return true;
+    if (a_p0 === null && b_p1.length == 0) return true;
+    if (b_p1 === null && a_p0.length == 0) return true;
+    if ((!a_p0) || (!b_p1)) return false;
+    var alen = a_p0.length;
+    if (alen != b_p1.length) return false;
+    for (var i = 0; i < alen; ++i)
+      if (a_p0[i] != b_p1[i]) return false;
+    return true;
+  
+
+  
+}
+    var icon_1140850732 = [[240,159,167,138], [240,159,146,167], [226,152,129,239,184,143], [226,154,161], [226,152,149]];
 
 function reprEnum(e_p0, typ_p1) {
   var result_33557635 = [];
@@ -1853,21 +1868,6 @@ function reprEnum(e_p0, typ_p1) {
 
   return result_33557635;
 
-}
-
-function eqStrings(a_p0, b_p1) {
-        if (a_p0 == b_p1) return true;
-    if (a_p0 === null && b_p1.length == 0) return true;
-    if (b_p1 === null && a_p0.length == 0) return true;
-    if ((!a_p0) || (!b_p1)) return false;
-    var alen = a_p0.length;
-    if (alen != b_p1.length) return false;
-    for (var i = 0; i < alen; ++i)
-      if (a_p0[i] != b_p1[i]) return false;
-    return true;
-  
-
-  
 }
 
 function cstrToNimstr(c_p0) {
@@ -1908,8 +1908,7 @@ function cstrToNimstr(c_p0) {
 
   
 }
-    var icon_1140850731 = [[240,159,167,138], [240,159,146,167], [226,152,129,239,184,143], [226,154,161], [226,152,149]];
-      var rules_1140850730 = [[{Field0: 1, Field1: 1}, {Field0: 0, Field1: 2}], [{Field0: 0, Field1: 2}, {Field0: 2, Field1: 0}], [{Field0: 2, Field1: 0}, {Field0: 1, Field1: 1}], [], []];
+      var rules_1140850731 = [[{Field0: 1, Field1: 1}, {Field0: 0, Field1: 2}], [{Field0: 0, Field1: 2}, {Field0: 2, Field1: 0}], [{Field0: 2, Field1: 0}, {Field0: 1, Field1: 1}], [], []];
 
 function subInt(a_p0, b_p1) {
         var result = a_p0 - b_p1;
@@ -1928,7 +1927,7 @@ function divInt(a_p0, b_p1) {
 
   
 }
-                    var verb_1140850732 = [{Field0: [105,99,101], Field1: [119,97,116,101,114], Field2: [109,101,108,116,115]}, {Field0: [105,99,101], Field1: [115,116,101,97,109], Field2: [115,117,98,108,105,109,97,116,101,115]}, {Field0: [119,97,116,101,114], Field1: [115,116,101,97,109], Field2: [118,97,112,111,114,105,122,101,115]}, {Field0: [119,97,116,101,114], Field1: [105,99,101], Field2: [102,114,101,101,122,101,115]}, {Field0: [115,116,101,97,109], Field1: [105,99,101], Field2: [100,101,112,111,115,105,116,115]}, {Field0: [115,116,101,97,109], Field1: [119,97,116,101,114], Field2: [99,111,110,100,101,110,115,101,115]}];
+                    var verb_1140850733 = [{Field0: [105,99,101], Field1: [119,97,116,101,114], Field2: [109,101,108,116,115]}, {Field0: [105,99,101], Field1: [115,116,101,97,109], Field2: [115,117,98,108,105,109,97,116,101,115]}, {Field0: [119,97,116,101,114], Field1: [115,116,101,97,109], Field2: [118,97,112,111,114,105,122,101,115]}, {Field0: [119,97,116,101,114], Field1: [105,99,101], Field2: [102,114,101,101,122,101,115]}, {Field0: [115,116,101,97,109], Field1: [105,99,101], Field2: [100,101,112,111,115,105,116,115]}, {Field0: [115,116,101,97,109], Field1: [119,97,116,101,114], Field2: [99,111,110,100,101,110,115,101,115]}];
 
 function mulInt(a_p0, b_p1) {
         var result = a_p0 * b_p1;
@@ -2245,13 +2244,13 @@ function addChars__stdZprivateZdigitsutils_u202(result_p0, result_p0_Idx, x_p1, 
          else {result_p0[result_p0_Idx].length = Temporary1; };
     Label2: {
       var iHEX60gensym4_301990110 = 0;
-      var i_1140851403 = 0;
+      var i_1140851416 = 0;
       Label3: {
           Label4: while (true) {
-          if (!(i_1140851403 < n_p3)) break Label4;
-            iHEX60gensym4_301990110 = i_1140851403;
+          if (!(i_1140851416 < n_p3)) break Label4;
+            iHEX60gensym4_301990110 = i_1140851416;
             result_p0[result_p0_Idx][chckIndx(addInt(old_301990096, iHEX60gensym4_301990110), 0, (result_p0[result_p0_Idx]).length - 1)] = x_p1.charCodeAt(chckIndx(addInt(start_p2, iHEX60gensym4_301990110), 0, (x_p1).length - 1));
-            i_1140851403 = addInt(i_1140851403, 1);
+            i_1140851416 = addInt(i_1140851416, 1);
           }
       };
     };
@@ -2359,10 +2358,10 @@ function HEX24__system_u3174(x_p0) {
 
 }
 
-function deg__water_u176(t_p0) {
+function deg__water_u203(t_p0) {
     var Temporary1;
 
-  var result_1140850866 = [];
+  var result_1140850893 = [];
 
     if ((t_p0 == ((t_p0) | 0))) {
     Temporary1 = HEX24__systemZdollars_u14(((t_p0) | 0));
@@ -2371,9 +2370,9 @@ function deg__water_u176(t_p0) {
     Temporary1 = HEX24__system_u3174(t_p0);
     }
     
-    result_1140850866 = nimCopy(null, (Temporary1).concat([194,176]), NTI33554449);
+    result_1140850893 = nimCopy(null, (Temporary1).concat([194,176]), NTI33554449);
 
-  return result_1140850866;
+  return result_1140850893;
 
 }
 
@@ -2395,134 +2394,155 @@ function failedAssertImpl__stdZassertions_u84(msg_p0) {
   
 }
 
-function showTape__water_u182(upTo_p0) {
+function showTape__water_u209(upTo_p0) {
             var Temporary4;
 
-    var box_1140850872 = el__canvas_u89([119,116,45,116,97,112,101]);
-    box_1140850872.innerHTML = "";
+    var box_1140850899 = el__canvas_u89([119,116,45,116,97,112,101]);
+    box_1140850899.innerHTML = "";
     Label1: {
-      var i_1140850914 = 0;
-      var t_1140850915 = 0.0;
-      var i_1140851393 = 0;
-      var L_1140851394 = (tape_1140850741[0]).length;
+      var i_1140850941 = 0;
+      var t_1140850942 = 0.0;
+      var i_1140851406 = 0;
+      var L_1140851407 = (tape_1140850742[0]).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_1140851393 < L_1140851394)) break Label3;
-            i_1140850914 = i_1140851393;
-            t_1140850915 = tape_1140850741[0][chckIndx(i_1140851393, 0, (tape_1140850741[0]).length - 1)];
-            if ((i_1140850914 < upTo_p0)) {
+          if (!(i_1140851406 < L_1140851407)) break Label3;
+            i_1140850941 = i_1140851406;
+            t_1140850942 = tape_1140850742[0][chckIndx(i_1140851406, 0, (tape_1140850742[0]).length - 1)];
+            if ((i_1140850941 < upTo_p0)) {
             Temporary4 = [32,117,115,101,100];
             }
             else {
-            if (((i_1140850914 == upTo_p0) && running_1140850744[0])) {
+            if (((i_1140850941 == upTo_p0) && running_1140850745[0])) {
             Temporary4 = [32,110,101,120,116];
             }
             else {
             Temporary4 = [];
             }
             }
-            var c_1140850916 = tag__canvas_u108([115,112,97,110], ([119,116,45,116]).concat(Temporary4), deg__water_u176(t_1140850915));
-            box_1140850872.appendChild(c_1140850916);
-            i_1140851393 += 1;
-            if (!(((tape_1140850741[0]).length == L_1140851394))) {
+            var c_1140850943 = tag__canvas_u108([115,112,97,110], ([119,116,45,116]).concat(Temporary4), deg__water_u203(t_1140850942));
+            box_1140850899.appendChild(c_1140850943);
+            i_1140851406 += 1;
+            if (!(((tape_1140850742[0]).length == L_1140851407))) {
             failedAssertImpl__stdZassertions_u84(makeNimstrLit("iterators.nim(187, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    if (((tape_1140850741[0]).length == 0)) {
-    box_1140850872.appendChild(tag__canvas_u108([115,112,97,110], [119,116,45,101,109,112,116,121], [116,104,101,32,116,97,112,101,32,105,115,32,101,109,112,116,121]));
+    if (((tape_1140850742[0]).length == 0)) {
+    box_1140850899.appendChild(tag__canvas_u108([115,112,97,110], [119,116,45,101,109,112,116,121], [116,104,101,32,116,97,112,101,32,105,115,32,101,109,112,116,121]));
     }
     
 
   
 }
 
-function light__water_u57(p_p0, edge_p1) {
-              var Temporary5;
-              var Temporary6;
-            var Temporary10;
-
+function light__water_u59(p_p0, came_p1) {
+    var pot_1140850750 = el__canvas_u89([112,111,116]);
     Label1: {
-      var q_1140850788 = 0;
+      var e_1140850773 = null;
+      var colontmp__1140851419 = [];
+      colontmp__1140851419 = pot_1140850750.querySelectorAll(".pele-node, .pele-edge, .pele-edge-label");
+      var i_1140851420 = 0;
+      var L_1140851421 = (colontmp__1140851419).length;
       Label2: {
-        var v_1140851411 = 0;
-        var res_1140851412 = 0;
-        Label3: {
-            Label4: while (true) {
-            if (!(res_1140851412 <= 4)) break Label4;
-              v_1140851411 = res_1140851412;
-              q_1140850788 = v_1140851411;
-              var n_1140850792 = el__canvas_u89(([119,116,45,110,111,100,101,45]).concat(reprEnum(q_1140850788, NTI1140850691)));
-              if (!((n_1140850792 == null))) {
-              if ((q_1140850788 == p_p0)) {
-              Temporary5 = [32,111,110];
-              }
-              else {
-              Temporary5 = [];
-              }
-              
-              if ((q_1140850788 == 3)) {
-              Temporary6 = [32,110,101,118,101,114];
-              }
-              else {
-              Temporary6 = [];
-              }
-              
-              n_1140850792.setAttribute("class", toJSStr(([119,116,45,110,111,100,101]).concat(Temporary5,Temporary6)));
-              }
-              
-              res_1140851412 = addInt(res_1140851412, 1);
-            }
-        };
-      };
-    };
-    Label7: {
-      var e_1140850828 = null;
-      var colontmp__1140851415 = [];
-      colontmp__1140851415 = document.querySelectorAll(".wt-edge");
-      var i_1140851416 = 0;
-      var L_1140851417 = (colontmp__1140851415).length;
-      Label8: {
-          Label9: while (true) {
-          if (!(i_1140851416 < L_1140851417)) break Label9;
-            e_1140850828 = colontmp__1140851415[chckIndx(i_1140851416, 0, (colontmp__1140851415).length - 1)];
-            if (eqStrings(cstrToNimstr(e_1140850828.getAttribute("data-e")), edge_p1)) {
-            Temporary10 = [32,111,110];
-            }
-            else {
-            Temporary10 = [];
-            }
-            
-            e_1140850828.setAttribute("class", toJSStr(([119,116,45,101,100,103,101]).concat(Temporary10)));
-            i_1140851416 += 1;
-            if (!(((colontmp__1140851415).length == L_1140851417))) {
+          Label3: while (true) {
+          if (!(i_1140851420 < L_1140851421)) break Label3;
+            e_1140850773 = colontmp__1140851419[chckIndx(i_1140851420, 0, (colontmp__1140851419).length - 1)];
+            e_1140850773.classList.remove("on");
+            i_1140851420 += 1;
+            if (!(((colontmp__1140851419).length == L_1140851421))) {
             failedAssertImpl__stdZassertions_u84(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    el__canvas_u89([119,116,45,110,111,119]).textContent = toJSStr((icon_1140850731[chckIndx(p_p0, 0, (icon_1140850731).length - 1)]).concat([32],reprEnum(p_p0, NTI1140850691)));
+    Label4: {
+      var e_1140850777 = null;
+      var colontmp__1140851424 = [];
+      colontmp__1140851424 = pot_1140850750.querySelectorAll(toJSStr(([91,100,97,116,97,45,105,100,61,34]).concat(ids_1140850746[chckIndx(p_p0, 0, (ids_1140850746).length - 1)],[34,93])));
+      var i_1140851425 = 0;
+      var L_1140851426 = (colontmp__1140851424).length;
+      Label5: {
+          Label6: while (true) {
+          if (!(i_1140851425 < L_1140851426)) break Label6;
+            e_1140850777 = colontmp__1140851424[chckIndx(i_1140851425, 0, (colontmp__1140851424).length - 1)];
+            e_1140850777.classList.add("on");
+            i_1140851425 += 1;
+            if (!(((colontmp__1140851424).length == L_1140851426))) {
+            failedAssertImpl__stdZassertions_u84(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
+            }
+            
+          }
+      };
+    };
+    if (!((came_p1 == 4))) {
+    Label7: {
+      var i_1140850848 = 0;
+      var a_1140850849 = [];
+      var b_1140850850 = [];
+      var __1140850851 = [];
+      var i_1140851435 = 0;
+      Label8: {
+          Label9: while (true) {
+          if (!true) break Label9;
+            i_1140850848 = i_1140851435;
+            a_1140850849 = waterMoves_1392508929[chckIndx(i_1140851435, 0, (waterMoves_1392508929).length - 1)]["Field0"];
+            b_1140850850 = waterMoves_1392508929[chckIndx(i_1140851435, 0, (waterMoves_1392508929).length - 1)]["Field1"];
+            __1140850851 = waterMoves_1392508929[chckIndx(i_1140851435, 0, (waterMoves_1392508929).length - 1)]["Field2"];
+            if ((eqStrings(a_1140850849, ids_1140850746[chckIndx(came_p1, 0, (ids_1140850746).length - 1)]) && eqStrings(b_1140850850, ids_1140850746[chckIndx(p_p0, 0, (ids_1140850746).length - 1)]))) {
+            Label10: {
+              var e_1140850855 = null;
+              var colontmp__1140851430 = [];
+              colontmp__1140851430 = pot_1140850750.querySelectorAll(toJSStr(([91,100,97,116,97,45,105,100,61,34,101,100,103,101]).concat(HEX24__systemZdollars_u14(addInt(i_1140850848, 1)),[34,93])));
+              var i_1140851431 = 0;
+              var L_1140851432 = (colontmp__1140851430).length;
+              Label11: {
+                  Label12: while (true) {
+                  if (!(i_1140851431 < L_1140851432)) break Label12;
+                    e_1140850855 = colontmp__1140851430[chckIndx(i_1140851431, 0, (colontmp__1140851430).length - 1)];
+                    e_1140850855.classList.add("on");
+                    i_1140851431 += 1;
+                    if (!(((colontmp__1140851430).length == L_1140851432))) {
+                    failedAssertImpl__stdZassertions_u84(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
+                    }
+                    
+                  }
+              };
+            };
+            }
+            
+            if ((8 <= i_1140851435)) {
+            break Label8;
+            }
+            
+            i_1140851435 += 1;
+          }
+      };
+    };
+    }
+    
+    el__canvas_u89([119,116,45,110,111,119]).textContent = toJSStr((icon_1140850732[chckIndx(p_p0, 0, (icon_1140850732).length - 1)]).concat([32],reprEnum(p_p0, NTI1140850691)));
 
   
 }
 
-function say__water_u248(line_p0, cls_p1) {
-    var li_1140850939 = tag__canvas_u108([108,105], cls_p1, []);
-    li_1140850939.innerHTML = toJSStr(line_p0);
-    var log_1140850940 = el__canvas_u89([119,116,45,108,111,103]);
-    log_1140850940.appendChild(li_1140850939);
-    log_1140850940.scrollTop = 1000000;
+function say__water_u275(line_p0, cls_p1) {
+    var li_1140850966 = tag__canvas_u108([108,105], cls_p1, []);
+    li_1140850966.innerHTML = toJSStr(line_p0);
+    var log_1140850967 = el__canvas_u89([119,116,45,108,111,103]);
+    log_1140850967.appendChild(li_1140850966);
+    log_1140850967.scrollTop = 1000000;
 
   
 }
 
-function holds__water_u45(e_p0, t_p1) {
+function holds__water_u46(e_p0, t_p1) {
     var Temporary1;
 
-  var result_1140850736 = false;
+  var result_1140850737 = false;
 
     switch (e_p0) {
     case 0:
@@ -2535,9 +2555,9 @@ function holds__water_u45(e_p0, t_p1) {
       Temporary1 = (t_p1 < 0.0);
       break;
     }
-    result_1140850736 = Temporary1;
+    result_1140850737 = Temporary1;
 
-  return result_1140850736;
+  return result_1140850737;
 
 }
 
@@ -2673,15 +2693,15 @@ function nsuRepeatChar(c_p0, count_p1) {
     result_603980899 = nimCopy(null, mnewString(count_p1), NTI33554449);
     Label1: {
       var i_603980904 = 0;
-      var colontmp__1140851540 = 0;
-      colontmp__1140851540 = subInt(count_p1, 1);
-      var res_1140851541 = 0;
+      var colontmp__1140851558 = 0;
+      colontmp__1140851558 = subInt(count_p1, 1);
+      var res_1140851559 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_1140851541 <= colontmp__1140851540)) break Label3;
-            i_603980904 = res_1140851541;
+          if (!(res_1140851559 <= colontmp__1140851558)) break Label3;
+            i_603980904 = res_1140851559;
             result_603980899[chckIndx(i_603980904, 0, (result_603980899).length - 1)] = c_p0;
-            res_1140851541 = addInt(res_1140851541, 1);
+            res_1140851559 = addInt(res_1140851559, 1);
           }
       };
     };
@@ -2737,21 +2757,21 @@ function alignString__pureZstrformat_u20(s_p0, minimumWidth_p1, align_p2, fill_p
 
 }
 
-function formatValue__water_u314(result_p0, result_p0_Idx, value_p1) {
-    var value_1140851014 = nimCopy(null, value_p1, NTI33554449);
-    result_p0[result_p0_Idx].push.apply(result_p0[result_p0_Idx], alignString__pureZstrformat_u20(value_1140851014, 0, 0, 32));;
+function formatValue__water_u341(result_p0, result_p0_Idx, value_p1) {
+    var value_1140851041 = nimCopy(null, value_p1, NTI33554449);
+    result_p0[result_p0_Idx].push.apply(result_p0[result_p0_Idx], alignString__pureZstrformat_u20(value_1140851041, 0, 0, 32));;
 
   
 }
 
-function formatValue__water_u305(result_p0, result_p0_Idx, value_p1) {
-    formatValue__water_u314(result_p0, result_p0_Idx, reprEnum(value_p1, NTI1140850692));
+function formatValue__water_u332(result_p0, result_p0_Idx, value_p1) {
+    formatValue__water_u341(result_p0, result_p0_Idx, reprEnum(value_p1, NTI1140850692));
 
   
 }
 
-function formatValue__water_u415(result_p0, result_p0_Idx, value_p1) {
-    formatValue__water_u314(result_p0, result_p0_Idx, reprEnum(value_p1, NTI1140850691));
+function formatValue__water_u424(result_p0, result_p0_Idx, value_p1) {
+    formatValue__water_u341(result_p0, result_p0_Idx, reprEnum(value_p1, NTI1140850691));
 
   
 }
@@ -2763,15 +2783,15 @@ function nsuJoinSep(a_p0, sep_p1) {
     var L_603981364 = mulInt((sep_p1).length, subInt((a_p0).length, 1));
     Label1: {
       var i_603981372 = 0;
-      var colontmp__1140851544 = 0;
-      colontmp__1140851544 = (a_p0).length - 1;
-      var res_1140851545 = 0;
+      var colontmp__1140851562 = 0;
+      colontmp__1140851562 = (a_p0).length - 1;
+      var res_1140851563 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(res_1140851545 <= colontmp__1140851544)) break Label3;
-            i_603981372 = res_1140851545;
+          if (!(res_1140851563 <= colontmp__1140851562)) break Label3;
+            i_603981372 = res_1140851563;
             L_603981364 = addInt(L_603981364, (a_p0[chckIndx(i_603981372, 0, (a_p0).length - 1)]).length);
-            res_1140851545 = addInt(res_1140851545, 1);
+            res_1140851563 = addInt(res_1140851563, 1);
           }
       };
     };
@@ -2779,16 +2799,16 @@ function nsuJoinSep(a_p0, sep_p1) {
     result_603981357.push.apply(result_603981357, a_p0[chckIndx(0, 0, (a_p0).length - 1)]);;
     Label4: {
       var i_603981385 = 0;
-      var colontmp__1140851548 = 0;
-      colontmp__1140851548 = (a_p0).length - 1;
-      var res_1140851549 = 1;
+      var colontmp__1140851566 = 0;
+      colontmp__1140851566 = (a_p0).length - 1;
+      var res_1140851567 = 1;
       Label5: {
           Label6: while (true) {
-          if (!(res_1140851549 <= colontmp__1140851548)) break Label6;
-            i_603981385 = res_1140851549;
+          if (!(res_1140851567 <= colontmp__1140851566)) break Label6;
+            i_603981385 = res_1140851567;
             result_603981357.push.apply(result_603981357, sep_p1);;
             result_603981357.push.apply(result_603981357, a_p0[chckIndx(i_603981385, 0, (a_p0).length - 1)]);;
-            res_1140851549 = addInt(res_1140851549, 1);
+            res_1140851567 = addInt(res_1140851567, 1);
           }
       };
     };
@@ -2802,162 +2822,162 @@ function nsuJoinSep(a_p0, sep_p1) {
 
 }
 
-function step__water_u255() {
+function step__water_u282() {
             var Temporary5;
     var Temporary12;
     var Temporary13;
 
   BeforeRet: {
-    showTape__water_u182(this.i0);
-    if (((tape_1140850741[0]).length <= this.i0)) {
-    say__water_u248(makeNimstrLit("<b>interrupt</b> OutOfWater: <code>tempFeed.len == 0</code> \xE2\x86\x92 exit. \xE2\x80\x9CRunning out of steam\xE2\x80\xA6\xE2\x80\x9D"), [101,120,105,116]);
-    light__water_u57(4, []);
-    running_1140850744[0] = false;
-    showTape__water_u182(this.i0);
-    timer_1140850743[0] = (-1);
+    showTape__water_u209(this.i0);
+    if (((tape_1140850742[0]).length <= this.i0)) {
+    say__water_u275(makeNimstrLit("<b>interrupt</b> OutOfWater: <code>tempFeed.len == 0</code> \xE2\x86\x92 exit. \xE2\x80\x9CRunning out of steam\xE2\x80\xA6\xE2\x80\x9D"), [101,120,105,116]);
+    light__water_u59(4, 4);
+    running_1140850745[0] = false;
+    showTape__water_u209(this.i0);
+    timer_1140850744[0] = (-1);
     break BeforeRet;
     }
     
-    var t_1140850947 = tape_1140850741[0][chckIndx(this.i0, 0, (tape_1140850741[0]).length - 1)];
+    var t_1140850974 = tape_1140850742[0][chckIndx(this.i0, 0, (tape_1140850742[0]).length - 1)];
     this.i0 = addInt(this.i0, 1);
-    var checked_1140850953 = [];
-    var moved_1140850954 = false;
+    var checked_1140850980 = [];
+    var moved_1140850981 = false;
     Label1: {
-      var e_1140850977 = 0;
-      var to_1140850978 = 0;
-      var colontmp__1140851482 = null;
-      var colontmp__1140851482_Idx = 0;
-      colontmp__1140851482 = rules_1140850730; colontmp__1140851482_Idx = chckIndx(at_1140850742[0], 0, (rules_1140850730).length - 1);
-      var i_1140851484 = 0;
-      var L_1140851485 = (colontmp__1140851482[colontmp__1140851482_Idx]).length;
+      var e_1140851004 = 0;
+      var to_1140851005 = 0;
+      var colontmp__1140851500 = null;
+      var colontmp__1140851500_Idx = 0;
+      colontmp__1140851500 = rules_1140850731; colontmp__1140851500_Idx = chckIndx(at_1140850743[0], 0, (rules_1140850731).length - 1);
+      var i_1140851502 = 0;
+      var L_1140851503 = (colontmp__1140851500[colontmp__1140851500_Idx]).length;
       Label2: {
           Label3: while (true) {
-          if (!(i_1140851484 < L_1140851485)) break Label3;
-            e_1140850977 = colontmp__1140851482[colontmp__1140851482_Idx][chckIndx(i_1140851484, 0, (colontmp__1140851482[colontmp__1140851482_Idx]).length - 1)]["Field0"];
-            to_1140850978 = colontmp__1140851482[colontmp__1140851482_Idx][chckIndx(i_1140851484, 0, (colontmp__1140851482[colontmp__1140851482_Idx]).length - 1)]["Field1"];
-            var yes_1140850979 = holds__water_u45(e_1140850977, t_1140850947);
+          if (!(i_1140851502 < L_1140851503)) break Label3;
+            e_1140851004 = colontmp__1140851500[colontmp__1140851500_Idx][chckIndx(i_1140851502, 0, (colontmp__1140851500[colontmp__1140851500_Idx]).length - 1)]["Field0"];
+            to_1140851005 = colontmp__1140851500[colontmp__1140851500_Idx][chckIndx(i_1140851502, 0, (colontmp__1140851500[colontmp__1140851500_Idx]).length - 1)]["Field1"];
+            var yes_1140851006 = holds__water_u46(e_1140851004, t_1140850974);
             Label4: {
-              var fmtRes_1140850987 = [mnewString(0)];
-              fmtRes_1140850987[0].push.apply(fmtRes_1140850987[0], [60,99,111,100,101,62]);;
-              formatValue__water_u305(fmtRes_1140850987, 0, e_1140850977);
-              fmtRes_1140850987[0].push.apply(fmtRes_1140850987[0], [60,47,99,111,100,101,62,63,32]);;
+              var fmtRes_1140851014 = [mnewString(0)];
+              fmtRes_1140851014[0].push.apply(fmtRes_1140851014[0], [60,99,111,100,101,62]);;
+              formatValue__water_u332(fmtRes_1140851014, 0, e_1140851004);
+              fmtRes_1140851014[0].push.apply(fmtRes_1140851014[0], [60,47,99,111,100,101,62,63,32]);;
             };
-            if (yes_1140850979) {
+            if (yes_1140851006) {
             Temporary5 = [60,98,32,99,108,97,115,115,61,34,121,101,115,34,62,121,101,115,60,47,98,62];
             }
             else {
             Temporary5 = [110,111];
             }
             
-            checked_1140850953.push((fmtRes_1140850987[0]).concat(Temporary5));;
-            if (yes_1140850979) {
-            var v_1140851019 = [98,101,99,111,109,101,115];
+            checked_1140850980.push((fmtRes_1140851014[0]).concat(Temporary5));;
+            if (yes_1140851006) {
+            var v_1140851046 = [98,101,99,111,109,101,115];
             Label6: {
-              var a_1140851080 = [];
-              var b_1140851081 = [];
-              var w_1140851082 = [];
-              var i_1140851476 = 0;
+              var a_1140851089 = [];
+              var b_1140851090 = [];
+              var w_1140851091 = [];
+              var i_1140851494 = 0;
               Label7: {
                   Label8: while (true) {
                   if (!true) break Label8;
-                    var colontmp__1140851479 = nimCopy(null, verb_1140850732[chckIndx(i_1140851476, 0, (verb_1140850732).length - 1)], NTI1140850752);
-                    a_1140851080 = colontmp__1140851479["Field0"];
-                    b_1140851081 = colontmp__1140851479["Field1"];
-                    w_1140851082 = colontmp__1140851479["Field2"];
-                    if ((eqStrings(a_1140851080, reprEnum(at_1140850742[0], NTI1140850691)) && eqStrings(b_1140851081, reprEnum(to_1140850978, NTI1140850691)))) {
-                    v_1140851019 = nimCopy(null, w_1140851082, NTI33554449);
+                    var colontmp__1140851497 = nimCopy(null, verb_1140850733[chckIndx(i_1140851494, 0, (verb_1140850733).length - 1)], NTI1140850752);
+                    a_1140851089 = colontmp__1140851497["Field0"];
+                    b_1140851090 = colontmp__1140851497["Field1"];
+                    w_1140851091 = colontmp__1140851497["Field2"];
+                    if ((eqStrings(a_1140851089, reprEnum(at_1140850743[0], NTI1140850691)) && eqStrings(b_1140851090, reprEnum(to_1140851005, NTI1140850691)))) {
+                    v_1140851046 = nimCopy(null, w_1140851091, NTI33554449);
                     }
                     
-                    if ((5 <= i_1140851476)) {
+                    if ((5 <= i_1140851494)) {
                     break Label7;
                     }
                     
-                    i_1140851476 += 1;
+                    i_1140851494 += 1;
                   }
               };
             };
             Label9: {
-              var fmtRes_1140851092 = [mnewString(0)];
-              fmtRes_1140851092[0].push.apply(fmtRes_1140851092[0], [60,98,62]);;
-              formatValue__water_u314(fmtRes_1140851092, 0, deg__water_u176(t_1140850947));
-              fmtRes_1140851092[0].push.apply(fmtRes_1140851092[0], [60,47,98,62,32,105,110,32]);;
-              formatValue__water_u314(fmtRes_1140851092, 0, icon_1140850731[chckIndx(at_1140850742[0], 0, (icon_1140850731).length - 1)]);
-              fmtRes_1140851092[0].push.apply(fmtRes_1140851092[0], [32]);;
-              formatValue__water_u415(fmtRes_1140851092, 0, at_1140850742[0]);
-              fmtRes_1140851092[0].push.apply(fmtRes_1140851092[0], [32,194,183,32]);;
+              var fmtRes_1140851101 = [mnewString(0)];
+              fmtRes_1140851101[0].push.apply(fmtRes_1140851101[0], [60,98,62]);;
+              formatValue__water_u341(fmtRes_1140851101, 0, deg__water_u203(t_1140850974));
+              fmtRes_1140851101[0].push.apply(fmtRes_1140851101[0], [60,47,98,62,32,105,110,32]);;
+              formatValue__water_u341(fmtRes_1140851101, 0, icon_1140850732[chckIndx(at_1140850743[0], 0, (icon_1140850732).length - 1)]);
+              fmtRes_1140851101[0].push.apply(fmtRes_1140851101[0], [32]);;
+              formatValue__water_u424(fmtRes_1140851101, 0, at_1140850743[0]);
+              fmtRes_1140851101[0].push.apply(fmtRes_1140851101[0], [32,194,183,32]);;
             };
             Label10: {
-              var fmtRes_1140851120 = [mnewString(0)];
-              fmtRes_1140851120[0].push.apply(fmtRes_1140851120[0], [32,226,134,146,32]);;
-              formatValue__water_u314(fmtRes_1140851120, 0, icon_1140850731[chckIndx(to_1140850978, 0, (icon_1140850731).length - 1)]);
-              fmtRes_1140851120[0].push.apply(fmtRes_1140851120[0], [32]);;
-              formatValue__water_u415(fmtRes_1140851120, 0, at_1140850742[0]);
-              fmtRes_1140851120[0].push.apply(fmtRes_1140851120[0], [32]);;
-              formatValue__water_u314(fmtRes_1140851120, 0, v_1140851019);
-              fmtRes_1140851120[0].push.apply(fmtRes_1140851120[0], [32,105,110,116,111,32]);;
-              formatValue__water_u415(fmtRes_1140851120, 0, to_1140850978);
+              var fmtRes_1140851129 = [mnewString(0)];
+              fmtRes_1140851129[0].push.apply(fmtRes_1140851129[0], [32,226,134,146,32]);;
+              formatValue__water_u341(fmtRes_1140851129, 0, icon_1140850732[chckIndx(to_1140851005, 0, (icon_1140850732).length - 1)]);
+              fmtRes_1140851129[0].push.apply(fmtRes_1140851129[0], [32]);;
+              formatValue__water_u424(fmtRes_1140851129, 0, at_1140850743[0]);
+              fmtRes_1140851129[0].push.apply(fmtRes_1140851129[0], [32]);;
+              formatValue__water_u341(fmtRes_1140851129, 0, v_1140851046);
+              fmtRes_1140851129[0].push.apply(fmtRes_1140851129[0], [32,105,110,116,111,32]);;
+              formatValue__water_u424(fmtRes_1140851129, 0, to_1140851005);
             };
-            say__water_u248((fmtRes_1140851092[0]).concat(nsuJoinSep(checked_1140850953, [32,194,183,32]),fmtRes_1140851120[0]), [109,111,118,101]);
-            light__water_u57(to_1140850978, (reprEnum(at_1140850742[0], NTI1140850691)).concat([45],reprEnum(to_1140850978, NTI1140850691)));
-            at_1140850742[0] = to_1140850978;
-            moved_1140850954 = true;
+            say__water_u275((fmtRes_1140851101[0]).concat(nsuJoinSep(checked_1140850980, [32,194,183,32]),fmtRes_1140851129[0]), [109,111,118,101]);
+            light__water_u59(to_1140851005, at_1140850743[0]);
+            at_1140850743[0] = to_1140851005;
+            moved_1140850981 = true;
             break Label1;
             }
             
-            i_1140851484 += 1;
-            if (!(((colontmp__1140851482[colontmp__1140851482_Idx]).length == L_1140851485))) {
+            i_1140851502 += 1;
+            if (!(((colontmp__1140851500[colontmp__1140851500_Idx]).length == L_1140851503))) {
             failedAssertImpl__stdZassertions_u84(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
             }
             
           }
       };
     };
-    if (!(moved_1140850954)) {
+    if (!(moved_1140850981)) {
     Label11: {
-      var fmtRes_1140851152 = [mnewString(0)];
-      fmtRes_1140851152[0].push.apply(fmtRes_1140851152[0], [60,98,62]);;
-      formatValue__water_u314(fmtRes_1140851152, 0, deg__water_u176(t_1140850947));
-      fmtRes_1140851152[0].push.apply(fmtRes_1140851152[0], [60,47,98,62,32,105,110,32]);;
-      formatValue__water_u314(fmtRes_1140851152, 0, icon_1140850731[chckIndx(at_1140850742[0], 0, (icon_1140850731).length - 1)]);
-      fmtRes_1140851152[0].push.apply(fmtRes_1140851152[0], [32]);;
-      formatValue__water_u415(fmtRes_1140851152, 0, at_1140850742[0]);
-      fmtRes_1140851152[0].push.apply(fmtRes_1140851152[0], [32,194,183,32]);;
+      var fmtRes_1140851155 = [mnewString(0)];
+      fmtRes_1140851155[0].push.apply(fmtRes_1140851155[0], [60,98,62]);;
+      formatValue__water_u341(fmtRes_1140851155, 0, deg__water_u203(t_1140850974));
+      fmtRes_1140851155[0].push.apply(fmtRes_1140851155[0], [60,47,98,62,32,105,110,32]);;
+      formatValue__water_u341(fmtRes_1140851155, 0, icon_1140850732[chckIndx(at_1140850743[0], 0, (icon_1140850732).length - 1)]);
+      fmtRes_1140851155[0].push.apply(fmtRes_1140851155[0], [32]);;
+      formatValue__water_u424(fmtRes_1140851155, 0, at_1140850743[0]);
+      fmtRes_1140851155[0].push.apply(fmtRes_1140851155[0], [32,194,183,32]);;
     };
-    if (((t_1140850947 == 100.0) || (t_1140850947 == 0.0))) {
-    Temporary12 = ([32,40,116,104,101,32,101,118,101,110,116,115,32,97,114,101,32,115,116,114,105,99,116,58,32,101,120,97,99,116,108,121,32]).concat(HEX24__systemZdollars_u14(((t_1140850947) | 0)),[194,176,32,109,97,116,99,104,101,115,32,110,111,110,101,41]);
+    if (((t_1140850974 == 100.0) || (t_1140850974 == 0.0))) {
+    Temporary12 = ([32,40,116,104,101,32,101,118,101,110,116,115,32,97,114,101,32,115,116,114,105,99,116,58,32,101,120,97,99,116,108,121,32]).concat(HEX24__systemZdollars_u14(((t_1140850974) | 0)),[194,176,32,109,97,116,99,104,101,115,32,110,111,110,101,41]);
     }
     else {
     Temporary12 = [];
     }
     
-    say__water_u248((fmtRes_1140851152[0]).concat(nsuJoinSep(checked_1140850953, [32,194,183,32]),[32,226,134,146,32,60,105,62,115,116,101,97,100,121,60,47,105,62,58,32,115,116,105,108,108,32],reprEnum(at_1140850742[0], NTI1140850691),Temporary12), [115,116,101,97,100,121]);
-    light__water_u57(at_1140850742[0], (reprEnum(at_1140850742[0], NTI1140850691)).concat([45],reprEnum(at_1140850742[0], NTI1140850691)));
+    say__water_u275((fmtRes_1140851155[0]).concat(nsuJoinSep(checked_1140850980, [32,194,183,32]),[32,226,134,146,32,60,105,62,115,116,101,97,100,121,60,47,105,62,58,32,115,116,105,108,108,32],reprEnum(at_1140850743[0], NTI1140850691),Temporary12), [115,116,101,97,100,121]);
+    light__water_u59(at_1140850743[0], at_1140850743[0]);
     }
     
-    Temporary13 = step__water_u255.bind(this); Temporary13.ClP_0 = step__water_u255; Temporary13.ClE_0 = this;
-    timer_1140850743[0] = setTimeout(Temporary13, 1100);
+    Temporary13 = step__water_u282.bind(this); Temporary13.ClP_0 = step__water_u282; Temporary13.ClE_0 = this;
+    timer_1140850744[0] = setTimeout(Temporary13, 1100);
   };
 
   
 }
 
-function run__water_u253() {
+function run__water_u280() {
     var Temporary1;
 
-    var HEX3Aenv_1140851489 = null;
-    HEX3Aenv_1140851489 = {m_type: NTI1140851202, i0: 0};
-    if ((0 <= timer_1140850743[0])) {
-    clearTimeout(timer_1140850743[0]);
+    var HEX3Aenv_1140851507 = null;
+    HEX3Aenv_1140851507 = {m_type: NTI1140851219, i0: 0};
+    if ((0 <= timer_1140850744[0])) {
+    clearTimeout(timer_1140850744[0]);
     }
     
-    running_1140850744[0] = true;
-    at_1140850742[0] = 1;
+    running_1140850745[0] = true;
+    at_1140850743[0] = 1;
     el__canvas_u89([119,116,45,108,111,103]).innerHTML = "";
-    say__water_u248(makeNimstrLit("<b>prologue</b> \xC2\xB7 the machine starts in its initial state, \xF0\x9F\x92\xA7 water"), []);
-    light__water_u57(at_1140850742[0], []);
-    HEX3Aenv_1140851489.i0 = 0;
-    Temporary1 = step__water_u255.bind(HEX3Aenv_1140851489); Temporary1.ClP_0 = step__water_u255; Temporary1.ClE_0 = HEX3Aenv_1140851489;
-    timer_1140850743[0] = setTimeout(Temporary1, 700);
+    say__water_u275(makeNimstrLit("<b>prologue</b> \xC2\xB7 the machine starts in its initial state, \xF0\x9F\x92\xA7 water"), []);
+    light__water_u59(at_1140850743[0], 4);
+    HEX3Aenv_1140851507.i0 = 0;
+    Temporary1 = step__water_u282.bind(HEX3Aenv_1140851507); Temporary1.ClP_0 = step__water_u282; Temporary1.ClE_0 = HEX3Aenv_1140851507;
+    timer_1140850744[0] = setTimeout(Temporary1, 700);
 
   
 }
@@ -2968,13 +2988,13 @@ function parseFloatNative__system_u3039(a_p0) {
     var str_33557474 = [];
     Label1: {
       var x_33557488 = 0;
-      var i_1140851559 = 0;
+      var i_1140851577 = 0;
       Label2: {
           Label3: while (true) {
-          if (!(i_1140851559 < (a_p0).length)) break Label3;
-            x_33557488 = a_p0[i_1140851559];
+          if (!(i_1140851577 < (a_p0).length)) break Label3;
+            x_33557488 = a_p0[i_1140851577];
             addChar(str_33557474, x_33557488);;
-            i_1140851559 += 1;
+            i_1140851577 += 1;
           }
       };
     };
@@ -3023,29 +3043,29 @@ function nsuParseFloat(s_p0) {
 
 }
 
-function HEX3Aanonymous__water_u604(ev_p0) {
+function HEX3Aanonymous__water_u617(ev_p0) {
     switch (toJSStr(this.what0)) {
     case "run":
-      run__water_u253();
+      run__water_u280();
       break;
     case "clear":
-      if ((0 <= timer_1140850743[0])) {
-      clearTimeout(timer_1140850743[0]);
+      if ((0 <= timer_1140850744[0])) {
+      clearTimeout(timer_1140850744[0]);
       }
       
-      running_1140850744[0] = false;
-      if (tape_1140850741[0].length < 0) { for (var i = tape_1140850741[0].length ; i < 0 ; ++i) tape_1140850741[0].push(0.0); }
-               else { tape_1140850741[0].length = 0; };
+      running_1140850745[0] = false;
+      if (tape_1140850742[0].length < 0) { for (var i = tape_1140850742[0].length ; i < 0 ; ++i) tape_1140850742[0].push(0.0); }
+               else { tape_1140850742[0].length = 0; };
       el__canvas_u89([119,116,45,108,111,103]).innerHTML = "";
-      at_1140850742[0] = 1;
-      light__water_u57(at_1140850742[0], []);
-      showTape__water_u182(0);
+      at_1140850743[0] = 1;
+      light__water_u59(at_1140850743[0], 4);
+      showTape__water_u209(0);
       break;
     default: 
-      if (((tape_1140850741[0]).length < 12)) {
-      tape_1140850741[0].push(nsuParseFloat(this.what0));;
-      if (!(running_1140850744[0])) {
-      showTape__water_u182(0);
+      if (((tape_1140850742[0]).length < 12)) {
+      tape_1140850742[0].push(nsuParseFloat(this.what0));;
+      if (!(running_1140850745[0])) {
+      showTape__water_u209(0);
       }
       
       }
@@ -3056,37 +3076,37 @@ function HEX3Aanonymous__water_u604(ev_p0) {
   
 }
 
-function HEX3Aanonymous__water_u601(what_p0) {
+function HEX3Aanonymous__water_u614(what_p0) {
     var Temporary1;
 
-    var HEX3Aenv_1140851422 = null;
-    HEX3Aenv_1140851422 = {m_type: NTI1140851173, what0: []};
-    HEX3Aenv_1140851422.what0 = nimCopy(null, what_p0, NTI33554449);
-    Temporary1 = HEX3Aanonymous__water_u604.bind(HEX3Aenv_1140851422); Temporary1.ClP_0 = HEX3Aanonymous__water_u604; Temporary1.ClE_0 = HEX3Aenv_1140851422;
-    b_1140851261[0].addEventListener("click", Temporary1, false);
+    var HEX3Aenv_1140851440 = null;
+    HEX3Aenv_1140851440 = {m_type: NTI1140851190, what0: []};
+    HEX3Aenv_1140851440.what0 = nimCopy(null, what_p0, NTI33554449);
+    Temporary1 = HEX3Aanonymous__water_u617.bind(HEX3Aenv_1140851440); Temporary1.ClP_0 = HEX3Aanonymous__water_u617; Temporary1.ClE_0 = HEX3Aenv_1140851440;
+    b_1140851274[0].addEventListener("click", Temporary1, false);
 
   
 }
-var tape_1140850741 = [[50.0, 130.0, -20.0]];
-var at_1140850742 = [1];
-var timer_1140850743 = [(-1)];
-var running_1140850744 = [false];
-showTape__water_u182(0);
-light__water_u57(at_1140850742[0], []);
+var tape_1140850742 = [[50.0, 130.0, -20.0]];
+var at_1140850743 = [1];
+var timer_1140850744 = [(-1)];
+var running_1140850745 = [false];
+showTape__water_u209(0);
+light__water_u59(at_1140850743[0], 4);
 Label1: {
-  var b_1140851261 = [null];
-  var colontmp__1140851386 = [];
-  colontmp__1140851386 = document.querySelectorAll("[data-wt]");
-  var i_1140851388 = 0;
-  var L_1140851389 = (colontmp__1140851386).length;
+  var b_1140851274 = [null];
+  var colontmp__1140851399 = [];
+  colontmp__1140851399 = document.querySelectorAll("[data-wt]");
+  var i_1140851401 = 0;
+  var L_1140851402 = (colontmp__1140851399).length;
   Label2: {
       Label3: while (true) {
-      if (!(i_1140851388 < L_1140851389)) break Label3;
-        b_1140851261[0] = colontmp__1140851386[chckIndx(i_1140851388, 0, (colontmp__1140851386).length - 1)];
-        var what_1140851262 = cstrToNimstr(b_1140851261[0].getAttribute("data-wt"));
-        HEX3Aanonymous__water_u601(what_1140851262);
-        i_1140851388 += 1;
-        if (!(((colontmp__1140851386).length == L_1140851389))) {
+      if (!(i_1140851401 < L_1140851402)) break Label3;
+        b_1140851274[0] = colontmp__1140851399[chckIndx(i_1140851401, 0, (colontmp__1140851399).length - 1)];
+        var what_1140851275 = cstrToNimstr(b_1140851274[0].getAttribute("data-wt"));
+        HEX3Aanonymous__water_u614(what_1140851275);
+        i_1140851401 += 1;
+        if (!(((colontmp__1140851399).length == L_1140851402))) {
         failedAssertImpl__stdZassertions_u84(makeNimstrLit("iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it"));
         }
         
@@ -7563,7 +7583,7 @@ ones, then another lets it snow, in front of the page or behind it. Its moves ar
 [`states.nim`]({statesNim}), and the post draws them:
 &quot;&quot;&quot;</span>
 
-nbFigure(tableSvg(), <span class="hljs-string">&quot;The table of `states.nim`: seven states, twelve rows (↺ marks a row that comes back to its state). Same layout as the map further down.&quot;</span>)
+nbFigure(tableSvg(), <span class="hljs-string">&quot;The table of `states.nim`, from its own `diagram()` (Mermaid text), drawn by nimaki: seven states, twelve rows.&quot;</span>)
 
 nbText &amp;<span class="hljs-string">&quot;&quot;&quot;
 &gt; **3. What it can be doing.** These are all its states and what moves it from one to the next.
@@ -7676,7 +7696,7 @@ nbText: <span class="hljs-string">&quot;&quot;&quot;
 ## Explore it
 
 Here is the same model in your browser, with three texts (*ana*, *bo*, *cy*): 598 states. Every
-dot is one, grouped by its phase in the layout of the table. Blue buttons are what you can type or
+dot is one, grouped by its phase in the shape of the table. Blue buttons are what you can type or
 press; dashed ones are what the timers do. Tap a dot to replay the shortest way to it, or a rule's
 ▶ to watch its counterexample.
 &quot;&quot;&quot;</span>
@@ -7735,10 +7755,19 @@ nbText &amp;<span class="hljs-string">&quot;&quot;&quot;
 126,116 dots are no diagram. The usual answer is David Harel's: in 1987 he gave state diagrams
 [depth and orthogonality]({harel}), *statecharts*. A state can hold a machine, and regions can run
 side by side, so a product of machines is drawn as its parts. The snowflake app is three regions,
-and one line of text they all write:
+and one line of text they all write. The three regions run side by side; the broken rule is where B writes the hint while A has hidden the field:
 &quot;&quot;&quot;</span>
 
-nbFigure(statechartSvg(), <span class="hljs-string">&quot;The snowflake app as a statechart: A, the phase (the table); B, the big crystal; C, the small crystals. The dashed red line is the broken rule: B writes the hint while A has hidden the form.&quot;</span>)
+<span class="hljs-keyword">for</span> (title, svg) <span class="hljs-keyword">in</span> regionSvgs():
+  nbFigure(svg, <span class="hljs-string">&quot;**&quot;</span> &amp; title &amp; <span class="hljs-string">&quot;**&quot;</span>)
+
+nbNote(nkNim, <span class="hljs-string">&quot;&quot;&quot;
+Drawn by nimaki from Mermaid text. Mermaid can put the three regions in one diagram, side by side
+(a `--` between them inside a composite state), and nimaki draws that too; on a phone it is too
+small to read, so here they are three diagrams, one under the other. They run at the same time.
+The map of all states in the explorer below stays a canvas of its own: it is hundreds of dots, a
+scatter, not a diagram.
+&quot;&quot;&quot;</span>)
 
 nbText: <span class="hljs-string">&quot;&quot;&quot;
 This drawing is the useful one. Seven plus two plus two boxes, and the places where regions touch

@@ -40,6 +40,10 @@ Static pages made with Claude, served by GitHub Pages from `main` (root). No bui
   `https://raw.githack.com/pietroppeter/claude-artifacts/<branch>/<slug>/index.html`.
 
 ## Page style
+- Tables with [tabelline](https://github.com/pietroppeter/tabelline), diagrams with [nimaki](https://github.com/pietroppeter/nimaki)
+  (Pietro's rule, 2026-12-29): write the diagram as Mermaid text and draw it at build time with `render(text).svg`;
+  it takes the page's colours from `--pele-*` CSS variables. Exceptions: what nimaki can't draw (a scatter of
+  hundreds of dots, a canvas animation) or where its layout isn't good enough. Say on the page why a drawing is hand-made.
 - Every page has a table of contents (Pietro's rule, 2026-11-28): a "Contents" list after the intro that links
   every section heading (`h2`, with `h3` nested), and on each of those headings a small "↑ Contents" link back to it.
   Build it from the headings at build time (see `conda-for-nim/src/lib/toc.nim`), not by hand, so it can't drift.

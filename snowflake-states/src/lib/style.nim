@@ -90,29 +90,18 @@ figure.fig svg,figure.fig img{display:block;width:100%;height:auto;background:va
 figure.fig img.shot{max-width:22rem;margin:0 auto}
 .open-app{margin:1rem 0;font-size:.88rem;color:var(--muted)}
 .open-app a:first-child{display:inline-block;font:700 15px/1.2 var(--font);background:var(--ice);color:#fff;text-decoration:none;padding:.6rem .9rem;border-radius:8px;margin:0 .5rem .3rem 0}
-/* diagrams (diagrams.nim) */
-.dg-node{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
-.dg-label{font:700 12px var(--font);fill:var(--ink)}
-.dg-small{font:400 10.5px var(--font);fill:var(--muted)}
-.dg-edge{stroke:var(--ink);stroke-width:1.3;fill:none}
-.dg-arrow{fill:var(--ink)}
-.dg-region{fill:var(--frost);stroke:var(--ice);stroke-width:1.2;stroke-dasharray:5 4}
-.dg-title{font:700 11px var(--font);fill:var(--ice);letter-spacing:.06em;text-transform:uppercase}
-.dg-bug{stroke:var(--bug);stroke-width:2;fill:none;stroke-dasharray:4 3}
-.dg-bugtext{font:700 11px var(--font);fill:var(--bug)}
+/* nimaki's drawings take the page's colours */
+.fig svg.pele,.app svg.pele{--pele-bg:var(--card);--pele-fg:var(--ink);--pele-muted:var(--muted);--pele-line:var(--ink);--pele-surface:var(--frost);--pele-surface-alt:var(--ice-soft);--pele-border:var(--ice);--pele-accent:var(--ice);--pele-font:var(--font);margin:0 auto}
+figure.fig svg.pele{padding:.4rem}
+#pot .pele-node rect{transition:fill .3s}
+#pot .pele-node.on rect{fill:var(--ice-soft);stroke:var(--ice);stroke-width:3}
+#pot .pele-edge.on path{stroke:var(--ice);stroke-width:3}
+#pot .pele-edge.on .pele-marker{fill:var(--ice)}
+#pot .pele-edge-label.on text{fill:var(--ice);font-weight:700}
 /* the pot (app/water.nim) */
 .app{margin:1.2rem -.4rem;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:.7rem .7rem .8rem;box-shadow:5px 5px 0 var(--ice-soft)}
 .app-title{font:700 .78rem/1.4 var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--ice);margin:0 0 .4rem}
 .app svg{display:block;width:100%;height:auto}
-.wt-node circle{fill:var(--card);stroke:var(--ink);stroke-width:1.6;transition:fill .3s}
-.wt-node.on circle{fill:var(--ice-soft);stroke:var(--ice);stroke-width:3}
-.wt-node.never{opacity:.4}
-.wt-node text{font:700 12px var(--font);fill:var(--ink);text-anchor:middle}
-.wt-node .em{font-size:20px}
-.wt-edge path{stroke:var(--dot);stroke-width:1.5;fill:none;transition:stroke .3s}
-.wt-edge text{font:400 9.5px var(--mono);fill:var(--muted)}
-.wt-edge.on path{stroke:var(--ice);stroke-width:3}
-.wt-edge.on text{fill:var(--ice);font-weight:600}
 .wt-now{font:700 1.05rem/1.3 var(--serif);text-align:center;margin:.1rem 0 .4rem}
 .wt-tape{display:flex;flex-wrap:wrap;gap:.3rem;min-height:1.8rem;margin:.4rem 0}
 .wt-t{font:600 13px/1 var(--mono);padding:.4rem .5rem;border-radius:6px;background:var(--ice-soft);color:var(--ink)}
