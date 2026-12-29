@@ -30,6 +30,9 @@ const
   pySrc = staticRead("pyshot/narry_title.py")
   shotPySrc = staticRead("pyshot/shot.py")
   bridgeSrc = staticRead("pyshot/pybridge.nim")
+  tsSrc = staticRead("tsshot/narry_title.ts")
+  tsApiSrc = staticRead("tsshot/tsshot.ts")
+  tsBridgeSrc = staticRead("tsshot/tsbridge.nim")
 
 proc between(a, b: string; src = filmSrc): string =
   ## Lines of `src` from the first one starting with `a` up to (not including) the one starting with `b`.
@@ -50,7 +53,7 @@ is a program, went viral. I read the repos and the best takes, installed both in
 container, and made a 7 second snowy title film for **narry** with it. This page says what Blood
 gets right that Nim could copy, and what a real narry launch video would cost.
 """
-nbVersion(4, "29 Dec 2026")
+nbVersion(5, "29 Dec 2026")
 
 nbTldr: """
 - **You don't need the Mac.** Bloodshot built and rendered here, on a 4-core Linux box with no GPU,
@@ -67,7 +70,8 @@ nbTldr: """
   and a [15 s announcement](#scenes) shows transpose, broadcast and sum, all written in Nim.
   Through nimpy the same library also makes [films in Python](#python); nobody has bound
   Bloodshot to Python before, and [which way is best](#pyways) depends on whether Nim users
-  share the library.
+  share the library. v5 adds [TypeScript](#typescript), through QuickJS embedded in the same
+  Nim library, and a sketch of [how to announce it](#announce).
 - **What Nim can learn from Blood** is mostly not the language. It is the *loop around it*: a compiler
   that tells agents how to use it (`blood guide`, an AGENTS.md in every new package), effects you
   can swap in tests (`needs` / `provide`), packages that get no file system or C calls unless you
@@ -95,6 +99,8 @@ nbToc @[
   ("player", "How the Blood side works"),
   ("python", "Films in Python, through Nim"),
   ("pyways", "Bloodshot for Python: which way?"),
+  ("typescript", "Films in TypeScript, through Nim"),
+  ("announce", "Announcing it?"),
   ("launch", "Toward a narry launch video"),
   ("sources", "Sources"),
 ]
@@ -925,6 +931,96 @@ before the first film, against a moving target. D is the honest answer for someo
 wants Python videos today. A is the fun one, and it is the one that already renders.
 """
 
+# =========================================================================================== 6i
+chap("typescript", "Films in TypeScript, through Nim", "tsshot: 145 lines of Nim, 54 of TypeScript")
+
+nbText: """
+The same trick works for TypeScript, and it is even tidier than Python. **tsbridge** is one Nim
+file that compiles [QuickJS](https://github.com/quickjs-ng/quickjs) (a small JavaScript engine
+written in C, about 1.9 MB in the library) into nimshot's own static library. Your film is
+TypeScript, type-checked by `tsc` and bundled to one JavaScript file by `bun build`; at start the
+bridge runs it, and every `panel(...)` lands directly in nimshot. There is no second Nim runtime
+and no buffer copy, unlike the Python path: the JavaScript engine lives inside the Nim library.
+
+The draw function, now with typed option objects instead of keyword arguments:
+"""
+nbText: "```typescript\n" & between("film(beat(14)", "// The soundtrack", tsSrc) & "\n```"
+
+nbText: """
+The API is a typed TypeScript module, `tsshot.ts`, over the natives the bridge installs. Colours
+are template-literal types, faces a union, and shapes take a `Box` and a `Paint`, so `tsc`
+catches a misspelt face or a missing height before anything renders:
+"""
+nbText: "```typescript\n" & between("/** A colour", "/** A round dot", tsApiSrc) & "\n```"
+
+nbText: """
+On the Nim side each native is a few lines: read the JavaScript arguments, call nimshot. A
+template hides the C signature QuickJS wants:
+"""
+nbText: "```nim\n" & between("native(nPanel)", "native(nLabel)", tsBridgeSrc) & "\n```"
+
+nbText: """
+**Result.** The TypeScript title gives the same frames as the Python one (67 dB PSNR against
+Nim, the same number as Python, since both write colours as hex while Nim used a float alpha)
+and the same single verifier finding. So the snow title now exists four times: Blood, Nim,
+Python, TypeScript, and all three non-Blood versions go through one Nim library and one Blood
+player.
+"""
+
+nbTable toTableData(@[
+  (lang: "Blood", file: "narry_snow.blood", lines: "176", through: "Bloodshot directly"),
+  (lang: "Nim", file: "nimshot/narry_film.nim", lines: "73", through: "nimshot (staticlib)"),
+  (lang: "Python", file: "pyshot/narry_title.py", lines: "69", through: "pyshot (nimpy) + pybridge (embeds CPython)"),
+  (lang: "TypeScript", file: "tsshot/narry_title.ts", lines: "68", through: "tsshot.ts + tsbridge (embeds QuickJS)"),
+]):
+  tabHeader "One snowy title, four languages"
+  colsLabel:
+    lang: "language"
+    file: "file"
+    lines: "lines"
+    through: "how it reaches Bloodshot"
+
+nbNote(nkAside, """
+Why QuickJS and not Node? Node would be the natural host for a TypeScript user, but then Node is
+the main program and Bloodshot is not, so the film would have to go the other way (Node writes a
+tape file, way B below). Embedding an engine keeps one shape for every language: something
+answers the nine `bloodshot_nf_*` calls. QuickJS has no JIT, which does not matter here: the
+whole 7 s tape is a few thousand calls into `draw`.
+""")
+
+# =========================================================================================== 6j
+chap("announce", "Announcing it?", "an idea to prepare, not posted anywhere")
+
+nbText: """
+"Bloodshot for Python and TypeScript, in Nim" makes a good headline, and the demo is real: one
+film, four languages, identical frames. Before announcing, three things are worth being honest
+about, and fixing where we can:
+
+- **The name.** Bloodshot is Anomaly's project, and its repo keeps a "Zero Python" rule.
+  "Bloodshot for Python" would read as official. Better: **nimshot, films for Bloodshot from Nim,
+  Python and TypeScript**, with a clear "not affiliated" line.
+- **The setup.** Today you need a Bloodshot checkout, a one-word patch to its `package.blood`, a
+  Linux toolchain recipe, and an environment variable naming the film. To announce, it should be
+  one command: a `nimshot` CLI (in Nim) that clones and pins Bloodshot, applies the patch, builds
+  the right bridge and renders: `nimshot render film.ts`.
+- **The coverage.** Panels, text and synthesized sound cover the snow title and the array scenes,
+  but not paths, gradients, images, 3D or `Score` music. One or two of those (paths and gradients)
+  would make the demo films look less like rectangles.
+
+Effort to get there: the CLI and packaging are about **one session**; paths and gradients another;
+a short launch film showing the same scene from all four files, side by side, a third (it is made
+with nimshot itself, which is the best demo). A draft of the post:
+"""
+
+nbQuote("""
+**nimshot: films for Bloodshot, from Nim, Python and TypeScript.** Bloodshot (by Anomaly) made
+"a film is a program" real, in Blood. nimshot lets you write that program in Nim, Python or
+TypeScript: your `draw(t)` describes one instant, Bloodshot still does motion blur, its frame
+verifier, sound and encoding. Python goes through nimpy, TypeScript through an embedded QuickJS,
+both into one small Nim library, so a new primitive written once in Nim shows up in all three.
+Here is the same snowy title in four languages, with identical frames. Not affiliated with
+Anomaly.
+""", "#announce", "draft, 29 Dec 2026", "a possible post")
 # =========================================================================================== 7
 chap("launch", "Toward a narry launch video", "to be made later, in the narry repo")
 
@@ -987,6 +1083,8 @@ nbText: &"""
 - nimshot sources: `blood-bloodshot/src/nimshot/` next to this page (nimshot.nim, narry_film.nim,
   narry_ops.nim, nimfilm.blood, build.nims, package.blood.patch) and `src/pyshot/` (pyshot.nim,
   pybridge.nim, shot.py, narry_title.py); [nimpy](https://github.com/yglukhov/nimpy) at b95e7ca.
+- `src/tsshot/` (tsbridge.nim, tsshot.ts, narry_title.ts); [QuickJS-ng](https://github.com/quickjs-ng/quickjs)
+  0.19.0 at f7a7f07; TypeScript checked with `tsc` (strict), bundled with `bun build --format=iife`.
 - Bloodshot ARCHITECTURE.md ("Zero Python"), and a web search on 29 Dec 2026 for Bloodshot
   bindings (none found; Blood issue #6526 "Embed Python in Blood" seen only as a search result).
 - Everything timed on this page ran in this thread's container: 4 cores, 15 GB, no GPU, Ubuntu 24.04.
