@@ -12,6 +12,8 @@ jobs:
         run: python3 tools/backlink.py --check
       - name: every code block is highlighted and scrolls inside its box
         run: python3 tools/codeblocks.py --check
+      - name: every page has the current review mode
+        run: python3 tools/review.py --check
       - name: the pages Ideas and Upstream debt are what their data says
         run: python3 tools/lists.py --check
       - name: every page is listed in index.html and README.md

@@ -10,4 +10,4 @@ Inspired by a [notebook about the Mer de Glace](https://notebook.link/@arjxn-py/
   (`compileWidgets` in `lib/blocks.nim`).
 - `lib/blocks.nim` (widget, note, formula blocks), `lib/style.nim` (every colour and rule; the canvases read
   their colours from its CSS variables).
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

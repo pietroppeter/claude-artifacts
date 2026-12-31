@@ -187,6 +187,129 @@ footer hr { display: none; }
 <!-- claude-artifacts:codeblocks -->
 <style>pre{overflow-x:auto}pre>code{overflow-x:auto}</style>
 <!-- /claude-artifacts:codeblocks -->
+<!-- claude-artifacts:review-style -->
+<style>
+/* the colours and fonts the review mode uses, for a page that has none of its own (a plain nimib
+   page): `:where` weighs nothing, so a page's own tokens (tabelline's, on :root) win */
+:where(html) { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec; --line: #c9c4ba; --shade: #e7e2d8;
+  --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --primary-text: #8a3550;
+  --neutral-1: #ece8df; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+/* the review mode (review.nim, nbReview): a Review button, then marks on the text, a small bar and the
+   comment's box, which float and can be moved */
+.rv-only { display: none; }
+body.rv-on .rv-only { display: block; }
+.rv-bar[hidden], .rv-panel[hidden] { display: none; }
+.rv-enter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .8rem 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.rv-enter .rv-version { font-weight: 700; color: var(--ink); }
+.rv-toggle { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 0;
+  min-height: 44px; padding: 0 .8rem; cursor: pointer; }
+.rv-toggle[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--secondary); }
+body.rv-on { padding-bottom: 5rem; }
+mark.rv-mark { background: var(--secondary-soft); color: inherit; box-shadow: 0 2px 0 var(--secondary); cursor: pointer; }
+mark.rv-mark.rv-current { background: var(--secondary); }
+/* the bar: placed by the script; a drag anywhere on it moves it */
+.rv-bar { position: fixed; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; width: max-content;
+  max-width: calc(100vw - 20px); background: var(--paper); border: 1px solid var(--ink); font: 400 15px/1.2 var(--font); touch-action: none; cursor: grab;
+  -webkit-user-select: none; user-select: none; }
+.rv-bar button { font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 0; min-height: 44px; min-width: 44px;
+  padding: 0 .65rem; cursor: pointer; white-space: nowrap; touch-action: none; }
+.rv-bar button[data-do="mode"] { font-size: 1.2rem; padding: 0; }
+.rv-bar .rv-clear { color: var(--primary-text); }
+.rv-bar .rv-count { color: var(--secondary-text, var(--ink)); font-weight: 700; }
+.rv-sheet button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; }
+.rv-sheet .rv-save { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.rv-bar .rv-add.rv-selected { background: var(--secondary); color: var(--ink); font-weight: 700; }
+dialog.rv-sheet { width: 100%; max-width: 40rem; margin: 0 auto auto; padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: 400 16px/1.45 var(--font);
+  max-height: 90vh; overflow-y: auto; }
+dialog.rv-sheet::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); }
+.rv-sheet .rv-where { margin: 0 0 .4rem; font-weight: 700; }
+.rv-sheet textarea { display: block; width: 100%; margin-top: .2rem; font: 16px/1.4 var(--font); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: .5rem; }
+.rv-export textarea { font: 16px/1.45 var(--mono); white-space: pre-wrap; }   /* 16px: a phone zooms on smaller fields */
+.rv-sheet .rv-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+/* the comment's box: small, not modal, so the bar and the page stay in reach; dragged by its head */
+.rv-panel { position: fixed; z-index: 60; width: min(30rem, calc(100vw - 20px)); background: var(--paper); border: 1px solid var(--ink);
+  color: var(--ink); font: 400 16px/1.45 var(--font); }
+.rv-panel[hidden] { display: none; }
+.rv-head { display: flex; align-items: center; min-height: 40px; font-size: .9rem; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.rv-head button { min-width: 40px; min-height: 40px; padding: 0 .6rem; font: inherit; color: var(--ink); background: transparent; border: 0; cursor: pointer; touch-action: none; }
+.rv-head [data-do="prev"], .rv-head [data-do="next"] { font-size: 1.3rem; }
+.rv-head button:disabled { color: var(--line); cursor: default; }
+.rv-head .rv-which, .rv-head .rv-whole { color: var(--muted); white-space: nowrap; }
+.rv-head .rv-whole { margin-left: .4rem; }
+.rv-head .rv-danger { margin-left: auto; color: var(--primary-text); }
+.rv-head [data-do="done"] { font-weight: 700; }
+.rv-panel .rv-note { border-width: 1px 0 0; min-height: 3.4rem; }
+.rv-panel .rv-note:focus { outline: 0; box-shadow: inset 3px 0 0 var(--secondary); }
+.rv-panel .rv-thumbs { padding: .5rem; }
+/* a screenshot, as large as the screen allows */
+dialog.rv-zoom { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; }
+dialog.rv-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.rv-zoom::backdrop { background: color-mix(in oklab, var(--ink) 88%, transparent); }
+dialog.rv-zoom .rv-copy-image { top: auto; right: auto; bottom: max(1rem, env(safe-area-inset-bottom, 0px)); padding: 0 1rem; font: 400 16px/1.2 var(--font); }
+dialog.rv-zoom .rv-copy-image[hidden] { display: none; }
+dialog.rv-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+dialog.rv-zoom button { position: fixed; top: max(.5rem, env(safe-area-inset-top, 0px)); right: .5rem; min-width: 44px; min-height: 44px;
+  font-size: 1.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.rv-thumb img { cursor: zoom-in; }
+dialog.rv-sheet[open] { animation: rv-down .2s ease-out; }
+@keyframes rv-down { from { transform: translateY(-100%); } }
+/* the note: an editable box, so a phone offers to paste a screenshot in it */
+.rv-note { min-height: 3.2rem; max-height: 9rem; overflow-y: auto; padding: .5rem; font: 16px/1.4 var(--font);
+  background: var(--paper); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-note:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.rv-note:focus { outline: 2px solid var(--secondary); outline-offset: -1px; }
+.rv-thumbs[hidden] { display: none; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-thumb { position: relative; }
+.rv-thumb img { display: block; height: 4.5rem; width: auto; border: 1px solid var(--line); }
+.rv-thumb button { position: absolute; top: 0; right: 0; min-height: 32px; min-width: 32px; padding: 0; font-size: 1.1rem; }
+/* Talk (talk.js): the bar shows the last words heard, the language and Stop; a tap leaves a square one can see
+   through, with its number; a tap on it takes the tap back, a drag moves it */
+.rv-bar [hidden], .rv-bar:not(.rv-talking) .rv-heard, .rv-bar:not(.rv-talking) .rv-while { display: none; }
+.rv-bar.rv-talking > :not(.rv-heard):not(.rv-while):not([data-do="talk"]) { display: none; }
+.rv-bar.rv-talking { width: min(22rem, calc(100vw - 20px)); flex-wrap: nowrap; }
+.rv-bar .rv-heard { flex: 1; padding: .4rem 0 .4rem .7rem; line-height: 1.3; }
+.rv-bar.rv-deaf { border-width: 3px; border-color: var(--warning); }
+.rv-bar.rv-deaf .rv-heard { font-weight: 700; }
+.rv-bar .rv-ask { font-weight: 700; border-right: 1px solid var(--line); }
+dialog.rv-help { width: min(26rem, calc(100vw - 2rem)); margin: auto; border: 1px solid var(--ink); }
+dialog.rv-help h2 { margin: 0 0 .6rem; padding: 0; border: 0; font-size: 1.3rem; }
+dialog.rv-help p, dialog.rv-help ul { margin: 0 0 .8rem; }
+dialog.rv-help ul { padding-left: 1.2rem; }
+dialog.rv-help li { margin: 0 0 .4rem; }
+dialog.rv-help .rv-actions { align-items: center; justify-content: space-between; }
+.rv-bar .rv-stop { background: var(--ink); color: var(--paper); font-weight: 700; }
+body.rv-pointing { touch-action: manipulation; }
+.rv-dot { --tap: var(--primary, var(--primary-text)); position: absolute; z-index: 40; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  border: 2px solid color-mix(in oklab, var(--tap) 60%, transparent); background: color-mix(in oklab, var(--tap) 14%, transparent); }
+.rv-dot b { position: absolute; right: 0; top: 0; padding: 2px 3px; color: var(--tap); font: 700 11px/1 var(--font); }
+.rv-dot.rv-over { pointer-events: none; }
+body:not(.rv-on) .rv-dot { display: none; }
+body:not(.rv-pointing) .rv-dot, body:not(.rv-pointing) .rv-dot b { pointer-events: none; }   /* after Stop they only show what was tapped */
+.rv-dot.rv-over b { pointer-events: auto; }
+.rv-dot.rv-over b::after { content: ""; position: absolute; right: -14px; top: -14px; width: 36px; height: 36px; }   /* room for a finger */
+html[data-tema="quaderno"] mark.rv-mark { background: var(--highlight); box-shadow: 0 2px 0 var(--red-pen); }
+html[data-tema="quaderno"] mark.rv-mark.rv-current { background: var(--postit); box-shadow: 0 2px 0 var(--red-pen), 0 0 0 2px var(--red-pen); }
+mark.rv-mark.rv-current { background: color-mix(in oklab, var(--secondary) 45%, transparent); }
+/* the ? window, without what a page does to its own headings and lists */
+dialog.rv-help h2 { all: unset; display: block; margin: 0 0 .6rem; font: 700 1.3rem/1.2 var(--font); }
+dialog.rv-help h2::before, dialog.rv-help h2::after, dialog.rv-help li::before, dialog.rv-help li::after { content: none !important; display: none !important; }
+dialog.rv-help ul { display: block; list-style: disc; padding-left: 1.2rem; }
+dialog.rv-help li { all: revert; margin: 0 0 .4rem; }
+body.rv-on .rv-bar { max-width: calc(100vw - 76px); }
+body.rv-on .rv-bar.rv-talking { width: min(22rem, calc(100vw - 76px)); }
+.rv-bar, .rv-panel, dialog.rv-sheet, dialog.rv-zoom, .rv-dot { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec;
+  --line: #c9c4ba; --shade: #e7e2d8; --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --secondary-text: #1d5f8c;
+  --primary: #8a3550; --primary-text: #8a3550; --warning: #e0a100; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+.rv-enter, .rv-enter .rv-version { color: inherit; }
+mark.rv-mark { background: color-mix(in srgb, #6aa9d6 35%, transparent); box-shadow: 0 2px 0 #6aa9d6; }
+mark.rv-mark.rv-current { background: color-mix(in srgb, #6aa9d6 65%, transparent); }
+</style>
+<!-- /claude-artifacts:review-style -->
 </head>
 <body>
 <header class="menubar" role="banner">
@@ -969,18 +1092,1328 @@ nbSave
   }
 </script>
   
+<!-- claude-artifacts:review -->
+<div id="review" hidden data-page="nim-on-my-iphone" data-title="Nim on My iPhone" data-source="nim-on-my-iphone/src/index.nim" data-version="2" data-commit="037ca3d" data-updated="7 Nov 2026" data-talk-languages="en-US it-IT" data-help="https://pietroppeter.github.io/narry/review-a-page/" data-theme="plain"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+// Talk: speak about a page while reading it, and point at things with a finger. The browser turns
+// the speech into words (SpeechRecognition); this file puts beside them what was on the screen and
+// what was tapped, in the order it happened, as Markdown for a coding agent.
+//
+// It knows nothing of the page it is on, nor of the review mode that uses it (review.js), so it can
+// move to nimib with it. No dependencies. It gives one function:
+//
+//   var talker = nimibTalk({
+//     root: the element that holds the page's text,
+//     languages: ['en-US', 'it-IT'],           the first is the default
+//     where: function (element, y) -> string,  the words for a place: a section, a figure
+//     say: function (text, warn) {},           what to show while it listens; warn when it hears nothing
+//     change: function (talk) {},              the talk so far, to keep: { at, language, lasted, taps, text }
+//     done: function (talk, problem) {},       it stopped; talk is null when nothing was said or tapped
+//     before: function () -> number            how many taps earlier talks of this page have, to count on from there
+//   });
+//   talker.start(); talker.stop(); talker.talking(); talker.language(); talker.nextLanguage();
+//   talker.listening()                         false while it waits for the last words after stop()
+//   talker.forget()                            the next start begins a new talk
+//   talker.point(what, where, { x, y })        something else the reader pointed at, such as a selection
+//
+// After stop(), start() goes on with the same talk, as often as one likes: its taps keep their squares and
+// their numbers. A talk ends with forget(), or when the page is left.
+//
+// A tap inside an element with data-no-talk, such as the buttons of the tool that uses this, is not noted.
+//
+// Chrome and Safari may send the sound to their maker's service to recognise it. This file sends nothing.
+(function () {
+  'use strict';
+
+  // ---- the text, from what was heard and what happened
+
+  // A phrase is { shots: [{ t, text }], text }: the browser's guesses while it was spoken, and its last
+  // word on it. A mark is { t, kind: 'tap' | 'view', ... }. Words reach the page after they are said, so a
+  // mark goes after the words that had arrived LAG later. On an iPhone, in the first trial, half a
+  // second left the marks a few words early.
+  var LAG = 1200;
+  function words(s) { return s.trim().split(/\s+/).filter(Boolean); }
+
+  function plain(s) { return words(s.toLowerCase().replace(/[.,;:!?“”"’']/g, '')); }
+  function holds(text, guess) {   // is at least half of a guess in this text? One or two words are too few to tell
+    var there = plain(text), asked = plain(guess);
+    var found = asked.filter(function (w) { var i = there.indexOf(w); if (i >= 0) there.splice(i, 1); return i >= 0; }).length;
+    return asked.length < 3 || found >= asked.length / 2;
+  }
+
+  function weave(phrases, marks) {
+    var out = [], left = marks.slice().sort(function (a, b) { return a.t - b.t; });
+    phrases.slice().sort(function (a, b) { return a.shots[0].t - b.shots[0].t; }).forEach(function (p) {
+      var said = words(p.text), from = 0, last = p.shots[p.shots.length - 1].t;
+      while (left.length && left[0].t <= last) {
+        var m = left.shift(), n = 0;
+        p.shots.forEach(function (s) { if (s.t <= m.t + LAG) n = words(s.text).length; });
+        n = Math.max(from, Math.min(n, said.length));
+        if (n > from) out.push({ words: said.slice(from, n).join(' ') });
+        out.push({ mark: m });
+        from = n;
+      }
+      if (from < said.length) out.push({ words: said.slice(from).join(' ') });
+    });
+    left.forEach(function (m) { out.push({ mark: m }); });
+    return out;
+  }
+
+  function clock(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+  }
+
+  function compose(talk) {
+    var parts = [], now = null;
+    weave(talk.phrases, talk.marks).forEach(function (piece) {
+      if (piece.mark && piece.mark.kind === 'view') {
+        if (now && now.where === piece.mark.where) return;
+        now = { where: piece.mark.where, sees: piece.mark.sees, t: piece.mark.t, text: [], taps: [] };
+        parts.push(now);
+        return;
+      }
+      if (!now) {   // words that came before the first look was placed belong to what was on the screen when it began
+        var first = talk.marks.filter(function (m) { return m.kind === 'view'; })[0] || { where: 'At the top', sees: '' };
+        now = { where: first.where, sees: first.sees, t: talk.began, text: [], taps: [] }; parts.push(now);
+      }
+      if (piece.words) now.text.push(piece.words);
+      else { now.text.push('[tap ' + piece.mark.n + ']'); now.taps.push(piece.mark); }
+    });
+    var out = [];
+    parts.filter(function (p) { return p.text.length; }).forEach(function (p, i) {   // not a place only scrolled past
+      out.push('### ' + (i + 1) + '. ' + p.where + ', at ' + clock(p.t - talk.began), '');
+      if (p.sees) out.push('On the screen: “' + p.sees + '”', '');
+      out.push(p.text.join(' '), '');
+      p.taps.forEach(function (m) {
+        out.push('- tap ' + m.n + ', at ' + clock(m.t - talk.began) + ': ' + m.what + (m.where !== p.where ? ' (' + m.where + ')' : ''));
+      });
+      if (p.taps.length) out.push('');
+    });
+    if (talk.trouble.length) {
+      out.push('What went wrong: ' + talk.trouble.map(function (l) { return 'at ' + clock(l.t - talk.began) + ', ' + l.what; }).join('; ') + '.', '');
+    }
+    return out.join('\n').trim();
+  }
+
+  // ---- what is under a finger
+
+  function flat(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
+  function short(s, n) { s = flat(s); return s.length > n ? s.slice(0, n).replace(/\s\S*$/, '') + '…' : s; }
+
+  function wordAt(x, y) {   // the word under the finger, between ⟦ ⟧, with some words around it
+    var node, at, r;
+    if (document.caretPositionFromPoint) {
+      r = document.caretPositionFromPoint(x, y); if (r) { node = r.offsetNode; at = r.offset; }
+    } else if (document.caretRangeFromPoint) {
+      r = document.caretRangeFromPoint(x, y); if (r) { node = r.startContainer; at = r.startOffset; }
+    }
+    if (!node || node.nodeType !== 3) return '';
+    var s = node.data, a = at, b = at;
+    while (a > 0 && /\S/.test(s[a - 1])) a--;
+    while (b < s.length && /\S/.test(s[b])) b++;
+    if (a === b) return '';
+    var range = document.createRange(); range.setStart(node, a); range.setEnd(node, b);
+    var box = range.getBoundingClientRect();
+    if (x < box.left - 12 || x > box.right + 12 || y < box.top - 12 || y > box.bottom + 12) return '';
+    var block = node.parentElement.closest('p, li, h1, h2, h3, td, th, pre, figcaption, blockquote, div') || node.parentElement;
+    var pre = document.createRange(); pre.setStart(block, 0); pre.setEnd(node, a);
+    var post = document.createRange(); post.setStart(node, b); post.setEnd(block, block.childNodes.length);
+    return '“…' + pre.toString().replace(/\s+/g, ' ').slice(-40) + '⟦' + s.slice(a, b) + '⟧' +
+      post.toString().replace(/\s+/g, ' ').slice(0, 40) + '…”';
+  }
+
+  function nameOf(control) {
+    var img = control.querySelector('img[alt]');
+    return short(control.getAttribute('aria-label') || control.textContent || (img && img.alt) || control.title || control.name || control.type, 60);
+  }
+
+  function writtenNear(svg, x, y) {   // what a drawing says at this place, such as the number in a tile
+    var best = '', least = 30;
+    svg.querySelectorAll('text').forEach(function (t) {
+      var b = t.getBoundingClientRect();
+      var far = Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+      if (far < least && flat(t.textContent)) { least = far; best = flat(t.textContent); }
+    });
+    return best;
+  }
+
+  function whatIs(el, x, y) {
+    var control = el.closest('button, a, input, select, textarea, summary, label');
+    if (control) {
+      return (control.tagName === 'A' ? 'the link' : control.tagName === 'BUTTON' ? 'the button' :
+        control.type === 'range' ? 'the slider' : control.tagName === 'SUMMARY' ? 'the fold' : 'the control') + ' “' + nameOf(control) + '”';
+    }
+    var picture = el.closest('svg, canvas, img, video');
+    if (picture) {
+      while (picture.parentElement && picture.parentElement.closest('svg')) picture = picture.parentElement.closest('svg');
+      var box = picture.getBoundingClientRect(), name = short(picture.getAttribute('aria-label') || picture.alt, 60);
+      var near = picture.tagName.toLowerCase() === 'svg' ? short(writtenNear(picture, x, y), 60) : '';
+      return (near ? '“' + near + '” in ' : '') + 'the picture' + (name ? ' “' + name + '”' : '') + ', ' +
+        Math.round(100 * (x - box.left) / box.width) + '% from its left and ' + Math.round(100 * (y - box.top) / box.height) + '% from its top';
+    }
+    var word = wordAt(x, y);
+    if (word) return (el.closest('pre') ? 'the code ' : 'the words ') + word;
+    var block = el.closest('p, li, h1, h2, h3, pre, table, figure');
+    return block ? 'beside “' + short(block.textContent, 60) + '”' : 'an empty place';
+  }
+
+  // ---- listening
+
+  window.nimibTalk = function (options) {
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var root = options.root, languages = options.languages && options.languages.length ? options.languages : ['en-US'];
+    var KEY = 'nimib-talk-language', language = languages[0];
+    try { if (languages.indexOf(localStorage.getItem(KEY)) >= 0) language = localStorage.getItem(KEY); } catch (e) {}
+    var talk = null, rec = null, on = false, session = null, failures = 0, waiting = 0, ending = 0, kept = 0, last = 0;
+    var deaf = false, seen = [];   // the last start gave no words; what each recogniser since this start told us
+    var worked = false, tries = 0, any = false;   // the microphone has worked on this page; starts that gave nothing; words since the last start
+
+    function now(t) { return (t || Date.now()) - talk.away; }   // the talk's own time, without its pauses
+
+    function wrong(what) { if (talk) talk.trouble.push({ t: now(), what: what }); }
+    function made() {
+      if (!talk.phrases.length && !talk.marks.some(function (m) { return m.kind === 'tap'; })) return null;
+      return { at: new Date(talk.began).toISOString(), language: talk.languages.join(', '),
+        lasted: clock((talk.ended || now()) - talk.began),
+        taps: talk.marks.filter(function (m) { return m.kind === 'tap'; }).length, text: compose(talk) };
+    }
+    function keep() {   // now and then, so that a reload does not lose what was said
+      if (Date.now() - kept < 2000) return;
+      kept = Date.now();
+      var t = made();
+      if (t && options.change) options.change(t);
+    }
+
+    function heard(s, i, text, final) {
+      text = text.trim();
+      var p = s.phrases[i], t = now();
+      if (!text) return;   // Safari sometimes ends a phrase with nothing: keep the last guess
+      if (p && !final) {
+        // Safari may start a phrase over after a pause and drop what it had: keep both
+        var had = words(p.text), has = words(text);
+        if ((had.length >= 4 && has.length <= had.length / 2 && had[0].toLowerCase() !== has[0].toLowerCase()) || !holds(text, p.text)) {
+          (s.kept[i] = s.kept[i] || []).push(p);
+          p = null;
+        }
+      }
+      if (final && p) {
+        // The browser's last word may be about only a part of what it guessed: the pieces it holds become
+        // one phrase, and a piece it does not hold stays as it was guessed, or its words would be lost.
+        var pieces = (s.kept[i] || []).concat([p]), inside = pieces.filter(function (k) { return holds(text, k.text); });
+        s.kept[i] = null;
+        p = inside[0];
+        if (inside.length > 1) {
+          var shots = [], before = 0;
+          inside.forEach(function (k) {   // the guesses of each piece, counted from the start of the whole
+            var most = 0;
+            k.shots.forEach(function (shot) {
+              var n = words(shot.text).length; most = Math.max(most, n);
+              shots.push({ t: shot.t, text: words(text).slice(0, before + n).join(' ') });
+            });
+            before += most;
+          });
+          talk.phrases = talk.phrases.filter(function (q) { return inside.indexOf(q) < 0; });
+          p = { shots: shots, text: text };
+          talk.phrases.push(p);
+        }
+      }
+      if (!p) { p = { shots: [], text: '' }; talk.phrases.push(p); }
+      s.phrases[i] = p;
+      // a final text that comes long after the last guess must not swallow the marks in between
+      if (!final || !p.shots.length) p.shots.push({ t: t, text: text });
+      p.text = text;
+      options.say(words(text).slice(-12).join(' '));
+    }
+
+    function listen() {
+      var mine = { phrases: [], kept: [], results: 0, began: Date.now(), help: '', told: [] };
+      session = mine;
+      seen.push(mine); if (seen.length > 6) seen.splice(1, 1);
+      var r = rec = new Recognition();
+      r.lang = language; r.continuous = true; r.interimResults = true;
+      ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'audioend', 'end', 'nomatch', 'error'].forEach(function (name) {
+        r.addEventListener(name, function (e) {   // for the export, when no words come: how far the microphone got
+          if (mine.told.length < 12) mine.told.push(name === 'error' ? e.error : name);
+          if (name === 'speechstart') mine.speech = true;
+        });
+      });
+      r.onstart = r.onaudiostart = function () {
+        if (mine !== session) return;
+        mine.started = worked = true;
+        if (on && !any && !seen.renewed) options.say('Listening: scroll, speak, tap');
+      };
+      r.onresult = function (e) {
+        if (!talk || mine !== session) return;
+        mine.results++; mine.started = worked = any = true;
+        failures = tries = 0; last = Date.now();
+        for (var i = e.resultIndex; i < e.results.length; i++) heard(mine, i, e.results[i][0].transcript, e.results[i].isFinal);
+        keep();
+      };
+      r.onerror = function (e) {
+        if (mine !== session || e.error === 'no-speech' || e.error === 'aborted') return;
+        wrong('the browser said ' + e.error);
+        failures++;
+        mine.help = {
+          'not-allowed': 'The microphone was refused. Allow it for this site in the browser’s settings, then tap Talk again.',
+          'service-not-allowed': 'Speech is not available here. Open the page in Safari itself, with Dictation on (Settings, General, Keyboard).',
+          'audio-capture': 'No microphone answered. Is another app using it?',
+          'network': 'The speech service did not answer. Is the phone online?',
+          'language-not-supported': 'This language is not available for speech here.'
+        }[e.error] || '';
+        if (mine.help && e.error !== 'network') {
+          on = false;
+          setTimeout(function () { if (mine === session) finish(mine.help); }, 1000);   // when no end follows
+        }
+      };
+      r.onend = function () {   // it may stop by itself, after a silence: then it starts again
+        if (mine !== session) return;
+        if (!on) return finish(mine.help);
+        if (!mine.results && Date.now() - mine.began < 1000) failures++;
+        if (failures >= 4) return finish(mine.help || 'The browser keeps stopping the microphone. ' + AGAIN);
+        setTimeout(function () { if (mine === session) { if (on) listen(); else finish(mine.help); } }, 150);
+      };
+      try { r.start(); } catch (e) { return finish('The microphone could not start: ' + e.message + '. ' + AGAIN); }
+      // On an iPhone a later start may give nothing: no start, no words, no error, no end. Then a new
+      // recogniser is tried, and if that is silent too the reader is told. The first start of a page
+      // is left alone, because the browser may be asking for the microphone.
+      if (worked) setTimeout(function () { if (mine === session && on && !mine.started) stuck(); }, 4000);
+      // It may also say that it started, and then give no words however long one speaks. Nothing tells
+      // that from a reader who is silent, so a new one is tried, once, and then the reader is told.
+      setTimeout(function check() {
+        if (mine !== session || !on || mine.results || !mine.started) return;
+        if (mine.speech && !mine.waited) { mine.waited = true; setTimeout(check, 3000); return; }   // words may be on their way
+        if (seen.renewed) { unheard(); return; }
+        seen.renewed = true;
+        if (!any) options.say('No words yet. Trying the microphone again…', true);
+        drop();
+        sessionFor('play-and-record');
+        setTimeout(function () { if (on && !session) listen(); }, 300);
+      }, 5000);
+    }
+    var AGAIN = 'Press Talk to try again. If it stays silent, reload the page: what you said is kept.';
+    function stuck() {
+      wrong('the microphone did not answer');
+      if (++tries >= 2) return finish('The microphone did not start. ' + AGAIN);
+      options.say('The microphone did not answer. Trying again…');
+      drop();
+      setTimeout(function () { if (on && !session) listen(); }, 300);
+    }
+    function unheard() {
+      if (any) { options.say('No new words for a while. If you are speaking, press Stop, then Talk.'); return; }
+      deaf = true;
+      options.say('No words are coming. If you are speaking, press Stop, then Talk.', true);
+    }
+    function sessionFor(type) {   // Safari's name for what the page does with sound; 'auto' leaves it to the browser
+      try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {}
+    }
+    function reopen(then) {   // after a start that heard nothing: open the microphone in another way and close it, so that the browser sets it up again
+      var over = false, go = function (what) {
+        if (over) return;
+        over = true; seen.reopened = what;
+        if (on && !session) then();
+      };
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return go('not possible');
+      setTimeout(function () { go('no answer'); }, 8000);   // the browser may be asking the reader
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        setTimeout(function () {
+          var track = stream.getTracks()[0], what = track && track.muted ? 'muted' : 'open';
+          stream.getTracks().forEach(function (k) { k.stop(); });
+          setTimeout(function () { go(what); }, 200);
+        }, 300);
+      }, function (e) { go(e.name); });
+    }
+    function history() {   // what the recognisers of this start told us, in a line
+      var agent = /(Version|Chrome|CriOS|Firefox)\/[\d.]+/.exec(navigator.userAgent);
+      return (agent ? agent[0] + '; ' : '') + (seen.reopened ? 'microphone opened again: ' + seen.reopened + '; ' : '') +
+        seen.map(function (s, i) { return 'try ' + (i + 1) + ': ' + (s.told.join(' ') || 'nothing') + (s.results ? ' and ' + s.results + ' results' : ''); }).join(', ');
+    }
+    function drop() {   // let go of a recogniser, so that the next one finds the microphone free
+      var r = rec; session = null; rec = null;
+      if (!r) return;
+      r.onstart = r.onaudiostart = r.onresult = r.onerror = r.onend = null;
+      try { r.abort(); } catch (e) {}
+    }
+
+    function start() {
+      if (talk && !talk.ended) return;
+      if (talk) {   // go on: a pause counts two seconds, however long it was, which keeps the taps before it from the words after it
+        talk.away += Date.now() - talk.stopped - 2000;
+        talk.ended = 0;
+        if (talk.languages.indexOf(language) < 0) talk.languages.push(language);
+      } else {
+        talk = { began: Date.now(), away: 0, ended: 0, stopped: 0, languages: [language], phrases: [], marks: [], trouble: [],
+                 before: options.before ? options.before() : 0 };
+      }
+      failures = 0; kept = 0; tries = 0; any = false; last = Date.now(); seen = [];
+      if (!Recognition) return finish('This browser cannot turn speech into text. Try the page in Safari or Chrome itself, not inside another app.');
+      on = true;
+      look();
+      options.say('Starting the microphone…');
+      waiting = setTimeout(function () { if (on && !any) options.say('No words yet. If you are speaking, press Stop, then Talk.', true); }, 11000);
+      if (deaf) { deaf = false; session = null; reopen(listen); } else listen();
+    }
+
+    function stop() {
+      if (!on) {   // pressed again while it waits for the last words: go on at once
+        if (talk && !talk.ended) { finish(); start(); }
+        return;
+      }
+      on = false;
+      if (!session) return finish();   // between two recognisers there are no last words to wait for
+      options.say('Waiting for the last words…');
+      try { rec.stop(); } catch (e) {}
+      ending = setTimeout(function () { finish(); }, 2000);
+    }
+
+    function finish(problem) {
+      if (!talk || talk.ended) return;
+      clearTimeout(ending); clearTimeout(waiting);
+      // said in the text, so that a microphone that stopped hearing is not taken for a reader who was silent
+      var silent = Math.round((Date.now() - last) / 1000);
+      if (!problem && silent >= 10) wrong('no words had come for ' + silent + ' seconds (' + history() + ')');
+      if (!problem && silent >= 5 && !any && Recognition) {
+        deaf = true;
+        problem = 'No words were heard. If you were speaking, press Talk again. If that does not help, reload the page: your taps are kept.';
+      }
+      on = false; talk.ended = now(); talk.stopped = Date.now();
+      drop(); sessionFor('auto');
+      options.done(made(), problem || '');
+    }
+
+    function forget() {
+      if (on || (talk && !talk.ended)) finish();
+      if (talk) talk.marks.forEach(function (m) { if (m.dot) m.dot.remove(); });
+      talk = null; latest = null;
+    }
+
+    function nextLanguage() {   // also in the middle of a talk: it goes on in the other language
+      language = languages[(languages.indexOf(language) + 1) % languages.length];
+      try { localStorage.setItem(KEY, language); } catch (e) {}
+      if (on) {
+        var old = rec, was = session;
+        session = null;   // the last guess of the old one is already kept
+        if (talk.languages.indexOf(language) < 0) talk.languages.push(language);
+        if (was) was.help = '';
+        old.onend = function () { if (on && !session) listen(); };
+        try { old.abort(); } catch (e) {}
+        setTimeout(function () { if (on && !session) listen(); }, 1500);
+      }
+      return language;
+    }
+
+    // ---- what is on the screen, and what is tapped
+
+    function look(settled) {
+      if (!talk || talk.ended) return;
+      var y = window.innerHeight * 0.4, el = document.elementsFromPoint(window.innerWidth / 2, y).filter(function (x) { return !x.closest('.rv-dot'); })[0];
+      if (!el) return;
+      var where = options.where(el, y), last = null;
+      talk.marks.forEach(function (m) { if (m.kind === 'view') last = m; });
+      if (last && last.where === where) return;
+      var figure = el.closest('figure'), block = figure ? figure.querySelector('figcaption') || figure : el.closest('p, li, pre, h1, h2, h3, table');
+      talk.marks.push({ t: now() - (settled ? 250 : 0), kind: 'view', where: where, sees: block && root.contains(block) ? short(block.textContent, 90) : '' });
+    }
+    var still = 0;
+    window.addEventListener('scroll', function () { clearTimeout(still); if (on) still = setTimeout(function () { look(true); }, 250); }, { passive: true });
+
+    function point(what, where, at, t, over) {
+      if (!on) return null;
+      var m = { t: now(t), kind: 'tap', n: 0, where: where, what: what };
+      talk.marks.push(m);
+      if (at) square(m, at, over);
+      count();
+      keep();
+      return m;
+    }
+    function count() {   // 1, 2, 3, with no gap, also after one was taken back, and on from the taps of earlier talks
+      var n = talk.before;
+      talk.marks.forEach(function (m) { if (m.kind === 'tap') { m.n = ++n; if (m.dot) m.dot.firstChild.textContent = n; } });
+    }
+    function square(m, at, over) {   // the square around the place, with its number
+      var dot = m.dot = document.createElement('span');
+      dot.mark = m; dot.setAttribute('aria-hidden', 'true');
+      dot.appendChild(document.createElement('b'));
+      document.body.appendChild(dot);
+      stand(dot, at, over);
+    }
+    function stand(dot, at, over) {
+      dot.className = 'rv-dot' + (over ? ' rv-over' : '');
+      dot.style.left = (at.x + window.scrollX) + 'px'; dot.style.top = (at.y + window.scrollY) + 'px';
+    }
+
+    // Safari on a phone gives no click for a tap on plain text, so a tap is read from the finger: down
+    // and up in one place, quickly. It leaves a square with its number around the place. A tap on that
+    // square takes the tap back, and a drag moves it to what was meant. Over something that answers a finger
+    // only the number does, so that a slider or a figure can still be used.
+    var USED = 'button, a, input, select, textarea, summary, label, svg, canvas, video';
+    function takeBack(dot) {
+      talk.marks = talk.marks.filter(function (m) { return m !== dot.mark; });
+      if (latest && latest.mark === dot.mark) latest = null;
+      dot.remove();
+      count();
+      kept = 0; keep();
+    }
+    function under(x, y) {   // the page's own element there, below the squares
+      return document.elementsFromPoint(x, y).filter(function (el) { return root.contains(el) && !el.closest('[data-no-talk]'); })[0];
+    }
+    function meant(dot, x, y) {   // a square was dragged: its tap is about what is there now
+      var el = under(x, y);
+      if (!el) return false;
+      dot.style.visibility = 'hidden';   // the word is looked for under it
+      dot.mark.what = whatIs(el, x, y); dot.mark.where = options.where(el, y);
+      dot.style.visibility = '';
+      stand(dot, { x: x, y: y }, !!el.closest(USED));
+      kept = 0; keep();
+      return true;
+    }
+    var down = null, latest = null;
+    document.addEventListener('pointerdown', function (e) {
+      var dot = e.target.closest && e.target.closest('.rv-dot');
+      if (on && e.isPrimary && dot) {
+        var b = dot.getBoundingClientRect();
+        down = { x: e.clientX, y: e.clientY, t: Date.now(), dot: dot, from: { x: b.left + b.width / 2, y: b.top + b.height / 2 } };
+        e.preventDefault();
+        return;
+      }
+      down = on && e.isPrimary && root.contains(e.target) && !e.target.closest('[data-no-talk]') ? { x: e.clientX, y: e.clientY, t: Date.now(), el: e.target } : null;
+      if (down) { down.what = whatIs(e.target, e.clientX, e.clientY); down.where = options.where(e.target, e.clientY); }   // before the press changes it
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!down || !down.dot || !e.isPrimary || !on) return;
+      var dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!down.moved && Math.hypot(dx, dy) < 8) return;
+      down.moved = true;
+      stand(down.dot, { x: down.from.x + dx, y: down.from.y + dy }, down.dot.classList.contains('rv-over'));
+    }, true);
+    document.addEventListener('pointercancel', function () {
+      if (down && down.moved) stand(down.dot, down.from, down.dot.classList.contains('rv-over'));
+      down = null;
+    }, true);
+    document.addEventListener('pointerup', function (e) {
+      var d = down; down = null;
+      if (d && d.dot && d.moved && on) {   // dropped off the page's text, it goes back
+        if (!meant(d.dot, d.from.x + e.clientX - d.x, d.from.y + e.clientY - d.y)) stand(d.dot, d.from, d.dot.classList.contains('rv-over'));
+        return;
+      }
+      if (!d || !on || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || Date.now() - d.t > 500) return;
+      if (d.dot) { takeBack(d.dot); return; }
+      latest = { mark: point(d.what, d.where, d, d.t, !!d.el.closest(USED)), el: d.el, t: Date.now() };
+    }, true);
+    root.addEventListener('change', function (e) {   // a slider that was moved, a choice that was made
+      var el = e.target;
+      if (!on || !el.matches('input, select') || el.closest('[data-no-talk]')) return;
+      var chosen = el.tagName === 'SELECT' ? flat(el.selectedOptions[0] && el.selectedOptions[0].textContent) : /checkbox|radio/.test(el.type) ? (el.checked ? 'on' : 'off') : el.value;
+      var what = whatIs(el, 0, 0) + ', now at ' + chosen;
+      if (latest && latest.mark && (latest.el === el || (latest.el.closest('label') || {}).control === el) && Date.now() - latest.t < 1000) latest.mark.what = what;
+      else {
+        var b = el.getBoundingClientRect();
+        point(what, options.where(el, b.top), { x: b.left + b.width / 2, y: b.top + b.height / 2 }, 0, true);
+      }
+    }, true);
+    document.addEventListener('click', function (e) {   // while talking, a link is pointed at, not followed
+      if (on && root.contains(e.target) && e.target.closest('a')) e.preventDefault();
+    }, true);
+
+    return { start: start, stop: stop, forget: forget, point: point, listening: function () { return on; }, nextLanguage: nextLanguage,
+      talking: function () { return !!talk && !talk.ended; }, language: function () { return language; } };
+  };
+})();
+// Review mode for a nimib page: open it with the Review button, select text, comment on it, keep
+// the comments in this browser, export them as Markdown with a YAML block for a coding agent.
+// No dependencies. The page gives its settings on
+// <div id="review" data-page data-title data-source data-version data-commit data-updated data-library
+// data-talk-languages>
+// (the version, its commit and its date come from git, when the page is built; data-library, such
+// as "narry 0.1.0", is there only on a page that sets it).
+// A reader sees the version as the "page revision", so that it is not taken for the library's. The
+// export's `version:` field and the keys of the stored comments keep the older word.
+// Each part is between `// part:` lines, which the devlog post "Review mode" shows one by one.
+(function () {
+  var cfg = document.getElementById('review');
+  var root = (document.querySelector('[data-review-root]') || document.querySelector('main'));
+  if (!cfg || !root) return;
+  var page = cfg.dataset;
+
+  // part: anchor
+  // A comment points at the text it quotes, with a few words around it (as a W3C text quote
+  // selector does), and the heading it is under. Not at an element: the page is rebuilt from its
+  // source, and the text is what stays. The text of the page is its text nodes, in order.
+  var CONTEXT = 32;
+  var BLOCKS = 'p, li, h1, h2, h3, h4, pre, td, th, caption, blockquote, summary, dt, dd, div, nav';
+  function textIndex() {
+    // a line break between blocks, so the words around a quote read "page Select", not "pageSelect"
+    var nodes = [], text = '', last = null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode.closest('script, style, #review');
+        return p ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+      var block = n.parentNode.closest(BLOCKS);
+      if (nodes.length && block !== last) text += '\n';
+      last = block;
+      nodes.push({ node: n, start: text.length });
+      text += n.data;
+    }
+    return { nodes: nodes, text: text };
+  }
+  function pointToIndex(idx, container, offset) {
+    if (container.nodeType === 3) {
+      for (var i = 0; i < idx.nodes.length; i++)
+        if (idx.nodes[i].node === container) return idx.nodes[i].start + offset;
+    }
+    var at = document.createRange();
+    at.setStart(container, offset);
+    for (var j = 0; j < idx.nodes.length; j++)   // the first text node after the point
+      if (at.comparePoint(idx.nodes[j].node, 0) >= 0) return idx.nodes[j].start;
+    return idx.text.length;
+  }
+  function sectionOf(node) {
+    var found = { title: '', id: '' };
+    root.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+        found = { title: h.textContent.trim(), id: h.id || '' };
+    });
+    return found;
+  }
+  // the number a numbered page shows at a heading (2, or 2.1), counted as its style counts it;
+  // '' on a page without numbers. Asked when exporting, so an older comment gets it too.
+  function sectionNumber(id) {
+    var section = 0, part = 0, number = '';
+    if (!id) return number;
+    root.querySelectorAll('h2.numbered, h3.numbered').forEach(function (h) {
+      if (number) return;
+      if (h.tagName === 'H2') { section += 1; part = 0; } else part += 1;
+      if (h.id === id) number = part ? section + '.' + part : String(section);
+    });
+    return number;
+  }
+  // the number of the figure a selection is in ('3' for #figure-3), or ''
+  function figureOf(node) {
+    var el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    var fig = el && el.closest ? el.closest('[id^="figure-"]') : null;
+    return fig ? fig.id.slice(7) : '';
+  }
+  function describe(range) {
+    var idx = textIndex();
+    var s = pointToIndex(idx, range.startContainer, range.startOffset);
+    var e = pointToIndex(idx, range.endContainer, range.endOffset);
+    var quote = idx.text.slice(s, e);
+    if (!quote.trim()) return null;
+    return { quote: quote, prefix: idx.text.slice(Math.max(0, s - CONTEXT), s),
+             suffix: idx.text.slice(e, e + CONTEXT), section: sectionOf(range.startContainer),
+             figure: figureOf(range.startContainer) };
+  }
+  function locate(note, idx) {
+    // every place the quote is, scored by how much of its context matches; the best wins
+    var best = null, bestScore = -1;
+    for (var at = idx.text.indexOf(note.quote); at >= 0; at = idx.text.indexOf(note.quote, at + 1)) {
+      var before = idx.text.slice(Math.max(0, at - note.prefix.length), at);
+      var after = idx.text.slice(at + note.quote.length, at + note.quote.length + note.suffix.length);
+      var score = common(before, note.prefix, true) + common(after, note.suffix, false);
+      if (score > bestScore) { best = at; bestScore = score; }
+    }
+    return best === null ? null : { start: best, end: best + note.quote.length };
+  }
+  function common(a, b, fromEnd) {
+    var n = 0;
+    while (n < a.length && n < b.length &&
+           (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])) n++;
+    return n;
+  }
+
+  // part: mark
+  // A located comment is drawn with <mark> around each piece of text it covers (a quote can
+  // cross a link or a paragraph). Marks only wrap text, so the text of the page stays the same.
+  function mark(note) {
+    if (!note.quote) return;   // a comment on the whole page has nothing to mark
+    var idx = textIndex(), at = locate(note, idx);
+    note.found = !!at;
+    if (!at) return;
+    idx.nodes.forEach(function (n) {
+      var a = Math.max(at.start, n.start) - n.start;
+      var b = Math.min(at.end, n.start + n.node.data.length) - n.start;
+      if (b <= a || !n.node.data.slice(a, b).trim()) return;
+      if (n.node.parentNode.closest('table') && !n.node.parentNode.closest('td, th, caption')) return;
+      var t = n.node;
+      if (b < t.data.length) t.splitText(b);
+      if (a > 0) t = t.splitText(a);
+      var m = document.createElement('mark');
+      m.className = 'rv-mark';
+      m.dataset.id = note.id;
+      t.parentNode.replaceChild(m, t);
+      m.appendChild(t);
+    });
+  }
+  function unmarkAll() {
+    root.querySelectorAll('mark.rv-mark').forEach(function (m) {
+      var p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    });
+  }
+  function drawAll() {
+    unmarkAll();
+    notes.forEach(mark);
+    var idx = textIndex();
+    function place(note) {   // the page's order: a comment on the whole page first, one not found last
+      if (!note.quote) return -1;
+      var m = root.querySelector('mark.rv-mark[data-id="' + note.id + '"]');
+      return m ? pointToIndex(idx, m.firstChild, 0) : Infinity;
+    }
+    notes.sort(function (a, b) { return place(a) - place(b); });
+  }
+
+  // part: store
+  // The comments of a page live in this browser's localStorage, one key per page and version,
+  // so a new version starts with no comments and the old ones stay with the version they are on.
+  // Whether the review mode is open is kept too, so a page opens the way it was left.
+  var PREFIX = 'nimib-review:', KEY = PREFIX + page.page + '@v' + page.version;
+  var MODE = 'nimib-review-mode:' + page.page;
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+  }
+  function save() {
+    copiedAll = false;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(notes.map(function (n) {
+        return { id: n.id, kind: n.kind, quote: n.quote, prefix: n.prefix, suffix: n.suffix,
+                 section: n.section, figure: n.figure || '', text: n.text, replacement: n.replacement, at: n.at, images: n.images,
+                 commit: n.commit || page.commit || '' };
+      })));
+      full = false;
+    } catch (e) { full = true; }   // the browser's storage is full: screenshots take the most
+  }
+  function remember(on) {
+    try { if (on) localStorage.setItem(MODE, '1'); else localStorage.removeItem(MODE); } catch (e) {}
+  }
+  var notes = read(KEY);
+  var current = -1, full = false, on = false;
+  var copiedAll = false;   // nothing changed since the last export
+
+  // part: mode
+  // Reading is the default: no bar, no marks, nothing of the review mode but its version line,
+  // *Page revision 12 · edited 10 Nov 2026* (and *Written for narry 0.1.0*, on a page that
+  // names its library), under the lede or the title (or where the page put `.rv-enter`), and one
+  // button, which opens the review mode and closes it. A page puts it where it wants, with the attribute
+  // `data-review-button`, such as in a header that is always in sight; without one, it stands beside the version line. Blocks
+  // that only matter while reviewing (`.rv-only`) show only then. Nothing floats over a page
+  // that is not being reviewed.
+  var slot = document.querySelector('.rv-enter');
+  if (!slot) {
+    slot = document.createElement('p');
+    slot.className = 'rv-enter';
+    var after = root.querySelector('.lede') || root.querySelector('h1');
+    if (after) after.insertAdjacentElement('afterend', slot); else root.prepend(slot);
+  }
+  if (!slot.querySelector('.rv-version')) {
+    var line = document.createElement('span');
+    line.className = 'rv-version';
+    line.textContent = 'Page revision ' + page.version + (page.updated ? ' · edited ' + page.updated : '');
+    slot.prepend(line);
+    if (page.library) {
+      var library = document.createElement('span');
+      library.className = 'rv-library';
+      library.textContent = 'Written for ' + page.library;
+      line.insertAdjacentElement('afterend', library);
+    }
+  }
+  var toggle = document.querySelector('[data-review-button]'), own = !toggle;   // the page's own button, or one beside the version
+  if (own) {
+    toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'rv-toggle';
+    slot.appendChild(toggle);
+  }
+  toggle.hidden = false;
+  toggle.setAttribute('data-no-talk', '');
+  toggle.addEventListener('click', function () { setMode(!on); });
+  function setMode(open) {
+    on = open;
+    remember(on);
+    document.body.classList.toggle('rv-on', on);
+    if (own) toggle.textContent = on ? 'Close review' : '✎ Review';
+    else { toggle.title = on ? 'Close Bubble Star' : 'Bubble Star: comment on this page'; toggle.setAttribute('aria-label', toggle.title); }
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bar.hidden = !on;
+    if (on) drawAll(); else { if (talker && talker.listening()) talker.stop(); leave(); unmarkAll(); pending = null; }
+    show();
+    if (on && !explained()) explain();
+  }
+
+  // part: move
+  // The bar and the comment's box float over the page and can be dragged, from anywhere that is not
+  // text. Where they are is kept as a share of the free room, 0 to 1 each way, so that 1, 1 is the
+  // bottom right corner of any screen, however wide the bar is. The room is what is really in sight
+  // (visualViewport): on a phone the keyboard takes half of it, and Safari pushes what is fixed to the
+  // top of the page out of sight when it opens.
+  var ROOM = 10, movers = [];
+  function movable(el, key, x, y, grip) {
+    var at = { x: x, y: y }, drag = null, moved = false;
+    try { at = JSON.parse(localStorage.getItem(key)) || at; } catch (e) {}
+    function sight() {
+      var v = window.visualViewport;
+      return v ? { x: v.offsetLeft, y: v.offsetTop, w: v.width, h: v.height } : { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+    }
+    function free(s) { return { w: Math.max(1, s.w - el.offsetWidth - 2 * ROOM), h: Math.max(1, s.h - el.offsetHeight - 2 * ROOM) }; }
+    function put() {
+      if (el.hidden) return;
+      var s = sight(), f = free(s);
+      el.style.left = Math.round(s.x + ROOM + at.x * f.w) + 'px';
+      el.style.top = Math.round(s.y + ROOM + at.y * f.h) + 'px';
+    }
+    el.addEventListener('pointerdown', function (e) {
+      moved = false;
+      if (!e.isPrimary || !e.target.closest(grip)) return;
+      e.preventDefault();   // and a selection on the page stays
+      drag = { x: e.clientX, y: e.clientY, at: at };
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!drag || !e.isPrimary) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < 8) return;
+      moved = true;
+      var f = free(sight());
+      at = { x: Math.min(1, Math.max(0, drag.at.x + dx / f.w)), y: Math.min(1, Math.max(0, drag.at.y + dy / f.h)) };
+      put();
+    });
+    function drop() {
+      if (drag && moved) { try { localStorage.setItem(key, JSON.stringify(at)); } catch (e) {} }
+      drag = null;
+    }
+    window.addEventListener('pointerup', drop);
+    window.addEventListener('pointercancel', drop);
+    el.addEventListener('click', function (e) {   // the end of a drag is not a press
+      if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; }
+    }, true);
+    if (window.ResizeObserver) new ResizeObserver(put).observe(el);
+    movers.push(put);
+    return put;
+  }
+  function putAll() { movers.forEach(function (put) { put(); }); }
+  window.addEventListener('resize', putAll);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', putAll);
+    window.visualViewport.addEventListener('scroll', putAll);
+  }
+
+  // part: bar
+  // A small bar floats over the page, at the bottom right until it is moved.
+  // It is there only while the review is open: *Note* writes one on the whole page (*Comment ✓* on the words
+  // selected), Talk listens, the count opens the first comment, and Export, there when there is
+  // something to export, copies everything at once; after it, Clear can empty the page for the next round. A selection is kept as soon as it is made, because tapping a button can clear it.
+  var bar = document.createElement('div');
+  bar.className = 'rv-bar';
+  bar.hidden = true;
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', 'Bubble Star, the review mode');
+  bar.innerHTML =
+    '<span class="rv-heard" aria-live="polite"></span>' +
+    (own ? '<button type="button" data-do="mode" aria-label="Close review">×</button>' : '') +   // a button of the page's own closes it too
+    '<button type="button" data-do="help" class="rv-ask" aria-label="What is this bar?">?</button>' +
+    '<button type="button" data-do="add" class="rv-add">Note</button>' +
+    '<button type="button" data-do="language" class="rv-while"></button>' +
+    '<button type="button" data-do="told" class="rv-while">OK</button>' +
+    '<button type="button" data-do="talk" aria-label="Talk about the page while you read it">Talk</button>' +
+    '<button type="button" data-do="next" class="rv-count"></button>' +
+    '<button type="button" data-do="export">Export</button>' +
+    '<button type="button" data-do="clear" class="rv-clear">Clear</button>';
+  document.body.appendChild(bar);
+  movable(bar, 'nimib-review-bar', 1, 1, '*');
+  var pending = null;
+  document.addEventListener('selectionchange', function () {
+    if (!on) return;
+    var sel = document.getSelection();
+    if (talker && talker.talking()) { pointAtSelection(sel); return; }
+    if (sel.rangeCount && !sel.isCollapsed && root.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      pending = describe(sel.getRangeAt(0));
+    } else {
+      setTimeout(function () { if (document.getSelection().isCollapsed) { pending = null; show(); } }, 400);
+    }
+    show();
+  });
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var act = b.dataset.do;
+    if (act === 'mode') setMode(!on);
+    if (act === 'help') explain();
+    if (act === 'next') step(1);
+    if (act === 'add') add();
+    if (act === 'export') copyAll(b);
+    if (act === 'clear') { if (b.dataset.sure) clearAll(); else { b.dataset.sure = 'yes'; b.textContent = 'Clear all?'; } }
+    if (act === 'talk') { if (talker.talking()) { talker.stop(); showTalk(); } else startTalk(); }
+    if (act === 'language') { talker.nextLanguage(); showTalk(); }
+    if (act === 'told') { told = ''; bar.classList.remove('rv-deaf'); showTalk(); }
+  });
+  root.addEventListener('click', function (e) {   // a tap on marked words opens them, anywhere else closes
+    if (!on || (talker && talker.talking()) || !document.getSelection().isCollapsed) return;
+    var m = e.target.closest('mark.rv-mark');
+    if (m) {
+      var n = notes.find(function (x) { return x.id === m.dataset.id; });
+      if (n) select(n);
+    } else if (current >= 0 && !e.target.closest('a, button')) leave();
+  });
+  function show() {
+    var c = bar.querySelector('.rv-count');
+    c.textContent = full ? 'Storage full: export' : notes.length;
+    c.hidden = !full && !notes.length;
+    c.setAttribute('aria-label', counted(notes.length, 'comment') + ': open the first');
+    bar.querySelector('[data-do="export"]').hidden = !notes.length && !talks.length && !waiting().length;
+    var clear = bar.querySelector('.rv-clear');
+    clear.hidden = !copiedAll;
+    clear.textContent = 'Clear';
+    delete clear.dataset.sure;
+    bar.querySelector('[data-do="talk"]').hidden = !talker;
+    var add = bar.querySelector('.rv-add');
+    add.textContent = pending ? 'Comment ✓' : 'Note';   // says what it will do: on the words, or on the page
+    add.classList.toggle('rv-selected', !!pending);
+    add.setAttribute('aria-label', pending ? 'Comment on the selected text' : 'Comment on the whole page');
+    sheet.querySelector('.rv-which').textContent = (current + 1) + ' of ' + notes.length;
+    sheet.querySelectorAll('[data-do="prev"], [data-do="next"]').forEach(function (b) { b.disabled = notes.length < 2; });
+  }
+
+  // part: talk
+  // Talk, in the bar, listens while the reader scrolls and points at things (talk.js, beside this
+  // file; without it there is no Talk). The bar then shows the last words heard, the language, and
+  // Stop. A talk is kept like the comments, one list per page and version, and goes in the same export.
+  var TALKS = 'nimib-talks:' + page.page + '@v', talks = read(TALKS + page.version), told = '', going = '';
+  var talker = !window.nimibTalk ? null : window.nimibTalk({
+    root: root,
+    languages: (page.talkLanguages || 'en-US').split(' '),
+    where: function (el, y) {   // the last heading above this height, and the figure this is in
+      var found = null;
+      root.querySelectorAll('h2, h3').forEach(function (h) {
+        if (h.getClientRects().length && h.getBoundingClientRect().top <= y) found = h;
+      });
+      return place({ title: found ? found.textContent.trim() : '', id: found ? found.id : '' }, figureOf(el));
+    },
+    say: function (text, warn) { bar.querySelector('.rv-heard').textContent = text; bar.classList.toggle('rv-deaf', !!warn); },
+    change: function (t) { keepTalk(t); },
+    before: function () { return talks.reduce(function (n, t) { return n + t.taps; }, 0); },
+    done: function (t, problem) {
+      if (t) keepTalk(t); else talks = talks.filter(function (x) { return x.at !== going; });   // every tap was taken back
+      told = problem;
+      bar.classList.toggle('rv-deaf', !!problem);
+      showTalk(); show();
+    }
+  });
+  function counted(n, what) { return n + ' ' + what + (n === 1 ? '' : 's'); }
+  function keepTalk(t) {   // the talk that is going on takes its own place in the list
+    copiedAll = false; going = t.at;
+    talks = talks.filter(function (x) { return x.at !== t.at; }).concat([t]);
+    try { localStorage.setItem(TALKS + page.version, JSON.stringify(talks)); full = false; } catch (e) { full = true; }
+  }
+  function startTalk() {
+    if (current >= 0) leave();
+    document.getSelection().removeAllRanges();
+    pending = null; told = '';
+    bar.classList.remove('rv-deaf');
+    talker.start();
+    showTalk();
+  }
+  function showTalk() {
+    var talking = talker.talking();
+    bar.classList.toggle('rv-talking', talking || !!told);
+    document.body.classList.toggle('rv-pointing', talking);
+    bar.querySelector('[data-do="talk"]').textContent = talker.listening() ? 'Stop' : 'Talk';
+    bar.querySelector('[data-do="talk"]').classList.toggle('rv-stop', talker.listening());
+    bar.querySelector('[data-do="told"]').hidden = talking;
+    var b = bar.querySelector('[data-do="language"]'), language = talker.language();
+    b.hidden = !talking || (page.talkLanguages || '').indexOf(' ') < 0;
+    b.textContent = language.slice(0, 2).toUpperCase();
+    b.setAttribute('aria-label', 'Listening for ' + language + '. Change the language');
+    if (told) bar.querySelector('.rv-heard').textContent = told;
+  }
+  var choosing = 0;
+  function pointAtSelection(sel) {   // words selected while talking are pointed at, once the selection rests
+    clearTimeout(choosing);
+    if (!sel.rangeCount || sel.isCollapsed || !root.contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+    var d = describe(sel.getRangeAt(0)), at = sel.getRangeAt(0);
+    if (d) choosing = setTimeout(function () {
+      var b = at.getClientRects()[0] || at.getBoundingClientRect();
+      talker.point('selected “' + flat(d.quote).trim() + '”', place(d.section, d.figure), { x: b.left + b.width / 2, y: b.top + b.height / 2 });
+    }, 900);
+  }
+  function talkText(list) {
+    var out = [];
+    list.forEach(function (t, i) {
+      out.push('## Talk ' + (i + 1) + ', ' + t.at.slice(0, 16).replace('T', ' ') + ' UTC, ' + t.lasted + ' long', '');
+      if (t.from) out.push('From page revision ' + t.from + '.', '');
+      out.push(t.text, '');
+    });
+    return out;
+  }
+
+  // part: sheet
+  // The comment that is open is in a small box, at the top of what is in sight until it is moved, by
+  // the line of buttons on it: ‹ and › for the comment before and after, Delete, and Done, which a tap
+  // on the page does too. There is no Save and no Cancel: what is typed is kept as it is typed, and a
+  // comment left empty is dropped. The words it is about stay in view under it, marked. There
+  // are no kinds: to replace the words, the note says so ("Replace with: ..."), or "Remove". A
+  // screenshot is pasted in the note, like text: the note is an editable box, so a phone offers
+  // to paste an image there. While the sheet is open the page may not zoom.
+  var viewport = document.querySelector('meta[name="viewport"]');
+  var looseViewport = viewport ? viewport.content : '';
+  function noZoom(yes) {
+    if (viewport) viewport.content = yes ? looseViewport + ', maximum-scale=1' : looseViewport;
+  }
+  var sheet = document.createElement('div');
+  sheet.className = 'rv-panel';
+  sheet.hidden = true;
+  sheet.innerHTML =
+    '<div class="rv-head"><button type="button" data-do="prev" aria-label="Previous comment">‹</button>' +
+    '<span class="rv-which" aria-live="polite"></span>' +
+    '<button type="button" data-do="next" aria-label="Next comment">›</button>' +
+    '<span class="rv-whole">whole page</span>' +
+    '<button type="button" data-do="delete" class="rv-danger" aria-label="Delete this comment">Delete</button>' +
+    '<button type="button" data-do="done">Done</button></div>' +
+    '<div class="rv-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Comment"' +
+    ' data-placeholder="What should change, and why. To replace the words: Replace with: and the new text; ' +
+    'to drop them: Remove. Paste a screenshot here too."></div>' +
+    '<div class="rv-thumbs"></div>';
+  document.body.appendChild(sheet);
+  var noteBox = sheet.querySelector('.rv-note');
+  var putSheet = movable(sheet, 'nimib-review-box', 0.5, 0, '.rv-head');
+  sheet.querySelector('.rv-head').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.do === 'prev') step(-1);
+    if (b.dataset.do === 'next') step(1);
+    if (b.dataset.do === 'delete' && notes[current]) remove(notes[current]);
+    if (b.dataset.do === 'done') leave();
+  });
+  noteBox.addEventListener('focus', function () {   // the keyboard takes a moment to rise: follow it, then show the words
+    var until = Date.now() + 700;
+    (function follow() { putAll(); if (Date.now() < until) requestAnimationFrame(follow); else keepInView(); })();
+  });
+  function add() {
+    var n = Object.assign({ text: '', quote: '', prefix: '', suffix: '', section: { title: '', id: '' } }, pending || {});
+    n.id = 'c' + Date.now().toString(36);
+    n.at = new Date().toISOString();
+    notes.push(n);
+    document.getSelection().removeAllRanges();
+    pending = null;
+    select(n);
+    noteBox.focus({ preventScroll: true });
+  }
+  function select(n) {
+    var was = notes[current];
+    if (was && was !== n) drop(was);
+    drawAll();
+    current = notes.indexOf(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    var ms = root.querySelectorAll('mark.rv-mark[data-id="' + n.id + '"]');
+    ms.forEach(function (m) { m.classList.add('rv-current'); });
+    sheet.querySelector('.rv-whole').hidden = !!n.quote;
+    noteBox.textContent = n.text || '';
+    thumbs();
+    sheet.hidden = false;
+    putSheet();
+    noZoom(true);
+    keepInView();
+    show();
+  }
+  function step(d) {
+    if (!notes.length) return;
+    var target = notes[((current < 0 ? (d > 0 ? -1 : 0) : current) + d + notes.length) % notes.length];
+    if (target !== notes[current]) select(target);
+  }
+  function leave() {   // close the sheet; an empty comment goes
+    var n = notes[current];
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    if (n) drop(n);
+    root.querySelectorAll('mark.rv-current').forEach(function (m) { m.classList.remove('rv-current'); });
+    show();
+  }
+  function empty(n) { return !(n.text || '').trim() && !(n.images || []).length && n.replacement == null; }
+  function drop(n) { if (empty(n)) { notes = notes.filter(function (x) { return x !== n; }); save(); drawAll(); } }
+  function remove(n) {
+    notes = notes.filter(function (x) { return x !== n; });
+    save();
+    current = -1;
+    sheet.hidden = true;
+    noZoom(false);
+    drawAll();
+    show();
+  }
+  function keepInView() {   // the marked words, where the box and the keyboard do not cover them
+    var m = root.querySelector('mark.rv-current'), v = window.visualViewport;
+    if (!m || sheet.hidden) return;
+    var top = v ? v.offsetTop : 0, bottom = top + (v ? v.height : window.innerHeight);
+    var box = sheet.getBoundingClientRect(), words = m.getBoundingClientRect();
+    if (box.top - top < bottom - box.bottom) top = box.bottom; else bottom = box.top;
+    if (words.top >= top + 8 && words.bottom <= bottom - 8) return;
+    window.scrollBy({ top: words.top - top - 24, behavior: 'smooth' });
+  }
+  noteBox.addEventListener('input', function () {
+    var n = notes[current];
+    if (!n) return;
+    n.text = noteBox.innerText.trim();
+    save();
+    show();
+  });
+  function thumbs() {
+    var n = notes[current], shots = (n && n.images) || [];
+    var box = sheet.querySelector('.rv-thumbs');
+    box.innerHTML = '';
+    box.hidden = !shots.length;
+    shots.forEach(function (src, i) {
+      var t = document.createElement('div');
+      t.className = 'rv-thumb';
+      t.innerHTML = '<img alt="screenshot ' + (i + 1) + '"><button type="button" aria-label="Remove screenshot ' + (i + 1) + '">×</button>';
+      t.querySelector('img').src = src;
+      t.querySelector('img').addEventListener('click', function () { zoom(src); });
+      t.querySelector('button').addEventListener('click', function () {
+        shots.splice(i, 1);
+        n.images = shots.length ? shots : undefined;
+        save(); thumbs();
+      });
+      box.appendChild(t);
+    });
+  }
+  function shrink(blob, width, quality) {   // an image as a JPEG at most `width` pixels wide
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(blob);
+      img.onload = function () {
+        var k = Math.min(1, width / img.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ko;
+      img.src = url;
+    });
+  }
+  noteBox.addEventListener('paste', function (e) {   // an image goes to the screenshots, text stays plain text
+    e.preventDefault();
+    var n = notes[current];
+    var files = [].filter.call(e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); });
+    Promise.all(files.map(function (b) { return shrink(b, 900, 0.72); })).then(function (srcs) {
+      if (!srcs.length || !n) return;
+      n.images = (n.images || []).concat(srcs);
+      save(); thumbs(); keepInView(); show();
+    });
+    var text = e.clipboardData.getData('text/plain');
+    if (text) document.execCommand('insertText', false, text);
+  });
+  noteBox.addEventListener('drop', function (e) { e.preventDefault(); });   // no images inside the text
+
+  // part: zoom
+  // A tap on a screenshot shows it as large as the screen allows, with Copy image: an export is text
+  // and only names the screenshots, so each is pasted after it.
+  var lens = document.createElement('dialog');
+  lens.className = 'rv-zoom';
+  lens.innerHTML = '<button type="button" aria-label="Close">×</button><img alt="screenshot"><button type="button" class="rv-copy-image">Copy image</button>';
+  document.body.appendChild(lens);
+  lens.addEventListener('click', function () { lens.close(); });
+  lens.querySelector('.rv-copy-image').hidden = !(navigator.clipboard && window.ClipboardItem);
+  lens.querySelector('.rv-copy-image').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var b = e.target, src = lens.querySelector('img').src;
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': png(src) })])
+      .then(function () { say(b, 'Copied ✓'); }, function () { say(b, 'Blocked'); });
+  });
+  function say(button, word) {   // a button answers in its own place, for a moment
+    var label = button.dataset.label || button.textContent;
+    button.dataset.label = label;
+    button.textContent = word;
+    clearTimeout(button.saying);
+    button.saying = setTimeout(function () { button.textContent = label; }, 2000);
+  }
+  function png(src) {   // the clipboard takes PNG images everywhere, JPEG not always
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(ok, 'image/png');
+      };
+      img.onerror = ko;
+      img.src = src;
+    });
+  }
+  function zoom(src) { lens.querySelector('img').src = src; lens.showModal(); }
+
+  // part: export
+  // The comments as one text, for a person and for an agent: a title, a YAML block that says which
+  // page, version and source they are on, then one Markdown section per comment, in page order.
+  // A press on Export copies all of it, and nothing opens: the reader edits it where it is pasted.
+  // The comments and talks of an older revision of the page that were never copied come along, each
+  // with the revision it was made on. Only when the browser refuses to copy does the text open, to
+  // be copied by hand.
+  function yaml(s) { return JSON.stringify(String(s)); }   // a JSON string is a YAML string
+  function flat(s) { return s.replace(/\s+/g, ' '); }
+  function quoted(s) { return flat(s).trim(); }
+  function fence(s) {
+    var f = '~~~';
+    while (s.indexOf(f) >= 0) f += '~';
+    return f + 'text\n' + s.trim() + '\n' + f;
+  }
+  function shotName(i, k) { return 'review-r' + page.version + '-' + (i + 1) + '-' + (k + 1) + '.jpg'; }
+  function place(section, figure) {   // 'In “The memory” (#the-memory), section 2.1, figure 3'
+    var number = section ? sectionNumber(section.id) : '';
+    return (section && section.title ? 'In “' + section.title + '”' + (section.id ? ' (#' + section.id + ')' : '') : 'At the top') +
+      (number ? ', section ' + number : '') + (figure ? ', figure ' + figure : '');
+  }
+  function exportText(list, spoken) {
+    // a chat shows a pasted text as Markdown: a yaml fence is a tidy box under the title.
+    var out = ['# Review of “' + page.title + '”, page revision ' + page.version, '',
+      '```yaml',
+      'format: nimib-review/6',
+      'title: ' + yaml(page.title),
+      'page: ' + yaml(location.origin + location.pathname),
+      'source: ' + yaml(page.source),
+      'version: ' + yaml(page.version),
+      'commit: ' + yaml(page.commit || ''),
+      'exported: ' + yaml(new Date().toISOString()),
+      'comments: ' + list.length,
+      'talks: ' + spoken.length,
+      '```', ''];
+    list.forEach(function (n, i) {
+      var where = n.quote ? place(n.section, n.figure) : 'On the whole page';
+      out.push('## ' + (i + 1) + '. ' + where, '');
+      if (n.from) out.push('From page revision ' + n.from + (n.commit ? ' (commit ' + n.commit + ')' : '') + '.', '');
+      if (n.quote) {
+        out.push('> ' + quoted(n.quote), '');
+        out.push('Around it: “…' + flat(n.prefix) + '⟦' + flat(n.quote) + '⟧' + flat(n.suffix) + '…”', '');
+        if (n.found === false) out.push('(Not found on the page any more.)', '');
+      }
+      // a comment kept from version 6 or before may still have a kind of its own
+      if (n.kind === 'cut' || (n.kind === 'replace' && !(n.replacement || '').trim())) out.push('Remove these words.', '');
+      else if (n.kind === 'replace') out.push('Replace with:', '', fence(n.replacement), '');
+      if (n.text) out.push(n.text, '');
+      if (n.images) out.push('Screenshots: ' + n.images.map(function (src, k) { return shotName(i, k); }).join(', '), '');
+    });
+    return out.concat(talkText(spoken)).join('\n');
+  }
+  var COPIED = 'nimib-review-copied:' + page.page;   // when the last export of this page was copied
+  function waiting() {
+    // what older revisions of this page left in this browser and no export has copied yet, the
+    // newest revision first: [{ version, notes, talks }]
+    var since = '', found = {};
+    try {
+      since = localStorage.getItem(COPIED) || '';
+      Object.keys(localStorage).forEach(function (k) {
+        [PREFIX + page.page + '@v', TALKS].forEach(function (start, i) {
+          var v = k.slice(start.length);
+          if (k.indexOf(start) !== 0 || v === page.version) return;
+          var fresh = read(k).filter(function (x) { return x.at > since; });
+          fresh.forEach(function (x) { x.from = v; });
+          if (!fresh.length) return;
+          found[v] = found[v] || { version: v, notes: [], talks: [] };
+          found[v][i ? 'talks' : 'notes'] = fresh;
+        });
+      });
+    } catch (e) {}
+    return Object.keys(found).map(function (v) { return found[v]; })
+      .sort(function (a, b) { return (parseInt(b.version, 10) || 0) - (parseInt(a.version, 10) || 0); });
+  }
+  function copyAll(button) {
+    if (current >= 0) leave();
+    var idx = textIndex(), list = notes.slice(), spoken = talks.slice();
+    waiting().forEach(function (old) {
+      old.notes.forEach(function (n) { if (n.quote) n.found = !!locate(n, idx); });
+      list = list.concat(old.notes);
+      spoken = spoken.concat(old.talks);
+    });
+    var text = exportText(list, spoken);
+    function done() {
+      try { localStorage.setItem(COPIED, new Date().toISOString()); } catch (e) {}
+      copiedAll = true;
+      show();
+      say(button, 'Copied ✓');
+    }
+    function byHand() {   // no clipboard here (a page inside another may have none): the old way, then the text itself
+      area.value = text;
+      box.showModal();
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      if (ok) { box.close(); done(); }
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, byHand); else byHand();
+  }
+  function clearAll() {   // every comment and talk on this page, those of older revisions too
+    if (current >= 0) leave();
+    notes = []; talks = [];
+    if (talker) talker.forget();
+    talks = [];   // stopping it may have kept it once more
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf(PREFIX + page.page + '@v') === 0 || k.indexOf(TALKS) === 0) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+    full = false; copiedAll = false;
+    drawAll(); show();
+  }
+  var box = document.createElement('dialog');
+  box.className = 'rv-sheet rv-export';
+  box.innerHTML = '<form method="dialog"><p class="rv-where">This browser did not let the page copy. Copy the text from here.</p>' +
+    '<textarea rows="12" spellcheck="false" readonly></textarea><div class="rv-actions"><button class="rv-save">Close</button></div></form>';
+  document.body.appendChild(box);
+  var area = box.querySelector('textarea');
+
+  // part: help
+  // A small window says what the bar is for. It opens by itself the first time a review is opened in
+  // this browser, on any page of the site, and after that only from the ? in the bar.
+  var HELPED = 'nimib-review-explained', known = false;
+  var help = document.createElement('dialog');
+  help.className = 'rv-sheet rv-help';
+  help.setAttribute('aria-label', 'Bubble Star');
+  help.innerHTML = '<form method="dialog"><h2>Bubble Star</h2>' +
+    '<p>This is how you comment on a page. With the small bar you can tell the author what you think while you read. Nothing on the page changes for other readers, and nobody sees your comments until you send them.</p>' +
+    '<ul><li><b>Note</b>: write a comment. Select some words first to comment on them.</li>' +
+    '<li><b>Talk</b>: say what you think, and tap what you are talking about.</li>' +
+    '<li><b>Export</b>: copy all your comments, to send them. It appears after your first one.</li></ul>' +
+    '<p>You can drag the bar out of the way.</p>' +
+    '<div class="rv-actions"><a target="_blank" rel="noopener">How it works</a><button class="rv-save">Got it</button></div></form>';
+  document.body.appendChild(help);
+  if (page.help) help.querySelector('a').href = page.help; else help.querySelector('a').remove();
+  help.addEventListener('click', function (e) { if (e.target === help) help.close(); });   // beside the window
+  function explained() {
+    try { return known || localStorage.getItem(HELPED) === '1'; } catch (e) { return known; }
+  }
+  function explain() {
+    known = true;
+    try { localStorage.setItem(HELPED, '1'); } catch (e) {}
+    help.showModal();
+  }
+
+  var wasOn = false;
+  try { wasOn = localStorage.getItem(MODE) === '1'; } catch (e) {}
+  if (new URLSearchParams(location.search).has('review')) wasOn = true;   // a link to page/?review opens the review
+  setMode(wasOn);
+})();
+});
+</script>
+<!-- /claude-artifacts:review -->
 <!-- claude-artifacts:backlink -->
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-#ca-backlink{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
-font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1a22;background:rgba(251,250,252,.96);
-border:1px solid rgba(0,0,0,.14);border-radius:999px;padding:6px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12);
--webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#ca-corner{all:initial;position:fixed;z-index:2147483647;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));
+display:flex;align-items:center;gap:6px;--ca-ink:#1f1a22;--ca-paper:rgba(251,250,252,.96);--ca-line:rgba(0,0,0,.14)}
+#ca-backlink,#ca-review{all:initial;box-sizing:border-box;cursor:pointer;color:var(--ca-ink);background:var(--ca-paper);
+border:1px solid var(--ca-line);border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#ca-backlink{font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:6px 10px}
 #ca-backlink:hover,#ca-backlink:focus-visible{text-decoration:underline}
-@media (prefers-color-scheme:dark){#ca-backlink{color:#ece6ef;background:rgba(23,19,26,.94);border-color:rgba(255,255,255,.18)}}
-@media print{#ca-backlink{display:none}}
+#ca-review{display:flex;align-items:center;justify-content:center;width:44px;height:44px}
+#ca-review[hidden]{display:none}
+#ca-review svg{width:21px;height:21px;color:inherit}
+#ca-review:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#ca-review[aria-pressed="true"]{color:var(--ca-paper);background:var(--ca-ink)}
+@media (prefers-color-scheme:dark){#ca-corner{--ca-ink:#ece6ef;--ca-paper:rgba(23,19,26,.94);--ca-line:rgba(255,255,255,.18)}}
+@media print{#ca-corner{display:none}}
 body.rv-on #ca-backlink{display:none}
 </style>
-<a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a>
+<nav id="ca-corner" aria-label="This page"><a id="ca-backlink" href="https://pietroppeter.github.io/claude-artifacts/" title="All Claude artifacts">&larr; Claude artifacts</a><button type="button" id="ca-review" data-review-button hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M12 6.4v7.2M8.9 8.2l6.2 3.6M15.1 8.2l-6.2 3.6"/></svg></button></nav>
 <!-- /claude-artifacts:backlink -->
 </body>

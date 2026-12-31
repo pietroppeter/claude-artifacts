@@ -9,5 +9,5 @@ tables by [tabelline](https://pietroppeter.github.io/tabelline/).
   `deps.sh` pins nimib, tabelline and their dependencies into `$NIMONY_EVO_DEPS` (default `./deps`, not committed).
 - `lib/blocks.nim`: the page's blocks (term cards, timeline events, the pipeline, notes, quotes, chapters);
   `lib/style.nim`: every colour and rule.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
 - Then run the post-build tools of AGENTS.md.

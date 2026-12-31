@@ -11,4 +11,4 @@ in a [nimib](https://github.com/pietroppeter/nimib) page.
 - `worker.nim`: a sketch of the service as a Cloudflare Worker in Nim, around `linkcore`. Compiles; not deployed.
 - `widget.nim`: the share-link meter (deflate-raw + base64url in the browser).
 - `lib/survey.nim` (the tools compared), `lib/blocks.nim`, `lib/style.nim` (a cloakroom ticket), `lib/toc.nim`.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

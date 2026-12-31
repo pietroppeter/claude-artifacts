@@ -47,6 +47,7 @@ const view = "lustre/src/tabelline_lustre.gleam"
 
 var article = """
 <article class="page explained">
+<p class="rv-enter"></p>
 <style>
 .explained h2 { font-size: 1.3rem; margin: 2.2rem 0 .3rem; }
 .explained h3 { font-size: 1.05rem; margin: 1.6rem 0 .3rem; }
@@ -173,7 +174,10 @@ if not fileExists(built): quit "build the demo first: nim r lustre/demo/build.ni
 var page = readFile(built)
 const footer = "<footer class=\"page how\">"
 if footer notin page: quit "no footer in the demo page"
-page = page.replace(footer, article & footer)
+# the app and its explanation are the page's text: the review mode looks for this attribute, because the app draws its own <main>
+const app = "<div id=\"app\"></div>"
+if app notin page: quit "no app in the demo page"
+page = page.replace(app, "<div data-review-root>\n" & app).replace(footer, article & "</div>\n" & footer)
 const mainLink = "https://github.com/pietroppeter/tabelline-polyglot/tree/main/lustre"
 if mainLink notin page: quit "the footer's link to the code changed"
 page = page.replace(mainLink, codeUrl)

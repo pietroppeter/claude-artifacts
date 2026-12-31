@@ -13,5 +13,5 @@ three demos run in the browser (Nim compiled to JS by nimib's `nbJsFromCode`). T
 - `tea/browser.nim`: the runtime (JS only): dispatch, DOM patching by position, commands, subscriptions, the message log.
 - `apps/counter.nim`, `apps/dice.nim`, `apps/stopwatch.nim`: the three programs, run natively in the page and live in the browser.
 - `lib/blocks.nim`: the page's blocks (loop, demo, folded source, compile error, notes); `lib/style.nim`: every colour and rule.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
 - Then run the post-build tools of AGENTS.md.

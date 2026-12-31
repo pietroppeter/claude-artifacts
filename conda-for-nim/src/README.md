@@ -20,4 +20,4 @@ conda (`data/`), other ecosystems, effort and next steps. A
   (recipes whose `meta.yaml` requires `nim` or whose `build.sh` runs `nim c`/`nimble`).
 - `lib/style.nim`: every colour and rule (prefix.dev/pixi-inspired); `lib/blocks.nim`: the
   page's blocks; `lib/race.js`: the interactive, plain JavaScript.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository.
+- The review mode is narry's, from `shared/review/` at the root of the repository.

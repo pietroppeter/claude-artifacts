@@ -13,4 +13,4 @@ client only or with a small Nim server, in a [nimib](https://github.com/pietropp
   Playwright scripts `collab.js`, `static.js` with the GitHub stand-in `mockgh.js`),
   `Dockerfile`, `start.sh`, `disco.json`, `examples/pages.yml`, `example-wiki/`.
   Build: `nimble install mummy markdown && cd poc && sh build.sh`.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

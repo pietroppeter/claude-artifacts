@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build the two living pages, ideas/ and upstream/, from data/ideas.json and data/upstream.json.
 
-    python3 tools/lists.py          # write both pages, with what codeblocks.py and backlink.py add
+    python3 tools/lists.py          # write both pages, with what codeblocks.py, backlink.py and review.py add
     python3 tools/lists.py --check  # exit 1 if a page is not what its data says (CI)
 
 It stops when an item names a page or a file that is not in the repository, or a kind or state that is not listed.
 """
 import datetime, html, json, pathlib, re, sys
-import backlink, codeblocks
+import backlink, codeblocks, review
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "https://github.com/pietroppeter/claude-artifacts/blob/main/"
@@ -144,17 +144,21 @@ def upstream():
 
 
 def main():
+    check = "--check" in sys.argv
+    base = None if check else review.history()
     stale = []
     for name, text in (("ideas", ideas()), ("upstream", upstream())):
         path = ROOT / name / "index.html"
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
+        text = review.apply(text, name, base)
+        old = path.read_text(encoding="utf-8") if path.exists() else ""
+        if not review.same(old, text) if check else old != text:
             stale.append(name)
-            if "--check" not in sys.argv:
+            if not check:
                 path.parent.mkdir(exist_ok=True)
                 path.write_text(text, encoding="utf-8")
-    if "--check" in sys.argv and stale:
+    if check and stale:
         sys.exit("not what the data says (run python3 tools/lists.py): " + ", ".join(stale))
-    print("ok" if "--check" in sys.argv else f"updated {len(stale)} page(s)")
+    print("ok" if check else f"updated {len(stale)} page(s)")
 
 
 if __name__ == "__main__":

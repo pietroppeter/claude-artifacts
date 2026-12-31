@@ -11,4 +11,4 @@
 - `spike/`: the array API spike for Nimony (`arrayapi.nim`) and the checked-generics example
   (`checked.nim`). `NIMONY=<path to bin/nimony> sh spike/run.sh` runs them and writes the `.txt`
   outputs the page reads (Nimony is not needed to build the page).
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
