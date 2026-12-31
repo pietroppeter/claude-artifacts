@@ -8,4 +8,4 @@ typing) with candidate UI branches for the Nimony AoC app, in a [nimib](https://
 - `lib/blocks.nim`: lede, short version, prompt bubble, notes, contents and chapter headings with a
   link back, candidate-branch cards, phone mock-ups (`nbMock`).
 - `lib/style.nim`: every colour and rule (keycaps, selection blue, caret amber); system fonts only.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

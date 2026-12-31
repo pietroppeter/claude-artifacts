@@ -1,0 +1,105 @@
+/* the colours and fonts the review mode uses, for a page that has none of its own (a plain nimib
+   page): `:where` weighs nothing, so a page's own tokens (tabelline's, on :root) win */
+:where(html) { --paper: #fffdf8; --ink: #1f1f1f; --surface: #f6f3ec; --line: #c9c4ba; --shade: #e7e2d8;
+  --muted: #6b675f; --secondary: #6aa9d6; --secondary-soft: #d6e8f5; --primary-text: #8a3550;
+  --neutral-1: #ece8df; --font: system-ui, sans-serif; --mono: ui-monospace, monospace; }
+/* the review mode (review.nim, nbReview): a Review button, then marks on the text, a small bar and the
+   comment's box, which float and can be moved */
+.rv-only { display: none; }
+body.rv-on .rv-only { display: block; }
+.rv-bar[hidden], .rv-panel[hidden] { display: none; }
+.rv-enter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .8rem 0 1.4rem; color: var(--muted); font-size: .92rem; }
+.rv-enter .rv-version { font-weight: 700; color: var(--ink); }
+.rv-toggle { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 0;
+  min-height: 44px; padding: 0 .8rem; cursor: pointer; }
+.rv-toggle[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--secondary); }
+body.rv-on { padding-bottom: 5rem; }
+mark.rv-mark { background: var(--secondary-soft); color: inherit; box-shadow: 0 2px 0 var(--secondary); cursor: pointer; }
+mark.rv-mark.rv-current { background: var(--secondary); }
+/* the bar: placed by the script; a drag anywhere on it moves it */
+.rv-bar { position: fixed; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; width: max-content;
+  max-width: calc(100vw - 20px); background: var(--paper); border: 1px solid var(--ink); font: 400 15px/1.2 var(--font); touch-action: none; cursor: grab;
+  -webkit-user-select: none; user-select: none; }
+.rv-bar button { font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 0; min-height: 44px; min-width: 44px;
+  padding: 0 .65rem; cursor: pointer; white-space: nowrap; touch-action: none; }
+.rv-bar button[data-do="mode"] { font-size: 1.2rem; padding: 0; }
+.rv-bar .rv-clear { color: var(--primary-text); }
+.rv-bar .rv-count { color: var(--secondary-text, var(--ink)); font-weight: 700; }
+.rv-sheet button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 0; min-height: 44px; min-width: 44px; padding: 0 .7rem; cursor: pointer; white-space: nowrap; }
+.rv-sheet .rv-save { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.rv-bar .rv-add.rv-selected { background: var(--secondary); color: var(--ink); font-weight: 700; }
+dialog.rv-sheet { width: 100%; max-width: 40rem; margin: 0 auto auto; padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: 400 16px/1.45 var(--font);
+  max-height: 90vh; overflow-y: auto; }
+dialog.rv-sheet::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); }
+.rv-sheet .rv-where { margin: 0 0 .4rem; font-weight: 700; }
+.rv-sheet textarea { display: block; width: 100%; margin-top: .2rem; font: 16px/1.4 var(--font); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: .5rem; }
+.rv-export textarea { font: 16px/1.45 var(--mono); white-space: pre-wrap; }   /* 16px: a phone zooms on smaller fields */
+.rv-sheet .rv-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+/* the comment's box: small, not modal, so the bar and the page stay in reach; dragged by its head */
+.rv-panel { position: fixed; z-index: 60; width: min(30rem, calc(100vw - 20px)); background: var(--paper); border: 1px solid var(--ink);
+  color: var(--ink); font: 400 16px/1.45 var(--font); }
+.rv-panel[hidden] { display: none; }
+.rv-head { display: flex; align-items: center; min-height: 40px; font-size: .9rem; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.rv-head button { min-width: 40px; min-height: 40px; padding: 0 .6rem; font: inherit; color: var(--ink); background: transparent; border: 0; cursor: pointer; touch-action: none; }
+.rv-head [data-do="prev"], .rv-head [data-do="next"] { font-size: 1.3rem; }
+.rv-head button:disabled { color: var(--line); cursor: default; }
+.rv-head .rv-which, .rv-head .rv-whole { color: var(--muted); white-space: nowrap; }
+.rv-head .rv-whole { margin-left: .4rem; }
+.rv-head .rv-danger { margin-left: auto; color: var(--primary-text); }
+.rv-head [data-do="done"] { font-weight: 700; }
+.rv-panel .rv-note { border-width: 1px 0 0; min-height: 3.4rem; }
+.rv-panel .rv-note:focus { outline: 0; box-shadow: inset 3px 0 0 var(--secondary); }
+.rv-panel .rv-thumbs { padding: .5rem; }
+/* a screenshot, as large as the screen allows */
+dialog.rv-zoom { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; }
+dialog.rv-zoom[open] { display: flex; align-items: center; justify-content: center; }
+dialog.rv-zoom::backdrop { background: color-mix(in oklab, var(--ink) 88%, transparent); }
+dialog.rv-zoom .rv-copy-image { top: auto; right: auto; bottom: max(1rem, env(safe-area-inset-bottom, 0px)); padding: 0 1rem; font: 400 16px/1.2 var(--font); }
+dialog.rv-zoom .rv-copy-image[hidden] { display: none; }
+dialog.rv-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+dialog.rv-zoom button { position: fixed; top: max(.5rem, env(safe-area-inset-top, 0px)); right: .5rem; min-width: 44px; min-height: 44px;
+  font-size: 1.5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0; }
+.rv-thumb img { cursor: zoom-in; }
+dialog.rv-sheet[open] { animation: rv-down .2s ease-out; }
+@keyframes rv-down { from { transform: translateY(-100%); } }
+/* the note: an editable box, so a phone offers to paste a screenshot in it */
+.rv-note { min-height: 3.2rem; max-height: 9rem; overflow-y: auto; padding: .5rem; font: 16px/1.4 var(--font);
+  background: var(--paper); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-note:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.rv-note:focus { outline: 2px solid var(--secondary); outline-offset: -1px; }
+.rv-thumbs[hidden] { display: none; }
+.rv-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-thumb { position: relative; }
+.rv-thumb img { display: block; height: 4.5rem; width: auto; border: 1px solid var(--line); }
+.rv-thumb button { position: absolute; top: 0; right: 0; min-height: 32px; min-width: 32px; padding: 0; font-size: 1.1rem; }
+/* Talk (talk.js): the bar shows the last words heard, the language and Stop; a tap leaves a square one can see
+   through, with its number; a tap on it takes the tap back, a drag moves it */
+.rv-bar [hidden], .rv-bar:not(.rv-talking) .rv-heard, .rv-bar:not(.rv-talking) .rv-while { display: none; }
+.rv-bar.rv-talking > :not(.rv-heard):not(.rv-while):not([data-do="talk"]) { display: none; }
+.rv-bar.rv-talking { width: min(22rem, calc(100vw - 20px)); flex-wrap: nowrap; }
+.rv-bar .rv-heard { flex: 1; padding: .4rem 0 .4rem .7rem; line-height: 1.3; }
+.rv-bar.rv-deaf { border-width: 3px; border-color: var(--warning); }
+.rv-bar.rv-deaf .rv-heard { font-weight: 700; }
+.rv-bar .rv-ask { font-weight: 700; border-right: 1px solid var(--line); }
+dialog.rv-help { width: min(26rem, calc(100vw - 2rem)); margin: auto; border: 1px solid var(--ink); }
+dialog.rv-help h2 { margin: 0 0 .6rem; padding: 0; border: 0; font-size: 1.3rem; }
+dialog.rv-help p, dialog.rv-help ul { margin: 0 0 .8rem; }
+dialog.rv-help ul { padding-left: 1.2rem; }
+dialog.rv-help li { margin: 0 0 .4rem; }
+dialog.rv-help .rv-actions { align-items: center; justify-content: space-between; }
+.rv-bar .rv-stop { background: var(--ink); color: var(--paper); font-weight: 700; }
+body.rv-pointing { touch-action: manipulation; }
+.rv-dot { --tap: var(--primary, var(--primary-text)); position: absolute; z-index: 40; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  border: 2px solid color-mix(in oklab, var(--tap) 60%, transparent); background: color-mix(in oklab, var(--tap) 14%, transparent); }
+.rv-dot b { position: absolute; right: 0; top: 0; padding: 2px 3px; color: var(--tap); font: 700 11px/1 var(--font); }
+.rv-dot.rv-over { pointer-events: none; }
+body:not(.rv-on) .rv-dot { display: none; }
+body:not(.rv-pointing) .rv-dot, body:not(.rv-pointing) .rv-dot b { pointer-events: none; }   /* after Stop they only show what was tapped */
+.rv-dot.rv-over b { pointer-events: auto; }
+.rv-dot.rv-over b::after { content: ""; position: absolute; right: -14px; top: -14px; width: 36px; height: 36px; }   /* room for a finger */
+html[data-tema="quaderno"] mark.rv-mark { background: var(--highlight); box-shadow: 0 2px 0 var(--red-pen); }
+html[data-tema="quaderno"] mark.rv-mark.rv-current { background: var(--postit); box-shadow: 0 2px 0 var(--red-pen), 0 0 0 2px var(--red-pen); }

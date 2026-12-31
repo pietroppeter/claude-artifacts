@@ -83,25 +83,11 @@ proc renderBuilt(b: NbBlock): string =
   "<p class=\"built\"><span class=\"label\">This page was built by</span><span class=\"by\">" &
     esc(compilerName) & "</span><span>with nimiboth</span></p>\n"
 
-# The review mode is the repository's one copy, in shared/review (tabelline's): its script, and
-# the styles that review.nim keeps in a string (read from that file, so nothing is copied here).
-const
-  reviewJs = slurp("../../../shared/review/assets/review.js")
-  reviewNim = slurp("../../../shared/review/review.nim")
-
-proc reviewRules(): string =
-  ## the `reviewRules` CSS of shared/review/review.nim
-  let start = reviewNim.find("const reviewRules = \"\"\"")
-  if start < 0: return ""
-  let a = start + "const reviewRules = \"\"\"".len
-  let b = reviewNim.find("\"\"\"", a)
-  result = if b > a: reviewNim.substr(a, b - 1) else: ""
+# Only the settings of the review mode: tools/review.py puts in its styles, script and button after the build.
 proc renderReview(b: NbBlock): string =
   let r = NbReview(b)
-  "<p class=\"rv-enter\"><span class=\"rv-version\">Version " & $r.version & "</span></p>\n" &
-    "<div id=\"review\" hidden data-page=\"" & esc(r.page) & "\" data-version=\"" & $r.version &
-    "\" data-title=\"" & esc(r.title) & "\" data-source=\"" & esc(r.source) & "\" data-versions=\"\"></div>\n" &
-    "<script>\ndocument.addEventListener('DOMContentLoaded', function () {\n" & reviewJs & "});\n</script>\n"
+  "<p class=\"rv-enter\"></p>\n<div id=\"review\" hidden data-page=\"" & esc(r.page) & "\" data-title=\"" & esc(r.title) &
+    "\" data-source=\"" & esc(r.source) & "\" data-theme=\"page\"></div>\n"
 
 const
   fonts = "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n" &
@@ -111,7 +97,7 @@ const
 
 proc useSite*(doc: var Doc) =
   ## the page's blocks and theme (after nimiboth's)
-  doc.head.add fonts & "<style>\n" & styleCss & reviewRules() & "</style>\n"
+  doc.head.add fonts & "<style>\n" & styleCss & "</style>\n"
   doc.addRenderer("lede", renderLede)
   doc.addRenderer("tldr", renderTldr)
   doc.addRenderer("note", renderNote)

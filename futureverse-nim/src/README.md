@@ -16,5 +16,5 @@ when the page is built. A [nimib](https://github.com/pietroppeter/nimib) page; t
   `say`, `gauss`, `dice`, `registerTask`, `fvServe`, `availableCores`, the `futurize` and `transpiled` macros and `|>`.
 - `examples/tasks.nim`: the four tasks the page maps (registered for worker processes).
 - `lib/blocks.nim`: the page's blocks (prompt, notes, R code, steps, compile errors, sources); `lib/style.nim`: every colour and rule.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
 - Then run the post-build tools of AGENTS.md.

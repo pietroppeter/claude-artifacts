@@ -7,4 +7,4 @@ A [nimib](https://github.com/pietroppeter/nimib) page.
   (Nim 2.2 or 2.4, `libpcre` 8.x). Then run the post-build tools of the repository's AGENTS.md.
 - `lib/`: blocks, style and table of contents, from nim-array-api's, restyled for the sea.
 - `hero.svg`: the drawing at the top.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

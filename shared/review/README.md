@@ -1,16 +1,26 @@
-# The review mode, shared
+# Bubble Star, the review mode, shared
 
-One copy of tabelline's review mode for every page of this repository that has a **✎ Review**
-button, so they all have the same version. It will move to nimib; until then it comes from
-[tabelline](https://github.com/pietroppeter/tabelline) (`docs/review.nim`, `docs/assets/review.js`),
-copied unchanged.
+One copy of [narry](https://github.com/pietroppeter/narry)'s review mode for every page of this repository, the index
+included. A reader opens it with the button at the bottom left, a speech bubble with a star (Pietro's name for it:
+Bubble Star), then selects text and comments, or talks, and exports it all as Markdown for a coding agent.
+narry's page [How to review a page](https://pietroppeter.github.io/narry/review-a-page/) explains it to a reader.
 
-- `review.nim`, `assets/review.js`: tabelline's, as they are at the commit in `VERSION`.
-- `stile.nim`: the one function `review.nim` imports from tabelline's `docs/stile.nim` (`scoped`).
-- `sync.sh`: copies all three again, from tabelline's `main` or a commit you give it.
+- `review.js`, `talk.js`, `review.css`, `icon.svg`: narry's, as they are at the commit in `VERSION`. Don't edit them:
+  change the review mode in narry, then take it again, which refreshes every page too:
 
-Don't edit these files: change the review mode in tabelline, then run the sync. A page uses it
-by putting this folder on its path in `src/config.nims` and calling `nbReview` after `nbInit`:
+  ```sh
+  python3 tools/review.py --sync            # narry's main; or: --sync <commit>
+  ```
+
+- `review.nim`: ours. `nbReview` for a nimib page: it only says which page this is.
+
+`tools/review.py` puts the styles, the settings and the two scripts in each page, so a page stays one file that works as
+an artifact and offline. `tools/backlink.py` puts the button beside the link to the index.
+
+A page needs nothing for it: its title, its folder and git give the settings. A page whose look defines the colours the
+review mode reads (`--paper`, `--ink`, `--surface`, `--line`, `--shade`, `--muted`, `--secondary`, `--secondary-soft`,
+`--primary-text`, `--neutral-1`, `--font`, `--mono`) says so with `nbReview`, or with `data-theme="page"` on an empty
+`<div id="review">`; any other page gets plain colours. In a nimib page:
 
 ```nim
 switch("path", thisDir() / ".." / ".." / "shared" / "review")   # config.nims
@@ -19,17 +29,9 @@ switch("path", thisDir() / ".." / ".." / "shared" / "review")   # config.nims
 ```nim
 import review
 nbInit
-nbReview(tversion = 1, tpage = "my-page", tsource = "my-page/src/index.nim")
+nbReview(tpage = "my-page", tsource = "my-page/src/index.nim")
 ```
 
-Pages that use it: `a-month-with-claude`, `nimconf-schedules`, `tabelline-forum-post`, `skill-issues`, `lemire-base64`, `nimony-evolution`, `tea-in-nim`, `futureverse-nim`, `faretto`, `conda-for-nim`, `moire`, `arrow-kosovel`, `marvdown-openparser`, `phone-code-editing`, `lean-in-nim`, `link-shortener`, `quaderno`, `sudoku-a-colori`, `scipy-sklearn-nim`, `nim-array-api`, `nature-of-code-nim`, `string-copy-hint`, `sportello`, `loglines-nim`, `snowflake-states`, `app-states-nim`, `narry-in-clay`, `clay-in-bloodshot`, `narwy`, `nimib-on-nimony` (its own
-nimiboth blocks read `review.js` and the styles of `review.nim` from here at compile time).
-
-## Updating it
-
-```sh
-sh shared/review/sync.sh            # or: sh shared/review/sync.sh <tabelline commit>
-```
-
-Then rebuild each page above (its `src/README.md` says how), run the post-build tools of
-AGENTS.md, and publish the pages that changed.
+The text a reader can comment on is the page's `<main>`, or the element with `data-review-root`. The line
+*Page revision N · edited D* goes under the `.lede` or the title, or where `nbVersion()` stands; N is how many commits
+of `main` changed the page's source.

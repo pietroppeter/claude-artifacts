@@ -18,5 +18,5 @@ type-checked NIF that [Nimony](https://github.com/nim-lang/nimony) writes. A
 - `examples/lanterna.nim`: the lighthouse, an ordinary Nim module (it compiles with Nimony too).
 - `lib/playground.nim`: the lighthouse in the page (`nim js`); `lib/build.nim`: build-time helpers;
   `lib/blocks.nim`: the page's blocks; `lib/style.nim`: every colour and rule.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
 - Then run the post-build tools of AGENTS.md.

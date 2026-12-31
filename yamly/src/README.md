@@ -11,4 +11,4 @@ matter and error messages, and what "finished" could mean. A [nimib](https://git
 - `compare/`: the same nine documents (`yamlcases.nim`) read by yamly, NimYAML and openparser
   (`run_*.nim`, outputs `*.tsv`), and three error messages each (`err_*.nim`, `err_*.txt`).
   The page reads the outputs; `VERSIONS` says which commits and how to run them again.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

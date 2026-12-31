@@ -15,4 +15,4 @@ Apache Arrow explained with the poems of Srečko Kosovel, in a [nimib](https://g
 - `poc/libkosovel.nim` + `poc/bridge.py`: a shared library exporting Arrow record batches, loaded by Python
   into pyarrow, Polars and DuckDB (run at build time, output in the page).
 - `lib/blocks.nim`, `lib/style.nim` (six themes after Slovenian illustrators, CSS only).
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

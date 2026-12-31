@@ -501,7 +501,7 @@ nbFile("nif/sample.nim")
 nbFile("run.sh")
 
 nbText """
-The review mode's script and styles come from this repository's `shared/review` (tabelline's
+The review mode's script and styles come from this repository's `shared/review` (narry's
 review mode), and are not shown here.
 """
 

@@ -19,4 +19,4 @@ of Lean 4 is C++, the Lean Kernel Arena, and what a port to Nim would look like,
 - `poc/widget.nim`: the playground, the front end and magro compiled to JavaScript.
 - `tools/census.nim`: line counts of a Lean 4 checkout into `data/census.json` (committed).
 - `lib/blocks.nim`, `lib/style.nim` (squared paper, the kernel's three verdicts as colours).
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).

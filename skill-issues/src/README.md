@@ -9,5 +9,5 @@ nimib people, made with [nimib](https://github.com/pietroppeter/nimib).
   and the loaders for the snapshots below; `lib/blocks.nim`: the custom blocks; `lib/style.nim`: every colour and rule.
 - `data/bauplan-seeds/`: the seed SKILL.md files of [BauplanLabs/skill-issues](https://github.com/BauplanLabs/skill-issues) (MIT, commit in `COMMIT`).
 - `data/pietro-skills/`: SKILL.md files and graded evals of [pietroppeter/skills](https://github.com/pietroppeter/skills) (commit in `COMMIT`).
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
 - `deps.sh`: fetches nimib and its dependencies at pinned commits into `deps/` (not committed).

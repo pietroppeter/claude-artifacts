@@ -12,7 +12,7 @@ page; tables by [tabelline](https://pietroppeter.github.io/tabelline/); files sh
 - `bench/nim/`: the Nim decoders (`b64scalar`, `b64avx2`, `b64avx512`, `simdutf` + `simdutf_wrap.cpp`), `bench.nim`, `test.nim`.
 - `data/`: raw result lines, ours (`results_cloud_run*.txt`) and Lemire's (`results_big4_run*.txt`), and the test output.
 - `lib/`: `data.nim` (reads the results), `blocks.nim` (notes, stats, bars), `style.nim` (every colour and rule).
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
 
 To rerun the benchmark: in `bench/`, `python3 gen.py`; build as in Lemire's `run.sh` (Zig 0.17.1:
 `pip install ziglang==0.17.1`, `python3 -m ziglang build-exe -O ReleaseFast -lc zig/main.zig -femit-bin=build/zigbench`);

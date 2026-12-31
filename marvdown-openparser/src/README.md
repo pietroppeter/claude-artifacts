@@ -21,5 +21,5 @@ them and who depends on them, downstream impact, effort and a plan. A
   organizations, read on 28 Nov 2026) and `dependents_outside.tsv` (GitHub code search, checked by hand).
 - `lib/blocks.nim`: the page's blocks (lede, notes, contents, chapters, scores, render cards);
   `lib/style.nim`: every colour and rule.
-- The review mode is tabelline's, from `shared/review/` at the root of the repository (`config.nims`).
+- The review mode is narry's, from `shared/review/` at the root of the repository (`config.nims`).
 - Then run the post-build tools of AGENTS.md.

@@ -14,7 +14,8 @@ Static pages made with Claude, served by GitHub Pages from `main` (root). No bui
   ```
   pip install pygments              # once
   python3 tools/codeblocks.py       # highlight every code block, make it scroll inside its box
-  python3 tools/backlink.py         # "← Claude artifacts" link + -webkit-text-size-adjust
+  python3 tools/backlink.py         # "← Claude artifacts" link, the review button + -webkit-text-size-adjust
+  python3 tools/review.py           # the review mode the button opens (needs the whole git history)
   node tools/phonecheck.js          # check code blocks at 390px; must print only ✓
   ```
   `backlink.py` adds the small link back to the index before `</body>`, plus `-webkit-text-size-adjust:100%` on `html`;
@@ -23,7 +24,8 @@ Static pages made with Claude, served by GitHub Pages from `main` (root). No bui
   Don't hand-edit or restyle the link inside a page: change `tools/backlink.py` and re-run it on all pages.
 - Keep the root `index.html` in its basic style: a card grid with one `<li>` per page (link to `<slug>/index.html`, not `<slug>/`, so branch previews and local files work too; `<time>`, short description `<p>`; the card clamps it to four lines), no per-page theming.
 - CI (`.github/workflows/check-pages.yml`) fails if any page lacks the current back-link, has an unhighlighted code block,
-  or is missing from `index.html` or `README.md`. Run `python3 tools/backlink.py --check && python3 tools/codeblocks.py --check` before pushing.
+  lacks the current review mode,
+  or is missing from `index.html` or `README.md`. Run `python3 tools/backlink.py --check && python3 tools/codeblocks.py --check && python3 tools/review.py --check` before pushing.
 - Pages here are public: check with Pietro before adding anything with personal or private data.
 
 ## Ideas and upstream debt
@@ -39,10 +41,11 @@ Two living pages, built by `python3 tools/lists.py` from `data/*.json`; CI fails
 ## Pull requests
 - Merge a page's pull request yourself when CI is green: Pietro reads the pages afterwards (his rule, 2026-12-31). Give him the live link.
 
-## Review mode
-- A page with a **✎ Review** button uses the one copy in `shared/review/` (tabelline's review mode, copied unchanged;
-  `shared/review/README.md` says how a page imports it). Don't copy it into a page or edit it here: change it in
-  tabelline, run `sh shared/review/sync.sh`, then rebuild every page listed in that README and republish them.
+## Review mode (Bubble Star)
+- Every page has narry's review mode, the index too, with its button at the bottom left (Pietro, 2026-12-31). `tools/review.py` puts it in after
+  a build: a page has nothing to do, except to hold its text in a `<main>`. `shared/review/README.md` says the rest.
+- Don't edit the copy in `shared/review/` nor what is in a page: change it in narry, then `python3 tools/review.py --sync`, which refreshes every page.
+- When an export (`format: nimib-review/6`) is pasted in a chat, `source` is the file to change.
 
 ## Sharing a page with Pietro
 - Every reply that delivers or updates a page links to it, rendered. Don't send only the PR.
