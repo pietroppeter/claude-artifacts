@@ -26,6 +26,19 @@ Static pages made with Claude, served by GitHub Pages from `main` (root). No bui
   or is missing from `index.html` or `README.md`. Run `python3 tools/backlink.py --check && python3 tools/codeblocks.py --check` before pushing.
 - Pages here are public: check with Pietro before adding anything with personal or private data.
 
+## Ideas and upstream debt
+Two living pages, built by `python3 tools/lists.py` from `data/*.json`; CI fails when a page is not what its data says. Never edit their HTML.
+- **Ideas** (`data/ideas.json`): an idea is written down when somebody has it, with who, when, why it came up, and what speaks for it
+  and against it. It does not start the work. One that starts leaves the list.
+- **Upstream debt** (`data/upstream.json`): a page that finds a fault in another project, works around something, or carries a piece that would be
+  better there adds an item, in the same pull request, with the files that show it. A small program that shows a fault and belongs to
+  no page goes in `data/upstream/`.
+- Nothing is sent to another project without Pietro: he chooses. Then the item becomes `sent`, with the link, and `landed` when it is in.
+- narry has its own page for what narry carries: an item is on one of the two, not on both.
+
+## Pull requests
+- Merge a page's pull request yourself when CI is green: Pietro reads the pages afterwards (his rule, 2026-12-31). Give him the live link.
+
 ## Review mode
 - A page with a **✎ Review** button uses the one copy in `shared/review/` (tabelline's review mode, copied unchanged;
   `shared/review/README.md` says how a page imports it). Don't copy it into a page or edit it here: change it in

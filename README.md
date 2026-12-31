@@ -5,6 +5,9 @@ https://pietroppeter.github.io/claude-artifacts/
 
 > AI disclosure: this project is mostly "vibed". Currently [level 7-8]([https://www.visidata.org/blog/2026/ai/#level-6%3A-bots-coded%2C-human-understands-mostly](https://www.visidata.org/blog/2026/ai/#level-8%3A-bots-planned%2C-human-approved)) on visidata AI scale. Level 7: Human specced, bots coded; Level 8: Bots planned, human approved
 
+Two pages are kept up to date: [ideas](https://pietroppeter.github.io/claude-artifacts/ideas/), what could be done next, and
+[upstream debt](https://pietroppeter.github.io/claude-artifacts/upstream/), what other projects could have from here.
+
 | Page | Date | Description |
 |---|---|---|
 | [narwy](https://pietroppeter.github.io/claude-artifacts/narwy/) | 2026-12-31 | narwy, a proof of concept: one dataframe interface for Nim after Narwhals (`src/lib/narwy.nim`), with bridges to nanuq and Datamancer and a backend of its own that runs in the page; three figures (`src/app/counter.nim`), random programs that compare the backends (`src/answers.nim`), speed; a nimib page with nimaki and tabelline |

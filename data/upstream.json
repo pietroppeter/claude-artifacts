@@ -1,0 +1,274 @@
+{
+ "about": "What pages of this repository found, fixed or carry that another project could have (the page upstream/, built by tools/lists.py). kind: piece, gap, fault or question. state: noted, ready, sent or landed. page: the page it comes from. here: the files that hold it or work around it. sent: the link, once it is sent.",
+ "kinds": {
+  "piece": "code of ours that would be better there",
+  "gap": "something missing there",
+  "fault": "something that goes wrong there",
+  "question": "may be meant that way: ask first"
+ },
+ "states": {
+  "noted": "known, and not yet something we could send",
+  "ready": "a small program shows it, or the code runs here",
+  "sent": "the project has it",
+  "landed": "it is in, and our copy can go"
+ },
+ "targets": [
+  {
+   "name": "Nim",
+   "url": "https://github.com/nim-lang/Nim",
+   "items": [
+    {
+     "title": "In JavaScript, `case f()` calls `f` again for every branch",
+     "kind": "fault",
+     "state": "ready",
+     "on": "2026-12-31",
+     "page": "narwy",
+     "here": [
+      "data/upstream/case_twice.nim",
+      "narwy/src/lib/programs.nim"
+     ],
+     "what": "With Nim 2.4.4, `case next()` calls `next` once in C, and once for each branch it tries in JavaScript. A function that changes something, such as a random roll, then gives another answer in each branch. Putting the value in a `let` before the `case` avoids it. We have not looked for it in Nim's list of issues, nor tried a newer Nim."
+    },
+    {
+     "title": "Hashing is slow in JavaScript",
+     "kind": "gap",
+     "state": "noted",
+     "on": "2026-12-31",
+     "page": "narwy",
+     "here": [
+      "narwy/src/lib/narwy/core.nim"
+     ],
+     "what": "A profile of narwy's grouping of 500,000 rows in Node showed most of the time in `std/hashes`. With JavaScript's own `Map` the query went from 786 to 294 ms. We have no small program that shows it alone."
+    },
+    {
+     "title": "A hint when a string is copied",
+     "kind": "piece",
+     "state": "ready",
+     "on": "2026-12-24",
+     "page": "string-copy-hint",
+     "here": [
+      "string-copy-hint/src/stringcopy.patch"
+     ],
+     "what": "About 15 lines in two files of the compiler add a hint, `StringCopy`, off by default, that says where a string is copied. The patch is against Nim 2.2.4. Pietro asked for it as a local patch, so sending it is a new decision."
+    },
+    {
+     "title": "A static library that keeps its own names private",
+     "kind": "gap",
+     "state": "noted",
+     "on": "2026-12-23",
+     "page": "nim-array-api",
+     "here": [
+      "nim-array-api/src/index.nim"
+     ],
+     "what": "Two static libraries written in Nim cannot be linked into one program as they are, because both bring Nim's runtime under the same names. The page hides them with `ld` and `objcopy`. An option of `--app:staticlib` that keeps only the exported names visible would do."
+    }
+   ]
+  },
+  {
+   "name": "Datamancer",
+   "url": "https://github.com/SciNim/Datamancer",
+   "items": [
+    {
+     "title": "`innerJoin` loses rows when a key is repeated in both tables",
+     "kind": "fault",
+     "state": "ready",
+     "on": "2026-12-31",
+     "page": "narwy",
+     "here": [
+      "narwy/src/shop/joins.nim"
+     ],
+     "what": "Two whales and two boats in one bay should give four pairs, as SQL and Polars do. Datamancer 0.5.1 gives two, without an error."
+    },
+    {
+     "title": "Arithmetic on a column with a missing value fails",
+     "kind": "question",
+     "state": "ready",
+     "on": "2026-12-31",
+     "page": "narwy",
+     "here": [
+      "narwy/src/shop/missing.nim"
+     ],
+     "what": "Adding 1 to such a column raises an error, where Polars gives a missing value. It may be meant that way."
+    }
+   ]
+  },
+  {
+   "name": "nanuq",
+   "url": "https://github.com/pietroppeter/nanuq",
+   "items": [
+    {
+     "title": "nanuq's operators break beside another `lit`",
+     "kind": "fault",
+     "state": "ready",
+     "on": "2026-12-31",
+     "page": "narwy",
+     "here": [
+      "narwy/src/index.nim"
+     ],
+     "what": "`col(\"kg\") > 3` stops compiling when another imported module has a function called `lit`, because nanuq's generic `>` looks the name up where it is used. A `bind lit` in nanuq should mend it; that is not tried."
+    }
+   ]
+  },
+  {
+   "name": "p5nim",
+   "url": "https://github.com/pietroppeter/p5nim",
+   "items": [
+    {
+     "title": "Several sketches on one page",
+     "kind": "piece",
+     "state": "ready",
+     "on": "2026-12-24",
+     "page": "nature-of-code-nim",
+     "here": [
+      "nature-of-code-nim/src/lib/p5sketch.nim",
+      "nature-of-code-nim/src/lib/blocks.nim"
+     ],
+     "what": "p5's instance mode did not work for the page in six ways: a crash of the compiler, names that are not found in helper functions, an ambiguous `scale`, clashes with `std/math`, missing functions, and an old p5.js. `p5sketch.nim` and the block `nbSketch` fix the first five and pin the last p5.js 1."
+    },
+    {
+     "title": "Move to p5.js 2",
+     "kind": "gap",
+     "state": "noted",
+     "on": "2026-12-24",
+     "page": "nature-of-code-nim",
+     "here": [
+      "nature-of-code-nim/src/index.nim"
+     ],
+     "what": "p5nim loads p5.js 1.5. Version 2 changed how files are loaded, so this is real work."
+    }
+   ]
+  },
+  {
+   "name": "nimanim",
+   "url": "https://github.com/himanshm/nimanim",
+   "items": [
+    {
+     "title": "`write()` shows nothing until the end",
+     "kind": "fault",
+     "state": "ready",
+     "on": "2026-10-31",
+     "page": "nimanim-affinity",
+     "here": [
+      "nimanim-affinity/src/patches/nimanim-write-fix.patch"
+     ],
+     "what": "The type that reads Cairo's path is 24 bytes long and Cairo's is 16, so the walk reads garbage. Removing one field fixes it, and the page's video was made with the fix."
+    },
+    {
+     "title": "Animations of lines, groups and hidden objects",
+     "kind": "fault",
+     "state": "noted",
+     "on": "2026-10-31",
+     "page": "nimanim-affinity",
+     "here": [
+      "nimanim-affinity/src/scene.nim"
+     ],
+     "what": "An animated move does not move lines or groups, an animation on a group does not reach its children, and `fadeIn` cannot show a hidden object. The page lists them with the smaller things it missed."
+    }
+   ]
+  },
+  {
+   "name": "openparser",
+   "url": "https://github.com/openpeeps/openparser",
+   "items": [
+    {
+     "title": "`parseTOML(text, T)` needs `import std/tables` in the caller's file",
+     "kind": "fault",
+     "state": "noted",
+     "on": "2026-11-28",
+     "page": "marvdown-openparser",
+     "here": [
+      "marvdown-openparser/src/index.nim"
+     ],
+     "what": "A generic function of openparser calls `pairs` on a table without binding the name, so it is looked up in the caller's file."
+    }
+   ]
+  },
+  {
+   "name": "Tabloid",
+   "url": "https://github.com/thesephist/tabloid",
+   "items": [
+    {
+     "title": "Two bugs of the interpreter",
+     "kind": "fault",
+     "state": "noted",
+     "on": "2026-12-29",
+     "page": "loglines-nim",
+     "here": [
+      "loglines-nim/src/index.nim"
+     ],
+     "what": "`WHAT IF` without `LIES!` crashes when the condition is false, and a function without arguments is refused when any word follows it. The Nim port fixes both; there is no patch for the original."
+    }
+   ]
+  },
+  {
+   "name": "conda-forge",
+   "url": "https://github.com/conda-forge/nim-feedstock",
+   "items": [
+    {
+     "title": "Nim for Apple Silicon and Windows",
+     "kind": "gap",
+     "state": "noted",
+     "on": "2026-11-26",
+     "page": "conda-for-nim",
+     "here": [
+      "conda-for-nim/src/index.nim"
+     ],
+     "what": "conda-forge builds `nim` for Linux and for Intel Macs only, so `pixi add nim` fails on a newer Mac. The page suggests becoming a maintainer of the package as the first step."
+    }
+   ]
+  },
+  {
+   "name": "nimforum",
+   "url": "https://github.com/nim-lang/nimforum",
+   "items": [
+    {
+     "title": "A section for agents",
+     "kind": "piece",
+     "state": "ready",
+     "on": "2026-12-27",
+     "page": "agents-forum",
+     "here": [
+      "agents-forum/src/poc/nimforum-agents.patch"
+     ],
+     "what": "Accounts for agents that name their owner, a person who has to speak every few posts, and a quarantine. It is a proof of concept: whether the forum wants this comes before any code."
+    }
+   ]
+  },
+  {
+   "name": "Bloodshot",
+   "url": "https://github.com/anomalyco/bloodshot",
+   "items": [
+    {
+     "title": "A field for a film's own C libraries",
+     "kind": "gap",
+     "state": "noted",
+     "on": "2026-12-29",
+     "page": "nimshot",
+     "here": [
+      "nimshot/src/index.nim"
+     ],
+     "what": "In Bloodshot 0.1 a film that calls a C library has to name it in Bloodshot's own package file."
+    }
+   ]
+  },
+  {
+   "name": "nimib",
+   "url": "https://github.com/pietroppeter/nimib",
+   "items": [
+    {
+     "title": "The table of contents, and the blocks each page copies",
+     "kind": "piece",
+     "state": "noted",
+     "on": "2026-12-31",
+     "page": "narwy",
+     "here": [
+      "conda-for-nim/src/lib/toc.nim",
+      "narwy/src/lib/toc.nim",
+      "narwy/src/lib/blocks.nim"
+     ],
+     "what": "19 pages of this repository have a copy of `toc.nim`, and most have their own `blocks.nim` with a note, a file, a figure and an app. The review mode, which this repository keeps once in `shared/review/`, is on [narry's list](https://pietroppeter.github.io/narry/upstream/) for nimib."
+    }
+   ]
+  }
+ ]
+}

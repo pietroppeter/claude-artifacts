@@ -1,0 +1,72 @@
+{
+ "about": "Ideas for this repository and its pages that are not started (the page ideas/, built by tools/lists.py). on: the day; by: who had it; page: the page it comes from, if any; why: why it came up; good and bad: what speaks for it and against it. An idea that starts leaves this file, and its page or pull request says the rest.",
+ "groups": [
+  {
+   "name": "The repository",
+   "items": [
+    {
+     "title": "Call it public-artifacts",
+     "on": "2026-12-31",
+     "by": "Pietro",
+     "what": "Rename the repository and the site from claude-artifacts to public-artifacts.",
+     "why": "Pietro will also publish pages made with other providers, not only with Claude.",
+     "good": "The name says what the pages are, and stays true whoever helped to make them.",
+     "bad": "GitHub forwards the old address of a repository, but not the old address of its site. So every link to a page, in narry, in tabelline, on the Nim forum, would stop working unless something stays at the old address. The link back at the foot of every page changes too, and each page should then say what it was made with."
+    },
+    {
+     "title": "Group the pages by subject",
+     "on": "2026-12-31",
+     "by": "Claude",
+     "what": "On the home page, a few groups or a filter in place of one list by date.",
+     "why": "The list has 49 pages, and the older ones are far down.",
+     "good": "A reader who comes for Nim, for agents or for tables finds their pages.",
+     "bad": "Every page needs a subject, and some have two. The rule of a basic home page would change."
+    },
+    {
+     "title": "One copy of the shared blocks",
+     "on": "2026-12-31",
+     "by": "Claude",
+     "what": "Move the table of contents and the common blocks into `shared/`, as the review mode is.",
+     "why": "19 pages have their own copy of `toc.nim`, and the copies are no longer all the same.",
+     "good": "A new page starts with less code, and a fix reaches every page that is built again.",
+     "bad": "A page built today and built again in a year may look different. If nimib takes these blocks, this work is done twice."
+    }
+   ]
+  },
+  {
+   "name": "From the pages",
+   "items": [
+    {
+     "title": "tabelline accepts any dataframe, through narwy",
+     "on": "2026-12-31",
+     "by": "Pietro and Claude",
+     "page": "narwy",
+     "what": "Give tabelline a Datamancer dataframe through narwy, as its first real user.",
+     "why": "Pietro chose authors of libraries as narwy's first users, and tabelline as the first of them. narwy gets a repository of its own later, perhaps.",
+     "good": "It shows whether the interface has what a library needs.",
+     "bad": "tabelline has no dependencies today, and narwy is still a proof of concept."
+    },
+    {
+     "title": "One command for a film: a nimshot program",
+     "on": "2026-12-29",
+     "by": "Claude",
+     "page": "nimshot",
+     "what": "A program in Nim that fetches Bloodshot at a fixed version, applies the patch, and builds and renders a film.",
+     "why": "Today a film needs a checkout of Bloodshot and a change to its package file.",
+     "good": "A film for narry or tabelline becomes something anybody can make again.",
+     "bad": "Bloodshot is at 0.1 and changes often, so the program needs upkeep."
+    },
+    {
+     "title": "The clay kit's core in Nim",
+     "on": "2026-12-29",
+     "by": "Claude",
+     "page": "narry-in-clay",
+     "what": "Sample a distance function and build its surface in Nim, in place of the kit's JavaScript.",
+     "why": "The page *narry, in clay* names it as its next step.",
+     "good": "The shapes become array code, which is what narry is for. *Clay, path-traced* already has a first version.",
+     "bad": "The kit works as it is."
+    }
+   ]
+  }
+ ]
+}
