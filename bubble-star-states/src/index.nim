@@ -63,9 +63,9 @@ For bubble star you could also review the app with bivio.
 nbTldr &"""
 - On an iPhone the bar can be in **{nowSpace.states.len} states**. I wrote {now.rules.len} rules that a reader may expect, and
   bivio found which ones break, with the shortest way to each.
-- This morning's version broke **{before.broken(beforeSpace)} of the {before.rules.len}**. Four were corrected during the review, all about *Talk*, and **{now.broken(nowSpace)} are left**.
-- **Three things outside the rules** also came up: a button that does not do what it says, comments on another page that nobody mentions, and a warning that can come too early.
-- Two of the open ones are limits of the iPhone. Most of the others need a few lines each: [what is left](#what-can-still-confuse-a-reader) says what I would do.
+- This morning's version broke **{before.broken(beforeSpace)} of the {before.rules.len}**. Four were corrected during the review, all about *Talk*, and three more after it. **{now.broken(nowSpace)} are left**.
+- **Three things outside the rules** also came up: a button that did not do what it says, comments on another page that nobody mentions, and a warning that could come too early. The first and the last are corrected.
+- Two of the open ones are limits of the iPhone. [The findings](#what-can-still-confuse-a-reader) say which are corrected, and what I would do about the others.
 """
 
 nbTocHere
@@ -79,7 +79,7 @@ written, what was already copied. A *move* changes the state. Some moves are the
 bivio starts from a closed review, makes every possible move, and goes on from each new state until there are no new ones. A *rule* is
 a sentence that should be true in every state. When it is not, bivio gives the shortest list of moves that breaks it.
 
-The rules are mine: they are what I think a reader expects. Here is what bivio says of [the version online now]({repo}/commit/a3e01ac), on an iPhone. Under each rule that breaks are the moves that break it.
+The rules are mine: they are what I think a reader expects. Here is what bivio says of [the corrected version]({repo}/commit/9884deb), on an iPhone. Under each rule that breaks are the moves that break it.
 """
 
 nbCode:
@@ -118,16 +118,16 @@ they are the first thing the talk points at.
 
 ## What can still confuse a reader
 
-The numbers are for answering: *take 1, 2 and 5*.
+Each finding is as it was at the time of the review. 1, 2, 5 and 8 are corrected since. 3, 4, 6 and 7 are open, and the numbers are for answering: *take 3 and 4*.
 
 ### 1. An empty comment can be exported
 
 Press *Note*, write nothing, press *Export*. An empty review is copied. If the page has *Send*, it opens a GitHub issue with no comments in it. Then *Clear* stays in the bar
 with nothing to clear.
 
-**What I would do:** show *Export* and *Send* only when a comment has text or a picture.
+**Corrected** in [pull request 17](https://github.com/pietroppeter/bubble-star/pull/17): *Export* and *Send* are there only when a comment has text or a picture.
 """
-nbFigure(picture("empty"), "Note, then Export, with an empty box: only *Clear* is left.")
+nbFigure(picture("empty"), "Before: Note, then Export, with an empty box. Only *Clear* is left.")
 
 nbText """
 ### 2. Nothing shows that there is a talk
@@ -135,9 +135,11 @@ nbText """
 The number in the bar counts comments and not talks. In a pause the bar says that the words are kept. After a reload, or on any other device after *Stop*, only the button *Export* is left as a sign. The reader
 cannot read the talk before exporting it, nor delete it: *Clear* appears only after an export, and it deletes everything.
 
-**What I would do:** count talks too, and let a press on the number open a talk as it opens a comment, with its words and *Delete*. This is the largest change of the list.
+**Corrected** in [pull request 17](https://github.com/pietroppeter/bubble-star/pull/17): the number counts talks too, and a press on it opens the comments and then the talks. A talk can be read there and deleted alone.
 """
-nbFigure(picture("after-reload"), "A talk is kept here. Only *Export* tells.")
+nbFigure(picture("after-reload"), "Before: a talk is kept here. Only *Export* tells.")
+
+nbFigure(picture("talk-now"), "Now: the number 1 is that talk, and a press on it opened the box.")
 
 nbText """
 ### 3. A second export repeats the first
@@ -148,7 +150,7 @@ Comments stay after an export, and the next export has the old ones and the new 
 
 ### 4. Delete does not ask
 
-*Clear* asks *Clear all?* before it deletes. *Delete*, on one comment, deletes at once, and there is no way back.
+*Clear* asks *Clear all?* before it deletes. *Delete*, on one comment, deletes at once, and there is no way back. It is the same for a talk, now that one can be deleted alone.
 
 **What I would do:** after *Delete*, show *Undo* in the bar for a few seconds.
 
@@ -157,9 +159,9 @@ Comments stay after an export, and the next export has the old ones and the new 
 When the browser has no room left, the number becomes a button that says *Storage full: export*. A press on it opens the first comment. If there is only a talk, nothing happens. bivio did not find this, because I left
 a full storage out of the description. I saw it in the code and then tried it.
 
-**What I would do:** make that button export.
+**Corrected** in [pull request 17](https://github.com/pietroppeter/bubble-star/pull/17): that button exports, and then the number is back.
 """
-nbFigure(picture("full"), "A full storage: two buttons speak of exporting, and only the second does it.")
+nbFigure(picture("full"), "Before: a full storage. Two buttons speak of exporting, and only the second does it.")
 
 nbText """
 ### 6. Comments on another page are not mentioned
@@ -180,9 +182,9 @@ nbText &"""
 
 On an iPhone, press *Talk*, say a few words, press *Pause* after about two seconds and then *Talk* again. Less than two seconds later the bar says *No words yet. If you are speaking, the microphone does
 not hear you.* The five seconds of silence that should come first are counted from the first *Talk*, not from the second. The comparison with the real program found it, in this morning's version,
-and it is there in the version online now too: I tried it.
+and the version of this review had it too: I tried it.
 
-**What I would do:** start the count again at each *Talk*.
+**Corrected** in [pull request 16](https://github.com/pietroppeter/bubble-star/pull/16): the count ends at *Pause* and starts again at *Talk*.
 
 ### Two limits of the iPhone
 
@@ -191,7 +193,7 @@ closed ([WebKit bug 321436](https://bugs.webkit.org/show_bug.cgi?id=321436)). Bu
 
 ## Try it
 
-This is the version of now, on an iPhone. Press the moves and look at the bar. Under *The rules*, **▶ the shortest way there** plays the moves that break one.
+This is the corrected version, on an iPhone. Press the moves and look at the bar. Under *The rules*, **▶ the shortest way there** plays the moves that break one.
 """
 
 nbRawHtml explorer("iphone", now)   # a figure of bivio's, filled in by app/explorer.nim
@@ -210,7 +212,7 @@ It was not right at first. The comparison corrected the description several time
 What this does not show:
 
 - The voice and the clock are stand-ins. Nothing was tried on a real iPhone. That a closed microphone leaves the phone deaf comes from Pietro's own test.
-- The description has at most two comments and one talk. It leaves out the window of the first visit, pictures in a comment, moving the bar, *Send*, and comments from an older version of the page.
+- The description has at most two comments and two talks. It leaves out the window of the first visit, pictures in a comment, moving the bar, *Send*, and comments from an older version of the page.
 - Time passes in a few fixed steps, such as *five seconds without a word*. So the eighth finding is not in the description.
 - A rule that nobody wrote is not checked. The fifth, sixth and eighth findings show it.
 
@@ -222,7 +224,7 @@ What this does not show:
 
 ## Sources
 
-- The description: `bubble-star-states/src/cases/bubble.nim`, from `src/review.js` and `src/talk.js` of [Bubble Star]({repo}) at commits [b155c3b]({repo}/commit/b155c3b) (this morning) and [a3e01ac]({repo}/commit/a3e01ac) (now). MIT, © Pietro Peterlongo.
+- The description: `bubble-star-states/src/cases/bubble.nim`, from `src/review.js` and `src/talk.js` of [Bubble Star]({repo}) at commits [b155c3b]({repo}/commit/b155c3b) (this morning) and [9884deb]({repo}/commit/9884deb) (now). The findings were made on [a3e01ac]({repo}/commit/a3e01ac). MIT, © Pietro Peterlongo.
 - The corrections: pull requests [13]({repo}/pull/13), [14]({repo}/pull/14) and [15]({repo}/pull/15).
 - [bivio]({bivioPage}), copied unchanged. The diagrams are drawn by [nimaki](https://github.com/pietroppeter/nimaki), the page is made with [nimib](https://github.com/pietroppeter/nimib).
 """
