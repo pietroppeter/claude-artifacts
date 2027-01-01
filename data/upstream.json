@@ -269,6 +269,45 @@
      "what": "19 pages of this repository have a copy of `toc.nim`, and most have their own `blocks.nim` with a note, a file, a figure and an app. The review mode, which this repository keeps once in `shared/review/`, is on [narry's list](https://pietroppeter.github.io/narry/upstream/) for nimib."
     }
    ]
+  },
+  {
+   "name": "Bubble Star",
+   "url": "https://github.com/pietroppeter/bubble-star",
+   "items": [
+    {
+     "title": "An empty comment can be exported",
+     "kind": "fault",
+     "state": "ready",
+     "on": "2027-01-01",
+     "page": "bubble-star-states",
+     "here": [
+      "bubble-star-states/src/cases/bubble.nim"
+     ],
+     "what": "*Note* and then *Export*, or *Send*, with nothing written copies or sends a review without comments, and leaves a *Clear* with nothing to clear. The page has this and the other findings of the review."
+    },
+    {
+     "title": "“Storage full: export” does not export",
+     "kind": "fault",
+     "state": "ready",
+     "on": "2027-01-01",
+     "page": "bubble-star-states",
+     "here": [
+      "bubble-star-states/src/index.nim"
+     ],
+     "what": "When the browser's storage is full, the button with this name opens the first comment, or does nothing when there is only a talk."
+    },
+    {
+     "title": "“No words yet” comes too early after a short pause",
+     "kind": "fault",
+     "state": "ready",
+     "on": "2027-01-01",
+     "page": "bubble-star-states",
+     "here": [
+      "bubble-star-states/src/index.nim"
+     ],
+     "what": "On an iPhone the five seconds of silence are counted from the first *Talk*, also when the reader paused and pressed *Talk* again. `watch` in `talk.js` starts a timer that *Pause* does not stop."
+    }
+   ]
   }
  ]
 }
