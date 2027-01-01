@@ -63978,6 +63978,17 @@ body.sv-mode-map .sv-l-edge { right: 0; }
 /* a page with a control of its own in the bottom corner (claude-artifacts' back link and review button): the pill goes above it */
 body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); }
 @media (max-width: 959px) { body.sv-mode-follow:not(.sv-mode-map):has(#ca-corner) .sv-l-pill { bottom: calc(44vh + 10px); } }
+
+/* ---- peek: one statement in a card, by hovering a block (mouse) or pressing and holding it (finger) */
+.sv-peek { position: fixed; z-index: 85; display: none; width: min(460px, calc(100vw - 16px)); max-height: 46vh; flex-direction: column;
+  background: var(--sv-bg); color: var(--sv-fg); font: 13px/1.4 var(--sv-sans); border: 1px solid var(--sv-line);
+  border-top: 3px solid var(--sv-k); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.18); overflow: hidden; }
+.sv-peek.sv-show { display: flex; animation: sv-in .14s ease-out; }
+.sv-peek .sv-body { overflow: auto; -webkit-overflow-scrolling: touch; }
+.sv-peek .sv-codebox + .sv-codebox { border-top: 1px dashed var(--sv-line); }
+.sv-peek .sv-more { flex: none; }
+.sv-peeked { outline: 2px solid color-mix(in srgb, var(--sv-k, var(--sv-text)) 55%, transparent); outline-offset: 4px; border-radius: 2px; }
+.sv-pressing, .sv-pressing * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
 </style>
 <script>// sourceview.js: the source view of a nimib page. JavaScript, not Nim: it lives inside a browser and
 // only moves the page's own elements about (AGENTS.md: a tool is in JavaScript when it works in one).
@@ -63987,7 +63998,8 @@ body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { b
 // - a source panel above each statement's blocks (mode "source", or one statement at a time),
 // - the whole file beside the page, following the scroll (mode "follow"),
 // - the map of the page: every statement, its lines and what it made (mode "map"),
-// - the inspector: a block as nimib keeps it, as JSON.
+// - the inspector: a block as nimib keeps it, as JSON,
+// - a peek: one block's statement in a card, by hovering (mouse) or a long press (finger),
 // and one of several launchers, the control that is always in sight (pill, fab, edge, gutter, minimap).
 (function () {
   "use strict";
@@ -64233,6 +64245,7 @@ body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { b
   const modes = ["page", "source", "follow", "map"];
   let mode = "page", lastMode = "page";
   function setMode(m, quiet) {
+    unpeek();
     if (!modes.includes(m)) m = "page";
     if (m === "map") {
       if (!mapSheet) buildMap();
@@ -64374,6 +64387,111 @@ body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { b
     if (seg) goTo(cellOf.get(+seg.dataset.i), true);
   });
 
+  // ------------------------------------------------------------------ peek: hover on a computer, long press on a phone
+  // In page mode the page stays as it is, and one block at a time shows the statement that made it, in a
+  // card beside it. With a mouse: rest on a block. With a finger: press and hold it. Off while a review
+  // (Bubble Star) is open, because there a long press selects the text to comment on.
+  const ownerOf = new Map();
+  placed.forEach(c => c.nodes.forEach(n => ownerOf.set(n, c)));
+  function cellAt(target) {
+    for (let n = target; n && n !== document.body; n = n.parentNode) if (ownerOf.has(n)) return ownerOf.get(n);
+    return null;
+  }
+  const reviewing = () => !!document.querySelector(".rv-on, .bs-on");
+  const peekable = t => mode === "page" && !reviewing() && !t.closest("a, button, input, select, textarea, label, summary, .sv-peek, .sv-dock, [data-bubble-star], #ca-corner, .sv-lab");
+  let peekCard = null, peeked = null;
+  function peek(s, x, y) {
+    if (!peekCard) {
+      peekCard = el("div", "sv-peek");
+      peekCard.setAttribute("role", "dialog");
+      document.body.appendChild(peekCard);
+      peekCard.addEventListener("click", e => {
+        const chip = e.target.closest(".sv-chip[data-i]");
+        if (chip) { unpeek(); return inspect(byI.get(+chip.dataset.i), +chip.dataset.j); }
+        if (e.target.closest("[data-open]")) { const c = peeked; unpeek(); return keepPlace(() => setOpen(c, true)); }
+        if (e.target.closest(".sv-x")) unpeek();
+      });
+      peekCard.addEventListener("pointerenter", () => clearTimeout(hoverOut));
+      peekCard.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hoverOut = setTimeout(unpeek, 250); });
+    }
+    if (peeked) peeked.nodes.forEach(n => { n.classList.remove("sv-peeked"); n.style.removeProperty("--sv-k"); });
+    peeked = s;
+    s.nodes.forEach(n => { n.classList.add("sv-peeked"); n.style.setProperty("--sv-k", `var(--sv-${s.cat === "glue" ? "glue" : s.cat})`); });
+    const lines = s.first === s.last ? `L${s.first}` : `L${s.first}–${s.last}`;
+    peekCard.className = `sv-peek sv-c-${s.cat}`;
+    peekCard.innerHTML = `<div class="sv-bar"><span class="sv-lines">${lines}</span><span class="sv-head">${esc(s.head)}</span><span class="sv-to">→</span>${chips(s)}<span class="sv-sp"></span><button class="sv-x" title="close">×</button></div>
+      <div class="sv-body">${s.members.map(codeBox).join("")}</div>
+      <button class="sv-more" data-open>open in place</button>`;
+    peekCard.style.visibility = "hidden";
+    peekCard.classList.add("sv-show");
+    // beside the block: under the finger or pointer if it fits, above it if not
+    const w = peekCard.offsetWidth, h = peekCard.offsetHeight, gap = 18;
+    const left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 8));
+    let top = y + gap;
+    if (top + h > innerHeight - 8) top = Math.max(8, y - gap - h);
+    peekCard.style.left = left + "px"; peekCard.style.top = top + "px";
+    peekCard.style.visibility = "";
+  }
+  function unpeek() {
+    clearTimeout(hoverOut); clearTimeout(hoverIn);
+    if (peeked) peeked.nodes.forEach(n => { n.classList.remove("sv-peeked"); n.style.removeProperty("--sv-k"); });
+    peeked = null;
+    if (peekCard) peekCard.classList.remove("sv-show");
+  }
+  // the mouse: rest on a block for a moment
+  let hoverIn = 0, hoverOut = 0;
+  // pointer events, not mouse events: after a tap a phone sends mouse events too, and they are no hover
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse" || e.target.closest(".sv-peek")) return;
+    const s = peekable(e.target) ? cellAt(e.target) : null;
+    clearTimeout(hoverIn);
+    if (s === peeked && s) { clearTimeout(hoverOut); return; }
+    if (!s) { if (peeked) { clearTimeout(hoverOut); hoverOut = setTimeout(unpeek, 250); } return; }
+    const x = e.clientX, y = e.clientY;
+    hoverIn = setTimeout(() => peek(s, x, y), peeked ? 120 : 450);
+  });
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || peeked || !hoverIn) return;
+    const s = cellAt(e.target);
+    if (!s) return;
+    const x = e.clientX, y = e.clientY;
+    clearTimeout(hoverIn); hoverIn = setTimeout(() => peek(s, x, y), 450);
+  }, { passive: true });
+  // the finger: press and hold; a move or a scroll is not a long press
+  let press = null;
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { press = null; return; }
+    if (peeked && !e.target.closest(".sv-peek")) unpeek();
+    const s = peekable(e.target) ? cellAt(e.target) : null;
+    if (!s) return;
+    const t = e.touches[0];
+    press = { s, x: t.clientX, y: t.clientY, done: false };
+    press.timer = setTimeout(() => {
+      if (!press) return;
+      press.done = true;
+      document.documentElement.classList.add("sv-pressing");
+      const sel = getSelection && getSelection(); if (sel) sel.removeAllRanges();
+      if (navigator.vibrate) navigator.vibrate(8);
+      peek(press.s, press.x, press.y);
+    }, 420);
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (!press || press.done) return;
+    const t = e.touches[0];
+    if (Math.hypot(t.clientX - press.x, t.clientY - press.y) > 10) { clearTimeout(press.timer); press = null; }
+  }, { passive: true });
+  function endPress(e) {
+    if (!press) return;
+    clearTimeout(press.timer);
+    if (press.done && e.cancelable) e.preventDefault();  // no click, no menu after a peek
+    press = null;
+    setTimeout(() => document.documentElement.classList.remove("sv-pressing"), 400);
+  }
+  document.addEventListener("touchend", endPress, { passive: false });
+  document.addEventListener("touchcancel", endPress);
+  document.addEventListener("contextmenu", e => { if (press && press.done) e.preventDefault(); });
+  addEventListener("scroll", () => { if (peeked && !press) unpeek(); }, { passive: true });
+
   // ------------------------------------------------------------------ events
   document.addEventListener("click", e => {
     const t = e.target;
@@ -64381,7 +64499,7 @@ body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { b
     if (dot) { const s = cellOf.get(+dot.dataset.i); keepPlace(() => setOpen(s, !(s.panel && s.panel.classList.contains("sv-open")))); return; }
     const chip = t.closest(".sv-src .sv-chip[data-i]");
     if (chip) return inspect(byI.get(+chip.dataset.i), +chip.dataset.j);
-    const more = t.closest(".sv-more");
+    const more = t.closest(".sv-src .sv-more");
     if (more) { const p = more.closest(".sv-src"); p.classList.toggle("sv-folded"); more.textContent = p.classList.contains("sv-folded") ? more.textContent.replace("hide", "show") : more.textContent.replace("show", "hide"); redraw(); return; }
     const x = t.closest(".sv-src .sv-x");
     if (x) { const s = cellOf.get(+x.closest(".sv-src").dataset.i); if (mode === "source") setMode("page"); else keepPlace(() => setOpen(s, false)); return; }
@@ -64398,6 +64516,7 @@ body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { b
     if (e.target.closest("input, textarea, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = { ".": "source", f: "follow", m: "map", Escape: "page" }[e.key];
     if (!k) return;
+    if (e.key === "Escape" && peeked) return unpeek();
     if (e.key === "Escape" && inspector && inspector.classList.contains("sv-show")) return inspector.classList.remove("sv-show");
     setMode(mode === k && k !== "page" ? "page" : k);
   });

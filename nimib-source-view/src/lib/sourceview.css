@@ -204,3 +204,14 @@ body.sv-mode-map .sv-l-edge { right: 0; }
 /* a page with a control of its own in the bottom corner (claude-artifacts' back link and review button): the pill goes above it */
 body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); }
 @media (max-width: 959px) { body.sv-mode-follow:not(.sv-mode-map):has(#ca-corner) .sv-l-pill { bottom: calc(44vh + 10px); } }
+
+/* ---- peek: one statement in a card, by hovering a block (mouse) or pressing and holding it (finger) */
+.sv-peek { position: fixed; z-index: 85; display: none; width: min(460px, calc(100vw - 16px)); max-height: 46vh; flex-direction: column;
+  background: var(--sv-bg); color: var(--sv-fg); font: 13px/1.4 var(--sv-sans); border: 1px solid var(--sv-line);
+  border-top: 3px solid var(--sv-k); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.18); overflow: hidden; }
+.sv-peek.sv-show { display: flex; animation: sv-in .14s ease-out; }
+.sv-peek .sv-body { overflow: auto; -webkit-overflow-scrolling: touch; }
+.sv-peek .sv-codebox + .sv-codebox { border-top: 1px dashed var(--sv-line); }
+.sv-peek .sv-more { flex: none; }
+.sv-peeked { outline: 2px solid color-mix(in srgb, var(--sv-k, var(--sv-text)) 55%, transparent); outline-offset: 4px; border-radius: 2px; }
+.sv-pressing, .sv-pressing * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }

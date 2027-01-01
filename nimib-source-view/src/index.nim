@@ -346,6 +346,12 @@ block the page uses, how many times. A filter keeps only the statements that mak
 the ones between. A tap takes the page there.
 
 Every chip of a statement opens the **inspector**: the block as nimib keeps it, as JSON.
+
+**Peek** needs no mode. In *Page*, rest the mouse on a block, or press and hold it with a finger:
+a card shows the statement that made it, with its lines and its blocks, and the block gets a frame
+in the statement's colour. *open in place* pins it to the page as *Source* would. A scroll, a tap
+elsewhere or Esc closes it. Links and buttons keep their own long press, and while the review is
+open peek is off, because there a long press selects the text you comment on.
 """
 
 nbSection "On a page it was not made for"
@@ -379,8 +385,6 @@ This is a view, not an editor, as asked. What would make it more:
    replace.
 3. **The source view in a book.** nimibook's pages are nimib pages: the launcher could sit beside
    the book's own controls.
-4. **Hover on a phone is a tap.** Long-press on any paragraph to peek at its statement, without
-   opening the view, is the one idea here not built.
 """
 
 nbSection "Sources"
