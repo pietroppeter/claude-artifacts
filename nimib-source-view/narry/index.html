@@ -63783,12 +63783,18 @@ main_u0__app();
   --sv-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     --sv-bg: #15181d; --sv-fg: #e6e4de; --sv-muted: #9aa1ab; --sv-line: #2c3139; --sv-panel: #1c2027;
     --sv-shadow: 0 6px 24px rgba(0, 0, 0, .5);
     --sv-text: #6f9dff; --sv-code: #f0a35a; --sv-other: #b48cf2; --sv-glue: #7b828c;
     --sv-kw: #f07fb7; --sv-str: #8fcf76; --sv-num: #f0a35a; --sv-com: #7b828c; --sv-bi: #6f9dff;
   }
+}
+:root[data-theme=dark] {
+    --sv-bg: #15181d; --sv-fg: #e6e4de; --sv-muted: #9aa1ab; --sv-line: #2c3139; --sv-panel: #1c2027;
+    --sv-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+    --sv-text: #6f9dff; --sv-code: #f0a35a; --sv-other: #b48cf2; --sv-glue: #7b828c;
+    --sv-kw: #f07fb7; --sv-str: #8fcf76; --sv-num: #f0a35a; --sv-com: #7b828c; --sv-bi: #6f9dff;
 }
 .sv-c-text { --sv-k: var(--sv-text); } .sv-c-code { --sv-k: var(--sv-code); }
 .sv-c-other { --sv-k: var(--sv-other); } .sv-c-glue { --sv-k: var(--sv-glue); }
@@ -63805,8 +63811,10 @@ body pre.sv-code > code { font: inherit; background: none; padding: 0; border: 0
 .sv-code .hljs-built_in, .sv-code .hljs-type, .sv-code .hljs-literal { color: var(--sv-bi); }
 
 /* ---- a source panel, in place above what its statement made */
-.sv-src { display: none; margin: 14px 0 6px; border: 1px solid var(--sv-line); border-left: 3px solid var(--sv-k);
-  background: var(--sv-bg); color: var(--sv-fg); font: 13px/1.4 var(--sv-sans); border-radius: 0 6px 6px 0; overflow: hidden; }
+.sv-src { display: none; position: relative; margin: 14px 0 6px; border: 1px solid var(--sv-line);
+  background: var(--sv-bg); color: var(--sv-fg); font: 13px/1.4 var(--sv-sans); border-radius: 6px; }
+.sv-src > .sv-bar:first-child { border-radius: 6px 6px 0 0; }
+.sv-src .sv-codebox:last-child, .sv-src .sv-body:last-child, .sv-src .sv-more { border-radius: 0 0 6px 6px; }
 .sv-src.sv-open { display: block; animation: sv-in .18s ease-out; }
 @keyframes sv-in { from { opacity: 0; transform: translateY(-4px); } }
 .sv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 5px 8px; border-bottom: 1px solid var(--sv-line); }
@@ -63825,12 +63833,17 @@ button.sv-chip:hover { border-color: var(--sv-k) !important; }
   border: 0; border-top: 1px solid var(--sv-line); padding: 5px 10px; cursor: pointer; }
 .sv-more { display: block; }
 .sv-src .sv-codebox + .sv-codebox { border-top: 1px dashed var(--sv-line); }
-.sv-src.sv-c-glue { border-style: dashed; border-left-style: solid; }
+.sv-src.sv-c-glue { border-style: dashed; }
 
 /* what a statement made, while its source is shown: a line in the margin of its colour */
-.sv-out { box-shadow: -11px 0 0 -9px var(--sv-k, var(--sv-glue)); }
+/* a rail in the left margin, apart from the page: one per open statement, from its source to the last thing it made
+   (drawn by the script as an element of its own, because a pre or a table that scrolls would clip a pseudo-element) */
+.sv-rail { position: absolute; width: 3px; border-radius: 2px; background: var(--sv-k); pointer-events: none; z-index: 1; }
+.sv-rail.sv-c-glue { background: repeating-linear-gradient(var(--sv-glue) 0 4px, transparent 4px 7px); }
+.sv-rail.sv-lit { width: 4px; }
+.sv-src { overflow: visible; } .sv-src .sv-codebox { overflow: hidden; }
 .sv-oc-text { --sv-k: var(--sv-text); } .sv-oc-code { --sv-k: var(--sv-code); } .sv-oc-other { --sv-k: var(--sv-other); }
-.sv-lit { box-shadow: -11px 0 0 -8px var(--sv-k) !important; background-image: linear-gradient(90deg, color-mix(in srgb, var(--sv-k) 7%, transparent), transparent 60%); }
+.sv-lit { background-image: linear-gradient(90deg, color-mix(in srgb, var(--sv-k) 7%, transparent), transparent 60%); }
 .sv-flash { animation: sv-flash 1.4s ease-out; }
 @keyframes sv-flash { 0%, 30% { outline: 2px solid var(--sv-k, var(--sv-text)); outline-offset: 3px; } 100% { outline: 2px solid transparent; outline-offset: 6px; } }
 
@@ -63962,6 +63975,9 @@ body[data-sv-launcher="minimap"] { padding-right: 18px; }
 body.sv-mode-map .sv-l-pill { bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; }
 body.sv-mode-map .sv-l-fab { bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); }
 body.sv-mode-map .sv-l-edge { right: 0; }
+/* a page with a control of its own in the bottom corner (claude-artifacts' back link and review button): the pill goes above it */
+body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); }
+@media (max-width: 959px) { body.sv-mode-follow:not(.sv-mode-map):has(#ca-corner) .sv-l-pill { bottom: calc(44vh + 10px); } }
 </style>
 <script>// sourceview.js: the source view of a nimib page. JavaScript, not Nim: it lives inside a browser and
 // only moves the page's own elements about (AGENTS.md: a tool is in JavaScript when it works in one).
@@ -64035,7 +64051,7 @@ body.sv-mode-map .sv-l-edge { right: 0; }
     return groups.map(g => `<button class="sv-chip" data-i="${s.i}" data-j="${g.ids[0]}" title="inspect">${esc(g.name)}${g.ids.length > 1 ? ` <b>×${g.ids.length}</b>` : ""}</button>`).join("");
   }
   function codeBox(s) {
-    return `<div class="sv-codebox"><pre class="sv-gut" aria-hidden="true">${numbers(s.first, s.last)}</pre><pre class="sv-code"><code>${s.html}</code></pre></div>`;
+    return `<div class="sv-codebox"><pre class="sv-gut" aria-hidden="true">${numbers(s.first, s.last)}</pre><pre class="sv-code"><code class="language-text">${s.html}</code></pre></div>`;
   }
   function flash(nodes) {
     nodes.forEach(n => { n.classList.remove("sv-flash"); void n.offsetWidth; n.classList.add("sv-flash"); });
@@ -64080,11 +64096,35 @@ body.sv-mode-map .sv-l-edge { right: 0; }
     s.panel = p;
     return p;
   }
+  // the rails: drawn in the statements' container, in its left margin
+  const rails = [];
+  function drawRails() {
+    rails.splice(0).forEach(r => r.remove());
+    for (const s of placed) {
+      const open = s.panel && s.panel.classList.contains("sv-open");
+      const lit = following === s && document.body.classList.contains("sv-mode-follow");
+      if (!open && !lit) continue;
+      const parts = [open ? s.panel : null, ...s.nodes].filter(n => n && n.offsetParent !== null);
+      if (!parts.length) continue;
+      const box = s.marker.parentNode;
+      if (getComputedStyle(box).position === "static") box.style.position = "relative";
+      const b = box.getBoundingClientRect();
+      const top = Math.min(...parts.map(n => n.getBoundingClientRect().top)) - b.top;
+      const bottom = Math.max(...parts.map(n => n.getBoundingClientRect().bottom)) - b.top;
+      const left = Math.min(...parts.map(n => n.getBoundingClientRect().left)) - b.left;
+      const r = el("div", `sv-rail sv-c-${s.cat}${lit ? " sv-lit" : ""}`);
+      r.style.top = (top + 1) + "px"; r.style.height = Math.max(0, bottom - top - 2) + "px"; r.style.left = (left - 15) + "px";
+      box.appendChild(r); rails.push(r);
+    }
+  }
+  let railTick = 0;
+  function redraw() { cancelAnimationFrame(railTick); railTick = requestAnimationFrame(drawRails); }
   function setOpen(s, open) {
     panelOf(s).classList.toggle("sv-open", open);
     s.nodes.forEach(n => n.classList.toggle("sv-out", open || document.body.classList.contains("sv-mode-source")));
     s.nodes.forEach(n => n.classList.toggle(`sv-oc-${s.cat}`, true));
     updateCount();
+    redraw();
   }
 
   // ------------------------------------------------------------------ the file, following the page
@@ -64094,7 +64134,7 @@ body.sv-mode-map .sv-l-edge { right: 0; }
     filePane.innerHTML = `<div class="sv-filebar"><b>${esc(data.file)}</b><span>${data.lines} lines · ${stmts.length} statements · ${totalBlocks} blocks</span><span class="sv-sp"></span><button class="sv-x" data-close>×</button></div>`;
     const body = el("div", "sv-filebody");
     let line = 1;
-    const gap = to => { if (to >= line) { const g = el("div", "sv-fgap"); g.innerHTML = `<pre class="sv-gut">${numbers(line, to)}</pre><pre class="sv-code"><code>${"\n".repeat(to - line)}</code></pre>`; body.appendChild(g); } };
+    const gap = to => { if (to >= line) { const g = el("div", "sv-fgap"); g.innerHTML = `<pre class="sv-gut">${numbers(line, to)}</pre><pre class="sv-code"><code class="language-text">${"\n".repeat(to - line)}</code></pre>`; body.appendChild(g); } };
     for (const s of stmts) {
       gap(s.first - 1);
       const g = el("div", `sv-fstmt sv-c-${s.cat}`);
@@ -64123,6 +64163,7 @@ body.sv-mode-map .sv-l-edge { right: 0; }
     const body = filePane.querySelector(".sv-filebody");
     body.scrollTo({ top: g.offsetTop - body.clientHeight * 0.25, behavior: "smooth" });
     placed.forEach(t => t.nodes.forEach(n => n.classList.toggle("sv-lit", t === s)));
+    redraw();
   }
 
   // ------------------------------------------------------------------ the map of the page
@@ -64217,6 +64258,7 @@ body.sv-mode-map .sv-l-edge { right: 0; }
     syncLaunchers();
     follow();
     paintMinimap();
+    redraw();
   }
   function goTo(s, open) {
     if (!s) return;
@@ -64340,7 +64382,7 @@ body.sv-mode-map .sv-l-edge { right: 0; }
     const chip = t.closest(".sv-src .sv-chip[data-i]");
     if (chip) return inspect(byI.get(+chip.dataset.i), +chip.dataset.j);
     const more = t.closest(".sv-more");
-    if (more) { const p = more.closest(".sv-src"); p.classList.toggle("sv-folded"); more.textContent = p.classList.contains("sv-folded") ? more.textContent.replace("hide", "show") : more.textContent.replace("show", "hide"); return; }
+    if (more) { const p = more.closest(".sv-src"); p.classList.toggle("sv-folded"); more.textContent = p.classList.contains("sv-folded") ? more.textContent.replace("hide", "show") : more.textContent.replace("show", "hide"); redraw(); return; }
     const x = t.closest(".sv-src .sv-x");
     if (x) { const s = cellOf.get(+x.closest(".sv-src").dataset.i); if (mode === "source") setMode("page"); else keepPlace(() => setOpen(s, false)); return; }
     const lines = t.closest(".sv-src .sv-lines");
@@ -64364,8 +64406,9 @@ body.sv-mode-map .sv-l-edge { right: 0; }
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => { ticking = false; follow(); minimapView(); });
   }, { passive: true });
-  addEventListener("resize", () => paintMinimap());
-  addEventListener("load", () => paintMinimap());
+  addEventListener("resize", () => { paintMinimap(); redraw(); });
+  addEventListener("load", () => { paintMinimap(); redraw(); });
+  if (window.ResizeObserver && placed[0]) new ResizeObserver(redraw).observe(placed[0].marker.parentNode);
 
   // ------------------------------------------------------------------ start
   const q = new URLSearchParams(location.search);
