@@ -61,6 +61,7 @@ await context.addInitScript(iphone => {
     if (/^(open|close) the review/.test(label)) click('[data-bubble-star]');
     else if (label === 'select some words') getSelection().selectAllChildren(document.querySelectorAll('main p')[3 + turn++ % 2]);
     else if (label === 'write in the box') { const n = document.querySelector('.bs-note'); n.textContent = 'a comment'; n.dispatchEvent(new Event('input')); }
+    else if (label === 'press the number, then ‹') { bar('next'); click('.bs-head [data-do="prev"]'); }
     else if (label === 'press Done' || label === 'press Delete') click(`.bs-head [data-do="${label.slice(6).toLowerCase()}"]`);
     else if (label === 'say something') voices.at(-1).hear('these are words');
     else if (/^five seconds/.test(label)) ms = 5500;

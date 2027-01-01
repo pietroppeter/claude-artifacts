@@ -1,7 +1,7 @@
 ## Bubble Star's review bar as a bivio machine: src/review.js and src/talk.js of pietroppeter/bubble-star at two commits of 1 January 2027, b155c3b
-## (`first`) and a3e01ac, with the drawing taken away and every field that decides what the bar shows kept. `bar` says what is in sight, word by word:
+## (`first`) and 9884deb, with the drawing taken away and every field that decides what the bar shows kept. `bar` says what is in sight, word by word:
 ## src/replay.mjs makes every move of this machine in the real Bubble Star and compares the two.
-## Small scope: at most two comments and one talk. Left out: the window of the first visit, screenshots, dragging, Send,
+## Small scope: at most two comments and two talks. Left out: the window of the first visit, screenshots, dragging, Send,
 ## comments of older revisions, and a browser whose storage is full.
 import std/strutils
 import ../lib/bivio
@@ -31,8 +31,8 @@ type
     jSelection = "the words you had selected were forgotten"
     jEmpty = "an empty review was copied"
     jTwice = "old comments were copied again with the new ones"
-    jDeleted = "a comment you wrote is gone for good"
-  Sheet* = enum shClosed = "closed", shEmpty = "open, empty", shWritten = "open, written"
+    jDeleted = "what you wrote or said is gone for good"
+  Sheet* = enum shClosed = "closed", shEmpty = "open, empty", shWritten = "open, written", shOlder = "open, a talk from before the reload", shTalk = "open, the talk that Talk goes on with"
   App* = object
     first*: bool        ## the version of the morning, b155c3b, with the button Mic on
     iphone*: bool       ## talk.js's HOLD: Stop leaves the microphone on
@@ -45,7 +45,7 @@ type
     saidWhy*: bool      ## the pause was explained once
     line*, told*: Line  ## the words in the bar; the ones that stay until OK
     words*: bool        ## this talk has words; a talk ends with Clear or with a reload
-    kept*: bool         ## the page keeps a talk with words in it
+    older*: int         ## talks kept from before a reload
     fresh*: int         ## comments written and not copied yet
     old*: int           ## comments written and already copied
     talkOld*, talkNew*: bool   ## the talk has words already copied; words not copied yet
@@ -56,7 +56,11 @@ type
     just*: Just
 
 func notes(a: App): int = a.fresh + a.old + ord(a.sheet == shEmpty)
-func something(a: App): bool = a.notes > 0 or a.kept
+func kept(a: App): bool = a.older > 0 or a.words             ## the page keeps a talk with words in it
+func something(a: App): bool =
+  (if a.first: a.notes else: a.fresh + a.old) > 0 or a.kept   # an empty comment was something
+func count(a: App): int =      ## the number in the bar
+  a.notes + (if a.first: 0 else: a.older + ord(a.words))
 func talking(a: App): bool = a.talk != tkNone
 func wordy(a: App): bool = a.talking or a.told != lnNone    ## the bar is only words, and Talk or Stop
 
@@ -79,7 +83,7 @@ func bar*(a: App): seq[string] =
   if a.iphone and not a.mic: result.add "EN"
   result.add word
   if a.iphone and a.first and a.mic: result.add "Mic on"
-  if a.notes > 0: result.add $a.notes
+  if a.count > 0: result.add $a.count
   if a.something: result.add "Export"
   if a.copied: result.add (if a.sure: "Clear all?" else: "Clear")
 
@@ -105,9 +109,7 @@ func finish(a: var App) =
     why = lnPaused
   if not a.iphone: a.mic = false
   if a.any: a.words = true
-  if a.words:
-    a.kept = true
-    a.copied = false
+  if a.words: a.copied = false
   a.told = (if problem: lnProblem else: why)
   a.any = false
   a.quiet = false
@@ -155,7 +157,7 @@ func moves(a: App): seq[Move[App]] =
       b.leave
     move("reload the page", you):
       if b.iphone and b.mic: b.deaf = true
-      if b.any: b.kept = true
+      if b.any or b.words: b.older = (if b.first: 1 else: b.older + 1)   # before, nothing counted them
       b.words = false
       b.mic = false
       b.closed = false
@@ -191,7 +193,7 @@ func moves(a: App): seq[Move[App]] =
             b.finish
             b.told = lnNone
             b.begin
-      else:
+      elif a.first or a.older < 2:
         move("press Talk", you):
           b.leave
           b.told = lnNone
@@ -200,7 +202,6 @@ func moves(a: App): seq[Move[App]] =
             if b.first: b.just = jSelection
             else:            # the words are the first thing the talk points at
               b.words = true
-              b.kept = true
               b.talkNew = true
               b.copied = false
           b.selected = false
@@ -214,12 +215,16 @@ func moves(a: App): seq[Move[App]] =
       move("press OK", you): b.told = lnNone; b.line = lnNone
     of "Mic on":
       move("press Mic on", you): b.release
-    of "1", "2":
+    of "1", "2", "3", "4":
       if a.sheet == shClosed:
         move("press the number", you):
-          b.sheet = shWritten
-          b.sheetOld = b.old > 0
+          b.sheet = (if b.notes > 0: shWritten elif b.older > 0: shOlder else: shTalk)
+          b.sheetOld = b.sheet == shWritten and b.old > 0
           b.sure = false
+        if not a.first and a.kept and a.count > 1:
+          move("press the number, then ‹", you):      # from the first to the last, which is a talk
+            b.sheet = (if b.words: shTalk else: shOlder)
+            b.sure = false
     of "Export":
       move("press Export", you):
         b.leave
@@ -239,7 +244,7 @@ func moves(a: App): seq[Move[App]] =
         b.leave
         b.fresh = 0
         b.old = 0
-        b.kept = false
+        b.older = 0
         b.words = false
         b.talkOld = false
         b.talkNew = false
@@ -257,6 +262,12 @@ func moves(a: App): seq[Move[App]] =
       if b.sheet == shWritten:
         b.just = jDeleted
         if b.sheetOld: dec b.old else: dec b.fresh
+      elif b.sheet in {shOlder, shTalk}:
+        b.just = jDeleted
+        if b.sheet == shTalk: b.words = false else: dec b.older
+        if not b.kept:
+          b.talkOld = false
+          b.talkNew = false
       b.sheet = shClosed
       b.sheetOld = false
       b.copied = false
@@ -306,7 +317,7 @@ func rules(iphone: bool): seq[Rule[App]] =
     rule("You can change the language", "From every state, EN can be reached on a phone that still hears.", canStill, "EN" in a.bar and not a.deaf)
   rule("Selected words are not forgotten", "No button drops a selection without using it.", always, a.just != jSelection)
   rule("The bar shows all that Export copies", "When a talk is kept, something in the bar says so, as the number does for comments.", always,
-    "Export" notin a.bar or not a.kept)
+    "Export" notin a.bar or not a.kept or not a.first and $a.count in a.bar)
   rule("No empty review is copied", "Export is there only when it has something to copy.", always, a.just != jEmpty)
   rule("Clear has something to clear", "Clear is in the bar only while there are comments or a talk.", always, "Clear" notin a.bar or a.something)
   rule("Each comment is sent once", "A new export doesn't repeat the comments of the one before.", always, a.just != jTwice)
@@ -343,7 +354,7 @@ func views(iphone: bool): seq[View[App]] =
     else: "Never used")
   result.add View[App](name: "what Export would copy", see: func (a: App): string =
     let n = a.fresh + a.old
-    if n == 0 and not a.kept: (if a.sheet == shEmpty: "An empty comment" else: "Nothing")
+    if n == 0 and not a.kept: (if a.sheet == shEmpty and a.first: "An empty comment" else: "Nothing")
     elif n == 0: "A talk"
     elif a.kept: "Comments and a talk"
     else: "Comments")
