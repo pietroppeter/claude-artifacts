@@ -71,7 +71,7 @@ newNbBlock(NbLab):
   toHtml:
     # the buttons are read by the source view's script (lib/sourceview.js): data-launcher, data-mode
     """<div class="lab sv-lab"><div class="label">The launcher</div><div class="row">
-<button data-launcher="pill">pill</button><button data-launcher="fab">round button</button>
+<button data-launcher="header">header row</button><button data-launcher="pill">pill</button><button data-launcher="fab">round button</button>
 <button data-launcher="edge">edge tab</button><button data-launcher="gutter">gutter dots</button>
 <button data-launcher="minimap">minimap</button></div><p class="about" data-launcher-about></p>
 <div class="label">The mode</div><div class="row"><button data-mode="page">page</button>
@@ -103,9 +103,9 @@ nb.add newNbTitle(title = "The page, inside out",
   lede = "A source view for nimib pages: every block in place with the Nim that made it, the code between the blocks, the whole file beside the page, and a map of it all.")
 
 nbCallout "try", "Try it first", """
-Press **Source** in the pill at the bottom of the screen, or the eye in the header. Every statement of this page's Nim file
-appears above what it made. Then try **Follow** (the file beside the page, following your scroll)
-and **Map** (the structure of the whole page). On a keyboard: <span class="kbd">.</span> source,
+Tap the eye in the header, at the top right. Every statement of this page's Nim file
+appears above what it made, and a row opens under the eye. Then try **Follow** (the file beside the page, following your scroll)
+and **Map** (the structure of the whole page), and **?** says it all again. On a keyboard: <span class="kbd">.</span> source,
 <span class="kbd">f</span> follow, <span class="kbd">m</span> map, <span class="kbd">Esc</span> back to the page.
 """
 
@@ -165,7 +165,7 @@ nbCode:
 
 nbText: """
 That count is rough on purpose: it misses the `for` above and the `nb.add` calls, and it would
-count a line of a string that starts with `nb`. The map (**Map** in the pill) counts properly,
+count a line of a string that starts with `nb`. The map (**Map**, under the eye) counts properly,
 because it counts blocks, not lines: it knows which statement made each one.
 """
 
@@ -211,6 +211,7 @@ type Launcher = object
   launcher, where, reach, says: string
 
 let launcherRows = @[
+  Launcher(launcher: "header row", where: "header, under the eye", reach: "top, one tap to open", says: "the mode, while the source shows"),
   Launcher(launcher: "pill", where: "bottom, centre", reach: "thumb", says: "the mode, always"),
   Launcher(launcher: "round button", where: "bottom, right", reach: "thumb", says: "source on or off"),
   Launcher(launcher: "edge tab", where: "right edge", reach: "thumb", says: "the mode, sideways"),
@@ -218,7 +219,7 @@ let launcherRows = @[
   Launcher(launcher: "minimap", where: "right edge, full height", reach: "thumb", says: "where you are in the file")]
 
 let launcherTable = tabella(launcherRows):
-  tabHeader("The five launchers", "what each puts in sight, and where")
+  tabHeader("The six launchers", "what each puts in sight, and where")
   colsLabel {"launcher": "launcher", "where": "where", "reach": "reach", "says": "what it says"}
   optCssTheme()
 nbTable launcherTable
@@ -310,21 +311,25 @@ nbCallout "how", "Why not ask nimib?", """
 nimib already reads the source of each `nbCode` by its lines (that is how it shows the code as
 written). It does not keep the lines of the other blocks, nor the statements that make none. If
 every block remembered the lines that made it, no macro would be needed and every nimib page would
-have this view for free. That is the change this page would propose to nimib (section 7).
+have this view for free. That is the change this page would propose to nimib (section 8).
 """
 
 nbSection "The launchers"
 
 nbText: """
-The view needs a control that is always in sight, and there are many ways to draw one. Five are
-built; pick one here and it replaces the pill at once (the page remembers your choice):
+The view needs a control that is always in sight, and there are many ways to draw one. Six are
+built; pick one here and it replaces the header row at once (the page remembers your choice):
 """
 
 nb.add newNbLab()
 
 nbText: """
+- **Header row**: the eye, and nothing else, while you read. Open, the header grows a row above
+  its line, with *Source*, *Follow*, *Map* and a **?** that explains them. Nothing covers the
+  page, and the control is where a reader looks for the page's tools. The default, since
+  Pietro's review: the pill came first.
 - **Pill**: the four modes at the bottom, in reach of a thumb, with the one in use filled. It says
-  where you are and takes one tap to change. The default.
+  where you are and takes one tap to change, and it is always over the text.
 - **Round button**: one tap shows the source; the small arrow above it opens the other modes. The
   least in the way, and the slowest to reach *Follow* and *Map*.
 - **Edge tab**: three bookmarks on the right edge, written sideways. Always there, never over the
@@ -338,8 +343,8 @@ nbText: """
 """
 
 nbCallout "ask", "My pick", """
-The pill for the modes and the minimap for the structure. They could live together: the minimap is
-the one launcher that tells you something before you press it.
+The header row for the modes and the minimap for the structure. They could live together: the
+minimap is the one launcher that tells you something before you press it.
 """
 
 nbSection "The four modes"
@@ -384,6 +389,71 @@ nbCallout "how", "What it took", """
 Nothing in the post. The driver has to sit beside the notebook (`docs/devlog/svmandel.nim`), because
 a notebook's imports are found from the file that compiles it; and the page is built with
 `-d:singleFile` so that it works as one file.
+"""
+
+nbSection "What it costs"
+
+# the numbers of this section: data/cost.json, written by cost.nim (it builds cost/tiny.nim twice and reads
+# the built pages); each piece gzipped alone (gzip -9), which is what a server sends
+let cost = parseFile("data/cost.json")
+proc kb(n: JsonNode): string = formatFloat(n.getInt.float / 1000, ffDecimal, 1) & " KB"
+proc secs(n: JsonNode): string = formatFloat(n.getFloat, ffDecimal, 1) & " s"
+let (tiny, art, nar) = (cost["tiny"], cost["article"], cost["narry"])
+let fixedGz = tiny["jsGz"].getInt + tiny["cssGz"].getInt
+let times = int(tiny["pageGz"].getInt.float / tiny["plainGz"].getInt.float + 0.5)
+let dumpShare = int(100 * art["dumpsGz"].getInt / (art["stmtsGz"].getInt + art["dumpsGz"].getInt))
+
+nbText &"""
+The view is paid in bytes, not in time. Every page carries one script and one style, the same on every
+page: **{kb(tiny["jsGz"])}** and **{kb(tiny["cssGz"])}** gzipped, about {fixedGz div 1000} KB together. Then comes
+the source map, which grows with the file: **{kb(art["dataGz"])}** for this page's {cost["lines"]["article"]} lines,
+{kb(nar["dataGz"])} for the narry post, {kb(tiny["dataGz"])} for a page of three blocks. The markers
+are a few bytes each ({art["markers"]} on this page).
+"""
+
+type CostRow = object
+  page, nimib, view, share: string
+
+let costRows = @[
+  CostRow(page: &"a small page, {cost[\"lines\"][\"tiny\"]} lines (cost/tiny.nim)", nimib: kb(tiny["plainGz"]),
+    view: kb(tiny["viewGz"]), share: &"{int(100 * tiny[\"viewGz\"].getInt / tiny[\"pageGz\"].getInt)} %"),
+  CostRow(page: &"this page, {cost[\"lines\"][\"article\"]} lines", nimib: kb(%(art["pageGz"].getInt - art["viewGz"].getInt)) & " (about)",
+    view: kb(art["viewGz"]), share: &"{int(100 * art[\"viewGz\"].getInt / art[\"pageGz\"].getInt)} %"),
+  CostRow(page: "narry's Mandelbrot post", nimib: kb(%(nar["pageGz"].getInt - nar["viewGz"].getInt)) & " (about)",
+    view: kb(nar["viewGz"]), share: &"{int(100 * nar[\"viewGz\"].getInt / nar[\"pageGz\"].getInt)} %")]
+
+let costTable = tabella(costRows):
+  tabHeader("What the source view weighs", "gzipped; the page without the view is the whole page less the view's pieces, except for the small page, built both ways")
+  colsLabel {"page": "page", "nimib": "without the view", "view": "the view", "share": "of the whole page"}
+  optCssTheme()
+nbTable costTable
+
+nbText &"""
+In time it costs nothing that can be measured. Compiled from scratch and run, the small page takes
+{secs(tiny["buildPlain"])} as nimib makes it and {secs(tiny["buildWatched"])} watched; this page
+{secs(cost["build"]["articlePlain"])} and {secs(cost["build"]["articleWatched"])} (Nim {cost["nim"].getStr}, in the cloud
+sandbox that builds these pages, {cost["measured"].getStr}). The differences go either way from one run to the next:
+the macro only adds two counts around each statement, and nimib already kept the source.
+
+**If nimib did this by default**, as it is now, a small page would weigh {times} times
+what it weighs today: the fixed {fixedGz div 1000} KB are the problem, not the map. Three changes would make it cheap:
+
+1. **The script and the style in one file** beside the pages, or where nimib already takes highlight.js
+   from. A reader's browser fetches it once for a whole site; a page carries only a link.
+2. **The source map fetched when the eye is first tapped**, as a file beside the page. A reader who
+   never opens the source pays nothing, and every page pays one link and its markers.
+3. **The blocks for the inspector on request**: they are {dumpShare} % of this page's map.
+
+The price is that a page is no longer one file: a claude.ai artifact, a page sent by mail, a page read
+offline want everything inside, as these pages have it. So the default in nimib would be the light
+one, with the view outside the page, and everything inline as an option, as narry's `-d:singleFile`
+already does for its own scripts. With blocks that remember their lines (section 8), the macro would go too.
+"""
+
+nbCallout "ask", "My pick", &"""
+In nimib, on by default in the light form (a link, a lazy map, no inspector unless asked); inline,
+as here, with an option. In the pages of Nim Go Wild, inline, as now: {kb(art["viewGz"])} gzipped for a
+page that explains itself is a price worth paying.
 """
 
 nbSection "What could come next"

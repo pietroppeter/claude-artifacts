@@ -1,0 +1,61 @@
+{
+  "tiny": {
+    "stmtsGz": 543,
+    "dumpsGz": 201,
+    "page": 65005,
+    "pageGz": 17825,
+    "data": 1789,
+    "dataGz": 680,
+    "css": 21949,
+    "cssGz": 5369,
+    "js": 37002,
+    "jsGz": 10614,
+    "view": 60740,
+    "viewGz": 16232,
+    "markers": 7,
+    "plain": 4190,
+    "plainGz": 1734,
+    "buildPlain": 8.966,
+    "buildWatched": 8.777
+  },
+  "article": {
+    "stmtsGz": 11016,
+    "dumpsGz": 7863,
+    "page": 276038,
+    "pageGz": 59972,
+    "data": 74230,
+    "dataGz": 14654,
+    "css": 21949,
+    "cssGz": 5369,
+    "js": 37002,
+    "jsGz": 10614,
+    "view": 133181,
+    "viewGz": 29783,
+    "markers": 87
+  },
+  "narry": {
+    "stmtsGz": 12809,
+    "dumpsGz": 9579,
+    "page": 3848134,
+    "pageGz": 626124,
+    "data": 76989,
+    "dataGz": 21090,
+    "css": 21948,
+    "cssGz": 5369,
+    "js": 36991,
+    "jsGz": 10616,
+    "view": 135928,
+    "viewGz": 36552,
+    "markers": 55
+  },
+  "lines": {
+    "tiny": 14,
+    "article": 446
+  },
+  "build": {
+    "articlePlain": 46.19,
+    "articleWatched": 46.95
+  },
+  "nim": "2.4.5",
+  "measured": "2027-01-01"
+}
