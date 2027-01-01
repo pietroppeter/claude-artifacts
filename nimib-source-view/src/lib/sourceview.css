@@ -202,8 +202,8 @@ body.sv-mode-map .sv-l-pill { bottom: max(14px, env(safe-area-inset-bottom)); le
 body.sv-mode-map .sv-l-fab { bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); }
 body.sv-mode-map .sv-l-edge { right: 0; }
 /* a page with a control of its own in the bottom corner (claude-artifacts' back link and review button): the pill goes above it */
-body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); }
-@media (max-width: 959px) { body.sv-mode-follow:not(.sv-mode-map):has(#ca-corner) .sv-l-pill { bottom: calc(44vh + 10px); } }
+body.rv-on .sv-l-pill, .bs-on .sv-l-pill, body:has(#ca-review:not([hidden])) .sv-l-pill, body.sv-mode-map:has(#ca-review:not([hidden])) .sv-l-pill { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 52px); }
+@media (max-width: 959px) { body.sv-mode-follow:not(.sv-mode-map):has(#ca-review:not([hidden])) .sv-l-pill { bottom: calc(44vh + 10px); } }
 
 /* ---- peek: one statement in a card, by hovering a block (mouse) or pressing and holding it (finger) */
 .sv-peek { position: fixed; z-index: 85; display: none; width: min(460px, calc(100vw - 16px)); max-height: 46vh; flex-direction: column;
@@ -215,3 +215,17 @@ body:has(#ca-corner) .sv-l-pill, body.sv-mode-map:has(#ca-corner) .sv-l-pill { b
 .sv-peek .sv-more { flex: none; }
 .sv-peeked { outline: 2px solid color-mix(in srgb, var(--sv-k, var(--sv-text)) 55%, transparent); outline-offset: 4px; border-radius: 2px; }
 .sv-pressing, .sv-pressing * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+
+/* ---- the icon: an eye in angle brackets, closed while reading, open while the source shows (lib/icons.nim) */
+.sv-icon g { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sv-icon .a { stroke: var(--sv-code); } .sv-icon .f { fill: var(--sv-code); stroke: none; }
+.sv-icon .sv-eye-o, .sv-icon .sv-eye-x { transform-origin: 12px 12px; transition: transform .18s ease, opacity .18s ease; }
+.sv-icon .sv-eye-o { transform: scaleY(.05); opacity: 0; }
+.sv-icon.sv-eye-open .sv-eye-o { transform: none; opacity: 1; } .sv-icon.sv-eye-open .sv-eye-x { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .sv-icon .sv-eye-o, .sv-icon .sv-eye-x { transition: none; } }
+button.sv-eye { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px;
+  padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer; vertical-align: middle; }
+button.sv-eye .sv-icon { width: 1.45rem; height: 1.45rem; }
+.masthead button.sv-eye { color: var(--muted, inherit); margin-right: -.35rem; }
+.masthead button.sv-eye:hover { color: var(--ink, inherit); }
+@media print { button.sv-eye { display: none; } }

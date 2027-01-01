@@ -2,7 +2,7 @@
 ## source view gives to what a statement makes (text blue, code orange, other blocks violet,
 ## between blocks grey), so the page and its source view speak the same colours.
 ## Every CSS rule of the page is here; the page itself holds none.
-import std/json
+import std/[json, strutils]
 import nimib, nimib/themes
 
 const css* = """
@@ -17,7 +17,6 @@ const css* = """
   --text:#6f9dff; --code:#f0a35a; --other:#b48cf2; --glue:#7b828c; --link:#8fb2ff; }
 :root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 16px; }
 body { margin: 0 auto; max-width: 720px; padding: 18px 26px 120px; background: var(--paper); color: var(--ink);
   font: 17px/1.62 var(--serif); -webkit-text-size-adjust: 100%; }
 @media (max-width: 480px) { body { padding: 12px 22px 120px 26px; font-size: 16.5px; } }
@@ -65,6 +64,15 @@ footer { margin-top: 3em; } footer button { font: 12px var(--sans); }
 .lab button { font: 13px var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
 .lab button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .lab .about { color: var(--muted); min-height: 2.9em; margin: 4px 2px 0; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 1.2em 0; }
+.icons .ic { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font: 13px/1.4 var(--sans); }
+.icons .ic .pics { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 8px; color: var(--ink); }
+.icons .ic .two { display: flex; align-items: flex-end; gap: 6px; }
+.icons .ic b { display: block; font-size: 14px; }
+.icons .ic p { margin: 3px 0 0; color: var(--muted); }
+.icons .ic.picked { grid-column: 1 / -1; border-color: var(--ink); }
+.icons .ic.picked .pics { gap: 18px; }
+.icons .ic .st { font-size: 11.5px; color: var(--muted); text-align: center; }
 .lab .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 8px; }
 .counter { display: flex; align-items: center; gap: 12px; font: 15px var(--sans); }
 .counter button { font: 600 15px var(--sans); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
@@ -74,9 +82,25 @@ footer { margin-top: 3em; } footer button { font: 12px var(--sans); }
 .toc ol { margin: .2em 0; } .toc b { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .hbtn { background: none; border: 0; color: var(--muted); padding: 4px; cursor: pointer; }
 header .nb-box { min-height: 36px; }
+/* the header stays at the top of the screen; the corner of tools/backlink.py is not needed, the header has both */
+body > header { position: sticky; top: 0; z-index: 70; background: var(--paper); margin: -18px -26px 0; padding: 6px 26px 0;
+  padding-top: max(6px, env(safe-area-inset-top)); }
+@media (max-width: 480px) { body > header { margin: -12px -22px 0 -26px; padding-left: 26px; padding-right: 22px; } }
+body > header hr { margin: 6px 0 0; }
+html { scroll-padding-top: 64px; }
+header .back { color: var(--muted); text-decoration: none; white-space: nowrap; } header .back:hover { color: var(--ink); }
+header .tools { display: inline-flex; align-items: center; gap: 2px; }
+header .hbtn.review { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; }
+header .hbtn.review svg { width: 21px; height: 21px; }
+header .hbtn.review[hidden] { display: none; }
+header .hbtn.review[aria-pressed="true"] { color: var(--ink); }
+#ca-corner { display: none !important; }
+@media (max-width: 480px) { header .nb-box > span:nth-child(2) { display: none; } }
 .bs-line { margin: 0; }
 h2 .anchor, h3 .anchor { margin-left: .3em; color: var(--line); text-decoration: none; font-weight: 400; }
 """
+
+const bubbleIcon = staticRead("../../../shared/review/icon.svg").strip.replace("#000", "currentColor")
 
 proc useVetrino*(nb: var Nb) =
   ## nimib's default theme, with this page's style inlined and nothing loaded from elsewhere.
@@ -85,4 +109,9 @@ proc useVetrino*(nb: var Nb) =
   nb.doc.context["highlight"] = %""
   nb.doc.context["disableHighlightJs"] = %true
   nb.doc.context["favicon"] = %""
-  nb.backend.partials["header_right"] = proc (blk: JsonNode, nb: Nb): string {.noSideEffect.} = ""
+  # left: back to the index of the pages; right: the source view's eye, then Bubble Star. The review script
+  # (tools/review.py) takes the first [data-review-button] of the page, so this one, not the one in the corner.
+  nb.backend.partials["header_left"] = proc (blk: JsonNode, nb: Nb): string {.noSideEffect.} =
+    "<a class=\"back\" href=\"https://pietroppeter.github.io/claude-artifacts/\" title=\"All Claude artifacts\">&larr; Claude artifacts</a>"
+  nb.backend.partials["header_right"] = proc (blk: JsonNode, nb: Nb): string {.noSideEffect.} =
+    "<span class=\"tools\"><span data-sv-eye></span><button type=\"button\" class=\"hbtn review\" data-review-button hidden>" & bubbleIcon & "</button></span>"

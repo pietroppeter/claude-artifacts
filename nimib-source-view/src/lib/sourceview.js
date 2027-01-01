@@ -331,6 +331,7 @@
     document.querySelectorAll(".sv-dock [data-mode], .sv-lab [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
     document.querySelectorAll(".sv-dock [data-toggle]").forEach(b => b.classList.toggle("on", b.dataset.toggle === mode));
     updateCount();
+    syncEye();
   }
   dock.addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -394,6 +395,31 @@
     const seg = e.target.closest(".sv-seg");
     if (seg) goTo(cellOf.get(+seg.dataset.i), true);
   });
+
+  // ------------------------------------------------------------------ the eye in the header
+  // The icon of the source view (lib/icons.nim, "A"): closed while you read the page, open while its source
+  // shows. A tap switches between Page and Source. It goes where the page asks ([data-sv-eye]), else
+  // before narry's header tools, else at the end of the header.
+  const eyeSvg = `<svg class="sv-icon" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M4.5 7l-3 5 3 5M19.5 7l3 5-3 5"/><g class="sv-eye-o"><path d="M6.5 12Q12 5 17.5 12Q12 19 6.5 12z"/><circle class="f" cx="12" cy="12" r="1.8"/></g><g class="sv-eye-x"><path d="M6.5 11.5Q12 17 17.5 11.5"/><path d="M12 14.3v2.3M8.7 13.4l-1.1 2M15.3 13.4l1.1 2"/></g></g></svg>`;
+  const eye = el("button", "sv-eye", eyeSvg);
+  eye.type = "button";
+  (function placeEye() {
+    const slot = document.querySelector("[data-sv-eye]");
+    const tools = document.querySelector("header .masthead .tool");
+    const box = document.querySelector("header .nb-box > span:last-child");
+    if (slot) slot.appendChild(eye);
+    else if (tools) tools.parentNode.insertBefore(eye, tools);
+    else if (box) box.appendChild(eye);
+    else (document.querySelector("header") || document.body).appendChild(eye);
+  })();
+  eye.addEventListener("click", () => setMode(mode === "page" ? "source" : "page"));
+  function syncEye() {
+    const open = mode !== "page";
+    eye.querySelector("svg").classList.toggle("sv-eye-open", open);
+    eye.setAttribute("aria-pressed", open ? "true" : "false");
+    eye.title = open ? "Close the source (Esc)" : "Show the source (.)";
+    eye.setAttribute("aria-label", eye.title);
+  }
 
   // ------------------------------------------------------------------ peek: hover on a computer, long press on a phone
   // In page mode the page stays as it is, and one block at a time shows the statement that made it, in a
