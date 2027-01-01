@@ -69,7 +69,7 @@ newNbBlock(NbListing):
 newNbBlock(NbLab):
   toHtml:
     # the buttons are read by the source view's script (lib/sourceview.js): data-launcher, data-mode
-    """<div class="lab"><div class="label">The launcher</div><div class="row">
+    """<div class="lab sv-lab"><div class="label">The launcher</div><div class="row">
 <button data-launcher="pill">pill</button><button data-launcher="fab">round button</button>
 <button data-launcher="edge">edge tab</button><button data-launcher="gutter">gutter dots</button>
 <button data-launcher="minimap">minimap</button></div><p class="about" data-launcher-about></p>
