@@ -8,6 +8,7 @@ import markdown
 import tabelline, tabelline/nimib as tabnimib
 import nimaki
 import style
+import icons
 
 nbInit(theme = useVetrino)
 nb.doc.context["title"] = %"The page, inside out"
@@ -76,6 +77,20 @@ newNbBlock(NbLab):
 <div class="label">The mode</div><div class="row"><button data-mode="page">page</button>
 <button data-mode="source">source</button><button data-mode="follow">follow</button><button data-mode="map">map</button></div></div>"""
 
+newNbBlock(NbIcons):
+  toHtml:
+    # the icons of lib/icons.nim: the one picked first, in both states, then the others
+    var h = "<div class=\"icons\">"
+    for k, ic in allIcons:
+      h.add (if k == 0: "<div class=\"ic picked\"><div class=\"pics\">" else: "<div class=\"ic\"><div class=\"pics\">")
+      if ic.closed.len > 0:
+        for open in [false, true]:
+          h.add "<div class=\"state\"><span class=\"two\">" & svgOf(ic, (if k == 0: 64 else: 48), open) & svgOf(ic, 20, open) & "</span><div class=\"st\">" & (if open: "open" else: "closed") & "</div></div>"
+      else:
+        h.add svgOf(ic, 56) & svgOf(ic, 20)
+      h.add &"</div><b>{ic.key}. {ic.name}</b><p>{ic.why}</p></div>"
+    h & "</div>"
+
 proc sliceOf(file, first, last: string): string =
   ## The lines of `file` from the one that holds `first` to the one that holds `last`.
   let lines = readFile(file).splitLines
@@ -88,7 +103,7 @@ nb.add newNbTitle(title = "The page, inside out",
   lede = "A source view for nimib pages: every block in place with the Nim that made it, the code between the blocks, the whole file beside the page, and a map of it all.")
 
 nbCallout "try", "Try it first", """
-Press **Source** in the pill at the bottom of the screen. Every statement of this page's Nim file
+Press **Source** in the pill at the bottom of the screen, or the eye in the header. Every statement of this page's Nim file
 appears above what it made. Then try **Follow** (the file beside the page, following your scroll)
 and **Map** (the structure of the whole page). On a keyboard: <span class="kbd">.</span> source,
 <span class="kbd">f</span> follow, <span class="kbd">m</span> map, <span class="kbd">Esc</span> back to the page.
@@ -385,6 +400,24 @@ This is a view, not an editor, as asked. What would make it more:
    replace.
 3. **The source view in a book.** nimibook's pages are nimib pages: the launcher could sit beside
    the book's own controls.
+"""
+
+nbSection "An icon for the source view"
+
+nbText: """
+To sit in a page's header, as a fourth tool beside the contents, Bubble Star and the repository, the
+view needs a small picture. We drew ten, and picked **A**: an eye in angle brackets, closed while you
+read the page and open while its source shows. It is in the header of this page and of the narry
+post: tap it to open the source, tap again to close it. Each is drawn on a 24 by 24 grid with one
+stroke width, large and at the size of a header tool:
+"""
+
+nb.add newNbIcons()
+
+nbText: """
+The first four are variations on the eye: in curly braces it is more like Nim, whose pragmas use
+them, and busier; with a star it joins Bubble Star's family, and the star is lost when small. The
+last six came first: they say more about the mode, and say it less clearly at 20 pixels.
 """
 
 nbSection "Sources"
