@@ -8,7 +8,8 @@
 // - the map of the page: every statement, its lines and what it made (mode "map"),
 // - the inspector: a block as nimib keeps it, as JSON,
 // - a peek: one block's statement in a card, by hovering (mouse) or a long press (finger),
-// and one of several launchers, the control that is always in sight (pill, fab, edge, gutter, minimap).
+// and one of several launchers, the control that is always in sight (a row in the header under the eye, pill, fab,
+// edge, gutter, minimap).
 (function () {
   "use strict";
   const dataEl = document.getElementById("sv-data");
@@ -293,23 +294,26 @@
 
   // ------------------------------------------------------------------ launchers
   const launchers = {
+    header: "A row in the page's header, under the eye: it opens with the eye, with the modes and a ? that explains them.",
     pill: "A pill at the bottom: the four modes, one tap each.",
     fab: "A round button: a tap shows the source, the small arrow the other modes.",
     edge: "A tab on the right edge, like a bookmark: source, follow, map.",
     gutter: "A dot beside every statement, as in a notebook's margin: one statement at a time.",
     minimap: "A strip on the right: the page as statements, coloured by what they make. Tap one.",
   };
-  let launcher = "pill";
+  let launcher = "header";
   const dock = el("div", "sv-dock");
   document.body.appendChild(dock);
-  const icons = { page: "¶", source: "</>", follow: "⇄", map: "▤" };
+  const icons = { page: "¶", source: "&lt;/&gt;", follow: "⇄", map: "▤" };
   const labels = { page: "Page", source: "Source", follow: "Follow", map: "Map" };
   function setLauncher(name, quiet) {
-    if (!launchers[name]) name = "pill";
+    if (!launchers[name]) name = "header";
     launcher = name;
-    if (!quiet) store("sv-launcher", name);
+    if (!quiet) store("sv-launcher-2", name);
     document.body.dataset.svLauncher = name;
     dock.className = "sv-dock sv-l-" + name;
+    dock.innerHTML = "";
+    headerRow(name === "header");
     if (name === "pill") {
       dock.innerHTML = `<div class="sv-pill" role="group" aria-label="source view">${modes.map(m => `<button data-mode="${m}"><span>${icons[m]}</span>${labels[m]}</button>`).join("")}</div>`;
     } else if (name === "fab") {
@@ -328,7 +332,7 @@
     document.querySelectorAll(".sv-lab [data-launcher-about]").forEach(p => p.textContent = launchers[name]);
   }
   function syncLaunchers() {
-    document.querySelectorAll(".sv-dock [data-mode], .sv-lab [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+    document.querySelectorAll(".sv-dock [data-mode], .sv-lab [data-mode], .sv-row [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
     document.querySelectorAll(".sv-dock [data-toggle]").forEach(b => b.classList.toggle("on", b.dataset.toggle === mode));
     updateCount();
     syncEye();
@@ -415,10 +419,58 @@
   eye.addEventListener("click", () => setMode(mode === "page" ? "source" : "page"));
   function syncEye() {
     const open = mode !== "page";
+    if (row) { row.classList.toggle("sv-row-open", open); row.setAttribute("aria-hidden", open ? "false" : "true"); row.inert = !open; }
     eye.querySelector("svg").classList.toggle("sv-eye-open", open);
     eye.setAttribute("aria-pressed", open ? "true" : "false");
     eye.title = open ? "Close the source (Esc)" : "Show the source (.)";
     eye.setAttribute("aria-label", eye.title);
+  }
+
+  // ------------------------------------------------------------------ the header row
+  // With the "header" launcher (the default) nothing is at the bottom of the screen: the eye opens the
+  // source, and a row slides out of the header, above its line, with the other modes and a "?".
+  let row = null, helpSheet = null;
+  function headerRow(on) {
+    if (!on) { if (row) { row.remove(); row = null; } return; }
+    if (row) return;
+    row = el("div", "sv-row");
+    row.setAttribute("role", "group"); row.setAttribute("aria-label", "source view");
+    row.innerHTML = `<div class="sv-row-in"><div class="sv-seg3">${["source", "follow", "map"].map(m => `<button data-mode="${m}"><span>${icons[m]}</span>${labels[m]}</button>`).join("")}</div><span class="sv-sp"></span><button class="sv-help" aria-label="What is the source view?" title="What is the source view?">?</button></div>`;
+    const masthead = eye.closest(".masthead");
+    const header = eye.closest("header");
+    const line = header && [...header.children].find(c => c.tagName === "HR");
+    if (masthead) { masthead.classList.add("sv-has-row"); masthead.appendChild(row); }
+    else if (line) header.insertBefore(row, line);
+    else eye.parentNode.appendChild(row);
+    row.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.classList.contains("sv-help")) return help();
+      if (b.dataset.mode) setMode(b.dataset.mode === mode && mode !== "source" ? "source" : b.dataset.mode);
+    });
+    syncEye();
+  }
+  function help() {
+    if (!helpSheet) {
+      helpSheet = el("div", "sv-sheet sv-help-sheet");
+      helpSheet.setAttribute("role", "dialog"); helpSheet.setAttribute("aria-label", "The source view");
+      helpSheet.innerHTML = `<div class="sv-sheetbar"><b>The source view</b><span class="sv-sp"></span><button class="sv-x" data-close aria-label="close">×</button></div>
+        <div class="sv-helpbody">
+        <p>This page is a nimib page: a Nim program, whose statements add the blocks you read. The source view shows each block with the statement that made it. It changes nothing in the page.</p>
+        <ul>
+        <li><b>The eye</b> opens the source, and closes it. Closed, you read the page as it was made.</li>
+        <li><b>${icons.source} Source</b>: every statement above what it made, in its colour: <i class="sv-k sv-c-text">text</i>, <i class="sv-k sv-c-code">code</i>, <i class="sv-k sv-c-other">another block</i>, <i class="sv-k sv-c-glue">nothing</i> (the Nim between the blocks).</li>
+        <li><b>${icons.follow} Follow</b>: the whole file beside the page (below it, on a phone), following what you read.</li>
+        <li><b>${icons.map} Map</b>: the page as a list of its statements, with what each made.</li>
+        <li>A <b>chip</b> on a statement (Text, Code…) shows its block as nimib keeps it, as JSON.</li>
+        <li><b>Peek</b>, with the source closed: rest the mouse on a block, or press and hold it, to see its statement alone.</li>
+        </ul>
+        <p class="sv-note">Keys: <kbd>.</kbd> source, <kbd>f</kbd> follow, <kbd>m</kbd> map, <kbd>Esc</kbd> back to the page. How it is made: <a href="https://pietroppeter.github.io/claude-artifacts/nimib-source-view/">The page, inside out</a>.</p>
+        </div>`;
+      document.body.appendChild(helpSheet);
+      helpSheet.addEventListener("click", e => { if (e.target.closest("[data-close]")) helpSheet.classList.remove("sv-show"); });
+    }
+    helpSheet.classList.add("sv-show");
   }
 
   // ------------------------------------------------------------------ peek: hover on a computer, long press on a phone
@@ -551,6 +603,7 @@
     const k = { ".": "source", f: "follow", m: "map", Escape: "page" }[e.key];
     if (!k) return;
     if (e.key === "Escape" && peeked) return unpeek();
+    if (e.key === "Escape" && helpSheet && helpSheet.classList.contains("sv-show")) return helpSheet.classList.remove("sv-show");
     if (e.key === "Escape" && inspector && inspector.classList.contains("sv-show")) return inspector.classList.remove("sv-show");
     setMode(mode === k && k !== "page" ? "page" : k);
   });
@@ -566,7 +619,7 @@
   // ------------------------------------------------------------------ start
   const q = new URLSearchParams(location.search);
   const h = new URLSearchParams(location.hash.slice(1));
-  setLauncher(q.get("launcher") || h.get("launcher") || store("sv-launcher") || "pill", true);
+  setLauncher(q.get("launcher") || h.get("launcher") || store("sv-launcher-2") || "header", true);
   const start = q.get("sv") || h.get("sv") || store("sv-mode") || "page";
   if (start !== "page") setMode(start === "map" ? "page" : start, true);
   window.sourceView = { setMode, setLauncher, stmts, data };

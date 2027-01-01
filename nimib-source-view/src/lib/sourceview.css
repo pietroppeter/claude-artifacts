@@ -229,3 +229,26 @@ button.sv-eye .sv-icon { width: 1.45rem; height: 1.45rem; }
 .masthead button.sv-eye { color: var(--muted, inherit); margin-right: -.35rem; }
 .masthead button.sv-eye:hover { color: var(--ink, inherit); }
 @media print { button.sv-eye { display: none; } }
+
+/* ---- the header row: opens with the eye, above the header's line (the "header" launcher, the default) */
+.sv-row { flex-basis: 100%; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease, opacity .2s ease; opacity: 0; }
+.sv-row.sv-row-open { grid-template-rows: 1fr; opacity: 1; }
+.sv-row-in { overflow: hidden; min-height: 0; display: flex; align-items: center; gap: 8px; font: 13px/1.2 var(--sv-sans); color: var(--sv-fg); }
+.sv-row.sv-row-open .sv-row-in { padding: 6px 0 4px; }
+.sv-row button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.sv-seg3 { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--sv-line); border-radius: 8px; background: var(--sv-panel); }
+.sv-seg3 button { display: flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 6px; white-space: nowrap; min-height: 32px; }
+.sv-seg3 button span { font: 600 11.5px var(--sv-mono); color: var(--sv-muted); }
+.sv-seg3 button.on { background: var(--sv-fg); color: var(--sv-bg); } .sv-seg3 button.on span { color: var(--sv-bg); }
+.sv-help { width: 32px; height: 32px; border: 1px solid var(--sv-line) !important; border-radius: 99px; font: 600 14px var(--sv-sans) !important; color: var(--sv-muted) !important; }
+.sv-help:hover { color: var(--sv-fg) !important; border-color: var(--sv-fg) !important; }
+.masthead.sv-has-row { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .sv-row { transition: none; } }
+@media print { .sv-row { display: none; } }
+.sv-l-header.sv-dock { display: none; }
+.sv-help-sheet .sv-helpbody { padding: 4px 16px 14px; overflow: auto; font-size: 14px; line-height: 1.5; }
+.sv-help-sheet ul { padding-left: 1.1em; margin: .4em 0; } .sv-help-sheet li { margin: .35em 0; }
+.sv-help-sheet .sv-note { color: var(--sv-muted); font-size: 12.5px; }
+.sv-help-sheet kbd { font: 11.5px var(--sv-mono); border: 1px solid var(--sv-line); border-radius: 4px; padding: 0 4px; }
+.sv-help-sheet a { color: inherit; }
+.sv-k { font-style: normal; font-family: var(--sv-mono); font-size: 12.5px; color: var(--sv-k); border-left: 3px solid var(--sv-k); padding-left: 4px; }
